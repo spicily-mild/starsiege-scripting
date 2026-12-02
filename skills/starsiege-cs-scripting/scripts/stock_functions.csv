@@ -1,0 +1,323 @@
+name,params,file,calls
+OptionsVideo::setUpGenericOpenGL,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpGlide,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpTNT,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpTNT2,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpI740,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpSavage3D,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpRage128,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpG200,0,3dhardwarecard.cs,echo flushTextureCache
+OptionsVideo::setUpG400,0,3dhardwarecard.cs,echo flushTextureCache
+showGfxSW,0,console.cs,
+setAllowedItems,0,console.cs,
+setRules,0,ctfstdlib.cs,timeDifference setGameInfo
+onMissionStart,0,ctfstdlib.cs,initGlobalVars
+player::onAdd,1,ctfstdlib.cs,say
+vehicle::onAdd,1,ctfstdlib.cs,getTeam playerManager::vehicleIdToPlayerNum teamToColor strcat adjTeamCount dataRetrieve setFlag
+vehicle::onDestroyed,2,ctfstdlib.cs,getTeam adjTeamCount getTeamPlayerCount setFlag dataRetrieve colorToTeam playerDropsFlag getName say strcat teamToColor dataStore playerManager::vehicleIdToPlayerNum echo antiTeamKill vehicle::onDestroyedLog getFancyDeathMessage getHUDName
+setFlag,2,ctfstdlib.cs,teamToColor strcat dataStore setShapeVisibility getObjectId
+playerDropsFlag,1,ctfstdlib.cs,dataRetrieve colorToTeam dataRelease setVehicleSpecialIdentity dataStore strcat getTeamPlayerCount setFlag playerManager::vehicleIdToPlayerNum setHudTimer
+checkFlagRetrieved,2,ctfstdlib.cs,teamToColor dataRetrieve strcat colorToTeam playerDropsFlag getTeam dataStore playerManager::vehicleIdToPlayerNum echo winEvent getName say
+initGlobalVars,0,ctfstdlib.cs,playerManager::getPlayerCount playerManager::getPlayerNum dataStore setShapeVisibility getObjectId
+winEvent,1,ctfstdlib.cs,messageBox schedule
+checkFlagStolen,2,ctfstdlib.cs,teamToColor strcat dataRetrieve playerManager::vehicleIdToPlayerNum setFlag setVehicleSpecialIdentity dataStore getName colorToTeam say echo schedule setHudTimer getTeam setNavMarker
+carrierDeath,1,ctfstdlib.cs,getCurrentTime dataRetrieve playerDropsFlag colorToTeam getName say echo playerManager::vehicleIdToPlayerNum
+colorToTeam,1,ctfstdlib.cs,
+teamToColor,1,ctfstdlib.cs,
+getTeamPlayerCount,1,ctfstdlib.cs,strcat dataRetrieve
+adjTeamCount,2,ctfstdlib.cs,strcat dataStore dataRetrieve
+initFlagTrigger,1,ctfstdlib.cs,teamToColor strcat dataStore
+flagTriggerOnEnter,2,ctfstdlib.cs,getTeam checkFlagStolen checkFlagRetrieved
+yellowFlagTrigger::trigger::onAdd,1,ctfstdlib.cs,initFlagTrigger
+yellowFlagTrigger::trigger::onEnter,2,ctfstdlib.cs,flagTriggerOnEnter
+blueFlagTrigger::trigger::onAdd,1,ctfstdlib.cs,initFlagTrigger
+blueFlagTrigger::trigger::onEnter,2,ctfstdlib.cs,flagTriggerOnEnter
+redFlagTrigger::trigger::onAdd,1,ctfstdlib.cs,initFlagTrigger
+redFlagTrigger::trigger::onEnter,2,ctfstdlib.cs,flagTriggerOnEnter
+purpleFlagTrigger::trigger::onAdd,1,ctfstdlib.cs,initFlagTrigger
+purpleFlagTrigger::trigger::onEnter,2,ctfstdlib.cs,flagTriggerOnEnter
+getTeamCarriersKilled,1,ctfstdlib.cs,strcat teamToColor getTeamNameFromTeamId dataRetrieve
+getPlayerCarriersKilled,1,ctfstdlib.cs,
+getPlayerGenericKills,1,ctfstdlib.cs,
+getTeamFlags,1,ctfstdlib.cs,strcat teamToColor getTeamNameFromTeamId dataRetrieve
+getPlayerFlags,1,ctfstdlib.cs,
+getPlayerScore,1,ctfstdlib.cs,getPlayerFlags getPlayerCarriersKilled getPlayerGenericKills getDeaths
+getTeamScore,1,ctfstdlib.cs,getTeamFlags
+initScoreBoard,0,ctfstdlib.cs,deleteVariables serverInitScoreBoard
+genericDrone,1,datdronegeneric.cs,dronePos droneRot droneColl droneAnim droneSound newMountPoint newComponent newConfiguration defaultMountables
+humanLaser,0,datturret.cs,turretAI newHardPointExt
+humanMissile,0,datturret.cs,turretAI newHardPointExt
+buildHerc,3,datvehicle.cs,newHerc exec
+buildTank,3,datvehicle.cs,newTank exec
+buildDrone,2,datvehicle.cs,newDrone exec
+buildFlyer,2,datvehicle.cs,newFlyer exec
+setRules,0,dmstdlib.cs,setGameInfo
+player::onAdd,1,dmstdlib.cs,player::onAddLog say
+vehicle::onAdd,1,dmstdlib.cs,playerManager::vehicleIdToPlayerNum setTeam
+vehicle::onDestroyed,2,dmstdlib.cs,vehicle::onDestroyedLog getFancyDeathMessage getHUDName say getTeam antiTeamKill
+getPlayerScore,1,dmstdlib.cs,getKills getDeaths
+getTeamScore,1,dmstdlib.cs,getTeamKills getTeamDeaths
+initScoreBoard,0,dmstdlib.cs,deleteVariables serverInitScoreBoard
+edit,0,editor.cs,GuiEditMode GuiInspect cursorOn
+ObjectToCamera::onAction,0,editor.cs,ME::ObjectToCamera
+CameraToObject::onAction,0,editor.cs,ME::CameraToObject
+ObjectToScreenCenter::onAction,0,editor.cs,ME::ObjectToSC
+ME::onCreateVolume,0,editor.cs,Control::setVisible
+ME::CreateVolume,1,editor.cs,MissionCreateObject
+ME::RegisterObject,13,editor.cs,
+GroupList::onAction,0,editor.cs,TextList::clear Control::getValue TextList::AddLine
+NameList::onAction,0,editor.cs,Control::getValue eval
+MissionObjectList::onUnselected,2,editor.cs,MissionObjectList::Inspect ME::onUnselected
+MissionObjectList::onSelectionCleared,0,editor.cs,MissionObjectList::Inspect ME::onSelectionCleared
+MissionObjectList::onSelected,2,editor.cs,MissionObjectList::Inspect focusServer focusClient Control::setText ME::onSelected
+ApplyButton::onAction,0,editor.cs,ApplyTerrain focusserver SetPosition GetGroup MissionObjectList::Apply GetObjectName StoreObject DeleteObject LoadObject AddtoSet RenameObject focusclient MissionObjectList::Inspect
+ApplyTerrain,0,editor.cs,GetNextObject RenameObject RenameOBject Control::GetText focusserver setTerrainVisibility setTerrainDetail setTerrainContainer focusclient
+LockButton::onAction,0,editor.cs,focusServer focusClient Control::setText MissionObjectList::Inspect
+ME::SnapToGrid,0,editor.cs,Control::setActive
+UseTerrainGrid::onAction,0,editor.cs,ME::onUseTerrainGrid Control::setValue
+ME::SnapRotations,0,editor.cs,Control::setActive
+METogglePlaneMovement,0,editor.cs,ME::GetConsoleOptions
+MEHideOptions,0,editor.cs,Control::getVisible Control::setVisible ME::GetConsoleOptions Ted::GetConsoleOptions Control::setText
+MEShowOptions,0,editor.cs,Control::getVisible Control::setVisible Control::setValue ME::SnapRotations ME::SnapToGrid
+METoggleOptions,0,editor.cs,Control::getVisible MEHideOptions MEShowOptions
+MEShowHelp,0,editor.cs,Control::getVisible Control::setVisible
+MEHideHelp,0,editor.cs,Control::setVisible
+METoggleHelp,0,editor.cs,Control::getVisible MEHideHelp MEShowHelp
+MEShowCreator,0,editor.cs,MEHideOptions MEHideHelp unfocus focus playerFocusCamera postAction cursorOn Control::setVisible TextList::clear TextList::AddLine
+MEShowInspector,0,editor.cs,MEHideOptions MEHideHelp unfocus focus playerFocusCamera postAction cursorOn Control::setVisible
+MEShowTed,0,editor.cs,Ted::attachToTerrain MEHideOptions MEHideHelp Control::setVisible unfocus focus playerFocusCamera postAction cursorOn TED::setRButtonAction Popup::clear Ted::getNumTerrainTypes Popup::addLine Ted::getTerrainTypeName Popup::setSelected Ted::getTerrainType Ted::getMaxBrushDetail Ted::getBrushDetail Ted::getMaterialCount Ted::getMaterialName Ted::getMaterialIndex MESetupTedButton Control::setText focusServer focusClient PopupButton::makeCurrent TEDModeOne::onPressed
+MESetupTedButton,3,editor.cs,Popup::clear Ted::getNumActions Ted::isActionMouseable Popup::addLine Ted::getActionName Popup::setSelected
+MEModeToggle,0,editor.cs,MEGameMode MEMode
+MEMode,0,editor.cs,ME::init isObject GuiLoadContentCtrl MEHideOptions MEHideHelp MissionObjectList::ClearDisplayGroups MissionObjectList::AddDisplayGroup MissionObjectList::SetSelMode MEShowInspector ME::GetConsoleOptions
+MEGameMode,1,editor.cs,unfocus GuiLoadContentCtrl cursorOff playerFocusCamera
+MEHide,0,editor.cs,isObject GuiLoadContentCtrl playerFocusCamera postAction Control::setVisible MEHideOptions MEHideHelp
+MELSEdit,0,editor.cs,LS::Editor flushTextureCache
+MEDeleteSelection,0,editor.cs,Control::getVisible ME::DeleteSelection
+MECopySelection,0,editor.cs,Control::getVisible Ted::copy ME::CopySelection
+MECutSelection,0,editor.cs,Control::getVisible ME::CutSelection
+MEPasteSelection,0,editor.cs,Control::getVisible Ted::floatPaste ME::PasteSelection
+MEDropSelection,0,editor.cs,Control::getVisible ME::DropSelection
+MEDuplicateSelection,0,editor.cs,Control::getVisible Ted::floatSelection ME::DuplicateSelection
+MEUndo,0,editor.cs,Control::getVisible Ted::undo ME::Undo
+MERedo,0,editor.cs,Control::getVisible Ted::redo ME::Redo
+TEDModeOne::onPressed,0,editor.cs,Ted::setLButtonAction Ted::getActionName Popup::getSelected Ted::setRButtonAction
+TEDModeOne::onSelect,2,editor.cs,MESetupTedButton Ted::setLButtonAction Ted::setRButtonAction
+TEDModeTwo::onPressed,0,editor.cs,Ted::setLButtonAction Ted::getActionName Popup::getSelected Ted::setRButtonAction
+TEDModeTwo::onSelect,2,editor.cs,MESetupTedButton Ted::setLButtonAction Ted::setRButtonAction
+Terrains::onSelect,2,editor.cs,
+SeedTerrain::onAction,0,editor.cs,Ted::getWorldName exec appendSearchPath eval LS::flushCommands Popup::getSelected LS::parseCommands LS::ApplyLandscape LS::ApplyTextures randomInt Control::setText
+TEDProcessAction::onSelect,2,editor.cs,Ted::processAction Ted::getActionName Control::setText
+TerrainTypes::onSelect,2,editor.cs,TED::setTerrainType
+BrushDetail::onSelect,2,editor.cs,Ted::setBrushDetail
+MaterialList::onSelect,2,editor.cs,Ted::setMatIndexVal
+ME::ReloadMission,1,editor.cs,disconnect deleteServer deleteObject newObject schedule
+ME::init,0,editor.cs,focusClient exec ME::Move ted MEMode
+pushMouseAction,1,editorconfig.cs,Ted::getActionName Ted::getLButtonActionIndex Ted::setLButtonAction
+popMouseAction,0,editorconfig.cs,Ted::setLButtonAction
+updatePlanetInventory,1,missionstdlib.cs,InventoryVehicleAdjust InventoryweaponAdjust InventoryComponentAdjust InventoryPilotSet InventoryWeaponAdjust
+missionMsg,10,missionstdlib.cs,isMultiplayer fileWrite
+missionLog,10,missionstdlib.cs,isMultiplayer fileWrite getDate
+logStandardMissionStart,0,missionstdlib.cs,isMultiplayer missionMsg missionLog
+onMissionLoad,0,missionstdlib.cs,logStandardMissionStart
+onMissionStart,0,missionstdlib.cs,
+onCinematicStart,0,missionstdlib.cs,
+logStandardMissionEnd,0,missionstdlib.cs,strlen MissionLog strcat strAlign missionMsg playerManager::getPlayerCount playerManager::getPlayerNum getName getConnection eval
+onMissionEnd,0,missionstdlib.cs,logStandardMissionEnd
+player::onAddLog,1,missionstdlib.cs,missionLog getName getConnection
+player::onRemoveLog,1,missionstdlib.cs,missionLog getName getConnection
+player::onRemove,1,missionstdlib.cs,player::onRemoveLog
+structure::onAdd,1,missionstdlib.cs,
+structure::onAttacked,2,missionstdlib.cs,
+structure::onDisabled,1,missionstdlib.cs,
+structure::onDestroyed,1,missionstdlib.cs,
+structure::onScan,3,missionstdlib.cs,say
+vehicle::onAdd,1,missionstdlib.cs,
+vehicle::salvage,1,missionstdlib.cs,isMultiplayer getComponentCount getComponentId componentIsInPlanetInventory inventoryComponentAdjust getPlanet addComponentToPlanetSalvage addComponentToStashSalvage getWeaponCount getWeaponId weaponIsInPlanetInventory addWeaponToPlanetSalvage inventoryWeaponAdjust addWeaponToStashSalvage
+vehicle::onDestroyedLog,2,missionstdlib.cs,playerManager::vehicleIdToPlayerNum getConnection missionLog strcat getName
+vehicle::onTargeted,2,missionstdlib.cs,
+vehicle::onAttacked,2,missionstdlib.cs,
+vehicle::onScan,3,missionstdlib.cs,say
+vehicle::onMessage,11,missionstdlib.cs,
+turret::onAdd,1,missionstdlib.cs,
+trigger::onEnter,2,missionstdlib.cs,
+trigger::onLeave,2,missionstdlib.cs,
+heal::trigger::onEnter,2,missionstdlib.cs,say
+heal::trigger::onContact,2,missionstdlib.cs,isShutdown healObject
+reload::trigger::onEnter,2,missionstdlib.cs,say
+reload::trigger::onContact,2,missionstdlib.cs,isShutdown reloadObject
+checkDistance,5,missionstdlib.cs,getObjectId dbEcho getDistance schedule
+checkBoundary,6,missionstdlib.cs,getObjectId dbEcho getGroupDistance schedule
+cycleNavPoint,3,missionstdlib.cs,getDistance setNavMarker schedule
+targetDamage,0,missionstdlib.cs,focusServer playerManager::playerNumToVehicleId getTargetId echo dumpDamage focusClient
+shutup,1,missionstdlib.cs,getNextObject getObjectId squawkEnabled
+clearGeneralOrders,0,missionstdlib.cs,removeGeneralOrder
+onMissionPreLoad,0,missionstdlib.cs,
+enableNavMarker,2,missionstdlib.cs,setNavMarker
+disableNavMarker,1,missionstdlib.cs,setNavMarker
+selectNavMarker,1,missionstdlib.cs,setNavMarker
+deselectNavMarker,1,missionstdlib.cs,setNavMarker
+createAmbientSoundSource,4,missionstdlib.cs,
+startAmbientSoundSource,1,missionstdlib.cs,playRandomAmbientSound getObjectId
+stopAmbientSoundSource,1,missionstdlib.cs,flushChannel
+addToAmbientSoundSource,3,missionstdlib.cs,startAmbientSoundSource
+playRandomAmbientSound,1,missionstdlib.cs,randomInt getPosition say3D schedule
+desertSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+europaSounds,0,missionstdlib.cs,
+iceSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+marsSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+mercurySounds,0,missionstdlib.cs,
+moonSounds,0,missionstdlib.cs,
+plutoSounds,0,missionstdlib.cs,
+temperateSounds,0,missionstdlib.cs,
+titanSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource
+venusSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+avalancheSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+meteorSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+earthquakeSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+stormSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+windSounds,0,missionstdlib.cs,getObjectId createAmbientSoundSource addToAmbientSoundSource
+humanBaseSounds,2,missionstdlib.cs,createAmbientSoundSource addToAmbientSoundSource
+cybridBaseSounds,2,missionstdlib.cs,createAmbientSoundSource addToAmbientSoundSource
+repeatGeneralOrder,2,missionstdlib.cs,dataRetrieve forceCommandPopup schedule
+alarmSoundsOn,2,missionstdlib.cs,createAmbientSoundSource addToAmbientSoundSource
+alarmSoundsOff,1,missionstdlib.cs,stopAmbientSoundSource
+addSquadmateOrders,0,missionstdlib.cs,addSquadOrder
+removeSquadmateOrders,0,missionstdlib.cs,removeSquadOrder
+onAttackMyTarget,0,missionstdlib.cs,orderSquadMate
+onJoinOnMe,0,missionstdlib.cs,orderSquadMate
+onDefendMyTarget,0,missionstdlib.cs,orderSquadMate
+onGoToNavPoint,0,missionstdlib.cs,orderSquadMate
+onHoldFire,0,missionstdlib.cs,orderSquadMate
+onFireAtWill,0,missionstdlib.cs,orderSquadMate
+onHalt,0,missionstdlib.cs,orderSquadMate
+Mission::CTF::create,1,missiontypes.cs,
+Mission::DM::create,1,missiontypes.cs,
+Mission::TDM::create,1,missiontypes.cs,
+Mission::SWARM::create,1,missiontypes.cs,
+Mission::FB::create,1,missiontypes.cs,
+Mission::WAR::create,1,missiontypes.cs,
+Mission::KOTH::create,1,missiontypes.cs,
+ME::Move,3,move.cs,
+timeDifference,2,multiplayerstdlib.cs,
+withinDistance,3,multiplayerstdlib.cs,getObjectId getDistance
+warp,2,multiplayerstdlib.cs,getPosition setPosition
+randomTransport,5,multiplayerstdlib.cs,randomInt getTerrainHeight playerManager::vehicleIdToPlayerNum playSound fadeEvent schedule strcat
+displayPercentage,2,multiplayerstdlib.cs,playerManager::vehicleIdToPlayerNum say
+getFullPath,1,multiplayerstdlib.cs,getObjectName getFullPath getGroup
+vehicle::onDestroyed,2,multiplayerstdlib.cs,getTeam antiTeamKill
+antiTeamKill,1,multiplayerstdlib.cs,playerManager::vehicleIdToPlayerNum say resetLastHitBy getConnectedClient kick damageObject messageBox
+getNumberOfPlayersOnTeam,1,multiplayerstdlib.cs,getTeamNameFromTeamId playerManager::getPlayerCount playerManager::getPlayerNum getTeam
+player::onRemove,1,multiplayerstdlib.cs,playerManager::playerNumToVehicleId
+Zen::onEnter,5,multiplayerstdlib.cs,getCurrentTime timeDifference playerManager::vehicleIdToPlayerNum say
+Zen::onLeave,2,multiplayerstdlib.cs,
+Zen::work,6,multiplayerstdlib.cs,isShutDown healObject reloadObject schedule
+Zen::depleted,1,multiplayerstdlib.cs,playerManager::vehicleIdToPlayerNum say
+Zen::recharged,1,multiplayerstdlib.cs,playerManager::vehicleIdToPlayerNum say
+ZenHeal::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+ZenHeal::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+ZenHeal::trigger::onLeave,2,multiplayerstdlib.cs,Zen::onLeave
+ZenAmmo::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+ZenAmmo::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+ZenAmmo::trigger::onLeave,2,multiplayerstdlib.cs,Zen::onLeave
+ZenAll::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+ZenAll::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+ZenAll::trigger::onLeave,2,multiplayerstdlib.cs,Zen::onLeave
+blast,4,multiplayerstdlib.cs,playerManager::getPlayerCount playerManager::getPlayerNum playerManager::playerNumToVehicleId getDistance resetLastHitBy damageObject
+dropMeteor,11,multiplayerstdlib.cs,randomInt getTerrainHeight randomFloat strcat dropPod sqrt schedule
+setDefaultMissionItems,0,multiplayerstdlib.cs,
+YellowHeal::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+YellowHeal::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+YellowHeal::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+YellowAmmo::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+YellowAmmo::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+YellowAmmo::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+YellowAmmo::trigger::onLeave,2,multiplayerstdlib.cs,Zen::onLeave
+YellowZen::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+YellowZen::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+YellowZen::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+BlueHeal::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+BlueHeal::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+BlueHeal::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+BlueAmmo::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+BlueAmmo::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+BlueAmmo::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+BlueZen::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+BlueZen::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+BlueZen::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+RedHeal::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+RedHeal::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+RedHeal::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+RedAmmo::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+RedAmmo::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+RedAmmo::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+RedZen::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+RedZen::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+RedZen::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+PurpleHeal::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+PurpleHeal::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+PurpleHeal::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+PurpleAmmo::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+PurpleAmmo::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+PurpleAmmo::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+PurpleZen::trigger::onEnter,2,multiplayerstdlib.cs,Zen::onEnter
+PurpleZen::trigger::onContact,2,multiplayerstdlib.cs,Zen::work
+PurpleZen::structure::onDestroyed,2,multiplayerstdlib.cs,bigExplosion
+bigExplosion,1,multiplayerstdlib.cs,blast
+vehicle::onAttacked,2,multiplayerstdlib.cs,getTeam dataRetrieve dataStore schedule countdownOffenses violate playerManager::vehicleIdToPlayerNum say
+countdownOffenses,1,multiplayerstdlib.cs,dataRetrieve dataStore schedule
+NewMission::setValues,0,newmission.cs,Popup::clear Popup::addLine Popup::setSelected
+WorldType::onSelect,2,newmission.cs,NewMission::setValues
+SkyType::onSelect,2,newmission.cs,NewMission::setValues
+TerrainType::onSelect,2,newmission.cs,NewMission::setValues
+NewMission::create,0,newmission.cs,convertSpaces strcat UnFocusCamera unfocus GuiLoadContentCtrl MissionObjectList::ClearDisplayGroups focusServer deleteObject purgeDebris resetPlayerManager setGameInfo flushPilots flushDustManager purgeResources focusClient deleteFunctions exec setHudMapViewOffset newObject addToSet LS::Create LS::flushCommands appendSearchPath eval LS::Textures LS::parseCommands LS::ApplyLandscape LS::ApplyTextures saveTerrain reCalcCRC setTerrainDetail setTerrainVisibility saveMission onMissionPreLoad preLoadExplosionTables preLoad resetGhostManager serverResetScores initScoreBoard onMissionLoad drop
+NewMission::exit,1,newmission.cs,focusClient cursorOff schedule GuiPopDialog
+NewMission::doCreate,1,newmission.cs,deleteServer deleteObject newObject exec createServer
+NewMission::reset,0,newmission.cs,exec NewMission::setValues isCursorOn cursorOn
+NewMission::createServer,0,newmission.cs,focusServer deleteServer newServer initializeServer newObject isObject focusClient cycleCamera flushTextureCache connect
+noCD1,0,nocd.cs,exec flushTextureCache GuiLoadContentCtrl
+noCD2,0,nocd.cs,exec flushTextureCache GuiLoadContentCtrl
+noCD3,0,nocd.cs,exec flushTextureCache GuiLoadContentCtrl
+noCD4,0,nocd.cs,exec flushTextureCache GuiLoadContentCtrl
+show,0,show.cs,Game::EndFrame
+Game::EndFrame,0,show.cs,
+showFPS,0,show.cs,Game::EndFrame echo
+Game::EndFrame,0,show.cs,echo
+showGfxSW,0,show.cs,Game::EndFrame echo
+Game::EndFrame,0,show.cs,echo
+vehicle::onAction,3,squadactions.cs,echo order
+winMouse,0,stdlib.cs,inputDeactivate windowsMouseEnable
+guiMouse,0,stdlib.cs,inputActivate windowsMouseDisable
+editGui,0,stdlib.cs,winMouse GuiEditMode GuiInspect GuiToolbar
+saveDefaultPrefs,0,stdlib.cs,export
+ted,1,stdlib.cs,Ted::initTed Ted::attachToTerrain Ted::setHeightVal Ted::setAdjustVal Ted::setScaleVal Ted::setPinDetailVal Ted::setPinDetailMax Ted::setSmoothVal Ted::setMatIndexVal Ted::setSelectShow Ted::setSelectFrameColor Ted::setSelectFillColor Ted::setHilightShow Ted::setHilightFrameColor Ted::setHilightFillColor Ted::setShadowShow Ted::setShadowFrameColor Ted::setShadowFillColor Ted::setSnap Ted::setFeather Ted::setBlockOutline focus Ted::window setMainWindow winMouse clientCursorOn
+loadMission,1,stdlib.cs,deleteObject purgeDebris resetPlayerManager setGameInfo flushPilots flushDustManager deleteFunctions resetSimTimer flushConsoleScheduler exec setAllowedItems strcat loadMissionSoundVolume setHudMapViewOffset loadObject newObject onMissionPreLoad preLoadExplosionTables preLoad resetGhostManager serverResetScores initScoreBoard onMissionLoad
+saveMission,1,stdlib.cs,missionSaveObject
+missionSaveObject,2,stdlib.cs,focusServer missionSaveObjectPersist
+missionLoadObject,2,stdlib.cs,focusServer missionLoadObjectPersist
+terrain,2,stdlib.cs,strcat GuiLoadContentCtrl newObject setTerrainDetail LSCreate LSRules LSTextures LSScript LSApplyLandScape LSApplyTextures lightTerrain saveTerrain flushTextureCache
+world,1,stdlib.cs,strcat GuiLoadContentCtrl newServer focusServer newObject focusClient cycleCamera flushTextureCache connect
+loadSinglePlayMission,1,stdlib.cs,MissionBriefFlush guiLoad
+loadPlayerPref,0,stdlib.cs,isFile exec
+loadServerPref,0,stdlib.cs,isFile exec
+loadAddressBook,0,stdlib.cs,isFile exec
+kick,2,stdlib.cs,net::kick
+lse,1,stdlib.cs,strcat LSCreate LSRules LSTextures ME LSEditor
+ppStart,0,stdlib.cs,bind
+ppStop,0,stdlib.cs,bind
+guiEdit,0,stdlib.cs,GuiEditMode GuiToolbar GuiInspect
+guiNewContent,1,stdlib.cs,GuiNewContentCtrl
+guiSave,1,stdlib.cs,GuiSaveContentCtrl
+guiLoad,1,stdlib.cs,GuiLoadContentCtrl
+guiNewCtrl,1,stdlib.cs,GuiEditNewControl
+registerObjectIcons,1,stdlib.cs,simTreeRegBitmaps simTreeRegClass
+clientTree,0,stdlib.cs,focusClient simTreeCreate registerObjectIcons clientCursorOn simTreeAddSet
+serverTree,0,stdlib.cs,simTreeCreate registerObjectIcons clientCursorOn simTreeAddSet
+sp,4,stdlib.cs,setPosition
+setDefaultMissionOptions,0,stdlib.cs,
+ted,1,ted.cs,Ted::initTed Ted::attachToTerrain Ted::setHeightVal Ted::setAdjustVal Ted::setScaleVal Ted::setPinDetailVal Ted::setPinDetailMax Ted::setSmoothVal Ted::setMatIndexVal Ted::setSelectShow Ted::setSelectFrameColor Ted::setSelectFillColor Ted::setHilightShow Ted::setHilightFrameColor Ted::setHilightFillColor Ted::setShadowShow Ted::setShadowFrameColor Ted::setShadowFillColor Ted::setSnap Ted::setFeather Ted::setBlockOutline Ted::window setMainWindow cursorOn GuiNewContentCtrl
+Terrain::flat::create,1,terrains.cs,LS::addCommand
+Terrain::rolplains::create,1,terrains.cs,LS::addCommand
+Terrain::rolhills::create,1,terrains.cs,LS::addCommand
+Terrain::modhills::create,1,terrains.cs,LS::addCommand
+Terrain::bighills::create,1,terrains.cs,LS::addCommand
+Terrain::rughills::create,1,terrains.cs,LS::addCommand
