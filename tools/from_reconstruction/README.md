@@ -4,8 +4,9 @@ Byte copies (2026-12-04, reconstruction commit e83f637; sha256 below) of the rec
 files and `.veh`/`.fvh` vehicle files. The reconstruction keeps the maintained copies; fixes come in later releases.
 
 Python 3, standard library only. Run them from this folder (`tools/from_reconstruction/`): `python3 -I scripts/TOOL.py ...`
-(the probes find `scripts/mis_tool.py` from here). Each tool prints its usage when run without arguments or with `-h`; the
-first lines of each file say what it does and how to call it.
+(the probes find `scripts/mis_tool.py` from here). The first lines of each file say what it does and how to call
+it (`mis_tool.py`, `build_vehicle_config.py` and `decode_vehicle_config.py` print that when run without arguments; the others
+stop with an error then).
 
 | tool | what |
 |---|---|
