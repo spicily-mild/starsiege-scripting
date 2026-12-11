@@ -195,8 +195,13 @@ Tanks use `tankBase`, `tankPos`, `tankRot` (a fourth value, `maxRVTurret`), `tan
 `vehicleArtillery(true)`, `HardPointDamage(n)`, `hardPointSpecial(id)` (after a `newHardPoint`: the special weapon of that hard point, `references/fields.md`), `translucentCockpit()`.
 
 What the code does with these [E]:
-- **Turning.** The turn limit runs from `maxRVSlow` at a standstill to `maxRVFast` at speed,
-  capped at 100°/s; every stock Herc has `maxRVSlow` larger than `maxRVFast`. (A community guide
+- **Turning.** The turn limit is (`maxRVSlow` + |speed| / `maxForPosVel` × (`maxRVFast` − `maxRVSlow`)) × a
+  per-vehicle factor from the engine and the mass: it runs from `maxRVSlow` at a standstill to `maxRVFast` at
+  `hercPos`'s `maxForPosVel` (and on past it above that speed), and the result, factor included, is never more than
+  100°/s, for Hercs, tanks and the AI alike (one expression at 21 places of retail 1.000). Every stock Herc has
+  `maxRVSlow` larger than `maxRVFast`; the highest stock value is the Seeker's, `hercRot(6.00, 90.00, 60.00)`
+  (`datHerc_cy_seek.cs`); a mod value above 100 (ATR 2.1's Seeker 150, Dynamix's Dec 1998 beta's
+  Promethean 160) turns no faster than 100°/s. (A community guide
   guesses that `hercRot` turns the torso; the code says body turning.) Turn speed depends on the acceleration value
   as well, so a lighter vehicle turns faster: the stock Olympian, `hercRot(6.00, 45.00, 18.50)`, turned in place at
   75 deg/s, not the 45 the column's "deg/s" comment suggests, and with the three values doubled at 99 deg/s, near the
@@ -369,7 +374,10 @@ check that link every time.
 - `datTurret.cs`: `newTurret(id)`, `turretBase(...)`, `turretAI(...)`, `newHardPointExt(...)`,
   grouped in functions (`humanLaser()`, `humanMissile()` …).
 - `sound.cs`: `sfxAdd2DProfile`, `sfxAdd3DProfile`, `sfxAddPair(id, profileId, "file.wav")`.
-- `*.strings.cs`: tag definitions, `IDNAME = number, "text";`.
+- `*.strings.cs`: tag definitions, `IDNAME = number, "text";`. A tag is defined once (a second definition of its id
+  is refused, the first text stays): to change a stock name or description, a loose edited copy of the whole
+  `sim.strings.cs` in the game folder, read at start-up; for a mod's own text, new tags and ids in a file of its own
+  (`starsiege-cs-scripting`, section 1.2).
 - `defaultVehicles.cs`, `registerObjects.cs`: the vehicle list and the mission editor's object
   menu (`MissionRegObject(category, label, MissionCreateObject, name, Class, args…)`).
 

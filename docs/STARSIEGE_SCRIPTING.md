@@ -138,6 +138,13 @@ IDMY_TAG = 00999001, "text";
 ```
 
 Never define a tag with id 0: "Darkstar relies on the fact that SimTag id zero is never defined" (Dynamix's note at the top of `sim.strings.cs`) [S].
+A tag is defined once: defining its id again prints `Error: id <id> already defined to a tag.` (the id without its
+leading zeros: `09900001` printed `9900001`) and the first text stays (unlike functions and `$globals`, where the later definition wins); no command removes or replaces a tag
+[R, 1.000 and 1.003r]. So a file of tags is executed once per session (guard it with a `$global`), and a tag's text
+is changed only by being the first definition: a loose `sim.strings.cs` in the game folder is executed by stock
+`console.cs` at start-up instead of the copy in `scripts.vol` (Tarazedi MOD, ShatteredStar; `cure.zip`) [S, C]; a
+mod's own text takes new tags of its own (Tarazedi's later `gSim.Strings.cs`) [C]. Ids starting `09` are used by no
+stock or corpus tag (a tag `IDMY_TAG = 09900001` worked like a stock one) [R, 1.000 and 1.003r].
 
 ### 1.3 Expressions
 

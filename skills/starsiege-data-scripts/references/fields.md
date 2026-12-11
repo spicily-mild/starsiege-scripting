@@ -1,6 +1,14 @@
 # Data command fields
 
-Generated from the stock data files and the traced record layouts; do not edit by hand. For each command: the column names from the comment line Dynamix left above its first stock use (the best description of each argument) [S], the argument counts the stock files use [S], and, where the handler was traced, the offset in the definition record each argument is stored at (useful only for reverse-engineering) [E].
+Generated from the stock data files and a table of how retail 1.000 reads each argument; do not edit by hand. For each command: the column names from the comment line Dynamix left above its first stock use (the best description of each argument) [S], the argument counts the stock files use [S], and how the game reads each argument, with the offset in the definition record it is stored at (the offset is useful only for reverse-engineering) [E, retail 1.000, read in the code, not run].
+
+"Read as": `number` keeps a fraction; `whole number` is read as an integer, so a fraction in the file is cut (337.5 is 337); `letter` means only the first letter counts and picks a value (S/M/L/X, T/B/L/R, H/C/A/X, T/F); `never read` means the game ignores that argument, whatever it holds, but it still has to be there to keep the later columns in place; `read, store not found` and `read in a loop` are read (an id used as a key, a list), with no single place found. An argument is named only where the stock comment line has as many names as the calls have arguments; elsewhere it is given by number (count along the comment line, which may be off by one or more). Arguments past the stock count are read when given (a 26th of `newMine`).
+
+**Cut to whole numbers (77):** `hercBase` 1, `hercBase` 7, `hercFootprint` 1, `TankBase` 1, `TankBase` 7, `tankSound` 1 engine_sound_tag, `droneBase` 1, `droneBase` 7, `droneSound` 1 engine_sound_tag, `FlyerBase` 1, `FlyerBase` 7, `FlyerSound` 1, `FlyerSound` 2, `FlyerSound` 3, `FlyerSound` 4, `turretBase` 1, `turretBase` 4, `turretBase` 9, `hardPointSpecial` 1, `newComponent` 5 identity_tag, `newWeapon` 4 Sound_Tag, `newWeapon` 7 Description Tag, `weaponInfo1` 1 ShortName_tag, `weaponInfo1` 2 Longname_tag, `weaponInfo2` 1 Techlevel, `weaponAmmo` 1 projectileId, `weaponAmmo` 2 maxAmmo, `weaponAmmo` 3 startAmmo, `weaponAmmo` 4 roundsPerVolley, `weaponEnergy` 1 projectileId, `newMissile` 34 Impaact Id, `newMissile` 35 Shield ImpactId, `newMissile` 36, `newBullet` 22, `newBullet` 23, `newBullet` 24, `newEnergy` 23, `newEnergy` 24, `newEnergy` 25, `newBeam` 31, `newBeam` 32, `newBeam` 33, `newMine` 24 Impaact Id, `newMine` 25 Shield ImpactId, `newMine` 26, `newBomb` 18 Impaact Id, `newBomb` 19 Shield ImpactId, `newBomb` 20, `mountInfo1` 1, `mountInfo1` 2, `mountInfo1` 7, `mountInfo2` 1 Tech Level, `engineInfo1` 1, `engineInfo1` 2, `engineInfo1` 7, `engineInfo2` 1 Tech Level, `sensorInfo1` 1 ShortName_tag, `sensorInfo1` 2 LongName_tag, `sensorInfo1` 7 Description Tag, `sensorInfo2` 1 Tech Level, `newReactor` 4 Meltdown, `reactorInfo1` 1, `reactorInfo1` 2, `reactorInfo1` 7, `reactorInfo2` 1 Tech Level, `shieldInfo1` 1 ShortName_tag, `shieldInfo1` 2 LongName_tag, `shieldInfo1` 7 Description Tag, `shieldInfo2` 1 Tech Level, `cloakInfo1` 1, `cloakInfo1` 2, `cloakInfo1` 7, `cloakInfo2` 1, `armorInfo1` 1 ShortName_tag, `armorInfo1` 2 LongName_tag, `armorInfo1` 7 Description Tag, `armorInfo2` 1 Tech Level.
+
+**Read as a letter (38):** `newHerc` 2, `newTank` 2, `tankSound` 2 has_thrusters, `droneSound` 2 has_thrusters, `droneExplosion` 1, `vehiclePilotable` 1, `newHardPoint` 2, `newHardPoint` 3, `newMountPoint` 2 size, `newHardPointExt` 2, `newHardPointExt` 3, `newWeapon` 3 Size, `newWeapon` 6 Tech Base, `weaponMuzzle` 3 FaceCamera, `weaponGeneral` 3 Converge, `weaponGeneral` 4, `newMissile` 23 Track Type, `newMissile` 27 Cruising, `newMissile` 28 Cruise Hug Terrain, `newMissile` 30 Burn Fuel While Unarmed, `newMissile` 31 Explode on Miss, `newEnergy` 20, `newBeam` 6, `newBeam` 22, `mountInfo2` 2 Tech Base, `mountInfo2` 5 Mountpoint Size, `engineInfo2` 2 Tech Base, `engineInfo2` 5 Mountpoint Size, `sensorInfo2` 2 Tech Base, `sensorInfo2` 5 Mountpoint Size, `reactorInfo2` 2 Tech Base, `reactorInfo2` 5 MountPoint_Size, `shieldInfo2` 2 Tech Base, `shieldInfo2` 5 MountPoint_Size, `cloakInfo2` 2, `cloakInfo2` 5, `armorInfo2` 2 Tech Base, `armorInfo2` 5 Mountpoint Size.
+
+**Never read (12):** `vehicleArtillery` 1, `newMissile` 1 Abbr, `newBullet` 1, `newMine` 1 Abbr, `newBomb` 1 Abbr, `newModulator` 2 Type, `newAmplifier` 2 Type, `newRepair` 2 Type, `newECM` 2 Type, `newThermal` 2 Type, `newBattery` 2 Type, `newArmor` 2 Type.
 
 Sections: Vehicles, Weapons and projectiles, Turrets, Components, Other. Search for the command name.
 
@@ -26,105 +34,115 @@ Sections: Vehicles, Weapons and projectiles, Turrets, Components, Other. Search 
 
     defaultWeapons( 127, 127 );
 
+Read as: arg 1: read in a loop; arg 2: read in a loop; arg 3: read in a loop; arg 4: read in a loop; arg 5: read in a loop; arg 6: read in a loop; arg 7: read in a loop; arg 8: read in a loop
+
 ### `defaultWeapons`  (1 or 2 or 3 or 4 or 6 argument(s); first stock use in datflyer_kn_bans.cs)
 
     (no column comment in the stock file)
+
+Read as: arg 1: read in a loop; arg 2: read in a loop; arg 3: read in a loop; arg 4: read in a loop; arg 5: read in a loop; arg 6: read in a loop
 
 ### `droneAnim`  (2 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     TreadAnim_Rot_Coeff Tread_Anim_Pos_Coeff
 
-Stored as: arg 1 TreadAnim_Rot_Coeff → +0x18c float; arg 2 Tread_Anim_Pos_Coeff → +0x190 float
+Read as: arg 1 TreadAnim_Rot_Coeff: number +18c; arg 2 Tread_Anim_Pos_Coeff: number +190
 
 ### `droneBase`  (8 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     Identity_Tag Abbreviation Shape Mass MaxMass RCS Tech_Level Combat_Value
 
-Stored as: arg 1 Identity_Tag → +0x10 int32; arg 4 Mass → +0x58 float; arg 5 MaxMass → +0x5c float; arg 6 RCS → +0x68 float; arg 7 Tech_Level → +0x64 int32; arg 8 Combat_Value → +0x60 float
+Read as: arg 1: whole number +10; arg 2: text +14; arg 3: text +14; arg 4: number +58; arg 5: number +5c; arg 6: number +68; arg 7: whole number +64; arg 8: number +60
 
 ### `droneColl`  (4 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     sphOffstX sphOffstY sphOffstZ sphereRad
 
-Stored as: arg 1 sphOffstX → +0x48 float; arg 2 sphOffstY → +0x4c float; arg 3 sphOffstZ → +0x50 float; arg 4 sphereRad → +0x54 float
+Read as: arg 1 sphOffstX: number +48; arg 2 sphOffstY: number +4c; arg 3 sphOffstZ: number +50; arg 4 sphereRad: number +54
 
 ### `droneExplosion`  (2 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     (no column comment in the stock file)
 
-Stored as: arg 2 ? → +0x114 float
+Read as: arg 1: letter +111; arg 2: number +114
 
 ### `dronePos`  (4 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     maxPosAcc minPosVel maxForPosVel maxRevPosVel (all_m/s)
 
-Stored as: arg 1 maxPosAcc → +0x70 float; arg 2 minPosVel → +0x78 float; arg 3 maxForPosVel → +0x7c float; arg 4 maxRevPosVel → +0x80 float
+Read as: arg 1: number +70; arg 2: number +78; arg 3: number +7c; arg 4: number +80
 
 ### `droneRot`  (4 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     minRotVel maxRVSlow maxRVFast maxRVTurret (all_deg/s)
 
-Stored as: arg 1 minRotVel → +0x84 float; arg 2 maxRVSlow → +0x88 float; arg 3 maxRVFast → +0x8c float; arg 4 maxRVTurret → +0x188 float
+Read as: arg 1: number +84; arg 2: number +88; arg 3: number +8c; arg 4: number +188
 
 ### `droneSound`  (2 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     engine_sound_tag has_thrusters
 
-Stored as: arg 1 engine_sound_tag → +0x1a0 int32
+Read as: arg 1 engine_sound_tag: whole number +1a0; arg 2 has_thrusters: letter +1a4
 
 ### `flyerAI`  (1 argument(s); first stock use in datflyer_cy_advo.cs)
 
     (no column comment in the stock file)
 
+Read as: arg 1: text +90; arg 2: text +b0; arg 3: text +d0; arg 4: text +f0
+
 ### `flyerBase`  (8 argument(s); first stock use in datflyer_cy_advo.cs)
 
     Identity_Tag Abbreviation Shape Mass MaxMass Radar_Cross_Section Tech_Level Combat_Value
 
-Stored as: arg 1 Identity_Tag → +0x10 int32; arg 4 MaxMass → +0x58 float; arg 5 Radar_Cross_Section → +0x5c float; arg 6 Tech_Level → +0x68 float; arg 7 Combat_Value → +0x64 int32; arg 8 Combat_Value → +0x60 float
+Read as: arg 1: whole number +10; arg 2: text +14; arg 3: text +19; arg 4: number +58; arg 5: number +5c; arg 6: number +68; arg 7: whole number +64; arg 8: number +60
 
 ### `flyerColl`  (4 argument(s); first stock use in datflyer_cy_advo.cs)
 
     sphOffstX sphOffstY sphOffstZ sphereRad
 
-Stored as: arg 1 sphOffstX → +0x48 float; arg 2 sphOffstY → +0x4c float; arg 3 sphOffstZ → +0x50 float; arg 4 sphereRad → +0x20c float
+Read as: arg 1: number +48; arg 2: number +4c; arg 3: number +50; arg 4: number +20c
 
 ### `flyerCpit`  (3 argument(s); first stock use in datflyer_cy_advo.cs)
 
     offsetX offsetY offsetZ
 
-Stored as: arg 1 offsetX → +0x3c float; arg 2 offsetY → +0x40 float; arg 3 offsetZ → +0x44 float
+Read as: arg 1: number +3c; arg 2: number +40; arg 3: number +44
 
 ### `flyerExhaust`  (3 argument(s); first stock use in datflyer_cy_drop.cs)
 
     ExhaustShapeT ExhaustShapeNT Number_of_sources
 
+Read as: arg 1: text +188; arg 2: text +1a8
+
 ### `flyerExhaustOffset`  (4 argument(s); first stock use in datflyer_tr_conv.cs)
 
     (no column comment in the stock file)
+
+Read as: arg 2: number +1cc; arg 3: number +1d0; arg 4: number +1d4
 
 ### `flyerNav`  (5 argument(s); first stock use in datflyer_cy_advo.cs)
 
     maxLean maxBank taxiRange shortRange mediumRange
 
-Stored as: arg 1 maxLean → +0x230 float; arg 2 maxBank → +0x234 float; arg 3 taxiRange → +0x238 float; arg 4 shortRange → +0x23c float; arg 5 mediumRange → +0x240 float
+Read as: arg 1: number +230; arg 2: number +234; arg 3: number +238; arg 4: number +23c; arg 5: number +240
 
 ### `flyerPos`  (6 argument(s); first stock use in datflyer_cy_advo.cs)
 
     maxPosAcc thrustMultiple maxLiftVel maxFallVel maxFlyVel fastLean (all_m/s)
 
-Stored as: arg 1 maxPosAcc → +0x70 float; arg 2 thrustMultiple → +0x22c float; arg 3 maxLiftVel → +0x210 float; arg 4 maxFallVel → +0x214 float; arg 5 maxFlyVel → +0x218 float; arg 6 fastLean → +0x21c float
+Read as: arg 1: number +70; arg 2: number +22c; arg 3: number +210; arg 4: number +214; arg 5: number +218; arg 6: number +21c
 
 ### `flyerRot`  (3 argument(s); first stock use in datflyer_cy_advo.cs)
 
     maxRotXVel maxRotYVel maxRotZVel
 
-Stored as: arg 1 maxRotXVel → +0x220 float; arg 2 maxRotYVel → +0x224 float; arg 3 maxRotZVel → +0x228 float
+Read as: arg 1: number +220; arg 2: number +224; arg 3: number +228
 
 ### `flyerSound`  (4 argument(s); first stock use in datflyer_cy_advo.cs)
 
     flyerSound(startup,shutdown,fly,damagedFly);
 
-Stored as: arg 1 ? → +0x1fc int32; arg 2 ? → +0x200 int32; arg 3 ? → +0x204 int32; arg 4 ? → +0x208 int32
+Read as: arg 1: whole number +1fc; arg 2: whole number +200; arg 3: whole number +204; arg 4: whole number +208
 
 ### `genericDrone`  (1 argument(s); first stock use in datdrone_rb_ammo.cs)
 
@@ -134,68 +152,74 @@ Stored as: arg 1 ? → +0x1fc int32; arg 2 ? → +0x200 int32; arg 3 ? → +0x20
 
     (no column comment in the stock file)
 
-Stored as: arg 1 ? → +0x10 float
+Read as: arg 1: number +10
 
 ### `hardPointSpecial`  (1 argument(s); first stock use in datflyer_tr_bans.cs)
 
     (no column comment in the stock file)
 
-Stored as: arg 1 ? → +0x58 int32
+Read as: arg 1: whole number +58
 
 ### `hercAI`  (3 or 4 argument(s); first stock use in datherc_ca_basl.cs)
 
     fireBayesNetName
 
+Read as: arg 1: text +90; arg 2: text +b0; arg 3: text +d0; arg 4: text +f0
+
 ### `hercAnim`  (4 argument(s); first stock use in datherc_ca_basl.cs)
 
     toStandVel toRunVel toFastRunVel toFastTurnVel(deg/s)
 
-Stored as: arg 1 toStandVel → +0x188 float; arg 2 toRunVel → +0x18c float; arg 3 toFastRunVel → +0x190 float; arg 4 toFastTurnVel → +0x194 float
+Read as: arg 1 toStandVel: number +188; arg 2 toRunVel: number +18c; arg 3 toFastRunVel: number +190; arg 4 toFastTurnVel(deg/s): number +194
 
 ### `hercBase`  (8 argument(s); first stock use in datherc_ca_basl.cs)
 
     Identity_Tag Abbreviation Shape Mass MaxMass RCS Tech_Level Combat_Value
 
-Stored as: arg 1 Identity_Tag → +0x10 int32; arg 4 Mass → +0x58 float; arg 5 MaxMass → +0x5c float; arg 6 RCS → +0x68 float; arg 7 Tech_Level → +0x64 int32; arg 8 Combat_Value → +0x60 float
+Read as: arg 1: whole number +10; arg 2: text +14; arg 3: text +19; arg 4: number +58; arg 5: number +5c; arg 6: number +68; arg 7: whole number +64; arg 8: number +60
 
 ### `hercColl`  (4 argument(s); first stock use in datherc_ca_basl.cs)
 
     sphOffstX sphOffstY sphOffstZ sphereRad
 
-Stored as: arg 1 sphOffstX → +0x48 float; arg 2 sphOffstY → +0x4c float; arg 3 sphOffstZ → +0x50 float; arg 4 sphereRad → +0x54 float
+Read as: arg 1 sphOffstX: number +48; arg 2 sphOffstY: number +4c; arg 3 sphOffstZ: number +50; arg 4 sphereRad: number +54
 
 ### `hercCpit`  (3 argument(s); first stock use in datherc_ca_basl.cs)
 
     offsetX offsetY offsetZ
 
-Stored as: arg 1 offsetX → +0x3c float; arg 2 offsetY → +0x40 float; arg 3 offsetZ → +0x44 float
+Read as: arg 1 offsetX: number +3c; arg 2 offsetY: number +40; arg 3 offsetZ: number +44
 
 ### `hercFootprint`  (1 argument(s); first stock use in datherc_cy_adju.cs)
 
     Special Footprint type
 
-Stored as: arg 1 Special → +0x1a4 int32
+Read as: arg 1: whole number +1a4
 
 ### `hercPos`  (4 argument(s); first stock use in datherc_ca_basl.cs)
 
     maxPosAcc minPosVel maxForPosVel maxRevPosVel (all_m/s)
 
-Stored as: arg 1 maxPosAcc → +0x70 float; arg 2 minPosVel → +0x78 float; arg 3 maxForPosVel → +0x7c float; arg 4 maxRevPosVel → +0x80 float
+Read as: arg 1: number +70; arg 2: number +78; arg 3: number +7c; arg 4: number +80
 
 ### `hercRot`  (3 argument(s); first stock use in datherc_ca_basl.cs)
 
     minRotVel maxRVSlow maxRVFast (all_deg/s)
 
-Stored as: arg 1 minRotVel → +0x84 float; arg 2 maxRVSlow → +0x88 float; arg 3 maxRVFast → +0x8c float
+Read as: arg 1: number +84; arg 2: number +88; arg 3: number +8c
 
 ### `newComponent`  (5 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     Internal Components
     id type parent max_dmg identity_tag
 
+Read as: arg 1 id: read, store not found; arg 2 type: read, store not found; arg 3 parent: read through a function +8; arg 4 max_dmg: number +10; arg 5 identity_tag: whole number +c
+
 ### `newConfiguration`  (3 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     Armor Components
+
+Read as: arg 1 containee: read, store not found; arg 2 container: read, store not found; arg 3 percent/100: number +8
 
 ### `newHardPoint`  (11 argument(s); first stock use in datflyer_kn_bans.cs)
 
@@ -203,67 +227,75 @@ Stored as: arg 1 minRotVel → +0x84 float; arg 2 maxRVSlow → +0x88 float; arg
     (sizes:SMLX sides:TBLR) Dmg Offset_fm_Node X_rot_rnge Z_rot_rnge
     id size side Prnt X___ Y___ Z___ min__ max_ min__ max__
 
+Read as: arg 1: read, store not found; arg 2: letter +4; arg 3: letter +8; arg 4: read, store not found; arg 5: read, store not found; arg 6: read, store not found; arg 7: read, store not found; arg 8: read, store not found; arg 9: read, store not found; arg 10: read, store not found; arg 11: read, store not found
+
 ### `newHardPointExt`  (11 argument(s); first stock use in datturret.cs)
 
     Hard Points (sizes:SMLX sides:TBLR)
     Dmg Offset_fm_Node X_rot_rnge Z_rot_rnge
     id size side Prnt X____ Y___ Z___ min__ max_ min__ max__
 
+Read as: arg 1: read, store not found; arg 2: letter +4; arg 3: letter +8; arg 4: text +14; arg 5: read, store not found; arg 6: read, store not found; arg 7: read, store not found; arg 8: read, store not found; arg 9: read, store not found; arg 10: read, store not found; arg 11: read, store not found
+
 ### `newMountPoint`  (4 or 5 or 6 or 10 or 11 or 16 or 17 or 19 or 20 argument(s); first stock use in datdrone_cy_jamm.cs)
 
     id size Dmg_Parent Allowed_Mountables
+
+Read as: arg 1 id: read, store not found; arg 2 size: letter +4; arg 3 Dmg_Parent: read through a function +8; arg 4 Allowed_Mountables: read in a loop; arg 5: read in a loop; arg 6: read in a loop; arg 7: read in a loop; arg 8: read in a loop; arg 9: read in a loop; arg 10: read in a loop; arg 11: read in a loop
 
 ### `tankAI`  (4 argument(s); first stock use in dattank_cy_artl.cs)
 
     fireBayesNetName
 
+Read as: arg 1: text +90; arg 2: text +b0; arg 3: text +d0; arg 4: text +f0
+
 ### `tankAnim`  (2 argument(s); first stock use in dattank_cy_artl.cs)
 
     TreadAnim_Rot_Coeff Tread_Anim_Pos_Coeff
 
-Stored as: arg 1 TreadAnim_Rot_Coeff → +0x18c float; arg 2 Tread_Anim_Pos_Coeff → +0x190 float
+Read as: arg 1 TreadAnim_Rot_Coeff: number +18c; arg 2 Tread_Anim_Pos_Coeff: number +190
 
 ### `tankBase`  (8 argument(s); first stock use in dattank_cy_artl.cs)
 
     Identity_Tag Abbreviation Shape Mass MaxMass RCS Tech_Level Combat_Value
 
-Stored as: arg 1 Identity_Tag → +0x10 int32; arg 4 Mass → +0x58 float; arg 5 MaxMass → +0x5c float; arg 6 RCS → +0x68 float; arg 7 Tech_Level → +0x64 int32; arg 8 Combat_Value → +0x60 float
+Read as: arg 1: whole number +10; arg 2: text +14; arg 3: text +14; arg 4: number +58; arg 5: number +5c; arg 6: number +68; arg 7: whole number +64; arg 8: number +60
 
 ### `tankColl`  (4 argument(s); first stock use in dattank_cy_artl.cs)
 
     sphOffstX sphOffstY sphOffstZ sphereRad
 
-Stored as: arg 1 sphOffstX → +0x48 float; arg 2 sphOffstY → +0x4c float; arg 3 sphOffstZ → +0x50 float; arg 4 sphereRad → +0x54 float
+Read as: arg 1: number +48; arg 2: number +4c; arg 3: number +50; arg 4: number +54
 
 ### `tankCpit`  (3 argument(s); first stock use in dattank_cy_artl.cs)
 
     offsetX offsetY offsetZ
 
-Stored as: arg 1 offsetX → +0x3c float; arg 2 offsetY → +0x40 float; arg 3 offsetZ → +0x44 float
+Read as: arg 1: number +3c; arg 2: number +40; arg 3: number +44
 
 ### `tankPos`  (4 argument(s); first stock use in dattank_cy_artl.cs)
 
     maxPosAcc minPosVel maxForPosVel maxRevPosVel (all_m/s)
 
-Stored as: arg 1 maxPosAcc → +0x70 float; arg 2 minPosVel → +0x78 float; arg 3 maxForPosVel → +0x7c float; arg 4 maxRevPosVel → +0x80 float
+Read as: arg 1: number +70; arg 2: number +78; arg 3: number +7c; arg 4: number +80
 
 ### `tankRot`  (4 argument(s); first stock use in dattank_cy_artl.cs)
 
     minRotVel maxRVSlow maxRVFast maxRVTurret (all_deg/s)
 
-Stored as: arg 1 minRotVel → +0x84 float; arg 2 maxRVSlow → +0x88 float; arg 3 maxRVFast → +0x8c float; arg 4 maxRVTurret → +0x188 float
+Read as: arg 1: number +84; arg 2: number +88; arg 3: number +8c; arg 4: number +188
 
 ### `tankSlide`  (1 argument(s); first stock use in dattank_ha_pred.cs)
 
     slide_coeff, 1= no slide (normal tank), 0= pure slide (hovercraft)
 
-Stored as: arg 1 no → +0x19c float
+Read as: arg 1: number +19c
 
 ### `tankSound`  (2 argument(s); first stock use in dattank_cy_artl.cs)
 
     engine_sound_tag has_thrusters
 
-Stored as: arg 1 engine_sound_tag → +0x1a0 int32
+Read as: arg 1 engine_sound_tag: whole number +1a0; arg 2 has_thrusters: letter +1a4
 
 ### `translucentCockpit`  (0 argument(s); first stock use in datherc_cin_apoc.cs)
 
@@ -273,10 +305,14 @@ Stored as: arg 1 engine_sound_tag → +0x1a0 int32
 
     (no column comment in the stock file)
 
+Read as: arg 1: never read
+
 ### `vehiclePilotable`  (1 argument(s); first stock use in datflyer_kn_bans.cs)
 
     datFlyer_kn_bans.cs
     Knights Banshee
+
+Read as: arg 1: letter +d
 
 ## Weapons and projectiles
 
@@ -287,7 +323,7 @@ Stored as: arg 1 engine_sound_tag → +0x1a0 int32
     Modify Range only in summary sheet //Modify Velocity only in summary sheet // Modify S,T,U,V rows only in Summary Sheet
     Abbr Id Range Beam Length Seg Length Target Track Turn Jitter Velocity Psuedo Mass Damage Var% Blast Concussion % Elec % Therm % Spec % Passthru Shield Passthru Armor Effect v. Shield Effect v. Armor Face Camera Near Width Far Width Bitmap 
 
-Stored as: arg 3 Range → +0x6c float; arg 4 Beam_Length → +0xf8 float; arg 7 Turn → +0x10c float; arg 8 Jitter → +0x110 float; arg 9 Velocity → +0x60 float; arg 10 Psuedo_Mass → +0x68 float; arg 12 Var% → +0x94 float; arg 13 Blast → +0x140 float; arg 14 Concussion_% → +0x144 float; arg 15 Elec_% → +0x148 float; arg 16 Therm_% → +0x14c float; arg 17 Spec_% → +0x150 float; arg 18 Passthru_Shield → +0x154 float; arg 19 Passthru_Armor → +0x158 float; arg 20 Effect_v_Shield → +0x15c float; arg 21 Effect_v_Armor → +0x160 float; arg 23 Near_Width → +0x9c float; arg 24 Far_Width → +0xa0 float; arg 25 Bitmap → +0x8 int32 (stricmp); arg 30 Alpha_Impact_ID → +0xf4 float; arg 31 Shield_Impact_Id → +0x44 int32; arg 32 Terrain_Impact_ID → +0x48 int32; arg 33 ? → +0x4c int32
+Read as: arg 3: number +6c; arg 4: number +f8; arg 6: letter +108; arg 7: number +10c; arg 8: number +110; arg 9: number +60; arg 10: number +68; arg 12: number +94; arg 13: number +140; arg 14: number +144; arg 15: number +148; arg 16: number +14c; arg 17: number +150; arg 18: number +154; arg 19: number +158; arg 20: number +15c; arg 21: number +160; arg 22: letter +7b; arg 23: number +9c; arg 24: number +a0; arg 25: text +a5; arg 26: text +a5; arg 30: number +f4; arg 31: whole number +44; arg 32: whole number +48; arg 33: whole number +4c
 
 ### `newBomb`  (19 argument(s); first stock use in datprojectile.cs)
 
@@ -295,7 +331,7 @@ Stored as: arg 3 Range → +0x6c float; arg 4 Beam_Length → +0xf8 float; arg 7
     bombs are potentially tracking, non-accelerating, animating projectiles. They are launched with zero velocity and accelerate only due to gravity
     Abbr Id TermVel Pseudo Mass Damage Blast R Concussion % Elec % Therm% Spec % Passthru Shield Passthru Armor Effect v. Shield Effect v. Armor Turn Rate Shape Transparent Shape Impaact Id Shield ImpactId
 
-Stored as: arg 3 TermVel → +0x64 float; arg 4 Pseudo_Mass → +0x68 float; arg 5 Damage → +0x120 float; arg 6 Blast_R → +0x140 float; arg 7 Concussion_% → +0x144 float; arg 8 Elec_% → +0x148 float; arg 9 Therm% → +0x14c float; arg 10 Spec_% → +0x150 float; arg 11 Passthru_Shield → +0x154 float; arg 12 Passthru_Armor → +0x158 float; arg 13 Effect_v_Shield → +0x15c float; arg 14 Effect_v_Armor → +0x160 float; arg 15 Turn_Rate → +0x10c float; arg 18 Impaact_Id → +0x44 int32; arg 19 Shield_ImpactId → +0x48 int32; arg 20 ? → +0x4c int32; arg 20 ? → +0x110 int32; arg 20 ? → +0x118 int32; arg 20 ? → +0x70 int32
+Read as: arg 1 Abbr: never read; arg 2 Id: read, store not found; arg 3 TermVel: number +64; arg 4 Pseudo Mass: number +68; arg 5 Damage: number +120; arg 6 Blast R: number +140; arg 7 Concussion %: number +144; arg 8 Elec %: number +148; arg 9 Therm%: number +14c; arg 10 Spec %: number +150; arg 11 Passthru Shield: number +154; arg 12 Passthru Armor: number +158; arg 13 Effect v. Shield: number +15c; arg 14 Effect v. Armor: number +160; arg 15 Turn Rate: number +10c; arg 16 Shape: text +4; arg 17 Transparent Shape: text +24; arg 18 Impaact Id: whole number +44; arg 19 Shield ImpactId: whole number +48; arg 20: whole number +4c
 
 ### `newBullet`  (23 or 24 argument(s); first stock use in datprojectile.cs)
 
@@ -304,7 +340,7 @@ Stored as: arg 3 TermVel → +0x64 float; arg 4 Pseudo_Mass → +0x68 float; arg
     Modify Velocity & Range only in summary sheet //modify damage only in summary sheet
     Abbr Id Veloc Range Pseudo Mass Glow Range Glow Color (R) (G) (B) Damage Blast Concussion % Elec % Therm % Spec % Passthru Shield Passthru Armor Effect v. Shield Effect v. Armor Shape Transparent Shape ImpactId Shield ImpactId TerrainImpact
 
-Stored as: arg 3 Veloc → +0x60 float; arg 4 Range → +0x6c float; arg 5 Pseudo_Mass → +0x68 float; arg 6 Glow_Range → +0x80 float; arg 10 Damage → +0x120 float; arg 11 Blast → +0x140 float; arg 12 Concussion_% → +0x144 float; arg 13 Elec_% → +0x148 float; arg 14 Therm_% → +0x14c float; arg 15 Spec_% → +0x150 float; arg 16 Passthru_Shield → +0x154 float; arg 17 Passthru_Armor → +0x158 float; arg 18 Effect_v_Shield → +0x15c float; arg 19 Effect_v_Armor → +0x160 float; arg 22 ImpactId → +0x44 int32; arg 23 Shield_ImpactId → +0x48 int32; arg 24 TerrainImpactId → +0x4c int32; arg 24 TerrainImpactId → +0x74 int32
+Read as: arg 1: never read; arg 2: read, store not found; arg 3: number +60; arg 4: number +6c; arg 5: number +68; arg 6: number +80; arg 7: read, store not found; arg 8: read, store not found; arg 9: read, store not found; arg 10: number +120; arg 11: number +140; arg 12: number +144; arg 13: number +148; arg 14: number +14c; arg 15: number +150; arg 16: number +154; arg 17: number +158; arg 18: number +15c; arg 19: number +160; arg 20: text +4; arg 21: text +24; arg 22: whole number +44; arg 23: whole number +48; arg 24: whole number +4c
 
 ### `NewEnergy`  (24 or 25 argument(s); first stock use in datprojectile.cs)
 
@@ -313,7 +349,7 @@ Stored as: arg 3 Veloc → +0x60 float; arg 4 Range → +0x6c float; arg 5 Pseud
     Modify Velocity & Range only in summary sheet //modify damage only in summary sheet
     Abbr Id Veloc Range Pseudo Mass Glow Range Glow Color (R) (G) (B) Damage Blast Radius Concussion % Elec % Therm % Spec % Passthru Shield Passthru Armor Effect v. Shield Effect v. Armor Face Camera Shape Transparent Shape ImpactId Shield Imp
 
-Stored as: arg 3 Veloc → +0x60 float; arg 4 Range → +0x6c float; arg 5 Pseudo_Mass → +0x68 float; arg 6 Glow_Range → +0x80 float; arg 10 Damage → +0x120 float; arg 11 Blast_Radius → +0x140 float; arg 12 Concussion_% → +0x144 float; arg 13 Elec_% → +0x148 float; arg 14 Therm_% → +0x14c float; arg 15 Spec_% → +0x150 float; arg 16 Passthru_Shield → +0x154 float; arg 17 Passthru_Armor → +0x158 float; arg 18 Effect_v_Shield → +0x15c float; arg 19 Effect_v_Armor → +0x160 float; arg 23 ImpactId → +0x44 int32; arg 24 Shield_ImpactId → +0x48 int32; arg 25 TerrainImpactId → +0x4c int32; arg 25 TerrainImpactId → +0x74 int32
+Read as: arg 3: number +60; arg 4: number +6c; arg 5: number +68; arg 6: number +80; arg 10: number +120; arg 11: number +140; arg 12: number +144; arg 13: number +148; arg 14: number +14c; arg 15: number +150; arg 16: number +154; arg 17: number +158; arg 18: number +15c; arg 19: number +160; arg 20: letter +7b; arg 21: text +4; arg 22: text +24; arg 23: whole number +44; arg 24: whole number +48; arg 25: whole number +4c
 
 ### `newMine`  (25 argument(s); first stock use in datprojectile.cs)
 
@@ -321,7 +357,7 @@ Stored as: arg 3 Veloc → +0x60 float; arg 4 Range → +0x6c float; arg 5 Pseud
     mines are potentially tracking and accelerating, animating projectiles that are affected by gravity. Their velocity is zeroed when they hit the ground
     Abbr Id StartVel TermVel Accel Duration Arming Delay Pseudo Mass Proximity Damage Blast R Concussion % Elec % Therm% Spec % Passthru Shield Passthru Armor Effect v. Shield Effect v. Armor Turn Rate Cruise Envelope Shape Transparent Shape Im
 
-Stored as: arg 3 StartVel → +0x60 float; arg 4 TermVel → +0x64 float; arg 5 Accel → +0x5c float; arg 6 Duration → +0x74 float; arg 7 Arming_Delay → +0x12c float; arg 8 Pseudo_Mass → +0x68 float; arg 9 Proximity → +0x124 float; arg 10 Damage → +0x120 float; arg 11 Blast_R → +0x140 float; arg 12 Concussion_% → +0x144 float; arg 13 Elec_% → +0x148 float; arg 14 Therm% → +0x14c float; arg 15 Spec_% → +0x150 float; arg 16 Passthru_Shield → +0x154 float; arg 17 Passthru_Armor → +0x158 float; arg 18 Effect_v_Shield → +0x15c float; arg 19 Effect_v_Armor → +0x160 float; arg 20 Turn_Rate → +0x10c float; arg 21 Cruise_Envelope → +0x13c float; arg 24 Impaact_Id → +0x44 int32; arg 25 Shield_ImpactId → +0x48 int32; arg 26 ? → +0x4c int32; arg 26 ? → +0x74 int32; arg 26 ? → +0x110 int32; arg 26 ? → +0x118 int32
+Read as: arg 1 Abbr: never read; arg 2 Id: read, store not found; arg 3 StartVel: number +60; arg 4 TermVel: number +64; arg 5 Accel: number +5c; arg 6 Duration: number +74; arg 7 Arming Delay: number +12c; arg 8 Pseudo Mass: number +68; arg 9 Proximity: number +124; arg 10 Damage: number +120; arg 11 Blast R: number +140; arg 12 Concussion %: number +144; arg 13 Elec %: number +148; arg 14 Therm%: number +14c; arg 15 Spec %: number +150; arg 16 Passthru Shield: number +154; arg 17 Passthru Armor: number +158; arg 18 Effect v. Shield: number +15c; arg 19 Effect v. Armor: number +160; arg 20 Turn Rate: number +10c; arg 21 Cruise Envelope: number +13c; arg 22 Shape: text +4; arg 23 Transparent Shape: text +24; arg 24 Impaact Id: whole number +44; arg 25 Shield ImpactId: whole number +48; arg 26: whole number +4c
 
 ### `newMissile`  (35 argument(s); first stock use in datprojectile.cs)
 
@@ -330,56 +366,56 @@ Stored as: arg 3 StartVel → +0x60 float; arg 4 TermVel → +0x64 float; arg 5 
     Modify Range only in summary sheet //modify damage only in summary sheet
     Abbr Id StartVel TermVel Accel Range Min Range Pseudo Mass GlowRng Glow Color (R) (G) (B) Damage Blast R Concussion % Elec % Therm% Spec % Passthru Shield Passthru Armor Effect v. Shield Effect v. Armor Track Type Turn Rate 1 Rate1 Timeout 
 
-Stored as: arg 3 StartVel → +0x60 float; arg 4 TermVel → +0x64 float; arg 5 Accel → +0x5c float; arg 6 Range → +0x6c float; arg 7 Min_Range → +0x70 float; arg 8 Pseudo_Mass → +0x68 float; arg 9 GlowRng → +0x80 float; arg 13 Damage → +0x120 float; arg 14 Blast_R → +0x140 float; arg 15 Concussion_% → +0x144 float; arg 16 Elec_% → +0x148 float; arg 17 Therm% → +0x14c float; arg 18 Spec_% → +0x150 float; arg 19 Passthru_Shield → +0x154 float; arg 20 Passthru_Armor → +0x158 float; arg 21 Effect_v_Shield → +0x15c float; arg 22 Effect_v_Armor → +0x160 float; arg 24 Turn_Rate_1 → +0x10c float; arg 25 Rate1_Timeout → +0x118 float; arg 26 Turn_Rate2 → +0x110 float; arg 29 Cruise_Envelope → +0x13c float; arg 34 Impaact_Id → +0x44 int32; arg 35 Shield_ImpactId → +0x48 int32; arg 36 ? → +0x4c int32; arg 36 ? → +0x12c int32; arg 36 ? → +0x130 int32; arg 36 ? → +0x118 int32
+Read as: arg 1 Abbr: never read; arg 2 Id: read, store not found; arg 3 StartVel: number +60; arg 4 TermVel: number +64; arg 5 Accel: number +5c; arg 6 Range: number +6c; arg 7 Min Range: number +70; arg 8 Pseudo Mass: number +68; arg 9 GlowRng: number +80; arg 10 Glow Color (R): read, store not found; arg 11 (G): read, store not found; arg 12 (B): read, store not found; arg 13 Damage: number +120; arg 14 Blast R: number +140; arg 15 Concussion %: number +144; arg 16 Elec %: number +148; arg 17 Therm%: number +14c; arg 18 Spec %: number +150; arg 19 Passthru Shield: number +154; arg 20 Passthru Armor: number +158; arg 21 Effect v. Shield: number +15c; arg 22 Effect v. Armor: number +160; arg 23 Track Type: letter +10a; arg 24 Turn Rate 1: number +10c; arg 25 Rate1 Timeout: number +118; arg 26 Turn Rate2: number +110; arg 27 Cruising: letter +136; arg 28 Cruise Hug Terrain: letter +138; arg 29 Cruise Envelope: number +13c; arg 30 Burn Fuel While Unarmed: letter +7a; arg 31 Explode on Miss: letter +11c; arg 32 Shape: text +4; arg 33 Transparent Shape: text +24; arg 34 Impaact Id: whole number +44; arg 35 Shield ImpactId: whole number +48; arg 36: whole number +4c
 
 ### `newWeapon`  (6 or 7 argument(s); first stock use in datweapon.cs)
 
     Laser { common }
     Id Shape Size Sound_Tag Damage Tech Base Description Tag
 
-Stored as: arg 4 Sound_Tag → +0x98 int32; arg 5 Damage → +0xcc float; arg 7 Description_Tag → +0x90 int32
+Read as: arg 1 Id: read, store not found; arg 2 Shape: text +ac; arg 3 Size: letter +a4; arg 4 Sound_Tag: whole number +98; arg 5 Damage: number +cc; arg 6 Tech Base: letter +94; arg 7 Description Tag: whole number +90
 
 ### `weaponAmmo`  (4 argument(s); first stock use in datweapon.cs)
 
     projectileId maxAmmo startAmmo roundsPerVolley
 
-Stored as: arg 1 projectileId → +0xa8 int32; arg 2 maxAmmo → +0x134 int32; arg 3 startAmmo → +0x130 int32; arg 4 roundsPerVolley → +0x138 int32
+Read as: arg 1 projectileId: whole number +a8; arg 2 maxAmmo: whole number +134; arg 3 startAmmo: whole number +130; arg 4 roundsPerVolley: whole number +138
 
 ### `weaponEnergy`  (3 argument(s); first stock use in datweapon.cs)
 
     projectileId Charge_limit Charge_rate
 
-Stored as: arg 1 projectileId → +0xa8 int32; arg 2 Charge_limit → +0x13c float; arg 3 Charge_rate → +0x140 float
+Read as: arg 1 projectileId: whole number +a8; arg 2 Charge_limit: number +13c; arg 3 Charge_rate: number +140
 
 ### `weaponGeneral`  (3 argument(s); first stock use in datweapon.cs)
 
     Reload/anim_time Lock_time Converge
 
-Stored as: arg 1 Reload/anim_time → +0xd0 float; arg 2 Lock_time → +0x12c float; arg 3 Converge → +0xd6 int8 (T/t); arg 4 (optional fourth argument) → +0xd7 int8 (false only for F/f)
+Read as: arg 1 Reload/anim_time: number +d0; arg 2 Lock_time: number +12c; arg 3 Converge: letter +d6; arg 4: letter +d7
 
 ### `weaponInfo1`  (6 argument(s); first stock use in datweapon.cs)
 
     ShortName_tag Longname_tag SmallBmp SmDisabledBmp LargeBmp LgDisabledBmp
 
-Stored as: arg 1 ShortName_tag → +0x9c int32; arg 2 Longname_tag → +0xa0 int32
+Read as: arg 1 ShortName_tag: whole number +9c; arg 2 Longname_tag: whole number +a0; arg 3 SmallBmp: text +10; arg 4 SmDisabledBmp: text +30; arg 5 LargeBmp: text +50; arg 6 LgDisabledBmp: text +70
 
 ### `weaponInfo2`  (3 argument(s); first stock use in datweapon.cs)
 
     Techlevel CombatValue Mass
 
-Stored as: arg 1 Techlevel → +0x4 int32; arg 2 CombatValue → +0x8 float; arg 3 Mass → +0xc float
+Read as: arg 1 Techlevel: whole number +4; arg 2 CombatValue: number +8; arg 3 Mass: number +c
 
 ### `weaponMuzzle`  (7 argument(s); first stock use in datweapon.cs)
 
     MuzzleShape Trans MuzzleShape FaceCamera FlashColor (R) (G) (B) FlashRange
 
-Stored as: arg 1 MuzzleShape → +0xd9 char[0x20] (string; empty clears); arg 2 Trans_MuzzleShape → +0xf9 char[0x20] (string; empty clears); arg 3 FaceCamera → +0x119 int8 (T/t); arg 4 FlashColor (R G B) → +0x11c Point3F (each times a constant); arg 7 FlashRange → +0x128 float
+Read as: arg 1 MuzzleShape: text +d9; arg 2 Trans MuzzleShape: text +f9; arg 3 FaceCamera: letter +119; arg 4 FlashColor (R): read, store not found; arg 5 (G): read, store not found; arg 6 (B): read, store not found; arg 7 FlashRange: number +128
 
 ### `weaponShot`  (3 or 4 argument(s); first stock use in datweapon.cs)
 
     FireOffset (X) (Y) (Z) FireTime
 
-Stored as: arg 1 FireOffset (X Y Z), line n → +0x148 Point3F, line n at +16n; at most 3 lines, a fourth prints an error; arg 4 FireTime, line n > 0 → +0x154 float, line n at +16n
+Read as: arg 1: read, store not found; arg 2: read, store not found; arg 3: read, store not found; arg 4: number +154
 
 ## Turrets
 
@@ -396,13 +432,19 @@ Stored as: arg 1 FireOffset (X Y Z), line n → +0x148 Point3F, line n at +16n; 
     Identity_Tag |Shape |Hulk |RadarXsection |turretVel |teamId
     |activateDist |checkFreq |numHardpts
 
+Read as: arg 1: read, store not found
+
 ### `turretAI`  (1 argument(s); first stock use in datturret.cs)
 
     fireBayesNetworkName
 
+Read as: arg 1: text +8
+
 ### `turretBase`  (10 argument(s); first stock use in datturret.cs)
 
     (no column comment in the stock file)
+
+Read as: arg 1: whole number +4; arg 2: text +8; arg 3: text +8; arg 4: whole number (kept as a float) +10; arg 5: number +14; arg 6: number +18; arg 7: number +1c; arg 8: read, store not found; arg 9: whole number +28; arg 10: read, store not found
 
 ## Components
 
@@ -410,48 +452,50 @@ Stored as: arg 1 FireOffset (X Y Z), line n → +0x148 Point3F, line n at +16n; 
 
     ShortName_tag LongName_tag SmallBmp SmallDisBmp LargeBmp LargeDisBMP Description Tag
 
-Stored as: arg 1 ShortName_tag → +0xb0 int32; arg 2 LongName_tag → +0xb4 int32; arg 7 Description_Tag → +0x28 int32
+Read as: arg 1 ShortName_tag: whole number +a8; arg 2 LongName_tag: whole number +ac; arg 3 SmallBmp: text +25; arg 4 SmallDisBmp: text +25; arg 5 LargeBmp: text +25; arg 6 LargeDisBMP: text +25; arg 7 Description Tag: whole number +20
 
 ### `armorInfo2`  (6 argument(s); first stock use in datarmor.cs)
 
     Tech Level Tech Base Combat Value Density Mountpoint Size Damage
 
-Stored as: arg 1 Tech_Level → +0x18 int32; arg 1 Tech_Level → +0x10 int32; arg 3 Combat_Value → +0x20 float; arg 4 Density → +0x24 float; arg 6 Damage → +0x14 float
+Read as: arg 1 Tech Level: whole number +10; arg 2 Tech Base: letter +14; arg 3 Combat Value: number +18; arg 4 Density: number +1c; arg 5 Mountpoint Size: letter +8; arg 6 Damage: number +c
 
 ### `armorInfospecial`  (3 argument(s); first stock use in datarmor.cs)
 
     Projectile_ID Shrug Effective
 
+Read as: arg 2: number +d8; arg 3: number +dc
+
 ### `engineInfo1`  (7 argument(s); first stock use in datengine.cs)
 
     ShortName_tag LongName_tag SmallBmp SmallDisBmp LargeBmp LargeDisBMP
 
-Stored as: arg 1 ShortName_tag → +0xb0 int32; arg 2 LongName_tag → +0xb4 int32; arg 7 ? → +0x28 int32
+Read as: arg 1: whole number +a8; arg 2: whole number +ac; arg 3: text +25; arg 4: text +25; arg 5: text +25; arg 6: text +25; arg 7: whole number +20
 
 ### `engineInfo2`  (6 argument(s); first stock use in datengine.cs)
 
     Tech Level Tech Base Combat Value Mass Mountpoint Size Damage
 
-Stored as: arg 1 Tech_Level → +0x18 int32; arg 1 Tech_Level → +0x10 int32; arg 3 Combat_Value → +0x20 float; arg 4 Mass → +0x24 float; arg 6 Damage → +0x14 float
+Read as: arg 1 Tech Level: whole number +10; arg 2 Tech Base: letter +14; arg 3 Combat Value: number +18; arg 4 Mass: number +1c; arg 5 Mountpoint Size: letter +8; arg 6 Damage: number +c
 
 ### `mountInfo1`  (7 argument(s); first stock use in datintmounts.cs)
 
     ShortName_tag LongName_tag SmallBmp SmallDisBmp LargeBmp LargeDisBMP Description tag
 
-Stored as: arg 1 ShortName_tag → +0xb0 int32; arg 2 LongName_tag → +0xb4 int32; arg 7 Description_tag → +0x28 int32
+Read as: arg 1: whole number +a8; arg 2: whole number +ac; arg 3: text +25; arg 4: text +25; arg 5: text +25; arg 6: text +25; arg 7: whole number +20
 
 ### `mountInfo2`  (6 argument(s); first stock use in datintmounts.cs)
 
     Tech Level Tech Base Combat Value Mass Mountpoint Size Damage
 
-Stored as: arg 1 Tech_Level → +0x18 int32; arg 1 Tech_Level → +0x10 int32; arg 3 Combat_Value → +0x20 float; arg 4 Mass → +0x24 float; arg 6 Damage → +0x14 float
+Read as: arg 1 Tech Level: whole number +10; arg 2 Tech Base: letter +14; arg 3 Combat Value: number +18; arg 4 Mass: number +1c; arg 5 Mountpoint Size: letter +8; arg 6 Damage: number +c
 
 ### `newAmplifier`  (3 argument(s); first stock use in datintmounts.cs)
 
     Shield Amplifier (increases shield constant)
     id Type multiplier
 
-Stored as: arg 3 multiplier → +0xbc float
+Read as: arg 1 id: read, store not found; arg 2 Type: never read; arg 3 multiplier: number +b4
 
 ### `newArmor`  (11 argument(s); first stock use in datarmor.cs)
 
@@ -460,28 +504,28 @@ Stored as: arg 3 multiplier → +0xbc float
     Armor Carbon Fiber
     id Type Con_shrug Elec_shrug Thrm_shrug Con_eff Elec_eff Thrm_eff RCS_MOD reAlloc_rate regen_rate
 
-Stored as: arg 3 Con_shrug → +0xbc float; arg 4 Elec_shrug → +0xc8 float; arg 5 Thrm_shrug → +0xd4 float; arg 6 Con_eff → +0xc0 float; arg 7 Elec_eff → +0xcc float; arg 8 Thrm_eff → +0xd8 float; arg 9 RCS_MOD → +0x15c float; arg 10 reAlloc_rate → +0x160 float; arg 11 regen_rate → +0x164 float
+Read as: arg 1 id: read, store not found; arg 2 Type: never read; arg 3 Con_shrug: number +b4; arg 4 Elec_shrug: number +c0; arg 5 Thrm_shrug: number +cc; arg 6 Con_eff: number +b8; arg 7 Elec_eff: number +c4; arg 8 Thrm_eff: number +d0; arg 9 RCS_MOD: number +154; arg 10 reAlloc_rate: number +158; arg 11 regen_rate: number +15c
 
 ### `newBattery`  (3 argument(s); first stock use in datintmounts.cs)
 
     Extra Battery
     id Type Capacity
 
-Stored as: arg 3 Capacity → +0xbc float
+Read as: arg 1 id: read, store not found; arg 2 Type: never read; arg 3 Capacity: number +b4
 
 ### `newBooster`  (6 argument(s); first stock use in datintmounts.cs)
 
     Rocket Booster
     id Type boostRatio energyCapacity burnRate chargeRate
 
-Stored as: arg 3 boostRatio → +0xbc float; arg 4 energyCapacity → +0xc0 float; arg 5 burnRate → +0xc4 float; arg 6 chargeRate → +0xc8 float
+Read as: arg 1 id: read, store not found; arg 2 Type: read through a function +4; arg 3 boostRatio: number +b4; arg 4 energyCapacity: number +b8; arg 5 burnRate: number +bc; arg 6 chargeRate: number +c0
 
 ### `newCapacitor`  (5 argument(s); first stock use in datintmounts.cs)
 
     Shield Capacitor
     id Type capacity chargeRate selfDamage
 
-Stored as: arg 3 capacity → +0xbc float; arg 4 chargeRate → +0xc0 float; arg 5 selfDamage → +0xc4 float
+Read as: arg 1 id: read, store not found; arg 2 Type: read through a function +4; arg 3 capacity: number +b4; arg 4 chargeRate: number +b8; arg 5 selfDamage: number +bc
 
 ### `newCloak`  (6 argument(s); first stock use in datintmounts.cs)
 
@@ -490,14 +534,14 @@ Stored as: arg 3 capacity → +0xbc float; arg 4 chargeRate → +0xc0 float; arg
     Chameleon
     id rating dmg_amt_glitch glitch_coef dmg_amt_fail fail_coef
 
-Stored as: arg 2 rating → +0xbc float; arg 3 dmg_amt_glitch → +0xc0 float; arg 4 glitch_coef → +0xc4 float; arg 5 dmg_amt_fail → +0xc8 float; arg 6 fail_coef → +0xcc float
+Read as: arg 1 id: read, store not found; arg 2 rating: number +b4; arg 3 dmg_amt_glitch: number +b8; arg 4 glitch_coef: number +bc; arg 5 dmg_amt_fail: number +c0; arg 6 fail_coef: number +c4
 
 ### `newComputer`  (8 argument(s); first stock use in datintmounts.cs)
 
     Human Basic Computer newComputer(id,type,zoom, scanRange, leadIndicator, targetLabels,targetClosest,autoTarget);
     id Type zoom scanRange Lead Indicator targetLabels targetClosest autoTarget
 
-Stored as: arg 3 zoom → +0xbc float; arg 4 scanRange → +0xc0 float; arg 5 Lead_Indicator → +0xc4 float; arg 6 targetLabels → +0xc8 float; arg 7 targetClosest → +0xcc float; arg 8 autoTarget → +0xd0 float
+Read as: arg 2: read through a function +4; arg 3: number +b4; arg 4: number +b8; arg 5: number +bc; arg 6: number +c0; arg 7: number +c4; arg 8: number +c8
 
 ### `newECM`  (6 argument(s); first stock use in datintmounts.cs)
 
@@ -506,7 +550,7 @@ Stored as: arg 3 zoom → +0xbc float; arg 4 scanRange → +0xc0 float; arg 5 Le
     Guardian ECM
     id Type ECM Rating ChargeRate JammingDistance JammingChance
 
-Stored as: arg 3 ECM_Rating → +0xc8 float; arg 4 ChargeRate → +0xc4 float; arg 5 JammingDistance → +0xbc float; arg 6 JammingChance → +0xc0 float
+Read as: arg 1 id: read, store not found; arg 2 Type: never read; arg 3 ECM Rating: number +c0; arg 4 ChargeRate: number +bc; arg 5 JammingDistance: number +b4; arg 6 JammingChance: number +b8
 
 ### `newEngine`  (4 argument(s); first stock use in datengine.cs)
 
@@ -515,19 +559,21 @@ Stored as: arg 3 ECM_Rating → +0xc8 float; arg 4 ChargeRate → +0xc4 float; a
     Human Light Vehicle Engine
     id Vel_Rating Accel_Rating Accel@Max_V
 
-Stored as: arg 2 Vel_Rating → +0xbc float; arg 3 Accel_Rating → +0xc0 float; arg 4 AccelMax_V → +0xc4 float
+Read as: arg 1 id: read, store not found; arg 2 Vel_Rating: number +b4; arg 3 Accel_Rating: number +b8; arg 4 Accel@Max_V: number +bc
 
 ### `newModulator`  (3 argument(s); first stock use in datintmounts.cs)
 
     Shield Modulator FocusBoost determines relative effectiveness of shields front to back. Valid values are 0-1. 1==2x effective front, 1/2 rear.
     id Type FocusBoost
 
-Stored as: arg 3 FocusBoost → +0xbc float
+Read as: arg 1 id: read, store not found; arg 2 Type: never read; arg 3 FocusBoost: number +b4
 
 ### `newMountable`  (2 argument(s); first stock use in datintmounts.cs)
 
     Laser Targeting Module
     id Type
+
+Read as: arg 1 id: read, store not found; arg 2 Type: read through a function +4
 
 ### `newReactor`  (4 argument(s); first stock use in datreactor.cs)
 
@@ -536,14 +582,14 @@ Stored as: arg 3 FocusBoost → +0xbc float
     Human Micro Reactor
     id Output Battery Meltdown
 
-Stored as: arg 2 Output → +0xbc float; arg 3 Battery → +0xc0 float
+Read as: arg 1 id: read, store not found; arg 2 Output: number +b4; arg 3 Battery: number +b8; arg 4 Meltdown: whole number (kept as a float) +c0
 
 ### `newRepair`  (4 argument(s); first stock use in datintmounts.cs)
 
     NanoRepair
     id Type Repair Rate Energy Drain
 
-Stored as: arg 3 Repair_Rate → +0xbc float; arg 4 Energy_Drain → +0xc0 float
+Read as: arg 1 id: read, store not found; arg 2 Type: never read; arg 3 Repair Rate: number +b4; arg 4 Energy Drain: number +b8
 
 ### `newSensor`  (2 argument(s); first stock use in datsensor.cs)
 
@@ -552,7 +598,7 @@ Stored as: arg 3 Repair_Rate → +0xbc float; arg 4 Energy_Drain → +0xc0 float
     Basic Human Sensor
     id Sweep_Time
 
-Stored as: arg 2 Sweep_Time → +0xbc float
+Read as: arg 1 id: read, store not found; arg 2 Sweep_Time: number +b4
 
 ### `newShield`  (5 argument(s); first stock use in datshield.cs)
 
@@ -561,59 +607,61 @@ Stored as: arg 2 Sweep_Time → +0xbc float
     Human Standard Shield
     id chargeLimit chargeRate decay time constant
 
-Stored as: arg 2 chargeLimit → +0xbc float; arg 3 chargeRate → +0xc0 float; arg 4 decay_time → +0xc4 float; arg 5 constant → +0xc8 float
+Read as: arg 1 id: read, store not found; arg 2 chargeLimit: number +b4; arg 3 chargeRate: number +b8; arg 4 decay time: number +bc; arg 5 constant: number +c0
 
 ### `newThermal`  (6 argument(s); first stock use in datintmounts.cs)
 
     Thermal Diffuser
     id Type Rating ChargeRate JammingDistance JammingChance
 
-Stored as: arg 3 Rating → +0xc8 float; arg 4 ChargeRate → +0xc4 float; arg 5 JammingDistance → +0xbc float; arg 6 JammingChance → +0xc0 float
+Read as: arg 1 id: read, store not found; arg 2 Type: never read; arg 3 Rating: number +c0; arg 4 ChargeRate: number +bc; arg 5 JammingDistance: number +b4; arg 6 JammingChance: number +b8
 
 ### `reactorInfo1`  (7 argument(s); first stock use in datreactor.cs)
 
     ShortName_tag LongName_tag SmallBmp SmallDisBmp LargeBmp LargeDisBMP
 
-Stored as: arg 1 ShortName_tag → +0xb0 int32; arg 2 LongName_tag → +0xb4 int32; arg 7 ? → +0x28 int32
+Read as: arg 1: whole number +a8; arg 2: whole number +ac; arg 3: text +25; arg 4: text +25; arg 5: text +25; arg 6: text +25; arg 7: whole number +20
 
 ### `reactorInfo2`  (6 argument(s); first stock use in datreactor.cs)
 
     Tech Level Tech Base Combat Value Mass MountPoint_Size Damage
 
-Stored as: arg 1 Tech_Level → +0x18 int32; arg 1 Tech_Level → +0x10 int32; arg 3 Combat_Value → +0x20 float; arg 4 Mass → +0x24 float; arg 6 Damage → +0x14 float
+Read as: arg 1 Tech Level: whole number +10; arg 2 Tech Base: letter +14; arg 3 Combat Value: number +18; arg 4 Mass: number +1c; arg 5 MountPoint_Size: letter +8; arg 6 Damage: number +c
 
 ### `sensorInfo1`  (7 argument(s); first stock use in datsensor.cs)
 
     ShortName_tag LongName_tag SmallBmp SmallDisBmp LargeBmp LargeDisBMP Description Tag
 
-Stored as: arg 1 ShortName_tag → +0xb0 int32; arg 2 LongName_tag → +0xb4 int32; arg 7 Description_Tag → +0x28 int32
+Read as: arg 1 ShortName_tag: whole number +a8; arg 2 LongName_tag: whole number +ac; arg 3 SmallBmp: text +25; arg 4 SmallDisBmp: text +25; arg 5 LargeBmp: text +25; arg 6 LargeDisBMP: text +25; arg 7 Description Tag: whole number +20
 
 ### `sensorInfo2`  (6 argument(s); first stock use in datsensor.cs)
 
     Tech Level Tech Base Combat Value Mass Mountpoint Size Damage
 
-Stored as: arg 1 Tech_Level → +0x18 int32; arg 1 Tech_Level → +0x10 int32; arg 3 Combat_Value → +0x20 float; arg 4 Mass → +0x24 float; arg 6 Damage → +0x14 float
+Read as: arg 1 Tech Level: whole number +10; arg 2 Tech Base: letter +14; arg 3 Combat Value: number +18; arg 4 Mass: number +1c; arg 5 Mountpoint Size: letter +8; arg 6 Damage: number +c
 
 ### `sensorMode`  (13 argument(s); first stock use in datsensor.cs)
 
     [a/p] base range shutdown squat stop slow fast activ camo jam shld tjam
 
-Stored as: arg 2 base → +0x0 float; arg 3 range → +0x4 float; arg 4 shutdown → +0x8 float; arg 5 squat → +0xc float; arg 6 stop → +0x10 float; arg 7 slow → +0x14 float; arg 8 fast → +0x18 float; arg 9 activ → +0x1c float; arg 10 camo → +0x20 float; arg 11 jam → +0x24 float; arg 12 shld → +0x28 float; arg 13 tjam → +0x2c float
+Read as: arg 1 [a/p]: read, store not found; arg 2 base: number +0; arg 3 range: number +4; arg 4 shutdown: number +8; arg 5 squat: number +c; arg 6 stop: number +10; arg 7 slow: number +14; arg 8 fast: number +18; arg 9 activ: number +1c; arg 10 camo: number +20; arg 11 jam: number +24; arg 12 shld: number +28; arg 13 tjam: number +2c
 
 ### `shieldInfo1`  (7 argument(s); first stock use in datshield.cs)
 
     ShortName_tag LongName_tag SmallBmp SmallDisBmp LargeBmp LargeDisBMP Description Tag
 
-Stored as: arg 1 ShortName_tag → +0xb0 int32; arg 2 LongName_tag → +0xb4 int32; arg 7 Description_Tag → +0x28 int32
+Read as: arg 1 ShortName_tag: whole number +a8; arg 2 LongName_tag: whole number +ac; arg 3 SmallBmp: text +25; arg 4 SmallDisBmp: text +25; arg 5 LargeBmp: text +25; arg 6 LargeDisBMP: text +25; arg 7 Description Tag: whole number +20
 
 ### `shieldInfo2`  (6 argument(s); first stock use in datshield.cs)
 
     Tech Level Tech Base Combat Value Mass MountPoint_Size Damage
 
-Stored as: arg 1 Tech_Level → +0x18 int32; arg 1 Tech_Level → +0x10 int32; arg 3 Combat_Value → +0x20 float; arg 4 Mass → +0x24 float; arg 6 Damage → +0x14 float
+Read as: arg 1 Tech Level: whole number +10; arg 2 Tech Base: letter +14; arg 3 Combat Value: number +18; arg 4 Mass: number +1c; arg 5 MountPoint_Size: letter +8; arg 6 Damage: number +c
 
 ## Other
 
 ### `newFormation`  (4 or 7 or 10 or 13 or 16 or 19 or 22 or 25 or 28 or 31 argument(s); first stock use in datformation.cs)
 
     generic attack formations
+
+Read as: arg 1: text +10; arg 2: read in a loop; arg 3: read in a loop; arg 4: read in a loop; arg 5: read in a loop; arg 6: read in a loop; arg 7: read in a loop; arg 8: read in a loop; arg 9: read in a loop; arg 10: read in a loop; arg 11: read in a loop; arg 12: read in a loop; arg 13: read in a loop; arg 14: read in a loop; arg 15: read in a loop; arg 16: read in a loop; arg 17: read in a loop; arg 18: read in a loop; arg 19: read in a loop; arg 20: read in a loop; arg 21: read in a loop; arg 22: read in a loop; arg 23: read in a loop; arg 24: read in a loop; arg 25: read in a loop; arg 26: read in a loop; arg 27: read in a loop; arg 28: read in a loop; arg 29: read in a loop; arg 30: read in a loop; arg 31: read in a loop
