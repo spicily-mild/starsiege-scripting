@@ -1,0 +1,7 @@
+game_type: is required: dm, tdm or ctf
+mission_name: must be text
+teams: must be a list of team colours: red, blue, yellow, purple
+disable_teams: "red" is named twice
+music: must be a list of at least one track name
+pads: must be an object with the keys ammo_rate, heal_rate, pad_wait_time, zen_wait_time
+ctf: must be an object with the keys carrier_value, death_points, flag_time, flag_value, kill_points, max_flag_count

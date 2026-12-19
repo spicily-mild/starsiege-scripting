@@ -1,0 +1,1 @@
+vehicles.all: on retail 1.000 allowVehicle(all, FALSE) leaves the cheat vehicles allowed; the 1.003 patch made it act on every vehicle (the 1.003 readme)

@@ -1,0 +1,1 @@
+missions item 2: "DM_My_Map" is not a stock map: DM_My_Map.mis and DM_My_Map.cs must be in the server's multiplayer folder, or the cycle stops at this stage with no mission

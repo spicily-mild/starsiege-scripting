@@ -1,0 +1,22 @@
+{
+ "author": "cs_gen vectors",
+ "ctf": {
+  "carrier_value": 2,
+  "death_points": 0,
+  "flag_time": 120,
+  "flag_value": 5,
+  "kill_points": 1,
+  "max_flag_count": 8
+ },
+ "disable_teams": [
+  "red",
+  "blue",
+  "yellow",
+  "purple"
+ ],
+ "exe": "1000",
+ "game_type": "ctf",
+ "kind": "map_script",
+ "line_end": "crlf",
+ "mission_name": "CTF_Four_Teams"
+}

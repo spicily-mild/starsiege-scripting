@@ -1,0 +1,57 @@
+{
+ "allow_mixed_tech": false,
+ "author": "cs_gen vectors",
+ "combat_value_limit": 3000,
+ "components": {
+  "all": true,
+  "off": [
+   840,
+   914
+  ]
+ },
+ "drop_in_progress": false,
+ "exe": "1004",
+ "factory_veh_only": true,
+ "frag_limit": 25,
+ "hostname": "TDM Night",
+ "items_form": "top_level",
+ "kind": "server_config",
+ "line_end": "lf",
+ "mass_limit": 100,
+ "max_players": 12,
+ "missions": [
+  "DM_Avalanche",
+  "DM_Terran_conquest",
+  "DM_Lunacy"
+ ],
+ "password": "pw",
+ "private": true,
+ "start_stage": 2,
+ "team_combat_value_limit": 9000,
+ "team_damage": false,
+ "team_mass_limit": 400,
+ "team_play": true,
+ "teams": [
+  "red",
+  "blue"
+ ],
+ "tech_level_limit": 128,
+ "time_limit": 30,
+ "vehicles": {
+  "all": false,
+  "off": [],
+  "on": [
+   20,
+   30,
+   2
+  ]
+ },
+ "weapons": {
+  "all": true,
+  "off": [
+   112,
+   113
+  ],
+  "on": []
+ }
+}

@@ -1,0 +1,1 @@
+team_damage: $server::TeamDamage exists from the 1.003 patch: retail 1.000 has no such variable

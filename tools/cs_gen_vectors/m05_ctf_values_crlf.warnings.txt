@@ -1,0 +1,1 @@
+disable_teams: also in teams: red, blue, yellow, purple. The Create Game screen does not let a host pick a team named in both; a dedicated server reads only $server::AllowTeam... and allows it

@@ -3,10 +3,10 @@
 Every script command registered by the Starsiege 1.004 executable (763 names), grouped by the plugin that registers it. Generated from the command table, `cs_command_reference.csv` (in the tools); do not edit by hand.
 
 - **Usage text** is the message the command prints when it is called wrongly, copied from the executable. Empty means the handler has none; it does not mean the command takes no arguments.
-- **Args** is the accepted number of arguments where known: *traced* was read from the handler, *usage* was parsed from the usage text and fits every stock call.
-- **Stock** is how many times the scripts shipped with the game call it; 0 means no example exists, so treat its behaviour as unverified.
+- **Args** is the accepted number of arguments where known, with where it comes from: *traced* was read from the handler in the executable [E]; *usage* was parsed from the usage text and fits every stock call; *sweep* was parsed from the usage line retail 1.000 printed when the command was called with no arguments in a game run [R, 1.000]. *usage* and *sweep* ranges were kept only where every stock call fits them; *traced* ones were not checked so: stock `cd3.cs` calls `schedule()` with one argument, below its traced 2-3. Not known: what the engine does with such a call.
+- **Stock** is how many times the scripts shipped with the game call it. Community use, with examples: `corpus-usage.md`, `## name`; a command no script of either calls has no card there.
 
-To find one command, search this file for its name (case does not matter to the engine). A name that is not here, is not a stock library function and is not defined by the script does not exist.
+To find one command, search this file for its name (case does not matter to the engine). A name that is not here, is not a stock library function and is not defined by the script does not exist (these are 1.004's names; the commands only retail 1.000 has: `servers-and-lifecycle.md`, section 6; the checker's option `--exe 1000`).
 
 ## Contents
 
@@ -45,7 +45,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `addSquadOrder` | addSquadOrder(&lt;label>, &lt;consoleExecStr>) | 2 (usage) | 7 |
 | `appendSearchPath` |  |  | 3 |
 | `ban` | ban(playerId, minutes, &lt;reason>); | 2–3 (traced) | 0 |
-| `cdAudioCycle` | cdAudioCycle &lt;track num 1> &lt;track num 2> &lt;track num n> | 1–any (traced) | 61 |
+| `cdAudioCycle` | cdAudioCycle &lt;track num 1> &lt;track num 2> &lt;track num n> | 1–any (traced) | 63 |
 | `cdAudioFadeStop` |  |  | 11 |
 | `cdAudioGetVolume` |  |  | 0 |
 | `cdAudioNew` |  |  | 1 |
@@ -55,7 +55,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `checkDisk` |  |  | 1 |
 | `checkDiskFreeSpace` | checkDiskFreeSpace(&lt;sizeInMB>); | 1 (usage) | 1 |
 | `CheckForDups` |  |  | 0 |
-| `checkForFile` |  |  | 0 |
+| `checkForFile` |  |  | 1 |
 | `clientCursorOff` |  |  | 0 |
 | `clientCursorOn` |  |  | 5 |
 | `convertSpaces` |  |  | 1 |
@@ -98,8 +98,8 @@ To find one command, search this file for its name (case does not matter to the 
 | `getMarkerName` | getMarkerName( id ) | 1 (usage) | 0 |
 | `getName` | getName( id ); | 1 (usage) | 14 |
 | `getNavMarkerStatus` | getNavMarkerStatus(&lt;Nav Marker ID>); | 1 (usage) | 2 |
-| `getObjectId` | getObjectId: objectName | 1 (sweep) | 773 |
-| `getObjectName` | getObjectName: objectId | 1 (sweep) | 28 |
+| `getObjectId` | getObjectId: objectName | 1 (sweep) | 791 |
+| `getObjectName` | getObjectName: objectId | 1 (sweep) | 27 |
 | `getPing` | getPing( id ); | 1 (usage) | 0 |
 | `getPosition` | getPosition(%object, [ x \| y \| z \| rot ]) | 1–2 (traced) | 102 |
 | `getShieldDirStr` | getShieldDirStr(&lt;Vehicle ID>); | 1 (usage) | 1 |
@@ -146,7 +146,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `Pick` | pick() no objects to pick from | 1–any (traced) | 151 |
 | `PickStaticShape` |  |  | 0 |
 | `PickVehicle` |  |  | 0 |
-| `playAnimSequence` | playAnimSequence: shape-id seq-num [forward(t/f)] |  | 51 |
+| `playAnimSequence` | playAnimSequence: shape-id seq-num [forward(t/f)] |  | 57 |
 | `PlayerDropNavMarker` | playerDropNavMarker(x,y) | 2 (usage) | 0 |
 | `playerFocusCamera` |  |  | 5 |
 | `playerList` |  |  | 0 |
@@ -169,8 +169,8 @@ To find one command, search this file for its name (case does not matter to the 
 | `randomInt` | randomInt( min, max ); | 2 (usage) | 232 |
 | `record` | already recording |  | 0 |
 | `regEqual` | regEqual(&lt;path>,&lt;tag>,&lt;value>); | 3 (usage) | 1 |
-| `registerCdAudioTrack` | registerCdAudioTrack(%trackNo, %trackName) | 2 (usage) | 17 |
-| `regOk` | regOk(&lt;path>,&lt;tag>); | 2 (usage) | 0 |
+| `registerCdAudioTrack` | registerCdAudioTrack(%trackNo, %trackName) | 2 (usage) | 12 |
+| `regOk` | regOk(&lt;path>,&lt;tag>); | 2 (usage) | 1 |
 | `reloadObject` | reloadObject( targetId, fValue ); | 2 (usage) | 11 |
 | `removeGeneralOrder` | removeGeneralOrder(&lt;label>) | 1 (usage) | 38 |
 | `removeSquadOrder` | removeSquadOrder(&lt;label>) | 1 (usage) | 7 |
@@ -190,7 +190,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `setHudMapViewOffset` | setHudMapViewOffset(originX, originY); | 2 (usage) | 2 |
 | `setHudTimer` | setHudTimer: elapse direction header timerSet [playerId] | 4–5 (traced) | 22 |
 | `setNavMarker` | setNavMarker(markerId,active) | 2–3 (traced) | 164 |
-| `setPosition` | setPosition objName x y z [zrot [xrot]] | 4–6 (traced) | 109 |
+| `setPosition` | setPosition objName x y z [zrot [xrot]] | 4–6 (traced) | 108 |
 | `setStaticShapeLongName` | setStaticShapeLongName(shapeId, string) | 2 (usage) | 1 |
 | `setStaticShapeShortName` | setStaticShapeShortName(shapeId, string) | 2 (usage) | 8 |
 | `setTeam` | setTeam( id/name, team ); | 2 (usage) | 33 |
@@ -218,9 +218,9 @@ To find one command, search this file for its name (case does not matter to the 
 | Command | Usage text in the exe | Args | Stock |
 |---|---|---|---|
 | `activateObject` |  | 2 (sweep) | 0 |
-| `addToSet` |  | 1–any (traced) | 8 |
+| `addToSet` |  | 1–any (traced) | 7 |
 | `cls` |  |  | 1 |
-| `Console::enable` |  | 1 (sweep) | 2 |
+| `Console::enable` |  | 1 (sweep) | 3 |
 | `dataRelease` |  |  | 1 |
 | `dataRetrieve` |  |  | 44 |
 | `dataStore` |  | 3 (sweep) | 79 |
@@ -229,31 +229,31 @@ To find one command, search this file for its name (case does not matter to the 
 | `debug` |  |  | 0 |
 | `deleteClient` |  |  | 0 |
 | `deleteFunctions` |  | 1 (sweep) | 18 |
-| `deleteObject` |  | 1–any (traced) | 8 |
+| `deleteObject` |  | 1–any (traced) | 7 |
 | `deleteServer` |  |  | 4 |
 | `deleteVariables` |  | 1 (sweep) | 8 |
 | `echo` |  | 1–any (traced) | 99 |
 | `eval` |  | 1 (sweep) | 10 |
-| `exec` |  | 1 (sweep) | 195 |
+| `exec` |  | 1 (sweep) | 211 |
 | `export` |  | 1–3 (sweep) | 2 |
 | `exportFunctions` |  | 1–3 (sweep) | 0 |
 | `floor` |  |  | 0 |
 | `focus` |  |  | 4 |
-| `focusClient` |  |  | 20 |
-| `focusServer` |  |  | 20 |
-| `getGroup` |  | 1 (sweep) | 66 |
-| `getNextObject` |  | 2 (sweep) | 71 |
+| `focusClient` |  |  | 18 |
+| `focusServer` |  |  | 18 |
+| `getGroup` |  | 1 (sweep) | 65 |
+| `getNextObject` |  | 2 (sweep) | 56 |
 | `getPathOf` |  | 1 (sweep) | 0 |
 | `getSimTime` |  |  | 0 |
 | `HTMLOpen` |  | 1 (sweep) | 0 |
 | `HTMLOpenAndGoWin` |  | 2 (sweep) | 0 |
 | `inspectObject` |  | 0–1 (sweep) | 0 |
-| `isFile` |  | 1–any (sweep) | 9 |
+| `isFile` |  | 1–any (sweep) | 10 |
 | `isMember` |  | 2 (sweep) | 0 |
 | `isObject` |  | 1–any (traced) | 5 |
 | `listObjects` |  |  | 0 |
 | `listVolumes` |  |  | 0 |
-| `loadObject` |  | 2 (sweep) | 2 |
+| `loadObject` |  | 2 (sweep) | 1 |
 | `loadTerrain` |  |  | 0 |
 | `newClient` |  |  | 0 |
 | `newObject` |  | 2–any (traced) | 51 |
@@ -264,13 +264,13 @@ To find one command, search this file for its name (case does not matter to the 
 | `purgeResources` |  |  | 2 |
 | `quit` |  |  | 0 |
 | `remoteEval` |  | 2–32 (traced) | 0 |
-| `renameObject` |  | 2 (sweep) | 16 |
+| `renameObject` |  | 2 (sweep) | 0 |
 | `schedule` |  | 2–3 (traced) | 1536 |
 | `setObjectId` |  | 2 (sweep) | 0 |
 | `setWindowTitle` |  |  | 1 |
 | `sqrt` |  |  | 2 |
-| `storeObject` |  | 2–3 (sweep) | 1 |
-| `strcat` |  | 1–any (traced) | 97 |
+| `storeObject` |  | 2–3 (sweep) | 0 |
+| `strcat` |  | 1–any (traced) | 109 |
 | `trace` |  | 1 (sweep) | 0 |
 | `unfocus` |  |  | 7 |
 
@@ -315,7 +315,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `setOrbitCamera` | setOrbitCamera(object, [ distance, azimuthDegrees, incidenceDegrees ]) | 1–4 (usage) | 6 |
 | `setPilotId` | SetPilotId( vehicleId, pilotId ); | 2 (usage) | 0 |
 | `setPlayerCamera` |  |  | 8 |
-| `setShapeVisibility` | setShapeVisibility id t/f | 2 (sweep) | 18 |
+| `setShapeVisibility` | setShapeVisibility id t/f | 2 (sweep) | 24 |
 | `setTowerCamera` | setTowerCamera(object, cameraPositionX, Y, Z, [ objectOffsetX, Y, Z] | 4–7 (sweep) | 8 |
 | `setTurretOwner` |  |  | 0 |
 | `setVehicleRadarVisible` | setVehicleRadarVisible(%object, true \| false) | 2 (usage) | 71 |
@@ -344,20 +344,20 @@ To find one command, search this file for its name (case does not matter to the 
 | `addComponentToStashSalvage` | AddComponentToStashSalvage: no save game loaded |  | 1 |
 | `addWeaponToPlanetSalvage` | AddWeaponToPlanetSalvage(weapon, amount) | 2 (usage) | 1 |
 | `addWeaponToStashSalvage` | AddWeaponToStashSalvage: no save game loaded |  | 1 |
-| `allowComponent` | allowComponent(&lt;short name or id>, &lt;bool>); | 2 (usage) | 915 |
-| `allowVehicle` | allowVehicle(&lt;short name or id>, &lt;bool>); | 2 (usage) | 339 |
-| `allowWeapon` | allowWeapon(&lt;short name or keyword>, &lt;bool>); | 2 (usage) | 293 |
+| `allowComponent` | allowComponent(&lt;short name or id>, &lt;bool>); | 2 (usage) | 1823 |
+| `allowVehicle` | allowVehicle(&lt;short name or id>, &lt;bool>); | 2 (usage) | 588 |
+| `allowWeapon` | allowWeapon(&lt;short name or keyword>, &lt;bool>); | 2 (usage) | 583 |
 | `armorInfo1` |  |  | 6 |
 | `armorInfo2` |  |  | 6 |
 | `armorInfoSpecial` |  |  | 3 |
 | `cloakInfo1` |  |  | 0 |
 | `cloakInfo2` |  |  | 0 |
-| `defaultMountables` |  |  | 70 |
+| `defaultMountables` |  |  | 71 |
 | `defaultWeapons` |  |  | 54 |
 | `droneAnim` |  |  | 8 |
 | `droneBase` |  |  | 19 |
 | `droneColl` |  |  | 8 |
-| `droneExplosion` | droneExplosion allwaysFieryDeath_t/f extraExplosionImpulse | 2 (sweep) | 28 |
+| `droneExplosion` | droneExplosion allwaysFieryDeath_t/f extraExplosionImpulse | 2 (sweep) | 29 |
 | `dronePos` |  |  | 8 |
 | `droneRot` |  |  | 8 |
 | `droneSlide` |  |  | 0 |
@@ -376,7 +376,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `FlyerSound` | flyerSound: startup shutdown fly damagedFly | 4 (sweep) | 11 |
 | `getPlanet` |  |  | 2 |
 | `hardPointDamage` |  |  | 33 |
-| `hardPointSpecial` |  |  | 10 |
+| `hardPointSpecial` |  |  | 12 |
 | `hercAI` |  |  | 33 |
 | `hercAnim` |  |  | 33 |
 | `hercBase` |  |  | 33 |
@@ -398,10 +398,10 @@ To find one command, search this file for its name (case does not matter to the 
 | `newAmplifier` |  |  | 1 |
 | `newArmor` |  |  | 6 |
 | `newBattery` |  |  | 1 |
-| `newBeam` |  |  | 18 |
-| `newBomb` |  |  | 3 |
+| `newBeam` |  |  | 14 |
+| `newBomb` |  |  | 2 |
 | `newBooster` |  |  | 2 |
-| `newBullet` |  |  | 7 |
+| `newBullet` |  |  | 6 |
 | `newCapacitor` |  |  | 2 |
 | `newCloak` |  |  | 2 |
 | `newComponent` |  |  | 765 |
@@ -413,14 +413,14 @@ To find one command, search this file for its name (case does not matter to the 
 | `newEngine` |  |  | 32 |
 | `newFlyer` |  |  | 1 |
 | `newFormation` |  |  | 102 |
-| `newHardPoint` |  |  | 171 |
+| `newHardPoint` |  |  | 167 |
 | `newHardPointExt` |  |  | 27 |
 | `newHerc` |  |  | 1 |
-| `newMine` |  |  | 3 |
-| `newMissile` |  |  | 9 |
+| `newMine` |  |  | 2 |
+| `newMissile` |  |  | 7 |
 | `newModulator` |  |  | 1 |
 | `newMountable` |  |  | 6 |
-| `newMountPoint` | newMountPoint: vehicle already has the max # of mount points (%d) |  | 501 |
+| `newMountPoint` | newMountPoint: vehicle already has the max # of mount points (%d) |  | 499 |
 | `newReactor` |  |  | 12 |
 | `newRepair` |  |  | 1 |
 | `newSensor` |  |  | 18 |
@@ -428,7 +428,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `newTank` |  |  | 1 |
 | `newThermal` |  |  | 1 |
 | `newTurret` |  | 1 (sweep) | 34 |
-| `newWeapon` |  |  | 64 |
+| `newWeapon` |  |  | 53 |
 | `reactorInfo1` |  |  | 12 |
 | `reactorInfo2` |  |  | 12 |
 | `sensorInfo1` |  |  | 18 |
@@ -449,14 +449,14 @@ To find one command, search this file for its name (case does not matter to the 
 | `turretAI` |  | 1 (sweep) | 10 |
 | `turretBase` |  |  | 34 |
 | `vehicleArtillery` |  |  | 3 |
-| `vehiclePilotable` |  |  | 19 |
-| `weaponAmmo` |  |  | 38 |
-| `weaponEnergy` |  |  | 26 |
-| `weaponGeneral` |  |  | 64 |
-| `weaponInfo1` |  |  | 64 |
-| `weaponInfo2` |  |  | 64 |
-| `weaponMuzzle` |  |  | 49 |
-| `weaponShot` |  |  | 79 |
+| `vehiclePilotable` |  |  | 18 |
+| `weaponAmmo` |  |  | 32 |
+| `weaponEnergy` |  |  | 21 |
+| `weaponGeneral` |  |  | 53 |
+| `weaponInfo1` |  |  | 53 |
+| `weaponInfo2` |  |  | 53 |
+| `weaponMuzzle` |  |  | 42 |
+| `weaponShot` |  |  | 57 |
 
 ## TedPlugin: terrain editor (Ted::)
 
@@ -555,7 +555,7 @@ Only the `Ted::` names exist: the bare names (`initTed`, `setBrushDetail`, ...) 
 | Command | Usage text in the exe | Args | Stock |
 |---|---|---|---|
 | `Control::getActive` |  | 1–2 (sweep) | 0 |
-| `Control::getText` |  | 1–2 (sweep) | 14 |
+| `Control::getText` |  | 1–2 (sweep) | 0 |
 | `Control::getValue` |  | 1–2 (sweep) | 2 |
 | `Control::getVisible` |  | 1–2 (sweep) | 24 |
 | `Control::performClick` |  | 1–2 (sweep) | 0 |
@@ -570,7 +570,7 @@ Only the `Ted::` names exist: the bare names (`initTed`, `setBrushDetail`, ...) 
 | `GuiEditNewControl` |  | 2 (sweep) | 1 |
 | `GuiInspect` | GuiInspect: simCanvas [simTagDictionary] | 1–2 (sweep) | 3 |
 | `GuiJustify` |  | 2 (sweep) | 0 |
-| `GuiLoadContentCtrl` |  | 2 (sweep) | 13 |
+| `GuiLoadContentCtrl` |  | 2 (sweep) | 9 |
 | `GuiLoadSelection` |  | 2 (sweep) | 0 |
 | `GuiNewContentCtrl` |  | 2 (sweep) | 2 |
 | `GuiPopDialog` |  | 2 (sweep) | 1 |
@@ -687,7 +687,7 @@ Only the `Ted::` names exist: the bare names (`initTed`, `setBrushDetail`, ...) 
 
 | Command | Usage text in the exe | Args | Stock |
 |---|---|---|---|
-| `flushTextureCache` | flushTextureCache: simCanvasName |  | 18 |
+| `flushTextureCache` | flushTextureCache: simCanvasName |  | 14 |
 | `isFullscreenMode` |  |  | 0 |
 | `isGfxDriver` |  | 2 (sweep) | 0 |
 | `isVirtualFS` | isVirtualFS: simCanvasName | 1 (sweep) | 0 |
@@ -762,7 +762,7 @@ Only the `Ted::` names exist: the bare names (`initTed`, `setBrushDetail`, ...) 
 
 | Command | Usage text in the exe | Args | Stock |
 |---|---|---|---|
-| `bind` | bind keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName} |  | 35 |
+| `bind` | bind keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName} |  | 45 |
 | `bindAction` | bindAction keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName} |  | 815 |
 | `bindCommand` | bindCommand keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName} |  | 30 |
 | `defineKey` | defineKey expected 4 parameters |  | 120 |
@@ -848,7 +848,7 @@ Only the `Ted::` names exist: the bare names (`initTed`, `setBrushDetail`, ...) 
 | `MissionObjectList::ClearDisplayGroups` |  |  | 2 |
 | `MissionObjectList::ClearSelection` |  |  | 0 |
 | `MissionObjectList::ExpandToObject` |  |  | 0 |
-| `MissionObjectList::Inspect` |  |  | 5 |
+| `MissionObjectList::Inspect` |  |  | 4 |
 | `MissionObjectList::SelectObject` |  |  | 0 |
 | `MissionObjectList::SetSelMode` |  |  | 1 |
 | `MissionObjectList::UnselectObject` |  |  | 0 |
@@ -884,9 +884,9 @@ Only the `Ted::` names exist: the bare names (`initTed`, `setBrushDetail`, ...) 
 | `lightTerrain` | lightTerrain: objectName [minx miny maxx maxy] | 1–5 (sweep) | 1 |
 | `reCalcCRC` |  |  | 2 |
 | `saveTerrain` | saveTerrain: objectName volumeName | 2 (sweep) | 2 |
-| `setTerrainContainer` | setTerrainContainer NEEDS: objectName Gravity Drag Height |  | 1 |
-| `setTerrainDetail` | setTerrainDetail: objectName perspectiveDist screenSquareSize | 3 (sweep) | 3 |
-| `setTerrainVisibility` | setTerrainVisibility: objectName visibleDist hazeDist hazeVerticalMin hazeVerticalMax |  | 2 |
+| `setTerrainContainer` | setTerrainContainer NEEDS: objectName Gravity Drag Height | 5 (sweep) | 0 |
+| `setTerrainDetail` | setTerrainDetail: objectName perspectiveDist screenSquareSize | 3 (sweep) | 2 |
+| `setTerrainVisibility` | setTerrainVisibility: objectName visibleDist hazeDist hazeVerticalMin hazeVerticalMax |  | 1 |
 
 ## SkyPlugin
 

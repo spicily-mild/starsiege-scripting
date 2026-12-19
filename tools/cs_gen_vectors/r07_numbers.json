@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "combat_value_limit": true,
+ "frag_limit": -1,
+ "hostname": "N",
+ "kind": "server_config",
+ "mass_limit": 1000000,
+ "max_players": 0,
+ "missions": [
+  "DM_Lunacy"
+ ],
+ "start_stage": 1,
+ "team_mass_limit": 2.5,
+ "team_play": "yes",
+ "tech_level_limit": 129,
+ "time_limit": 1441
+}

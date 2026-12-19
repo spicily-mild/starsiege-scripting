@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """Read a Starsiege script the way the game loads it, and print what is in effect. Standard library only.
 
-usage:  python -I cs_read.py MAP.cs [--lib DIR]... [--function NAME] [--all] [--no-defaults]
+usage:  python -I cs_read.py MAP.cs [--lib DIR]... [--server Server_X.cs] [--function NAME] [--all] [--no-defaults]
 
 Run it before changing, reviewing or describing a script. It answers from the files themselves:
 
-  1. What the map is meant for: the prefix of its file name, the author's comments at its head, its own
+  1. What the map is meant for: the beginning of its file name, the author's comments at its head, its own
      setGameInfo("... GAME TYPE: ...") and welcome lines, its team settings.
   2. The order of execution, which decides everything: at game start console.cs and every file it execs (the string
      tables, squadActions.cs, stdlib.cs, datLoad.cs, a dedicated server's own file and server.cs ...); then, for every
-     mission, loadMission() in stdlib.cs: missionStdLib.cs, the map script and the libraries the map execs, each exec()
-     loading its file at that point; and last the calls loadMission() makes: onMissionPreLoad(), initScoreBoard(),
-     onMissionLoad(). A file is looked for in the map's own folder, then in the --lib folders (the game's unpacked
-     scripts); a stock script that is not at hand is known by its function names and what each calls (stock_functions.csv).
+     mission, loadMission() in stdlib.cs: missionStdLib.cs, its call of setAllowedItems(), the map script and the
+     libraries the map execs, each exec() loading its file at that point; and last the calls loadMission() makes:
+     onMissionPreLoad(), initScoreBoard(), onMissionLoad(). A file is looked for in the map's own folder, then in the
+     --lib folders (the game's unpacked scripts); a stock script that is not at hand is known by its function names and
+     what each calls (stock_functions.csv), whatever --lib gives. A definition inside an if/else block of console.cs is
+     listed with its condition; with --server, the branch a dedicated server does not run is left out.
   3. What the map inherits: a map is the last link of that chain. Every function a library or a stock script defined
      before it is its own to call, and to be called by the game, unless the map defines the name again. A simple DM_
      map defines no scoreboard: it has DMstdLib.cs's.
   4. The map's own functions: which replace a definition loaded earlier, which are lost to a later exec(), which sit
-     below a file's first syntax error (the game defines nothing below it).
+     in or below the statement that holds a file's first syntax error (the game defines none of it).
   5. The callbacks the game and the libraries call, each with the file whose definition is in effect.
   6. The scoreboard: the initScoreBoard() in effect, its column table (each layout it sets), and for every column the
      function it names: where that function is defined, its body, the functions it calls, and where the values it
@@ -43,9 +45,15 @@ import cs_lint  # noqa: E402
 # What stock console.cs execs at game start, in its order, when console.cs itself is not at hand (the string tables, which
 # define no function, left out) [S, console.cs]; then stock loadMission() execs missionStdLib.cs and the map [S, stdlib.cs].
 START = ('3DHardwareCard.cs', 'keyboardSetup.cs', 'show.cs', 'deathMessages.cs', 'censor.cs', 'squadActions.cs', 'cdAudioTracks.cs',
-         'nocd.cs', 'repath.cs', 'stdlib.cs', 'sound.cs', 'quickchat.cs', 'master.cs', 'datLoad.cs', 'server.cs', 'easyCamera.cs',
+         'repath.cs', 'stdlib.cs', 'sound.cs', 'quickchat.cs', 'master.cs', 'datLoad.cs', 'server.cs', 'easyCamera.cs',
          'actionTable.cs')
-STOCK_NAMES = {n.lower() for n in START} | {'console.cs', 'missionstdlib.cs'}
+CLIENT_ONLY = ('sound.cs', 'easycamera.cs', 'actiontable.cs')     # in the branch of console.cs a dedicated server does not run [S]
+STOCK_NAMES = {n.lower() for n in START} | {'console.cs', 'missionstdlib.cs', 'multiplayerstdlib.cs', 'dmstdlib.cs', 'ctfstdlib.cs'}
+# A console.cs that is not Dynamix's: the community server package SSP 7-1-2021 ships one that adds exec("nocd.cs") (and
+# comments out two checks), so its line numbers from the nocd.cs exec on are 3 to 5 above stock 1.004's.
+NOT_STOCK_CONSOLE = {'11cc1beaed9584dddcb3b69e5b8c408cb150a75b9dfc43743f0536edf873da5c':
+                     'the community server package SSP 7-1-2021\'s console.cs, not stock: it adds exec("nocd.cs"); stock 1.004\'s '
+                     'console.cs execs master.cs at line 177, datLoad.cs at 185, the server file at 202 and server.cs at 214'}
 CACHE = {}
 STOCK_CALLS = {}    # (stock file, lower-case function name) -> the names its body calls (stock_functions.csv, column calls)
 KEYWORDS = {'if', 'else', 'while', 'for', 'return', 'function', 'break', 'continue'}
@@ -113,13 +121,79 @@ class File:
         return self._calls[key]
 
     def body(self, name, line=None):
-        """The text of a function's body, braces included; the definition at `line` when a name is defined twice."""
+        """The text of a function's body, braces included; the definition at `line` when a name is defined twice, else
+        the last one (the game keeps the later of two definitions of a name in one file)."""
         best = None
         for n, start, bstart, end in self.funcs:
             if n.lower() != name.lower(): continue
             best = (bstart, end)
-            if line is None or self.line(start) == line: break
+            if line is not None and self.line(start) == line: break
         return self.text[best[0] - 1:best[1]] if best else ''
+
+    def lines_of(self, name):
+        """The lines of every definition of a name in this file, in order."""
+        return [self.line(start) for n, start, _, _ in self.funcs if n.lower() == name.lower()]
+
+    def inside_function(self, pos):
+        """Is `pos` inside the body of a function (not counting a definition that starts at `pos`)?"""
+        return any(start < pos < end for _, start, _, end in self.funcs)
+
+    def cut_line(self, err_line):
+        """The first line the game does not run, for a syntax error at `err_line`: the start of the top-level statement
+        that holds the error (a function, an if/else, a block or a plain statement), since the statement holding the
+        error is lost whole, with the rest of the file."""
+        if not err_line or err_line < 1: return 0
+        m = self.masked; pos = 0
+        for _ in range(err_line - 1):
+            pos = m.find('\n', pos) + 1
+            if pos == 0: return err_line
+        stack = []
+        for i in range(pos):
+            if m[i] == '{': stack.append(i)
+            elif m[i] == '}' and stack: stack.pop()
+        anchor = stack[0] if stack else pos
+        while True:
+            j = anchor - 1
+            while j >= 0 and m[j] not in ';}': j -= 1
+            k = j + 1
+            while k < len(m) and m[k].isspace(): k += 1
+            if m[j] == '}' and j >= 0 and re.match(r'else\b', m[k:k + 5]):
+                depth, i = 0, j                              # an else: the if/else statement begins at its if
+                while i >= 0:
+                    depth += {'}': 1, '{': -1}.get(m[i], 0)
+                    if depth == 0: break
+                    i -= 1
+                anchor = max(i, 0); continue
+            return self.line(k) if k < len(m) else err_line
+
+    def blocks(self):
+        """The top-level if/else blocks: (first line, last line, condition, True for an else branch)."""
+        if getattr(self, '_blocks', None) is not None: return self._blocks
+        m, out, depth, stmt, last_if, i = self.masked, [], 0, 0, None, 0
+        while i < len(m):
+            ch = m[i]
+            if ch == '{':
+                if depth == 0:
+                    head = m[stmt:i].strip()
+                    g = re.match(r'(else\s+)?if\s*\((.*)\)\s*$', head, re.S)
+                    if g: out.append([i, None, re.sub(r'\s+', ' ', g.group(2)).strip(), False]); last_if = out[-1][2]
+                    elif head == 'else' and last_if is not None: out.append([i, None, last_if, True])
+                    else: out.append([i, None, None, False])
+                depth += 1
+            elif ch == '}':
+                depth -= 1
+                if depth == 0:
+                    out[-1][1] = i; stmt = i + 1
+                    if not re.match(r'\s*else\b', m[i + 1:i + 12]) and out[-1][3] is False and out[-1][2] is None: last_if = None
+            elif ch == ';' and depth == 0: stmt = i + 1; last_if = None
+            i += 1
+        self._blocks = [(self.line(a), self.line(b if b is not None else len(m) - 1), c, e) for a, b, c, e in out if c is not None]
+        return self._blocks
+
+    def block_at(self, line):
+        for b in self.blocks():
+            if b[0] <= line <= b[1]: return b
+        return None
 
 
 class Reading:
@@ -132,21 +206,39 @@ class Reading:
         self.missing, self.later, self.lost, self.nested, self.stack, self.seq, self.quiet = [], [], [], [], [], 0, []
         self._stocknames = None
         self._reach = None
+        self.server, self.server_done, self.at_start = server, False, True
         # 1. game start
-        self.log.append((-1, 'AT GAME START: console.cs, top to bottom'))
+        self.log.append((-1, 'AT GAME START: console.cs, top to bottom' + (' (a dedicated server: the branch only a client runs is left out)' if server else '')))
         console = None
-        for d in self.libdirs:
-            for f in (os.listdir(d) if os.path.isdir(d) else []):
-                if f.lower() == 'console.cs': console = os.path.join(d, f)
-        if console: self.load(console, 0, 'stock')
+        for d in self.libdirs:                         # the first --lib folder that holds a console.cs gives it
+            for f in (sorted(os.listdir(d)) if os.path.isdir(d) else []):
+                if f.lower() == 'console.cs' and not console: console = os.path.join(d, f)
+        if console:
+            import hashlib
+            with open(console, 'rb') as fh: note = NOT_STOCK_CONSOLE.get(hashlib.sha256(fh.read()).hexdigest())
+            if note: self.log.append((0, 'NOTE: this console.cs is ' + note))
+            self.load(console, 0, 'stock')
         else:
-            for name in START: self.exec_name(name, 1, 'console.cs')
-        if server:
-            self.log.append((-1, 'A DEDICATED SERVER\'S OWN FILE (console.cs execs it at game start, then server.cs)'))
-            self.load(server, 0, 'folder')
+            self.log.append((0, 'NOTE: no console.cs at hand: the stock 1.004 start order is assumed, and a stock library that is '
+                                'not at hand is known by its function names only. For the exact chain give --lib DIR with '
+                                'your game\'s unpacked scripts.vol'))
+            for name in START:
+                if server and name.lower() in CLIENT_ONLY: continue
+                if server and name.lower() == 'server.cs': self.load_server(1)
+                self.exec_name(name, 1, 'console.cs')
+        if server and not self.server_done:
+            self.log.append((-1, 'A DEDICATED SERVER\'S OWN FILE (console.cs execs it at game start, before server.cs)'))
+            self.load(server, 0, 'folder'); self.server_done = True
+        self.at_start = False
         # 2. every mission
         self.log.append((-1, 'FOR EVERY MISSION: loadMission() in stdlib.cs'))
         self.exec_name('missionStdLib.cs', 0, 'loadMission()')
+        # stdlib.cs loadMission(): exec("missionStdLib.cs"); ... setAllowedItems(); exec(strcat(%mission, ".cs")) [S]: the call
+        # comes before the map is loaded, so the definition that answers it is one loaded before the map
+        self.allowed_before = self.effect('setAllowedItems'); self.map_seq = self.seq
+        self.log.append((0, 'loadMission() calls setAllowedItems() before it execs the map [%s]' % (
+            self.where(self.allowed_before) if self.allowed_before else
+            'not defined before the map: the call fails ("setAllowedItems: Unknown command.") unless an earlier mission\'s script defined it')))
         self.load(self.main, 0, 'map', 'the map script, exec\'d by loadMission()', main_name)
         self.log.append((0, 'then loadMission() loads the .mis and calls, in this order: ' + ', '.join(
             '%s() [%s]' % (n, self.where(self.effect(n)) if self.effect(n) else 'not defined') for n in ('onMissionPreLoad', 'initScoreBoard', 'onMissionLoad'))))
@@ -195,43 +287,81 @@ class Reading:
         elif key in STOCK_NAMES:
             self.quiet.append(b)                       # a stock script that is not at hand and has no function in the table
         elif key == 'autoexec.cs':
-            self.log.append((depth, 'autoexec.cs (%s): the player\'s or the server\'s own start-up file, not at hand: whatever it defines or execs is in effect for every map' % why))
+            self.log.append((depth, 'autoexec.cs (%s): the player\'s or the server\'s own start-up file, not at hand: whatever it defines or execs is in effect '
+                                    'for every map. The stock one execs defaultPrefs.cs (the saved $pref:: and $IRC:: values), sets $AccessKey, '
+                                    'console prefs and the alt-key camera binds, and defines no function' % why))
         else:
             self.log.append((depth, '%s (%s): NOT AT HAND (not in the map\'s folder, not a stock script): what it defines is unknown' % (b, why)))
             self.missing.append((b, why))
 
-    def load(self, path, depth, kind, why='', name=None):
+    def load_server(self, depth):
+        self.log.append((depth, '%s (the dedicated server\'s own file, given with --server: console.cs execs it before server.cs)' % os.path.basename(self.server)))
+        self.load(self.server, depth, 'folder', '', None, quiet_head=True); self.server_done = True
+
+    def runs(self, cond, is_else):
+        """Does a top-level branch run on this reading? True, False, or None when it is not known (no --server given)."""
+        if not self.server or not cond: return None
+        c = re.sub(r'\s+', '', cond).lower()
+        if re.fullmatch(r'\$cmdlineserver(\|\|.*)?', c): val = True
+        elif re.fullmatch(r'!\$cmdlineserver(&&.*)?', c): val = False
+        else: return None
+        return (not val) if is_else else val
+
+    def load(self, path, depth, kind, why='', name=None, quiet_head=False):
         path = os.path.abspath(path)
         f = self.parsed.get(path) or CACHE.get((path, kind, name)) or File(path, kind, name)
         self.parsed[path] = CACHE[(path, kind, name)] = f; self.order.append(f)
         err = f.facts.get('error')
+        cut = f.cut_line(err[0]) if err else None
         events = [(fn['line'], 0, fn) for fn in f.facts['functions']]
         events += [(c['line'], 1, c) for c in f.facts['calls'] if c['name'].lower() == 'exec']
+        if err: events = [ev for ev in events if ev[0] < cut]      # the statement holding the error is lost whole, and all below it
         if kind == 'stock' and not events and not err: self.quiet.append(f.name); return     # a string table, a settings file
-        self.log.append((depth, '%s%s' % (f.name, (' (%s)' % why) if why else '') +
-                         ('   <-- SYNTAX ERROR at line %s: the game runs nothing of this file from there on' % err[0] if err else '')))
+        if not quiet_head:
+            self.log.append((depth, '%s%s' % (f.name, (' (%s)' % why) if why else '') +
+                             (('   <-- SYNTAX ERROR at line %s%s: the game runs nothing of this file from line %s on' % (
+                                 err[0], ', inside the statement that begins at line %d' % cut if cut and cut < err[0] else '', cut or err[0])) if err else '')))
+        elif err:
+            self.log.append((depth, '<-- SYNTAX ERROR at line %s: the game runs nothing of this file from line %s on' % (err[0], cut or err[0])))
         self.stack.append(path)
+        skipped = set()
         for line, what, e in sorted(events, key=lambda x: (x[0], x[1])):
+            blk = f.block_at(line) if not (what == 1 and e.get('fn')) else None
+            cond_note = None
+            if blk:
+                first, last, cond, is_else = blk; run = self.runs(cond, is_else)
+                if run is False:
+                    if blk not in skipped:
+                        skipped.add(blk); self.log.append((depth + 1, 'lines %d-%d of %s: the branch %s, which a dedicated server does not run: left out' % (
+                            first, last, f.name, ('else of if (%s)' if is_else else 'if (%s)') % cond)))
+                    continue
+                if run is None: cond_note = ('only when not (%s)' if is_else else 'only when %s') % cond
             if what == 0:
+                pos = next((st for n, st, _, _ in f.funcs if n.lower() == e['name'].lower() and f.line(st) == line), None)
                 if e.get('top', True): self.add(e['name'], e['params'], f, line, kind)
+                elif self.at_start and blk and pos is not None and not f.inside_function(pos):
+                    self.add(e['name'], e['params'], f, line, kind)              # in a top-level if/else of a file run at game start
+                    if cond_note: self.defs[e['name'].lower()][-1]['cond'] = cond_note
                 else: self.nested.append((f, line, e['name']))
             else:
                 a0 = e['args'][0] if e.get('args') and e['args'][0] else None
                 arg = a0[1] if a0 and a0[0] in ('str', 'id') else None      # exec("file.cs") and exec(stdlib): a bare word is text
                 block = f.masked.count('{', 0, e['span'][0]) - f.masked.count('}', 0, e['span'][0]) > 0 if e.get('span') else False
-                where = 'line %d of %s' % (line, f.name) + (', inside an if/else block: only when its condition holds' if block and not e.get('fn') else '')
+                where = 'line %d of %s' % (line, f.name) + ((', inside an if/else block: ' + (cond_note or 'only when its condition holds'))
+                                                            if block and not e.get('fn') and (cond_note or not blk) else '')
                 if e.get('fn'):
                     if kind != 'stock': self.later.append((f, line, e['fn'], arg or 'a name built at run time'))
                 elif arg is None:
                     what_var = a0[1] if a0 and a0[0] == 'var' else 'a name built at run time'
+                    if 'cmdlineserverprefs' in what_var.lower() and self.server and not self.server_done: self.load_server(depth + 1); continue
                     self.log.append((depth + 1, 'exec(%s) (%s): the name is set at run time, not followed%s' % (
                         what_var, where, ': a dedicated server\'s own file, give it with --server' if 'cmdlineserverprefs' in what_var.lower() else '')))
                 else: self.exec_name(arg, depth + 1, where)
         if err:
-            alive = {(fn['name'].lower(), fn['line']) for fn in f.facts['functions']}
             for name, start, _, _ in f.funcs:
-                if f.line(start) >= err[0] and (name.lower(), f.line(start)) not in alive: self.lost.append((f, f.line(start), name, err[0]))
+                if f.line(start) >= cut and not f.inside_function(start): self.lost.append((f, f.line(start), name, err[0]))
         self.stack.pop()
+
 
     # --- questions ----------------------------------------------------------------------------------------------------
     def reach(self):
@@ -268,15 +398,15 @@ class Reading:
         return d[-1] if d else None
 
     def where(self, d):
-        if isinstance(d['file'], File): return '%s:%d' % (d['file'].name, d['line'])
-        return '%s (stock, known by name)' % d['file']
+        if isinstance(d['file'], File): return '%s:%d' % (d['file'].name, d['line']) + (' (%s)' % d['cond'] if d.get('cond') else '')
+        return '%s (stock, not at hand: known by name)' % d['file']
 
     def resolve(self, name):
         d = self.effect(name)
         if d: return self.where(d)
         if name.lower() in self.commands: return 'no file of the chain defines it; it is in the command list'
         lost = [l for l in self.lost if l[2].lower() == name.lower()]
-        if lost: return 'OUTSIDE THE CHAIN: written at %s:%d, below the syntax error at line %d, so never defined' % (lost[0][0].name, lost[0][1], lost[0][3])
+        if lost: return 'OUTSIDE THE CHAIN: written at %s:%d, in or below the statement that holds the syntax error at line %d, so never defined' % (lost[0][0].name, lost[0][1], lost[0][3])
         return 'OUTSIDE THE CHAIN: no loaded file defines it and it is no command'
 
     def body_of(self, d):
@@ -396,7 +526,8 @@ def report(r, show_all=False):
     # 1
     out.append('1. WHAT IT IS MEANT FOR')
     m = re.match(r'^([A-Za-z&]+)[_ ]', main.name)
-    if m: out.append('   prefix %s_: %s' % (m.group(1), PREFIXES.get(m.group(1).lower(), 'not one of the common ones: the author\'s words below say what it is')))
+    if m and m.group(1).lower() in PREFIXES: out.append('   prefix %s_: %s' % (m.group(1), PREFIXES[m.group(1).lower()]))
+    elif m: out.append('   the file name begins "%s_"; if that is a game-type prefix, it is not a common one: the author\'s words below say what the map is' % m.group(1))
     else: out.append('   no prefix in the file name')
     head = []
     for ln in main.text.splitlines()[:40]:
@@ -410,7 +541,8 @@ def report(r, show_all=False):
                        (r'"([^"\n]*[Ww]elcome[^"\n]{0,140})', 'its welcome line:')):
         g = re.search(pat, main.clean)
         if g: out.append('   %s %s' % (label, g.group(1).strip()))
-    for g in re.finditer(r'\$server::(TeamPlay|AllowDeathmatch|AllowTeamPlay)\s*=(?!=)\s*([^;\n]+);', main.clean, re.I):
+    for g in re.finditer(r'\$server::(TeamPlay|AllowDeathmatch|AllowTeamPlay|AllowTeam(?:Red|Blue|Yellow|Purple)|disableTeam(?:Red|Blue|Yellow|Purple))'
+                         r'\s*=(?!=)\s*([^;\n]+);', main.clean, re.I):
         out.append('   $server::%s = %s   (line %d)' % (g.group(1), g.group(2).strip(), main.line(g.start())))
     out.append('')
     # 2
@@ -464,7 +596,7 @@ def report(r, show_all=False):
     for cur, same in twice:
         out.append('     %-34s defined %d times in %s (lines %s): the last one is in effect' % (cur['name'] + '()', len(same), cur['file'].name, ', '.join(str(d['line']) for d in same)))
     for f, line, name, errline in r.lost:
-        out.append('     %-34s %s:%d   NEVER DEFINED: below the syntax error at line %d' % (name + '()', f.name, line, errline))
+        out.append('     %-34s %s:%d   NEVER DEFINED: in or below the statement that holds the syntax error at line %d' % (name + '()', f.name, line, errline))
     for f, line, name in r.nested:
         if f.kind != 'stock': out.append('     %-34s %s:%d   written inside another function or block: exists only once that code has run' % (name + '()', f.name, line))
     if show_all:
@@ -475,7 +607,11 @@ def report(r, show_all=False):
     out.append('5. CALLBACKS IN EFFECT (what the game and the libraries call by name)')
     for name in PLAIN_CALLBACKS:
         d = r.effect(name)
-        if d: out.append('     %-28s %s' % (name + '()', r.where(d)))
+        if not d: continue
+        if name == 'setAllowedItems' and d['seq'] > getattr(r, 'map_seq', d['seq']):
+            out.append('     %-28s %s   called at the NEXT mission\'s load, before that map is exec\'d; for this map loadMission() called %s'
+                       % (name + '()', r.where(d), r.where(r.allowed_before) if r.allowed_before else 'one defined before it (none in the loaded files)'))
+        else: out.append('     %-28s %s' % (name + '()', r.where(d)))
     named = [d[-1] for l, d in sorted(r.defs.items()) if HANDLER.match(l) and isinstance(d[-1]['file'], File) and d[-1]['file'].kind != 'stock']
     if named:
         out.append('     %d handlers bound to an object\'s name or class (<name>::vehicle::onX and the like): %s%s' % (
@@ -515,7 +651,7 @@ def one_function(r, name):
     for i, d in enumerate(ds):
         out.append('   %d. %-34s %s' % (i + 1, r.where(d), 'IN EFFECT' if d is ds[-1] else 'replaced'))
     for l in r.lost:
-        if l[2].lower() == name.lower(): out.append('   written at %s:%d, below the syntax error at line %d: never defined' % (l[0].name, l[1], l[3]))
+        if l[2].lower() == name.lower(): out.append('   written at %s:%d, in or below the statement that holds the syntax error at line %d: never defined' % (l[0].name, l[1], l[3]))
     if ds:
         d = ds[-1]; body = r.body_of(d)
         if body:
@@ -552,10 +688,11 @@ def read_tables(no_defaults, libs):
         if d:
             with open(d, newline='', encoding='utf-8', errors='replace') as f:
                 commands = {row['name'].lower() for row in csv.DictReader(f) if row.get('name')}
-        if not tabs:
-            d = cs_lint.find_default(['stock_functions.csv']); tabs = [d] if d else []
+        if not tabs:       # beside this script; in the source tree, in the skill folder it is copied into
+            d = cs_lint.find_default(['stock_functions.csv', os.path.join('.claude', 'skills', 'starsiege-cs-scripting', 'scripts', 'stock_functions.csv')])
+            tabs = [d] if d else []
         if not libs:
-            d = cs_lint.find_default([os.path.join('..', 'game_scripts', 'patched')], want_dir=True)
+            d = cs_lint.find_default([os.path.join('..', 'game_scripts', 'stock1004')], want_dir=True)
             if d: libs = [d]
     for d in tabs:
         with open(d, newline='', encoding='utf-8', errors='replace') as f:

@@ -1,0 +1,21 @@
+{
+ "author": "cs_gen vectors",
+ "disable_teams": [
+  "yellow",
+  "purple"
+ ],
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_Five_Tracks",
+ "music": [
+  "Cyberntx",
+  "SS1",
+  "Newtech",
+  "Yougot",
+  "Mechsoul"
+ ],
+ "teams": [
+  "red",
+  "blue"
+ ]
+}

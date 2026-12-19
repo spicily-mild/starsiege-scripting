@@ -1,0 +1,3 @@
+line_end: "cr" is not one of: lf, crlf
+hostname: must not be empty
+missions: must be a list of at least one map name

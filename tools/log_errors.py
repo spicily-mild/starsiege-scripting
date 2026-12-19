@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
 """Summarise the error lines in a Starsiege console.log, grouped by kind, so that no run is called good while the game
-is printing errors (2026-11-20: 1,400 'Could not locate object' lines went unread for an hour).
+is printing errors.
 
-Usage:  python3 -I scripts/log_errors.py CONSOLE_LOG [--since TEXT] [--all]
-  --since TEXT  start after the last line containing TEXT (default: the last session header '----- MM/DD/YYYY')
-  --all         the whole file
-Lines a test writes on purpose (timestamped [h:m:s ...] lines, SWEEP..., CLAUDE ..., VAR $..., R018, GOT, TEXT, NOTE,
-ARENA, ONADD, ONDESTROYED, PILOT, DESIGN, LIVE, JOIN, LEAVE, KILL:,
-MSG:, Executing ...) are not errors and are skipped. Numbers are replaced by N so that one fault is one line.
-Standard library only.
+Usage:  python3 -I log_errors.py CONSOLE_LOG [--since TEXT] [--all] [--skip REGEX]... [--errors]
+  --since TEXT   start after the last line containing TEXT (default: the last session header '----- MM/DD/YYYY')
+  --all          the whole file
+  --skip REGEX   leave out the lines that match REGEX (your own echo() lines, e.g. --skip "^MYTEST"); may be repeated
+  --errors       print only the error lines, not the other lines
+
+Two lists. ERRORS: the lines in the forms the game uses for a fault ("X: Unknown command.", "SYNTAX ERROR",
+"Could not locate object", "exec: invalid script file", "doesn't exist", "Unknown class", "bad managerId", "Error ...").
+OTHER LINES: everything else that is not a normal start-up line, because a fault the list above does not know must not be
+hidden; read them once, then leave your own echo() lines out with --skip. Numbers are replaced by N so that one fault is
+one line. Exit code 1 when an error line is found, else 0. Standard library only.
 """
 import os, re, sys
 
-SKIP = re.compile(r'^(\[\d+:\d+:\d+ t=\d+[^\]]*\] |\[\d+:\d+:\d+\] |SWEEP|CLAUDE[ -]|VAR \$|R018|GOT|TEXT|NOTE|ARENA|ONADD|ONDESTROYED|PILOT|DESIGN|LIVE|JOIN|LEAVE|KILL:|MSG:|Executing |%|B\d|---|'
-                  r'\[mem\.dll\]|mem\.dll|Version|Build Note|Copyright|This extension|the initial versions|SUCCESS on PORT|'
-                  r'connect size|Sending \d+ players|SPLASH|CREATING DUST|setting up generic|isEqualIP|  where mask|'
-                  r'COMMAND LINE SERVER|first dedicated|not the real player number|%player$|\s*where mask is|exec\("repath\.cs"\);|'
-                  r'messageCanvasDevice: simCanvasName|deleteObject: Object "Mission(Group|Cleanup)" doesn\'t exist)')   # normal start-up lines
+ERROR = re.compile(r"Unknown command|SYNTAX ERROR|syntax error|parse error|Could not locate|invalid script file|doesn't exist|"
+                   r"Unknown class|bad managerId|\berror\b", re.I)
+# Lines the game and the stock scripts print at every start: not faults
+NORMAL = re.compile(r'^(Version|Build Note|Copyright|SUCCESS on PORT|connect size|Sending \d+ players|SPLASH|CREATING DUST|'
+                    r'setting up generic|COMMAND LINE SERVER|Executing |exec\("repath\.cs"\);|messageCanvasDevice: simCanvasName|'
+                    r'deleteObject: Object "Mission(Group|Cleanup)" doesn\'t exist)')   # the last: loadMission() at the first load
 
 
 def main(argv):
@@ -24,12 +29,18 @@ def main(argv):
         print(__doc__); return 0
     path = argv[0]
     if not os.path.isfile(path):
-        # 2026-11-29: a run folder was given console.log and the answer was a traceback; a run folder holds the server's
-        # part as console_part.log (the client's as client_console_part.log)
         here = os.path.dirname(path) or '.'
         near = sorted(f for f in (os.listdir(here) if os.path.isdir(here) else []) if f.lower().endswith('.log'))
         print('log_errors: no such file: %s%s' % (path, '; in that folder: ' + ', '.join(near) if near else ''))
         return 2
+    skips = []
+    for i, a in enumerate(argv):
+        if a in ('--since', '--skip'):
+            if i + 1 >= len(argv) or argv[i + 1].startswith('--'):
+                print('log_errors: %s needs a %s' % (a, 'text' if a == '--since' else 'regular expression')); return 2
+            if a == '--skip':
+                try: skips.append(re.compile(argv[i + 1]))
+                except re.error as x: print('log_errors: --skip %r is no regular expression: %s' % (argv[i + 1], x)); return 2
     lines = open(path, 'rb').read().decode('latin-1').replace('\r\n', '\n').split('\n')
     start = 0
     if '--all' not in argv:
@@ -39,18 +50,25 @@ def main(argv):
         else:
             idx = [i for i, l in enumerate(lines) if re.match(r'-+ \d\d/\d\d/\d{4}', l)]
         start = idx[-1] + 1 if idx else 0
-    groups, total = {}, 0
+    errors, other = {}, {}
     for l in lines[start:]:
         l = l.strip()
-        if not l or SKIP.match(l):
+        if not l or NORMAL.match(l) or any(s.search(l) for s in skips):
             continue
         key = re.sub(r'\d+', 'N', l)[:160]
-        groups[key] = groups.get(key, 0) + 1
-        total += 1
-    print('%s: %d line(s) after line %d; %d possible error line(s) in %d kind(s)' % (path, len(lines) - start, start, total, len(groups)))
-    for k, n in sorted(groups.items(), key=lambda kv: -kv[1]):
+        into = errors if ERROR.search(l) else other
+        into[key] = into.get(key, 0) + 1
+    ne, no = sum(errors.values()), sum(other.values())
+    print('%s: %d line(s) after line %d; %d error line(s) in %d kind(s); %d other line(s) in %d kind(s)' % (
+        path, len(lines) - start, start, ne, len(errors), no, len(other)))
+    if errors: print('ERRORS')
+    for k, n in sorted(errors.items(), key=lambda kv: -kv[1]):
         print('%6d  %s' % (n, k))
-    return 1 if total else 0
+    if other and '--errors' not in argv:
+        print('OTHER LINES (not a known error form: read them; leave your own echo() lines out with --skip REGEX)')
+        for k, n in sorted(other.items(), key=lambda kv: -kv[1]):
+            print('%6d  %s' % (n, k))
+    return 1 if ne else 0
 
 
 if __name__ == '__main__':

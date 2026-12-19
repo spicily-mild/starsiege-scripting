@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "game_type": "dm",
+ "kind": "map_script",
+ "mission_name": "DM_Float_Form",
+ "pads": {
+  "ammo_rate": 3,
+  "heal_rate": 100.0,
+  "pad_wait_time": 45,
+  "zen_wait_time": 90.0
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "author": "cs_gen vectors",
+ "ctf": [],
+ "disable_teams": [
+  "red",
+  "red"
+ ],
+ "kind": "map_script",
+ "mission_name": 5,
+ "music": [],
+ "pads": 5,
+ "teams": "red"
+}

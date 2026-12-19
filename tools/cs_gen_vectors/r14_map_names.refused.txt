@@ -1,0 +1,1 @@
+mission_name: this tool names a capture the flag map CTF_... (the stock maps' prefix)

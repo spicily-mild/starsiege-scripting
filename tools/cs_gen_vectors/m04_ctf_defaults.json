@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "game_type": "ctf",
+ "kind": "map_script",
+ "mission_log": true,
+ "mission_name": "CTF_My_Flags",
+ "music": [
+  "SS3",
+  "Gnash"
+ ],
+ "planet_sound": "ice",
+ "teams": [
+  "blue",
+  "purple"
+ ],
+ "weather_sound": "wind"
+}

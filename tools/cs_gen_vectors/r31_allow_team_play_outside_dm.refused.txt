@@ -1,0 +1,1 @@
+allow_team_play: is written only for "game_type": "dm" (a team map allows team play, as DM_Template.cs and CTF_Template.cs)

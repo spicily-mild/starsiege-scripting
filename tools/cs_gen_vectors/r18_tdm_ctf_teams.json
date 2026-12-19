@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "ctf": {
+  "max_flag_count": 4
+ },
+ "disable_teams": [
+  "blue"
+ ],
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_One",
+ "teams": [
+  "red"
+ ]
+}

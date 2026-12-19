@@ -1,0 +1,23 @@
+{
+ "author": "cs_gen vectors",
+ "game_type": "dm",
+ "kind": "map_script",
+ "mission_name": "DM_Ice_Pads",
+ "music": [
+  "Gnash",
+  "Cloudburst",
+  "Cyberntx"
+ ],
+ "pads": {
+  "ammo_rate": 3,
+  "heal_rate": 100,
+  "pad_wait_time": 45,
+  "zen_wait_time": 90
+ },
+ "planet_sound": "ice",
+ "teams": [
+  "red",
+  "yellow"
+ ],
+ "weather_sound": "avalanche"
+}

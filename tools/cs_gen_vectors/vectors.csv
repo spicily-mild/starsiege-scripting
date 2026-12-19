@@ -1,0 +1,109 @@
+file,sha256,note
+facts.json,d1cc08f6a3fdf71c0af48cb7683448157fc9a73de1f8af3ba0ee3046abe5c133,the facts every vector was built with
+s01_minimal.json,0df8aac752496b88a81e9d584086074d9e3467eb4af797833832a254d681437a,"spec: server config, every default; one stage"
+s01_minimal.cs,6f1ee1731e076e8856bd064e0757be8db4901125a87e1bfbf996a3a2b72ff31a,"server config, every default; one stage"
+s02_all_keys_tdm.json,fb79d9dc77b172fe735140bcef05d1ecde1750d09f583584c8573e7e742c9a4e,"spec: server config, most keys, team play, private, stock case variant of a map name, top-level item lists with names"
+s02_all_keys_tdm.cs,3e141cfacc7e4b76339296aee8f0632a45365f9d1c79aa7ca3ef0488a90ba8cb,"server config, most keys, team play, private, stock case variant of a map name, top-level item lists with names"
+s03_set_allowed_items.json,201a11f9b507122fc5c142e62976d1ed89d72a18ebed7a1105fb4c31b228f0e4,"spec: server config, the community setAllowedItems() form with exec(""defaultVehicles.cs"") and per-id lines"
+s03_set_allowed_items.cs,3180b721af52ecbf11209da2d338f42b5b2bee1c4851214394d1528f480f1a5f,"server config, the community setAllowedItems() form with exec(""defaultVehicles.cs"") and per-id lines"
+s04_ctf_crlf.json,66a2636beb06de72a51e641577b4492a8bc99f7a837e08277ea6a726e5e31511,"spec: server config for the stock CTF maps, CR LF line ends, team damage on"
+s04_ctf_crlf.cs,3773ba86620cf3ba6cbefd0b07a4e5b8e88e91403a0a0fd236d9492e8d03347f,"server config for the stock CTF maps, CR LF line ends, team damage on"
+s05_custom_maps.json,f28fca533152a03fe16dbc80aa93f310e999eac5f305f144a342b4b62ff1bbc7,"spec: server config with a map that is not stock: builds, with a warning"
+s05_custom_maps.cs,f94f6b7d6a3d00589dc687c5010d2c9d7699c88e10fc6c7988218643417c7c48,"server config with a map that is not stock: builds, with a warning"
+s05_custom_maps.warnings.txt,ac2495e066e43f91b2af05adb1f55ed672dce3a0895b1c210e9cf3fbaed619f3,"server config with a map that is not stock: builds, with a warning"
+s06_exe1000_vehicles_off.json,7a16bd36e74682cfd4f24518a7d38a5295a86e9a892c695e30bb403ff6cacf9b,"spec: server config for retail 1.000 with allowVehicle(all, FALSE): builds, with a warning"
+s06_exe1000_vehicles_off.cs,aedf3acd4157028c2300b3a0eb1405e648eacb6d429d4b3bab76812c6f864aa4,"server config for retail 1.000 with allowVehicle(all, FALSE): builds, with a warning"
+s06_exe1000_vehicles_off.warnings.txt,d9beacc39f223f1aec840ea960b51a4159b54cb6acd3d9f3304d641f01135133,"server config for retail 1.000 with allowVehicle(all, FALSE): builds, with a warning"
+s07_warnings.json,24f14c7617e12eed50e6d7792604755c7c1fccc38b09b5563386796293526e82,"spec: server config: more than 16 players and a CTF map whose fixed teams the config does not allow (warnings), time limit 0 (none, stock Server_WAR.cs), setAllowedItems() and ""default"" vehicles on retail 1.000 (warnings), vehicle 150 (no name in the stock configs), components switched on by id"
+s07_warnings.cs,19510d02107cca05b48848d24269e9e67ab6ef303918fe0689083c5b987005ce,"server config: more than 16 players and a CTF map whose fixed teams the config does not allow (warnings), time limit 0 (none, stock Server_WAR.cs), setAllowedItems() and ""default"" vehicles on retail 1.000 (warnings), vehicle 150 (no name in the stock configs), components switched on by id"
+s07_warnings.warnings.txt,70ad0acc20aac9c1d1461812f38fd3218169e1f770c6b8ff1d18c12ddc9c3661,"server config: more than 16 players and a CTF map whose fixed teams the config does not allow (warnings), time limit 0 (none, stock Server_WAR.cs), setAllowedItems() and ""default"" vehicles on retail 1.000 (warnings), vehicle 150 (no name in the stock configs), components switched on by id"
+m01_dm_minimal.json,6f95ffdda401d4ccf567fdf53cd23f9c653617a07b986418e1b9b6371b32efa2,"spec: deathmatch map, every default: no music, no sounds (no onMissionLoad, no onMissionStart)"
+m01_dm_minimal.cs,5fa606f3e5415c04bfa72140953014b39a7620edba836753bef0588ad82e2829,"deathmatch map, every default: no music, no sounds (no onMissionLoad, no onMissionStart)"
+m02_dm_full.json,d8bdfb10e736bcdf26f3e3f8088262a8e097a6458f4a5240e6a263303c78b68f,"spec: deathmatch map with music, weather and planet sounds and the stock pads"
+m02_dm_full.cs,0af01ff7c4b06a4c255dbec91c19f6750578e3c45a05932fb8b94ba73a0e602c,"deathmatch map with music, weather and planet sounds and the stock pads"
+m03_tdm.json,cdd4cdcfa4f04e0d2fd44b50d35d8aad41bbe6f44f08fd5822585ea3186cee7e,"spec: team deathmatch map, four tracks"
+m03_tdm.cs,0e748b03a6af0bc98457616bc4daa3d9fc8d3b3df0eae9a474b7e5e84e8778e7,"team deathmatch map, four tracks"
+m04_ctf_defaults.json,aa7581734017e857487c7f138faec2df139f3fd4c74ce7d7a60b6c64767cb5f6,"spec: capture the flag map, the template's flag values, disable lines the opposite of AllowTeam (the stock maps' form), the mission log kept"
+m04_ctf_defaults.cs,fd5f33c8bad8c1c788e1e9965a2f11f4ebbd048113bdff4ab83a0ad789e1e9d6,"capture the flag map, the template's flag values, disable lines the opposite of AllowTeam (the stock maps' form), the mission log kept"
+m05_ctf_values_crlf.json,6383c29e33fee73a1126d942e28c151a5132fa2201826091388ade6c41916ee6,"spec: capture the flag map, CTF_Template.cs's team lines unedited (four AllowTeam and four disableTeam true: a dedicated server allows the four teams, the Create Game screen closes all four; a warning), own flag values, CR LF"
+m05_ctf_values_crlf.cs,eca106b0229b2c134c32e5d8e469c99cb25eb4fa86b86f5b7337319faec17ea3,"capture the flag map, CTF_Template.cs's team lines unedited (four AllowTeam and four disableTeam true: a dedicated server allows the four teams, the Create Game screen closes all four; a warning), own flag values, CR LF"
+m05_ctf_values_crlf.warnings.txt,55f50fdeae5c1d4fbc071722203126d17ba14a9bb53fdbaf5fe0033420af886b,"capture the flag map, CTF_Template.cs's team lines unedited (four AllowTeam and four disableTeam true: a dedicated server allows the four teams, the Create Game screen closes all four; a warning), own flag values, CR LF"
+m06_whole_numbers.json,829ca13c4ef353853d5148468563a29eecabb0a0da6abebc8574e64bb261774a,spec: whole numbers given as 100.0 and 90.0 (in the spec 9e1): written 100 and 90
+m06_whole_numbers.cs,281c67ccdbb25fa29f7c3d04c83f1fd256c0308f11a480e5081a84b5d1b418ed,whole numbers given as 100.0 and 90.0 (in the spec 9e1): written 100 and 90
+m07_tdm_disable.json,0ee2843dbbef0677e2594d988e39dfb7bc07869b12d8295f15fb8dc8cd69a4a3,"spec: team deathmatch map (TeamPlay true; AllowDeathmatch false, the default: no deathmatch in the Create Game menu) with disable lines and five tracks (community TDM_Buzzbum.cs names these five)"
+m07_tdm_disable.cs,5bd6a9c964dc7e372c6879e1f7d3fdf285dc0c9d2621f3019dbc44c2c1a1ee0b,"team deathmatch map (TeamPlay true; AllowDeathmatch false, the default: no deathmatch in the Create Game menu) with disable lines and five tracks (community TDM_Buzzbum.cs names these five)"
+m08_dm_city_form.json,123bd8546a4fd8f37a04dd6f0216310e122dbf9cff60bd3613f8f952203a81ec,spec: deathmatch map with the disable lines of stock DM_City_on_the_Edge.cs and one track
+m08_dm_city_form.cs,a18336718a6997aa41b317f56d01762fc5cdd9f028a7b629c42a9cb7170cb29f,deathmatch map with the disable lines of stock DM_City_on_the_Edge.cs and one track
+m09_tdm_allow_dm.json,1f70bcefe396b744e91692463247f2a040769184e87be98ba974443a36038c5e,"spec: team deathmatch map that may also be started as a deathmatch (AllowDeathmatch true, as DM_Template.cs keeps it), all four teams; the head says the .mis then needs MissionGroup\DropPointGroup"
+m09_tdm_allow_dm.cs,b93906308334cca0e6d2ff9bd170aef19ca9e2ea005d8bf55736f0f2d1479a5e,"team deathmatch map that may also be started as a deathmatch (AllowDeathmatch true, as DM_Template.cs keeps it), all four teams; the head says the .mis then needs MissionGroup\DropPointGroup"
+m10_tdm_no_dm.json,cb29d950aeea374c5033024c1751402a26bc5a9742a254df1c151e86321613a2,"spec: team deathmatch map, allow_deathmatch false given (the default: no deathmatch drop points, as community TDM_Balance_of_Power.cs)"
+m10_tdm_no_dm.cs,a0d8284d1eb4941f85b90d88d4c74c898431a25afb72308ec1184722971d0d42,"team deathmatch map, allow_deathmatch false given (the default: no deathmatch drop points, as community TDM_Balance_of_Power.cs)"
+m11_dm_only.json,221696b892624f78937357c2a667231ba8d4cbf2c63432d3b80c5fb598aba9ba,"spec: deathmatch-only map (AllowTeamPlay false, as community Night_Time.cs: ""DeathMatch only for this map"")"
+m11_dm_only.cs,6f0a7ef8b89371f4b5b22d242486dcac66c22be6ab01535c1025a0456dd47027,"deathmatch-only map (AllowTeamPlay false, as community Night_Time.cs: ""DeathMatch only for this map"")"
+m12_dm_team_play_on.json,5910606e4b0aea88e091379472cab46ddd01fada99d628f285c77b32c82f8466,"spec: deathmatch map, allow_team_play true given (the default, DM_Template.cs's ""Do not edit"" line)"
+m12_dm_team_play_on.cs,d69a643e51c843a11911d6838cc129131707193c9264ba85d148ea4ff5778c35,"deathmatch map, allow_team_play true given (the default, DM_Template.cs's ""Do not edit"" line)"
+r01_not_object.json,724b3f552928576f7efbeb01feaea8d5a9f3f5d01884444bec231c4a43b5b1f5,spec: refused: the spec is not an object
+r01_not_object.refused.txt,63e15acdfa485e8576abda15d913e9a5c125c6c0ab69b5d7e74f644f7b062ce6,refused: the spec is not an object
+r02_no_kind.json,a7658138edc18f1db6d5dcbb424444f5d2ddb45e91cdd014c0e3480da0814fb3,spec: refused: no kind
+r02_no_kind.refused.txt,cd573198d5e1489db76ae0bbb91b1ea33a5af1948faa9c4dae8565c65a360726,refused: no kind
+r03_kind_case.json,69ea8ad685b11c83b222b1189de7c8b4abe12f5b38d68ae7766eaa4b3ef8602c,spec: refused: kind in the wrong case
+r03_kind_case.refused.txt,2923527f7d784aa2b6e622152263717747cb00dd04620000b5e0d60f225cb6f6,refused: kind in the wrong case
+r04_unknown_key.json,7f612dd2a6c6ed6016c7bbd5fcd935e6b04c1a9d3ac57c37c4d1b8f81d882fec,"spec: refused: an unknown key, and a key of the other kind"
+r04_unknown_key.refused.txt,389215d62cf4d83c1373f069f5e7d0cfc73f0e594da1e5ed083c13d77fca7200,"refused: an unknown key, and a key of the other kind"
+r05_hostname_22.json,db67ac067d4979be3496e6714573ecb93152db055358f7ea1b723b3a5ac9cd84,spec: refused: a host name of 22 characters
+r05_hostname_22.refused.txt,af7a710da24068d2d9912d3381436328cac905019294813c0f5ecb947efd73d4,refused: a host name of 22 characters
+r06_text_forms.json,d8c6e9da4666368fa3d58663f6f738412b7ca35396821df21c2702f9f8ba74b7,"spec: refused: author not on one line, "" and \ in quoted text, line_end case, exe as a number"
+r06_text_forms.refused.txt,30225832f5568e86d9fc919fae554e3dda1de0c663af925dda8c676aaeeb9ec5,"refused: author not on one line, "" and \ in quoted text, line_end case, exe as a number"
+r07_numbers.json,f6411dcbd8bf4f3ca4372d3cfc1abd48ba2841e3652ad93b2c2803254cf5e06d,"spec: refused: numbers out of range, a fraction, a bool for a number, text for a bool, a start stage past the list"
+r07_numbers.refused.txt,f66206238e1f045685acb9544e87a4b96ecdee8333cdea8d6fc0acb2975eb6a1,"refused: numbers out of range, a fraction, a bool for a number, text for a bool, a start stage past the list"
+r08_missions.json,da2da317f7ceab32c633e2fcb0a2936c1a9099100525edbe49eaf965affdd985,"spec: refused: an unknown map without custom_maps_ok, a team map on a deathmatch server, an empty name, a name with .mis, a name with a quote, a name with a folder, a number"
+r08_missions.refused.txt,7621d9e4ef4574b0e789244bbd4a8cd0a483c9fe1fd9a40be989e499a2d192f4,"refused: an unknown map without custom_maps_ok, a team map on a deathmatch server, an empty name, a name with .mis, a name with a quote, a name with a folder, a number"
+r09_teams.json,bf294f1d4cd94946f54e458da2a82827a368323cf84d1f1c6f4e461736e8f2d7,"spec: refused: team case, an unknown team, a team twice"
+r09_teams.refused.txt,71135fa5f4199a2eddf0e7ed0ee1c675d5527c9457b36e224767604414c74199,"refused: team case, an unknown team, a team twice"
+r10_teams_needed.json,1f65110bd419c717d611e4848cd439f9637c4cdb2cb47b4c0fd9581562bdd932,spec: refused: team play without teams
+r10_teams_needed.refused.txt,1b96f81498110e632908aa1a4471dcfeb8a0f7a7970ecf7a50c6f42d71daafbe,refused: team play without teams
+r11_team_damage_1000.json,4e8c45a19a3f4d7cf03b4a19c8616c10f9fdf08b089a146d1a337a72cf6eeaed,spec: refused: TeamDamage on retail 1.000
+r11_team_damage_1000.refused.txt,6be4b5f6ff34c9e9e275a228217a26999c3b1048655dead288d61c6c7690fd1d,refused: TeamDamage on retail 1.000
+r12_items.json,9409c70b86587385667cb0de6212359fe3db3efcb39f9e6f133f65153a595b84,"spec: refused: ""default"" outside setAllowedItems, an id the data do not define, an id twice, a fraction, an unknown key"
+r12_items.refused.txt,1171019769133f44d230bf516b74656e1e2aada14dcc8ded470761744c4652d5,"refused: ""default"" outside setAllowedItems, an id the data do not define, an id twice, a fraction, an unknown key"
+r13_teams_without_play.json,10dfe8ad8e73a7ced9b0201f27c596ee7c58c4111d9a6424c2d0078e4d6effe1,spec: refused: teams on a deathmatch server
+r13_teams_without_play.refused.txt,42240e7662c9b5d6a8c92ba93296b3b620132823e90ff00fa1788776eefd9edc,refused: teams on a deathmatch server
+r14_map_names.json,b81523d99b53907f1624946a3199226c84cb3dab2d8a74a0a3f78e67898e7161,spec: refused: a CTF map whose name does not start CTF_
+r14_map_names.refused.txt,7c5dfc3437df2e912d0942080d79b908e7cb86f8941581a017193bef5e81e207,refused: a CTF map whose name does not start CTF_
+r15_stock_name.json,8782d6bf04d90ebbb145528d8eb4549d057e7fa1a4ff759075596ea9325ddaec,spec: refused: the name of a stock map (any case)
+r15_stock_name.refused.txt,2fb4b65483a2429854eba065a6009f78ac001bcb52487d2d6ae58495aa92220a,refused: the name of a stock map (any case)
+r16_name_chars.json,dd2bad81d9f2763b4478c339a880e7c3758cf4bedbc97ff83215051f1f8140c5,spec: refused: a space in the mission name
+r16_name_chars.refused.txt,002f8c23bbc74d7982c7f6ce84f1e324a89b39fd68de5a44d4aabba57d552db2,refused: a space in the mission name
+r17_map_options.json,2c4ff997651618826947282939daf39b6441548968b465a8fe403bb9e1a1b8d6,"spec: refused: game type case, track case, unknown track, sound case, unknown weather"
+r17_map_options.refused.txt,7755785e131c17aba727a21f9c61a297dd5a8bf8dd1a20790733f286ca2dad9c,"refused: game type case, track case, unknown track, sound case, unknown weather"
+r18_tdm_ctf_teams.json,71b3cf7a0425947e2a79eb12363dbe22d12c1a13d616a0fb516dbbdb82bee0ea,"spec: refused: one team for a team map, ctf outside CTF (disable_teams is accepted for tdm)"
+r18_tdm_ctf_teams.refused.txt,96ef394229df9341f98dc23183b249e7ddc50c5b0eccbb33fbe14863862d79e4,"refused: one team for a team map, ctf outside CTF (disable_teams is accepted for tdm)"
+r19_pads.json,ee1fd31012c3cbae884046a1765c79f15f436d1c89671ae096ac3369a6973b02,"spec: refused: a pad value missing, a negative value, an unknown pad key"
+r19_pads.refused.txt,810f5bfb7705000194e4e5a9392d44088a1c250c88495b448a7cb8cd2c3dfe57,"refused: a pad value missing, a negative value, an unknown pad key"
+r20_ctf_values.json,84a7d70b43f90c95a7e7814ceeb4fdfc72a8bff47b7e0e9eb3048530c9c71dd1,"spec: refused: pads on CTF, flag counts and times out of range (one track is accepted)"
+r20_ctf_values.refused.txt,7a894506cacb799fb23e7387d9fdb12a109f1868206cdb45bc40e8dfe1b2158f,"refused: pads on CTF, flag counts and times out of range (one track is accepted)"
+r21_no_author.json,778a01474ae012adbaf3017bd05721a6884297f608b3c8a961540561bcc4ba08,spec: refused: an empty author
+r21_no_author.refused.txt,f836775d274972f8f6fa3e9681b08a95eae0145d9e7d57b7b18feea85a181333,refused: an empty author
+r22_mission_log.json,b9c984c8021cb758d7e6c8ea85e2f0d0a3bead537b3243760359f7db837b3c57,spec: refused: mission_log without music
+r22_mission_log.refused.txt,4562e043e182f259aa6393b6c4ce64e4c400dd86db57cce6b01e91953939d47a,refused: mission_log without music
+r23_null_team_play.json,67fd5636bacd21ce17b4ea68d3325e7f95a915bb6bc7b593333e823796212df4,spec: refused: team_play neither true nor false; teams are then checked as given and the team map is not refused (a port compares with === true / === false)
+r23_null_team_play.refused.txt,03480f5aad976f0e6596b4b0f85bace63a8e0973334f257471edf66bb2d50b25,refused: team_play neither true nor false; teams are then checked as given and the team map is not refused (a port compares with === true / === false)
+r24_big_ids.json,06ae000461b2f26dadc007855bdc009d8862cde8d55b921b2f183dcc7f529d35,"spec: refused: ids JavaScript reads or prints differently (1e21, past 2^53): the messages name the place, not the number"
+r24_big_ids.refused.txt,63533c64e9c5ed7b7a36ae30b9d0e84ad6856158e6cb20b3faa5cf1c92a4c843,"refused: ids JavaScript reads or prints differently (1e21, past 2^53): the messages name the place, not the number"
+r25_server_types.json,c280a851039c25469105a030fca538ddc9bb6024fb74760b4b7fcc50e70f56cc,"spec: refused: no author, no missions, a number for text, a choice that is not plain text, a number for a choice, teams not a list, an item list not an object, wrong ""all"" values, ids not a list, a key that is not plain text"
+r25_server_types.refused.txt,d11cc036aa34209b7cfa3afbdd3e8d0c027bcc5a11a57717bc92e32f199330b9,"refused: no author, no missions, a number for text, a choice that is not plain text, a number for a choice, teams not a list, an item list not an object, wrong ""all"" values, ids not a list, a key that is not plain text"
+r26_server_empty.json,e6ca6d88ca6d371d3074161c02f5056423828bc5ebd7436b1e95cd5886fce32e,"spec: refused: an empty host name, an empty mission list, an unknown line end (and the warning for more than 16 players)"
+r26_server_empty.refused.txt,adaab61a74140b27192c6a6f1023450f31021f65ffe2a6359aff0de2cc1b2735,"refused: an empty host name, an empty mission list, an unknown line end (and the warning for more than 16 players)"
+r26_server_empty.warnings.txt,b0a10f387ad7e3af65c909fffd5e0b524b29d97662c28c24dff81361a259e0a4,"refused: an empty host name, an empty mission list, an unknown line end (and the warning for more than 16 players)"
+r27_map_types.json,b5c455e7ff80c8a0f2c9e21182dd11802bb05cc34fd8b5ca64bc96462229d3fa,"spec: refused: no game type, a number for the name, teams not a list, no tracks, pads and ctf not objects, a colour twice"
+r27_map_types.refused.txt,147b09c9684e75c69fa2e0290e9fb65174605a9e4d20c65363e938646c84b17b,"refused: no game type, a number for the name, teams not a list, no tracks, pads and ctf not objects, a colour twice"
+r28_dm_prefix.json,0d08bb1ffec71b21bb4ae63f99cc6392ba7b150ede34139d35a4127e0113a551,spec: refused: a deathmatch map whose name does not start DM_
+r28_dm_prefix.refused.txt,21fef4cf513544ce92c6471bb8d1153cc6bd732c57841240c3f6d1caf995ad34,refused: a deathmatch map whose name does not start DM_
+r29_tdm_prefix.json,b0008320321a557a84baff5147756c82616730e86de34ae6eba6cbe03f368dc6,spec: refused: a team deathmatch map whose name starts with neither DM_ nor TDM_
+r29_tdm_prefix.refused.txt,12958518ba97147b2bfc084cddc4750b55553715d3e7c3b2bef0f4f2c952f9ca,refused: a team deathmatch map whose name starts with neither DM_ nor TDM_
+r30_allow_deathmatch_outside_tdm.json,56bf25f179414d9fb82d5c5383d381f79a10e93a7f2f4fb663861f75755b8e06,spec: refused: allow_deathmatch on a deathmatch map (only tdm takes it)
+r30_allow_deathmatch_outside_tdm.refused.txt,9711561dacaaef8950f2a23dfe43cbaeb0f0a7d4655e03562cd06ac7e70e544d,refused: allow_deathmatch on a deathmatch map (only tdm takes it)
+r31_allow_team_play_outside_dm.json,c23deec3b74c6566fd55e191253557dc5a6d6af8dca97ceb5c4e9fbd8abe4532,spec: refused: allow_team_play on a capture the flag map (only dm takes it)
+r31_allow_team_play_outside_dm.refused.txt,256053f5504c848779997562338981fab48cd6b230576a9f1c2b88a95da00467,refused: allow_team_play on a capture the flag map (only dm takes it)
+r32_allow_not_bool.json,37a22d4fd5182283fde85608ff176908ebc5fbb46a3ff99a682588dc95c0e49b,spec: refused: allow_deathmatch neither true nor false
+r32_allow_not_bool.refused.txt,636656335f730b33a760c105a723f40e2c5afc4e90cdbf94184713eccf44f363,refused: allow_deathmatch neither true nor false

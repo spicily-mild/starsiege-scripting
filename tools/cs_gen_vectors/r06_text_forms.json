@@ -1,0 +1,11 @@
+{
+ "author": "two\nlines",
+ "exe": 1004,
+ "hostname": "say \"hi\"",
+ "kind": "server_config",
+ "line_end": "CRLF",
+ "missions": [
+  "DM_Lunacy"
+ ],
+ "password": "a\\b"
+}

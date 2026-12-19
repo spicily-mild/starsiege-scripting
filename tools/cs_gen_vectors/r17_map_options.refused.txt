@@ -1,0 +1,5 @@
+game_type: "DM" must be written "dm" (the case matters)
+teams: needs at least 1 team
+music: item 2 is not a track name of cdAudioTracks.cs: Yougot, Newtech, CloudBurst, SS4, Purge, Mechsoul, SS3, Watching, Terror, Gnash, Cyberntx, SS1
+planet_sound: "Ice" must be written "ice" (the case matters)
+weather_sound: "rain" is not one of: avalanche, earthquake, meteor, storm, wind

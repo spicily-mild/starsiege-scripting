@@ -1,0 +1,4 @@
+max_players: more than 16: the stock configs say "16 is highest recommended" (Server_WAR.cs: "12 is highest recommended for this game")
+missions item 1: CTF_Balance_of_Power.cs allows only the teams blue, purple (as the stock configs that run it do): "teams" names fewer than two of them
+items_form: retail 1.000's loadMission() never calls setAllowedItems() (stock 1.004's does, in stdlib.cs), so on 1.000 the allow lines inside it do not run: write "top_level" for a 1.000 server
+vehicles.all: retail 1.000 ships no defaultVehicles.cs (the 1.004 patch adds it); a copy that opens with allowVehicle(all, false), as 1.004's does, leaves the cheat vehicles allowed on 1.000; the 1.003 patch made it act on every vehicle (the 1.003 readme)

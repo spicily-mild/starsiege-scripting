@@ -1,0 +1,14 @@
+{
+ "author": "cs_gen vectors",
+ "hostname": "M",
+ "kind": "server_config",
+ "missions": [
+  "DM_Nowhere",
+  "CTF_Winter_Wasteland",
+  "",
+  "DM_Lunacy.mis",
+  "a\"b",
+  "multiplayer/DM_Lunacy",
+  3
+ ]
+}

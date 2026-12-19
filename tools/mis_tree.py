@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """List the named object tree of a Starsiege .mis file (standard library only).
 
-usage:  mis_tree.py [--find TEXT] [--class NAME] [--groups] [--tags] file.mis [...]
+usage:  mis_tree.py [--find TEXT] [--class NAME] [--groups] [--tags] [--classes CSV] file.mis [...]
 prints: one line per object:  path <TAB> class
 
   --find TEXT    only paths containing TEXT (case-insensitive)
   --class NAME   only objects of that class (Herc, Tank, Flyer, Turret, SimTrigger, StaticShape...)
   --groups       only the groups (the paths a script can hand to order(), Pick(), isGroupDestroyed())
   --tags         print the raw four-letter tag or #id instead of the class name
-  --classes CSV  extra tag -> class names (persist_classes.csv); the 24 classes found in the
-                 retail missions are built in
+  --classes CSV  extra tag -> class names (a CSV with the columns fourcc or id, and class); the 24
+                 classes found in the retail missions are built in
 
 Scripts address these objects by the path printed here, written with '/' or '\\\\' inside quotes:
 getObjectId("MissionGroup/Blue Base/gate"). Unnamed objects print as (unnamed) and cannot be
 addressed by path. Names repeat when the mission maker did not rename copies (drop points);
 a path then finds the first one.
 
-Layout used (see docs/README section 10): object = tag[4] | u32 class id, u32 size, u32 version,
+Layout used: object = tag[4] | u32 class id, u32 size, u32 version,
 payload, padded to an even length. A SimGroup ('SIMG') payload is u32 child count, the children,
 then one name per child (u8 length + text; empty for unnamed objects). Shape groups ('Ssgp'),
 drop-point groups ('ESDP') and camera-path groups ('SCPG') use the same layout. The top object is the

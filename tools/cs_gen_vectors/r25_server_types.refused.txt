@@ -1,0 +1,11 @@
+(a key): is not plain text
+author: is required
+exe: must be one of: 1000, 1004
+hostname: must be text
+teams: must be a list of team colours: red, blue, yellow, purple
+missions: is required: a list of at least one map name
+items_form: must be one of: top_level, set_allowed_items
+vehicles.all: must be true, false or "default"
+vehicles.on: must be a list of ids
+weapons: must be an object with the keys all, on, off
+components.all: must be true or false

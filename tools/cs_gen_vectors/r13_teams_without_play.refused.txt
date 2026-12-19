@@ -1,0 +1,1 @@
+teams: is written only with "team_play": true (a deathmatch server sets no teams)

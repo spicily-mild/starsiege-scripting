@@ -1,0 +1,4 @@
+pads: is written only for dm and tdm (no stock CTF map sets these values)
+ctf.flag_time: must be a whole number from 1 to 999999
+ctf.flag_value: must be a whole number from 0 to 999999
+ctf.max_flag_count: must be a whole number from 1 to 999999

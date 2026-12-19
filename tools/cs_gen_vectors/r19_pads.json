@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "game_type": "dm",
+ "kind": "map_script",
+ "mission_name": "DM_Pads",
+ "pads": {
+  "ammo_rate": -3,
+  "extra": 1,
+  "heal_rate": 100,
+  "pad_wait_time": 45
+ }
+}

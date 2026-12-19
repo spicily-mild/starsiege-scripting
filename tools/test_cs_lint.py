@@ -15,7 +15,7 @@ import cs_lint
 ROOT = os.path.dirname(HERE)
 CMDS = cs_lint.find_default(['cs_command_reference.csv'])     # beside the checker, or in ../docs
 MANUAL = next((p for p in (os.path.join(ROOT, 'docs', 'CS_LINT.md'), os.path.join(HERE, 'README.md')) if os.path.isfile(p)), None)
-N_RETAIL_WITH_FINDINGS = 33   # files of game_scripts/retail with a finding (34 with WAR_Martian_Standoff.cs, whose own getKills() is no longer reported; 55 with the 23 maps whose onMissionLoad() leaves out the mission-log call: that finding needs --strict since 2026-11-29)
+N_RETAIL_WITH_FINDINGS = 32   # files of game_scripts/retail with a finding, hand-checked (test_retail_totals: 1 E, 67 W)
 
 
 def lint(text, *opts, name='t.cs'):
@@ -30,6 +30,12 @@ def lint(text, *opts, name='t.cs'):
 
 
 def has(lines, text): return any(text in l for l in lines)
+
+
+def write_file(path, text):
+    """Write text to a file and close it (an open file left to the garbage collector can stop a temporary folder's
+    removal on Windows)."""
+    with open(path, 'w') as f: f.write(text)
 
 
 class Grammar(unittest.TestCase):
@@ -63,8 +69,14 @@ class Grammar(unittest.TestCase):
         self.bad('If (%a) { echo(1); }', 'lower-case')
         self.bad('exec(\u201cfile.cs\u201d);'.encode('utf-8').decode('latin-1'), 'curly quote')   # Rock's admin guide [C]
         self.bad('echo(\x93hi\x94);', 'curly quote')
-        self.bad('\xef\xbb\xbfecho(1);', 'UTF-8 mark')                     # a file saved as UTF-8 or Unicode
+        # a file saved as UTF-8 or Unicode, as the runs showed [R, 1.004, 1.003r and retail 1.000]: a UTF-8 mark is a
+        # syntax error at line 1 and nothing runs; a UTF-16 file runs nothing and prints no error at all
+        self.bad('\xef\xbb\xbfecho(1);', 'UTF-8 mark')
+        self.bad('\xef\xbb\xbfecho(1);', 'prints a syntax error at line 1 and runs nothing of the file')
         self.bad('\xff\xfee\x00c\x00', 'UTF-16')
+        self.bad('\xff\xfee\x00c\x00', 'runs nothing of the file and prints no error at all')
+        for form in ('\xef\xbb\xbfecho(1);', '\xff\xfee\x00c\x00'):          # nothing of the file runs: not the usual note
+            self.assertFalse(any('everything after it' in l for l in lint(form, '--no-defaults')), form)
         for form in ('echo("a", "b", );', '{ echo("in"); }', 'if (1 == 1);', 'echo("x");;'):   # [R, ParserForms 1, 2, 5]
             self.bad(form + '\necho(1);')
 
@@ -100,7 +112,7 @@ class Game(unittest.TestCase):
         self.assertEqual(self.run_lint('function f() { glDrawString(1); String::left("a", 1); }', '--allow', 'gl*', '--allow', 'string::left'), [])
 
     def test_remote_eval_argument_limit(self):
-        # the sender drops a call with more than 30 arguments after the name (SimConsoleEvent::post 0x5A3878)
+        # the sender drops a call with more than 30 arguments after the name [E]
         csvp = CMDS
         if not os.path.exists(csvp): self.skipTest('no command table')
         run = lambda t: lint(t, '--no-defaults', '--commands', csvp)
@@ -137,9 +149,10 @@ class Game(unittest.TestCase):
     def test_orders(self):
         lines = self.run_lint('function f(%v) { order(%v, HoldPosision, true); order(%v, Speed, slow); order(%v, HoldFire, 1);'
                               ' order(%v, Formation); order(%v, Guard, "MissionGroup/a"); order(%v, HoldFire, on); }')
-        for t in ("'HoldPosision' is not one", "'slow' is not low/medium/high", 'even 1, means off', "'Formation' needs a value"):
+        for t in ("'HoldPosision' is not one", "'slow' is not low/medium/high", 'even 1, means off'):
             self.assertTrue(has(lines, t), (t, lines))
-        self.assertEqual(len(lines), 4, lines)
+        self.assertEqual(len(lines), 3, lines)      # a bare Formation is stock (missionStdLib.cs onJoinOnMe()) and not judged
+        self.assertTrue(all(re.search(r'\[(S|C|R|E)\b', l) for l in lines), lines)   # each says what it rests on
 
     def test_guard_new_marker(self):                 # a game run [R, 1.003r]
         w = "Guard order on the nav marker made at line"
@@ -154,11 +167,11 @@ class Game(unittest.TestCase):
         self.assertFalse(has(quiet, w), quiet)
 
     def test_handler_timing(self):                   # game runs [R, 1.004, 1.000, 1.003r]
-        lines = self.run_lint('function ClaudeNew::vehicle::onDestroyed(%v, %d) { }\n'
-                              'function f(%v) {\n renameObject(%v, ClaudeNew);\n}\n'
+        lines = self.run_lint('function MyNew::vehicle::onDestroyed(%v, %d) { }\n'
+                              'function f(%v) {\n renameObject(%v, MyNew);\n}\n'
                               'function g() {\n function Late::vehicle::onDestroyed(%v, %d) { }\n}\n'
                               'function h() {\n eval("function Ev::vehicle::onAdd(%v) { }");\n}')
-        self.assertTrue(has(lines, 'renameObject(..., ClaudeNew) does not give'), lines)
+        self.assertTrue(has(lines, 'renameObject(..., MyNew) does not give'), lines)
         self.assertTrue(has(lines, "'Late::vehicle::onDestroyed' is defined inside a function"), lines)
         self.assertTrue(has(lines, "'Ev::vehicle::onAdd' is defined by the text passed to eval()"), lines)
         quiet = self.run_lint('function A::vehicle::onDestroyed(%v, %d) { }\nfunction f(%v) {\n renameObject(%v, B);\n}\n'
@@ -208,7 +221,7 @@ class Game(unittest.TestCase):
     def test_code_text(self):
         lines = self.run_lint('function f(%v) { schedule("say(0, 1, %v);", 5); eval("%v = 1;"); schedule("say(0 1);", 2);'
                               ' schedule("say(0, 1, " @ %v @ ");", 5); schedule("killChanel(1);", 1); }')
-        self.assertTrue(has(lines, 'named inside the scheduled text'), lines)   # it is empty when the text runs (runs 5 and 6)
+        self.assertTrue(has(lines, 'named inside the scheduled text'), lines)   # it is empty when the text runs [R, 1.003r]
         self.assertTrue(has(lines, 'does not parse') and has(lines, "call to 'killChanel'"), lines)
 
     def test_a_real_error_is_not_the_old_console_form(self):
@@ -326,7 +339,7 @@ class ExecTree(unittest.TestCase):
 
 
 class RulesAndOptions(unittest.TestCase):
-    """Every finding carries its rule's name; a rule can be switched off; the dropped-% rule (2026-11-29)."""
+    """Every finding carries its rule's name; a rule can be switched off; the dropped-% rule."""
     SRC = 'function f(%count, %a)\n{\n   if(count != -1) echo(%a);\n   %n = "pre" @ a;\n   if (%n == true) echo(%b);\n}\n'
 
     def test_bare_local(self):
@@ -414,7 +427,7 @@ class RulesAndOptions(unittest.TestCase):
         self.assertIn('1 file(s) checked, 1 with findings: 1 syntax error(s), 11 warning(s)', out.getvalue())
 
     def test_vehicle_made_to_be_stored_is_not_unplaced(self):  # a false alarm on a script that only stores a vehicle
-        probe = 'function claude_probe()\n{\n   %v = newObject("Probe", Herc, 20);\n   storeObject(%v, "probe.veh");\n   deleteObject(%v);\n}\n'
+        probe = 'function my_probe()\n{\n   %v = newObject("Probe", Herc, 20);\n   storeObject(%v, "probe.veh");\n   deleteObject(%v);\n}\n'
         self.assertFalse(has(lint(probe, '--no-defaults'), '[vehicle-unplaced]'))
         self.assertTrue(has(lint(probe.replace('   deleteObject(%v);\n', ''), '--no-defaults'), '[vehicle-unplaced]'))
 
@@ -434,18 +447,18 @@ class Stock(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             cs_lint.main(['--no-defaults', '--commands', CMDS,
-                          '--lib', os.path.join(ROOT, 'game_scripts', 'patched'),
+                          '--lib', os.path.join(ROOT, 'game_scripts', 'stock1004'),
                           '--mis-dir', os.path.join(ROOT, 'game_missions'), os.path.join(ROOT, 'game_scripts', 'retail')])
         lines = out.getvalue().splitlines()
         self.assertEqual(sum(': E ' in l for l in lines), 1, 'retail has exactly one real syntax error (cin_CE.cs:106)')
-        self.assertEqual(sum(": W " in l for l in lines), 70)   # 70 + the 2 dropped-% findings (HA2.cs:399 'this', multiplayerStdLib.cs:646 'count') - WAR_Martian_Standoff.cs's own getKills and getTeamKills, no longer reported (93 until 2026-11-29: the 23 maps' mission-log finding is now reported only with --strict) 66 + CC3.cs:243 getTeam of a comparison + the 2 restored "local in schedule text" (ca3.cs, CE3.cs; runs 5, 6) + multiplayerStdLib.cs:18, $teamHittingPenalty (never read) + 23 maps whose onMissionLoad() drops missionStdLib.cs's logStandardMissionStart() (2026-11-26; CTF_Balance_of_Power.cs keeps it)
+        self.assertEqual(sum(": W " in l for l in lines), 67)   # each read by hand
         self.assertTrue(lines[-1].startswith('130 file(s) checked, %d with findings' % N_RETAIL_WITH_FINDINGS), lines[-1])
 
 
 class LibAddsToStock(unittest.TestCase):
     def test_lib_keeps_the_stock_libraries(self):
         """--lib with a community library adds to the stock libraries: DMstdLib's antiTeamKill() stays known
-        (2026-11-26, t29's reader: --lib had put the community file in the stock libraries' place)."""
+        (a --lib once put the community file in the stock libraries' place)."""
         with tempfile.TemporaryDirectory() as d:
             lib = os.path.join(d, 'SalvageLib.cs')
             with open(lib, 'w') as f: f.write('function Salv_dropCrate(%vehicle)\n{\n   echo(%vehicle);\n}\n')
@@ -456,7 +469,7 @@ class LibAddsToStock(unittest.TestCase):
 
 
 class ChainBody(unittest.TestCase):
-    """A callback a map defines again that keeps none of the chain's earlier body (cs_lint chain_body_checks, 2026-11-26)."""
+    """A callback a map defines again that keeps none of the chain's earlier body (cs_lint chain_body_checks)."""
     LIB = {'missionStdLib.cs': 'function onMissionLoad()\n{\n   logStandardMissionStart();\n}\nfunction onMissionEnd()\n{\n'
                                '   logStandardMissionEnd();\n}\nfunction logStandardMissionStart() { }\nfunction logStandardMissionEnd() { }\n',
            'multiplayerStdLib.cs': 'function setRules() { }\n'}
@@ -497,16 +510,16 @@ class ChainBody(unittest.TestCase):
             lib = os.path.join(d, 'lib'); os.mkdir(lib); other = os.path.join(d, 'other'); os.mkdir(other)
             for n, t in self.LIB.items():
                 with open(os.path.join(lib, n), 'w', newline='\n') as f: f.write(t)
-            with open(os.path.join(other, 'claudeLib.cs'), 'w', newline='\n') as f:
-                f.write('function claude_setup() { }\nfunction onMissionEnd()\n{\n   claude_setup();\n}\n')
-            lines = lint(self.HEAD + 'exec("claudeLib.cs");\nfunction onMissionEnd()\n{\n   $x = 1;\n}\n', '--no-defaults',
-                         '--lib', lib, '--lib', os.path.join(other, 'claudeLib.cs'), name='dm_t.cs')
-        self.assertTrue(has(lines, 'onMissionEnd() replaces the definition in claudeLib.cs') and has(lines, 'claude_setup()'), lines)
+            with open(os.path.join(other, 'myLib.cs'), 'w', newline='\n') as f:
+                f.write('function my_setup() { }\nfunction onMissionEnd()\n{\n   my_setup();\n}\n')
+            lines = lint(self.HEAD + 'exec("myLib.cs");\nfunction onMissionEnd()\n{\n   $x = 1;\n}\n', '--no-defaults',
+                         '--lib', lib, '--lib', os.path.join(other, 'myLib.cs'), name='dm_t.cs')
+        self.assertTrue(has(lines, 'onMissionEnd() replaces the definition in myLib.cs') and has(lines, 'my_setup()'), lines)
 
     def test_kept_directly_or_through_own_function(self):
         self.assertFalse(has(self.run_map('function onMissionEnd()\n{\n   logStandardMissionEnd();\n   $x = 1;\n}\n'), self.MSG))
-        self.assertFalse(has(self.run_map('function claude_end() { logStandardMissionEnd(); }\n'
-                                          'function onMissionEnd()\n{\n   claude_end();\n}\n'), self.MSG))
+        self.assertFalse(has(self.run_map('function my_end() { logStandardMissionEnd(); }\n'
+                                          'function onMissionEnd()\n{\n   my_end();\n}\n'), self.MSG))
 
     def test_moved_to_another_function(self):                 # stock CTF_Stab_n_Grab.cs: initGlobalVars() in onMissionLoad()
         self.assertFalse(has(self.run_map('function onMissionLoad()\n{\n   logStandardMissionEnd();\n   logStandardMissionStart();\n}\n'
@@ -566,7 +579,7 @@ class ScheduledLocal(unittest.TestCase):
 
 
 class Lifecycle(unittest.TestCase):
-    """What the game runs of 2026-11-20/21 showed (docs/SERVERS_AND_LIFECYCLE.md)."""
+    """What game runs showed on servers and the life of a mission [R, 1.003r and 1.004] (SERVERS_AND_LIFECYCLE.md)."""
     HUNTER = ('function onMissionEnd() { for(%i = getNextObject("MissionCleanup", 0); %i != 0; '
               '%i = getNextObject("MissionCleanup", 0)) deleteObject(%i); }')
 
@@ -602,22 +615,22 @@ class Lifecycle(unittest.TestCase):
         # a case file makes the vehicle; a check file loaded by the same map places it
         import tempfile
         with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, 'cases.cs'), 'w').write('function m() { return newObject("A", Herc, 1); }')
-            open(os.path.join(d, 'checks.cs'), 'w').write('function p(%o) { setPosition(%o, 1, 2, 3); }')
+            write_file(os.path.join(d, 'cases.cs'), 'function m() { return newObject("A", Herc, 1); }')
+            write_file(os.path.join(d, 'checks.cs'), 'function p(%o) { setPosition(%o, 1, 2, 3); }')
             f = os.path.join(d, 'cases.cs')
             self.assertTrue(self.has([m for _, m in cs_lint.lifecycle_checks(f)], 'under the ground'))
-            open(os.path.join(d, 'dm_test.cs'), 'w').write('exec("cases.cs"); exec("checks.cs");')
+            write_file(os.path.join(d, 'dm_test.cs'), 'exec("cases.cs"); exec("checks.cs");')
             self.assertFalse(self.has([m for _, m in cs_lint.lifecycle_checks(f)], 'under the ground'))
 
     def test_cleanup_in_an_execd_library(self):
         # the test maps' layering: the map execs a library in its own folder that cleans up in onMissionEnd
         import tempfile
         with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, 'claudeTestStdLib.cs'), 'w').write(self.HUNTER)
+            write_file(os.path.join(d, 'myTestStdLib.cs'), self.HUNTER)
             f = os.path.join(d, 'dm_test.cs')
-            open(f, 'w').write('exec("DMstdLib.cs"); exec("CLAUDETESTSTDLIB.cs"); function a() { %v = newObject("AI", Herc, 1); reDrop(%v); }')
+            write_file(f, 'exec("DMstdLib.cs"); exec("MYTESTSTDLIB.cs"); function a() { %v = newObject("AI", Herc, 1); reDrop(%v); }')
             self.assertFalse(self.has([m for _, m in cs_lint.lifecycle_checks(f)], 'survives'))
-            open(os.path.join(d, 'claudeTestStdLib.cs'), 'w').write('function b() { }')
+            write_file(os.path.join(d, 'myTestStdLib.cs'), 'function b() { }')
             self.assertTrue(self.has([m for _, m in cs_lint.lifecycle_checks(f)], 'survives'))
 
     def test_never_placed(self):
@@ -676,6 +689,19 @@ class Lifecycle(unittest.TestCase):
         # a script's own function of that name is no engine call
         self.assertFalse(has(lint('function ignorePlayer(%p) { }\nfunction f() { ignorePlayer(2); }\n', '--commands', ref,
                                   '--exe', '1000'), 'retail 1.000'))
+        self.assertTrue(has(out, "'ignorePlayer' is not a command of retail 1.000") and has(out, 'a command of 1.004'), out)
+        self.assertTrue(has(out, "'ME::PasteFile'") and has(out, 'a command of 1.003 and 1.004'), out)
+
+    def test_only_1000(self):                        # the 1.000 commands 1.003 renamed or dropped (exe strings, every build)
+        t = 'function f() { LSCreate(); LSRules("a.rules.dat"); MissionEditor("simCanvas", SERVER); }\n'
+        ref = CMDS
+        out = lint(t, '--commands', ref, '--exe', '1000')
+        self.assertFalse(has(out, 'LSCreate') or has(out, 'LSRules') or has(out, 'MissionEditor'), out)
+        out = lint(t, '--commands', ref)
+        self.assertTrue(has(out, "'LSCreate', a command of retail 1.000 only: the 1.003 patch renamed it 'LS::Create'"), out)
+        self.assertTrue(has(out, "'MissionEditor', a command of retail 1.000 only: the 1.003 patch dropped it"), out)
+        out = lint('function f() { LS::Create(); }\n', '--commands', ref, '--exe', '1000')
+        self.assertTrue(has(out, "retail 1.000's name for it: 'LSCreate'"), out)
 
 
 class GameRuns(unittest.TestCase):
@@ -708,11 +734,120 @@ class GameRuns(unittest.TestCase):
         self.assertTrue(has(lint('exec("DMstdLib.cs"); ' + pilot % 5), 'Pilot block with id 5'))
         self.assertFalse(has(lint('exec("DMstdLib.cs"); ' + pilot % 28), 'Pilot block with id'))
         self.assertFalse(has(lint(pilot % 5, name='datpilot_x.cs'), 'Pilot block with id'))                # campaign data
-        w = 'fileWrite("claude_x.cs", overwrite, "$a = 1;"); '
-        self.assertTrue(has(r(w + 'exec("claude_x.cs");'), 'which this script writes'))
-        self.assertFalse(has(r(w + 'appendSearchPath(); exec("claude_x.cs");'), 'which this script writes'))
+        w = 'fileWrite("my_x.cs", overwrite, "$a = 1;"); '
+        self.assertTrue(has(r(w + 'exec("my_x.cs");'), 'which this script writes'))
+        self.assertFalse(has(r(w + 'appendSearchPath(); exec("my_x.cs");'), 'which this script writes'))
         self.assertFalse(has(r(w + 'exec("other.cs");'), 'which this script writes'))
 
+
+
+class PlainMessages(unittest.TestCase):
+    """A finding says what is wrong and what to write instead, with names spelt as the stock scripts spell them."""
+    def test_forms_of_other_languages_get_a_hint(self):
+        for text, hint in (('function f() { $a[1][2] = 3; }', 'write $a[i, j]'),
+                           ('function f(%v) { if (%v $= "1") echo(1); }', 'compare text with =='),
+                           ('function f() { %x = 1 ? 2 : 3; }', 'use if / else'),
+                           ('function f() { %x = "a" SPC "b"; }', 'join with @')):
+            errs = [l for l in lint(text, '--no-defaults') if l.startswith('E')]
+            self.assertTrue(errs and hint in errs[0], (text, errs))
+        errs = [l for l in lint('function f() { echo("a ? b"); %x = 1 }', '--no-defaults') if l.startswith('E')]
+        self.assertTrue(errs and 'if / else' not in errs[0], errs)          # a ? inside a string is no hint
+        self.assertTrue(has(errs, 'run the checker again'), errs)
+
+    def test_miscased_keyword_is_not_also_an_unknown_call(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = os.path.join(d, 'cmds.txt'); write_file(c, 'echo\n')
+            lines = lint('function f()\n{\n   If (1) echo(1);\n}\n', '--no-defaults', '--commands', c)
+        self.assertTrue(has(lines, "write 'if'"), lines)
+        self.assertFalse(has(lines, '[unknown-call]'), lines)
+
+    def test_curly_quote_named_in_words(self):
+        errs = lint('function f() { echo(\xe2\x80\x9chi\xe2\x80\x9d); }', '--no-defaults')
+        self.assertTrue(has(errs, 'a curly quote') and not has(errs, "'\xe2'"), errs)
+
+    def test_names_in_the_stock_spelling(self):
+        lines = lint('function vehicle::onDestoryed(%a) { }\nfunction f(%v) { order(%v, Bogus, 1); }', '--no-defaults')
+        self.assertTrue(has(lines, 'onDestroyed, onDisabled'), lines)
+        self.assertTrue(has(lines, 'HoldFire, HoldPosition'), lines)
+
+    def test_order_without_value_says_what_happens(self):
+        lines = lint('function f(%v) { order(%v, HoldFire); order(%v, Speed); order(%v, Guard); }', '--no-defaults')
+        self.assertTrue(has(lines, 'HoldFire with no value: a switch with no value is read as off'), lines)
+        self.assertTrue(has(lines, 'Speed with no value runs at low [R, 1.004]'), lines)
+        self.assertTrue(has(lines, 'Guard needs a value'), lines)
+
+
+class Version12(unittest.TestCase):
+    """What version 1.2 changed."""
+    def test_short_typos_get_a_suggestion(self):             # difflib's measure passed these by
+        with tempfile.TemporaryDirectory() as d:
+            c = os.path.join(d, 'cmds.txt'); write_file(c, 'echo\nsay\ndeleteObject\n')
+            lines = lint('function f() { ehco(1); ecoh(1); sya(0, 1, "x"); delteObject(1); zq(1); }', '--no-defaults', '--commands', c)
+        for typo, right in (('ehco', 'echo'), ('ecoh', 'echo'), ('sya', 'say'), ('delteObject', 'deleteObject')):
+            self.assertTrue(any("'%s'" % typo in l and "did you mean '%s'" % right in l for l in lines), (typo, lines))
+        self.assertTrue(any("'zq'" in l and 'did you mean' not in l for l in lines), lines)
+        self.assertTrue(cs_lint.one_edit('ehco', 'echo') and cs_lint.one_edit('sya', 'say') and cs_lint.one_edit('ech', 'echo'))
+        self.assertFalse(cs_lint.one_edit('eocho', 'chose') or cs_lint.one_edit('abcd', 'dcba'))
+
+    def test_calls_above_the_error_are_still_checked(self):   # dropped by the game, but lines to fix all the same
+        with tempfile.TemporaryDirectory() as d:
+            c = os.path.join(d, 'cmds.txt'); write_file(c, 'echo\n')
+            lines = lint('function f()\n{\n   ehco(1); %x = 1\n   echo(2);\n}\n', '--no-defaults', '--commands', c)
+        self.assertTrue(any(l.startswith('E syntax error') for l in lines), lines)
+        self.assertTrue(any("'ehco'" in l and l.startswith('W ') for l in lines), lines)
+        self.assertNotIn('ehco', [x['name'] for x in cs_lint.analyse('function f()\n{\n   ehco(1); %x = 1\n   echo(2);\n}\n')['calls']])
+
+    def test_team_tag_texts_name_their_basis(self):
+        st = [w for _, w in cs_lint.analyse('function f(%v) { setTeam(%v, IDSTR_TEAM_RED); say(*IDSTR_TEAM_RED, 0, "x"); }')['warn']]
+        self.assertTrue(any('setTeam()' in w and '[R, 1.004]' in w for w in st), st)
+        self.assertTrue(any('say()' in w and 'unstarred tag number [S]' in w and 'everybody' not in w for w in st), st)
+
+    def test_concatenated_script_text_without_semicolon(self):
+        warn = lambda t: [w for _, w in cs_lint.analyse(t)['warn'] if "ends without ';'" in w]
+        self.assertTrue(warn('function f(%d) { schedule("deleteObject(" @ %d @ ")", 5); }'))
+        self.assertTrue(warn('function f(%d) { eval("$x = " @ %d @ " + 1"); }'))
+        self.assertFalse(warn('function f(%d) { schedule("deleteObject(" @ %d @ ");", 5); }'))
+        self.assertFalse(warn('function f(%d) { schedule("deleteObject(" @ %d @ "); ", 5); }'))
+        self.assertFalse(warn('function f(%d) { eval("$x = " @ %d); }'))                         # last piece not typed text
+        self.assertFalse(warn('function f(%d) { eval("function g() { echo(" @ %d @ "); }"); }'))
+        self.assertFalse(warn('function f(%d) { eval("x(" @ %d @ "\\x29\\x3b"); }'))                # \x29\x3b is ");"
+
+    def test_bare_formation_is_stock(self):                 # missionStdLib.cs onJoinOnMe(): orderSquadMate($Order::Recipient, Formation);
+        warn = [w for _, w in cs_lint.analyse('function onJoinOnMe() { orderSquadMate($Order::Recipient, Formation); '
+                                              'order("MissionGroup/a", Formation, Delta); }')['warn']]
+        self.assertEqual(warn, [])
+
+    def test_pilot_id_states_1004_first(self):
+        w = [w for _, w in cs_lint.analyse('function f(%v) { setPilotId(%v, 5); }')['warn']]
+        self.assertTrue(w and 'no pilot [E, 1.004]' in w[0] and 'campaign roster' in w[0] and '[R, 1.000]' in w[0], w)
+        w = [w for _, w in cs_lint.analyse('exec("DMstdLib.cs");\nPilot P { id = 5; name = "P"; };\n')['warn']]
+        self.assertTrue(w and 'never uses it' in w[0] and '[E, 1.004]' in w[0], w)
+
+    def test_function_holding_the_error_is_dropped(self):    # the game loses it [R, retail 1.000]
+        f = cs_lint.analyse('function ok() { echo(1); }\nfunction lost()\n{\n   echo(1)\n   two();\n}\nfunction after() { }\n')
+        self.assertEqual([x['name'] for x in f['functions']], ['ok'])
+        self.assertEqual([c['name'] for c in f['calls']], ['echo'])
+        self.assertEqual([x['name'] for x in f['dropped']['functions']], ['lost'])
+        self.assertEqual(f['error'][0], 4)
+
+    def test_stock_redefinitions(self):                       # stock stdlib.cs defines loadSinglePlayMission()
+        with tempfile.TemporaryDirectory() as d:
+            c = os.path.join(d, 'cmds.txt'); write_file(c, 'loadSinglePlayMission\nsay\n')
+            lines = lint('function loadSinglePlayMission(%m) { }\nfunction say(%a) { }', '--no-defaults', '--commands', c)
+        self.assertFalse(has(lines, "'loadSinglePlayMission' has the same name"), lines)
+        self.assertTrue(has(lines, "'say' has the same name"), lines)
+
+    def test_help_texts(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            cs_lint.main(['--help'])
+        self.assertIn('2 for a wrong command line', ' '.join(out.getvalue().split()))
+        doc = cs_lint.__doc__
+        self.assertIn('Line: N - SYNTAX ERROR.', doc)
+        self.assertNotIn('numbers like .5', doc)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            cs_lint.main(['--no-such-option', 'x.cs'])
+        self.assertEqual(e.exception.code, 2)
 
 
 if __name__ == '__main__':

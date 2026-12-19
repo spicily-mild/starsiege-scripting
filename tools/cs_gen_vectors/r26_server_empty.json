@@ -1,0 +1,8 @@
+{
+ "author": "cs_gen vectors",
+ "hostname": "",
+ "kind": "server_config",
+ "line_end": "cr",
+ "max_players": 20,
+ "missions": []
+}

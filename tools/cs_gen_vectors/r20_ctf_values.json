@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "ctf": {
+  "flag_time": 0,
+  "flag_value": 1000000,
+  "max_flag_count": 0
+ },
+ "game_type": "ctf",
+ "kind": "map_script",
+ "mission_name": "CTF_V",
+ "music": [
+  "SS1"
+ ],
+ "pads": {}
+}

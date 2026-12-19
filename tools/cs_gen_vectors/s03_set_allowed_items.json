@@ -1,0 +1,28 @@
+{
+ "author": "cs_gen vectors",
+ "components": {
+  "all": true,
+  "off": [
+   875
+  ]
+ },
+ "hostname": "Per-map lists",
+ "items_form": "set_allowed_items",
+ "kind": "server_config",
+ "missions": [
+  "DM_Impact",
+  "DM_Moonstrike"
+ ],
+ "vehicles": {
+  "all": "default",
+  "off": [
+   29
+  ]
+ },
+ "weapons": {
+  "all": true,
+  "on": [
+   3
+  ]
+ }
+}

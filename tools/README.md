@@ -1,6 +1,6 @@
 # cs_lint.py: a checker for Starsiege `.cs` scripts
 
-Version 1.1. Free to use and share; not to be sold. Compiled by mkhcybrids.
+Version 1.2. Free to use and share; not to be sold. Compiled by mkhcybrids.
 
 Starsiege (Dynamix, 1999) loads a script without checking it. A missing `;` near the top of a map script makes the
 game print one line on the console and drop **the rest of the file**; a misspelt command, a callback with a wrong
@@ -23,7 +23,7 @@ commands of the exe, the functions of the stock libraries (`stdlib.cs`, `mission
 |---|---|
 | `cs_lint.py` | the checker |
 | `cs_lint.bat` | Windows: drag `.cs` files or a folder onto it |
-| `cs_read.py` | the reading of a map: what the game loads in what order, and which definition of each function is in effect (`cs_lint.py` uses it; it also runs by itself: `python cs_read.py mymap.cs`) |
+| `cs_read.py` | the reading of a map: what the game loads in what order, and which definition of each function is in effect (`cs_lint.py` uses it; it also runs by itself: `python cs_read.py mymap.cs`). For the exact chain give it your game's unpacked `scripts.vol` with `--lib DIR`; without it, it assumes the stock start order and knows the stock libraries' functions by name only, and says so |
 | `mis_tree.py` | the object paths of a `.mis` (`python mis_tree.py mymap.mis`) |
 | `log_errors.py` | the error lines of a `console.log` after a run in the game |
 | `cs_command_reference.csv`, `stock_functions.csv`, `cs_tags.txt` | the tables: the engine's commands, the stock libraries' functions (names only), the stock tags |
@@ -39,18 +39,19 @@ From a command line:
     python cs_lint.py mymap.cs
     python cs_lint.py mymap.cs --mis mymap.mis      (also checks the "MissionGroup/..." paths against the mission)
     python cs_lint.py multiplayer                    (every .cs in a folder)
-    python cs_lint.py --help                         (the options)        python cs_lint.py --rules   (the rules)
+    python cs_lint.py --help                         (the options)
+    python cs_lint.py --rules                        (the rules)
 
 Try it on the demo: `python cs_lint.py cs_lint_demo.cs` reports eleven warnings and one syntax error, such as
 
-    cs_lint_demo.cs:12: W setTeam() matches the team's name text; IDSTR_TEAM_PURPLE without a * is the tag's number, which matches no team and leaves the object neutral. Write *IDSTR_TEAM_PURPLE [team-tag]
+    cs_lint_demo.cs:12: W setTeam() matches the team's name text; IDSTR_TEAM_PURPLE without a * is the tag's number, which matches no team and leaves the object neutral. Write *IDSTR_TEAM_PURPLE [R, 1.004] [team-tag]
     cs_lint_demo.cs:25: W call to 'sayy', which is not an engine command or a function defined in the files given (did you mean 'say'?) [unknown-call]
-    cs_lint_demo.cs:30: E syntax error: expected ')' but found ';'  (the engine drops this statement and everything after it in the file) [syntax]
+    cs_lint_demo.cs:30: E syntax error: expected ')' but found ';'  (the engine drops this statement and everything after it in the file; nothing below it is checked: fix it and run the checker again) [syntax]
     1 file(s) checked, 1 with findings: 1 syntax error(s), 11 warning(s)
 
 ## In VS Code or VSCodium
 
-The checker also comes as an editor extension, `starsiege-cs-lint-1.1.0.vsix`: in the editor open Extensions, click
+The checker also comes as an editor extension, `starsiege-cs-lint-<version>.vsix`: in the editor open Extensions, click
 `...` at the top of that panel, choose "Install from VSIX..." and pick the file. It carries this checker and its
 tables, runs it on a script each time the script is saved, underlines every finding on its line and lists them in
 the Problems panel, and colours the script language (the editor otherwise takes `.cs` for C#). Python is needed
@@ -62,7 +63,10 @@ all the same. Its own page, shown by the editor, has the commands and settings.
 
 - **E** is a syntax error. The game prints `<file> Line: N - SYNTAX ERROR.`, runs the complete statements above the
   error and silently drops the statement it is in and everything below it. Only the first one of a file is reported,
-  by the game and by the checker: fix it and run again.
+  by the game and by the checker, and nothing below it is checked: fix it and run the checker again, until it
+  reports no E. A chain or a nest holds 23 `if` conditions, each `else if` of
+  a chain counting one deeper; the 24th (an `if` inside 23 others) is a syntax error [R, 1.004 and 1.000]: split a
+  long `else if` chain into separate `if` blocks or functions.
 - **W** is a warning: something the game accepts and that then does not do what it looks like. Most are mistakes; some
   are meant. Read each one.
 - **[rule]** is the rule's name, for `--disable` and for telling someone which finding you mean.
@@ -76,8 +80,9 @@ command line.
 ## The usual situations
 
 **"call to 'X', which is not an engine command or a function defined in the files given".** Either a typo (the
-checker suggests the closest name), or the function lives in a file the checker has not seen. It reads the stock
-libraries and every file the script `exec()`s that is in the script's own folder. For a library somewhere else:
+checker suggests a close known name when there is one, a slip of one letter included), or the function lives in a
+file the checker has not seen. It reads the stock libraries and every file the script `exec()`s that is in the
+script's own folder. For a library somewhere else:
 
     python cs_lint.py mymap.cs --lib path\to\OVStdLib.cs       (a file, a folder, or several --lib)
 
@@ -93,8 +98,12 @@ warnings and counts them in its summary (a syntax error is never passed):
 A rule you do not want at all: `--disable unknown-tag` (several: `--disable unknown-tag,redefined`). Only some
 rules: `--only unknown-call`. A file that is wrong on purpose: a line `// cs_lint: skip-file` in it.
 
-**A script for retail 1.000.** `--exe 1000` also reports calls to the 79 commands that 1.000 does not have (the
-mission editor's among them: it came with the 1.003 patch).
+**A script for retail 1.000.** `--exe 1000` reports calls to the 79 commands retail 1.000 does not have (every
+`ME::`, `LS::` and `Popup::` command among them; all but `ignorePlayer` and `LS::flushTypes`, which are 1.004's, came
+with the 1.003 patch [E]). It accepts the
+eight commands only 1.000 has: `LSCreate`, `LSRules`, `LSTextures`, `LSScript`, `LSApplyTextures`,
+`LSApplyLandScape` and `LSEditor` (1.003 renamed each to `LS::Create`, `LS::Rules` ...) and `MissionEditor` (dropped
+in 1.003). Without `--exe 1000` a call to one of those eight is reported, with its 1.003 name where it has one.
 
 **More.** `--strict` adds three style-level rules (`mission-log`, `extra-args`, `file-locals`). `--json` prints
 everything the checker read (functions, calls, findings) for another program.
@@ -104,18 +113,24 @@ everything the checker read (functions, calls, findings) for another program.
 - That the script does what you want. A script that passes has correct syntax, real names and none of the known
   traps; how it plays is seen only in the game. After a run, `python log_errors.py console.log` lists the errors
   the game printed (`$Console::logMode = 1;` makes the game write that file).
-- Anything below the first syntax error of a file.
-- What is inside text that is put together while the game runs (`eval("f" @ %n @ "();")`).
+- Anything below the first syntax error of a file. (The game defines nothing of the statement or function that holds
+  the error; the checker still checks that function's lines above the error.)
+- What is inside text that is put together while the game runs (`eval("f" @ %n @ "();")`), beyond whether its last
+  typed piece ends in `;`.
 - Files in the older console form (`set X y`, the terrain editor's scripts): reported as such and not checked.
 
 ## How it was checked
 
-Against the game, not against a grammar somebody wrote down: the forms the parser refuses were run in the game one
-by one, and the rules marked [R] come from game runs. Then against real scripts: the 130 scripts of the retail game
-give 1 syntax error (`cin_CE.cs` line 106, a function whose first line was commented out) and 70 warnings, each read
-by hand; they are Dynamix's own slips, such as a call to `iSafe` for `isSafe` in `HA2.cs`. Over about 4,700 stock and
-community scripts each rule was counted, and a rule that fired on many working scripts was taken as a wrong rule,
-not as wrong scripts. Written with an AI assistant (Claude); tested on Linux, not yet on Windows by its makers.
+- **Against the game:** each form the parser refuses was run in the game, and the rules marked [R] come from game
+  runs.
+- **Against the stock scripts:** the 130 loose scripts of the retail 1.000 disc give 1 syntax error (`cin_CE.cs`
+  line 106, a function whose first line was commented out) and 79 warnings, each read by hand. They are Dynamix's
+  own slips, such as a call to `iSafe` for `isSafe` in `HA2.cs`. Without the tag list (`cs_tags.txt`) it is 41
+  warnings: 38 of the 79 are tags that no stock string table defines.
+- **Against the community's scripts:** each rule was counted over about 4,700 stock and community scripts. A rule
+  that fired on many working scripts was taken as a wrong rule, not as wrong scripts.
+
+Written with an AI assistant; tested on Linux, not yet on Windows.
 
 ## If it is wrong
 
@@ -186,11 +201,20 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 
 ## Versions
 
-- **1.1** The extension for VS Code and VSCodium. The same checker laid out again, so that a rule can be added or changed by someone who is not a programmer:
-  one function for each rule, the word lists first, this manual's "Adding or changing a rule", and the tests in the
-  folder. What it reports is what 1.0 reported: both were run over about 4,700 stock and community scripts (each
-  alone, plain and with `--strict --exe 1000 --json`), over the stock scripts as one folder and over 390 test maps,
-  and printed the same, line for line.
+- **1.2** A finding says what to write instead: a syntax error caused by a form of another language (`$a[i][j]`,
+  `$=`, `?:`, `SPC`) names it; an `order()` switch or `Speed` with no value says what the game does with it; a
+  replaced library callback quotes the library's own comment over it; names are printed as the stock scripts spell
+  them. `--exe 1000` accepts the eight commands only retail 1.000 has (`LSCreate` ... `MissionEditor`); without it a
+  call to one of them is reported with its 1.003 name. A short misspelt name (`ehco`, `sya`) gets a "did you mean".
+  Script text put together with `@` for `schedule()` or `eval()` is reported when its last typed piece does not end
+  in `;`. A bare `Formation` order is no longer reported (stock scripts use it). The function that holds a file's
+  syntax error is no longer counted as defined (the game drops it); its calls above the error are still checked. The
+  pilot-id finding states 1.004 first, and the findings of the game-behaviour rules say what they rest on. Findings
+  use the M.I.B. tutorial's words, player ID and vehicle ID.
+- **1.1** The extension for VS Code and VSCodium. The same checker laid out again, so that a rule can be added or
+  changed by someone who is not a programmer: one function for each rule, the word lists first, this manual's
+  "Adding or changing a rule", and the tests in the folder. It reports what 1.0 reported, line for line, over about
+  4,700 stock and community scripts.
 - **1.0** The first release.
 
 ## The rules
@@ -224,10 +248,10 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `order-bool` | W | order() switch given something other than true/on/set (1 means off) |
 | `order-speed` | W | order Speed with a value other than low, medium, high |
 | `bind-words` | W | bindAction/bindCommand with words the game's parser refuses |
-| `script-text` | W | script text passed to schedule() or eval() that does not parse |
+| `script-text` | W | script text passed to schedule() or eval() that does not parse or does not end in ';' |
 | `schedule-local` | W | a %local named inside schedule() text: it is empty when the text runs |
 | `no-return-value` | W | the value of setPilotId() or order() is used: they return nothing |
-| `pilot-id` | W | a pilot id of 1-15 (the single-player squad's; ends a retail 1.000 server) |
+| `pilot-id` | W | a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004) |
 | `vehicle-id` | W | newObject with a vehicle id that the stock data do not define for that class (ends the server) |
 | `newobject-drone` | W | newObject with the class Drone makes nothing |
 | `newobject-args` | W | newObject of a vehicle with arguments after the id makes nothing |

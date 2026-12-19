@@ -1,187 +1,223 @@
 # Basics card: read before writing a line of Starsiege script
 
-A line with no tag is settled knowledge of the game, from players and scripters who know it well; tags: [S] the stock
-scripts, [C] community scripts, [R] seen in a game run (with the exe version), [E] read in the exe. Evidence in full:
-`STARSIEGE_SCRIPTING.md` and `SERVERS_AND_LIFECYCLE.md`.
+A line with no tag is settled knowledge of the game, from players and scripters who know it well. Tags: [S] the stock
+scripts, [C] community scripts, [R, exe] seen in a game run on that exe, [E] read in the exe. The runs behind each
+rule are in the release's reference, `docs/STARSIEGE_SCRIPTING.md` (not part of the skill). A running server, the
+mission lifecycle and the clock: `servers-and-lifecycle.md`.
 
 ## The words: the M.I.B. Scripting Tutorial's (Com. Sentinal [M.I.B.])
 
 The tutorial is small (13 chapters) and it is where these basics are explained. Use its words, and read the chapter
-before writing about its subject (the line numbers below are those of the tutorial's plain-text copy).
+before writing about its subject: search the tutorial for `CHAPTER #n`.
 
-| ch. | line | subject | its words |
-|---|---|---|---|
-| 1 | 5 | functions | a function "activates" when something happens; arguments; commands end in a semi-colon; a script class in front makes a function specific (`pinball::structure::onScan`); trigger functions `onEnter`, `onContact` (the contact rate), `onLeave` |
-| 2 | 107 | vehicle and player ID's | a player ID (`%player`) and a vehicle ID are different things; `playerManager::vehicleIdToPlayerNum`, `playerNumToVehicleId`; anything placed in the mission editor (structure, turret, AI) has a vehicle ID |
-| 3 | 165 | basic commands | `say("Everybody", 1, ...)`, `healObject` (negative hurts), `setPosition`, `messageBox` (0 = all), `reloadObject`, `blast`, `setTeam(v, *IDSTR_TEAM_BLUE)` |
-| 4 | 194 | checking for conditions | `if()` checks, `==`, `!=`, `&&`, `else if`, `else`; `getHudName`, `getTeam`, `getSquad`, `getName`, `getVehicleName`, `getPosition`, `getDistance` |
-| 5 | 385 | global and local variables | local (`%`), global (`$`); a local is a player ID, a vehicle ID or a constant variable; a variable given a command value (`%destination = randomInt(1,2);`); `@` joins text |
-| 6 | 549 | advanced commands | `getTerrainHeight`, `dropPod`, `cloneVehicle` (set it equal to a variable), `randomTransport`, `setShapeVisibility`, `playSound`, `damageObject`, `damageArea`, `schedule` and concatenation, `setHudTimer`, `reDrop`, `deleteObject`, `missionEndConditionMet` |
-| 7 | 841 | defining objects with global variables | `$x = getObjectId("Missiongroup\\name");`; a folder as `"Missiongroup/folder"` |
-| 8 | 946 | AI vehicles | the pilot function (`Pilot Name { id = 28; ... };`), `setPilotId`, the `order` forms, guarding a path, `vehicle::onArrived`; keep the death messages when you write `vehicle::onDestroyed` |
-| 9 | 1343 | making your own functions | a custom function, run by its command line |
-| 10 | 1507 | dot-operator variables | `%vehicleId.variable`, `%player.variable`: two variables attached to each other, the one that owns it before the dot, the variable after; a player's last while the player is in the server, a vehicle's go with the vehicle; every variable holding the same vehicle ID names the same one; `%player.kills` is not `%vehicleId.kills` |
-| 11 | 1633 | creating new objects from the script | `newObject("Name", herc, 28)`; structures from a shape file; delete what you made (AI ghosts) |
-| 12 | 1732 | commands for everybody in the server | the `for()` statement over `playerManager::getPlayerCount()` |
-| 13 | 1847 | the console and syntax errors | the line number of a syntax error on the Create Game screen |
+| ch. | its heading | its words |
+|---|---|---|
+| 1 | FUNCTIONS | a function "activates" when something happens; arguments; commands end in a semi-colon; a script class in front makes a function specific (`pinball::structure::onScan`); trigger functions `onEnter`, `onContact` (the contact rate), `onLeave` |
+| 2 | VEHICLE AND PLAYER ID's | a player ID (`%player`) and a vehicle ID are different things; `playerManager::vehicleIdToPlayerNum`, `playerNumToVehicleId`; anything placed in the mission editor (structure, turret, AI) has a vehicle ID |
+| 3 | BASIC LIST OF COMMANDS | `say("Everybody", 1, ...)`, `healObject` (negative hurts), `setPosition`, `messageBox` (0 = all), `reloadObject`, `blast`, `setTeam(v, *IDSTR_TEAM_BLUE)` |
+| 4 | CHECKING FOR CERTAIN CONDITIONS | `if()` checks, `==`, `!=`, `&&`, `else if`, `else`; `getHudName`, `getTeam`, `getSquad`, `getName`, `getVehicleName`, `getPosition`, `getDistance` |
+| 5 | GLOBAL AND LOCAL VARIABLES | local (`%`), global (`$`); a local is a player ID, a vehicle ID or a constant variable; a variable given a command value (`%destination = randomInt(1,2);`); `@` joins text |
+| 6 | ADVANCED COMMANDS | `getTerrainHeight`, `dropPod`, `cloneVehicle` (set it equal to a variable), `randomTransport`, `setShapeVisibility`, `playSound`, `damageObject`, `damageArea`, `schedule` and concatenation, `setHudTimer`, `reDrop`, `deleteObject`, `missionEndConditionMet` |
+| 7 | DEFINING OBJECTS WITH GLOBAL VARIABLES | `$x = getObjectId("Missiongroup\\name");`; a folder as `"Missiongroup/folder"` |
+| 8 | AI VEHICLES | the pilot function (`Pilot Name { id = 28; ... };`), `setPilotId`, the `order` forms, guarding a path, `vehicle::onArrived`; keep the death messages when you write `vehicle::onDestroyed` |
+| 9 | MAKING YOUR OWN FUNCTIONS | a custom function, run by its command line |
+| 10 | "DOT OPERATER" VARIABLES | `%vehicleId.variable`, `%player.variable`: two variables attached to each other, the one that owns it before the dot, the variable after; a player's last while the player is in the server, a vehicle's go with the vehicle; every variable holding the same vehicle ID names the same one; `%player.kills` is not `%vehicleId.kills` |
+| 11 | CREATING NEW OBJECTS FROM THE SCRIPT | `newObject("Name", herc, 28)`; structures from a shape file; delete what you made (AI ghosts) |
+| 12 | MAKING A GROUP OF COMMANDS RUN FOR EVERYBODY IN THE SERVER | the `for()` statement over `playerManager::getPlayerCount()` |
+| 13 | USING THE CONSOLE TO CHECK FOR SYNTAX ERRORS | the line number of a syntax error on the Create Game screen |
 
 ## How to work
 
 1. **Find a script that already does it first** (the skill's `corpus-usage.md`, the M.I.B. documents) and cite
-   it. If none does, say "untested idea". A command not in `cs_command_reference.csv` does not exist.
-2. **One new thing per run**, then read the result.
-3. **After every run:** `log_errors.py <console.log>` (in the skill's `scripts/`).
-   Never call a run good while it prints errors.
-4. **Run `cs_lint.py`** on every file before it goes into the game.
-5. **The exe is not the authority:** settled knowledge, the stock scripts and the community scripts decide.
-6. **Write every name with its symbol, every time:** `$global`, `%local`, `function()`. A name with no symbol is the
-   bare name of an object (a vehicle named by `newObject("Name", ...)`, a `Pilot Name { ... };` block, which the M.I.B.
-   tutorial calls the pilot function): say so. Say what a variable holds (a player ID, a vehicle ID, text) before
-   putting a dot after it: only an existing object takes a dot-operator variable.
+   it. If none does, label your code a proposal, in no script of the corpus.
+2. **Call only names that exist:** an engine command (`cs_command_reference.csv`, in the skill's `scripts/`), a
+   function of a library the script `exec`s, or one of the script's own. Any other name does not exist.
+3. **One new thing per run**, then read the result.
+4. **After every run:** `log_errors.py <console.log>` (in the skill's `scripts/`). Never call a run good while it
+   prints errors.
+5. **Run `cs_lint.py`** on every file before it goes into the game.
+6. **The exe is not the authority:** settled knowledge, the stock scripts and the community scripts decide.
+7. **Write every name with its symbol, every time:** `$global`, `%local`, `function()`. A name with no symbol is the
+   bare name of an object (a vehicle named by `newObject("Name", ...)`, or a `Pilot Name { ... };` block, which the
+   M.I.B. tutorial calls the pilot function): say so. Say what a variable holds (a player ID, a vehicle ID, text)
+   before putting a dot after it: only an existing object takes a dot-operator variable.
 
 ## Loading and maps
 
 - A loose `.cs` beats the one inside a volume. The last definition loaded wins, so your names must not collide.
-- `onMissionLoad` runs when the mission loads; `onMissionStart` when the first player drops in.
-- A map is a `.mis` (a copy of a stock one, or one made or changed in the mission editor, where objects such as
-  triggers are placed) and a `.cs` of the same name. Never copy or change a stock `.ted.vol`
-  (clients whose copy differs cannot join). The `.ted.vol` is the terrain; the `.mis` points to it and holds the default objects; the planet's
-  `Terrain\*.Sim.vol` holds textures and sky. A dedicated server needs all four files. A client whose `.ted.vol` differs
-  from the server's by one byte is refused at the join (`Could not verify Terrain`) [R, 1.000 server, 1.003r client].
+- `onMissionLoad()` runs when the mission loads; `onMissionStart()` when the first player drops in.
+- **A map is a `.mis` and a `.cs` of the same name.** The `.mis` is a copy of a stock one, or one made or changed in
+  the mission editor (where objects such as triggers are placed); it points to the terrain and holds the default
+  objects. Never copy or change a stock `.ted.vol` (the terrain). The planet's `Terrain\*.Sim.vol` holds textures and
+  sky. A dedicated server needs all four files.
+- A client whose `.ted.vol` differs from the server's by one byte is refused at the join (`Could not verify Terrain`)
+  [R, 1.000 server, 1.003r client].
 - A file new to a running game needs `appendSearchPath();` (or Multiplayer from the main menu) before `exec`. Retail
-  1.000 has no such command (it returns `False` there and the file stays unfound) [R, 1.003r and 1.000].
+  1.000 has no such command: it returns `False` there and the file stays unfound [R, 1.003r and 1.000].
 
 ## Variables and text
 
-- Keywords are lower case only: `If` or `Function` is a syntax error that loses the rest of the file. Names are not
-  case-sensitive. `=` assigns, `==` compares, 0 is false. `if` reads text as True/False or as a number: `"abc"`,
-  `"0"` and `"False"` are false, `"True"`, `"1abc"` and `"0.5"` true; the empty string (an unset variable) is false:
-  test `if (%x)`, not `%x == false`, which is false for it as well [R].
-- A bare number is an id: vehicles are in the 8000s, players 2049 and up, the server 2048. The id the mission
-  editor's tree view shows next to an object's name is for the console (`echo(getPosition(8282, z));`), not for a
-  script: "It can change when the mission is reloaded" (Dynamix's DrAwkward, tJY forum, 1999) [C]. Scripts write the
-  path, `getObjectId("MissionGroup/...")` [S].
-- Script text for `schedule` and `eval` needs its own `;`. `schedule` runs it after the function has ended, so a `%local`
-  named inside is empty: concatenate it, `"f(" @ %x @ ");"`. A `$global` named inside is read when the text runs. Two
-  words need quotes inside the text.
-  `schedule(text, s, object)` does not run if the object is gone by then.
+- **Keywords are lower case only:** `If` or `Function` is a syntax error that loses the rest of the file. Names are
+  not case-sensitive. `=` assigns, `==` compares, 0 is false.
+- **`if` reads text as True/False or as a number** [R, 1.000, 1.003r and 1.004]: `"abc"`, `"0"` and `"False"` are
+  false; `"True"`, `"1abc"` and `"0.5"` true; the empty string (an unset variable) is false. Test `if (%x)`, not
+  `%x == false`, which is false for the empty string too.
+- **A bare number is an id:** vehicle IDs are in the 8000s, player IDs 2049 and up, the server 2048 (the commands
+  call a player ID a player number: `playerManager::vehicleIdToPlayerNum()`). The id the mission editor's tree view
+  shows next to an object's name is for the console (`echo(getPosition(8282, z));`), not for a script: "It can
+  change when the mission is reloaded" (Dynamix's DrAwkward, tJY forum, 1999) [C]. Scripts write the path,
+  `getObjectId("MissionGroup/...")` [S].
+- **Script text for `schedule` and `eval` needs its own `;`.** `schedule` runs it after the function has ended, so a
+  `%local` named inside is empty: concatenate its value in, `"f(" @ %x @ ");"`. A `$global` named inside is read when
+  the text runs. A text value goes in inside escaped quotes, so that its spaces stay one argument:
+  `schedule("say(0, 1, \"" @ %msg @ "\");", 1);` (`schedule-and-eval.md`).
+- `schedule(text, s, object)` does not run if the object is gone by then (`commands.md`, section 5).
 
 ## Objects, arrays, dot-operator variables
 
-- A dot-operator variable (tutorial, chapter 10) needs an object (a player number or a vehicle id): `$team[%p] = %p;` first, then `$team[%p].kills = 0;`.
-  A pilot id or a count is not an object: a dot-operator variable on it fails (`Could not locate object: 40`) [R, 1.003r].
-  One never set on an object reads empty, which is not `== false`: test `!%v.flag` [R]. Where a
-  pilot's values go instead is not a rule of the game: a plain array (`$pilotKills[40]`) is a proposal for a new script
-  concept, in no script of the corpus.
+- **A dot-operator variable needs an existing object, a player ID or a vehicle ID** (tutorial, chapter 10):
+  `%player.kills = 0;`, `%vehicleId.home = %pad;`. A pilot id or a count is not an object: a dot-operator variable on
+  it fails (`Could not locate object: 40`) [R, 1.003r]. One never set on an object reads empty, which is not
+  `== false`: test `!%v.flag` [R, 1.000, 1.003r and 1.004]. A player's last while the player is on the server; a
+  vehicle's go with that vehicle (`dot-operator-variables.md`).
 - `$a[2049]` is `$a2049`; `$a[i, j]` is `$ai_j`; `$a[i][j]` is a syntax error. Count with `$a[$n++] = x;`.
-- A dot-operator variable written as a function, `%x.f(args)`, calls the script function `dot_op_f(%x, args)`; any value
-  may stand before the dot, an object or not; with no `dot_op_f` it prints `dot_op_f: Unknown command.` [R, 1.003r and 1.000].
-- Players and AI on one roster: a proposal for a script to build (not built or run yet). The key is
-  the player number, or for an AI the pilot id you gave it (`playerManager::vehicleIdToPlayerNum(v)` is 0 for an AI); the
-  vehicle id and the score hang on the entry as dot-operator variables. What an AI's entry holds is open (a pilot id is not an
-  object, above): settle it by a run when the script is built.
-- Loop an array and check what exists (`if ($a[%i] != "")`); arrays beat linked lists here. Store names directly:
-  `$redTeam[1] = getHUDName(%vehicleId);`. (`!= 0` is for entries that hold ids only: a name compared with a number
-  counts as 0 [R, 1.004], so an entry holding a name would read as empty.)
-- What `newObject` and `cloneVehicle` return is the new object's id.
-- The community order for a vehicle (907 Hercs, `scripts/corpus_makers.py`): `setTeam`, `setPilotId`, `addToSet` into a group
-  in MissionGroup, place it (`setPosition` above `getTerrainHeight(x, y)`: the corpus adds 24 most often, also 150, 20, 5), then `order`. MissionCleanup is rare (36 of 3,300 addToSet).
+- A dot-operator variable written as a function, `%x.f(args)`, calls the script function `dot_op_f(%x, args)`. Any
+  value may stand before the dot, an object or not; with no `dot_op_f()` it prints `dot_op_f: Unknown command.` [R,
+  1.003r and 1.000].
+- **Loop an array and check what exists** (`if ($a[%i] != "")`); arrays beat linked lists here. Store names
+  directly: `$redTeam[1] = getHUDName(%vehicleId);`. `!= 0` is for entries that hold ids only: a name compared with a
+  number counts as 0 [R, 1.004], so an entry holding a name would read as empty.
+- What `newObject` and `cloneVehicle` return is the new object's id (for a vehicle, its vehicle ID).
 
 ## Making AI (Console Stuff, Gen. Raven [M.I.B.])
 
-- `newObject("AI", Herc, typeId)` with an id from the table (a wrong one crashes the game), or `cloneVehicle(v)` (needs
-  the `Temp` folder), then `setTeam`, `setPilotId(v, id)` (a `Pilot` block) and `reDrop(v)`. The only exception to
-  `reDrop` is a vehicle teleported to a chosen place. Give the pilot your own id, 28 or more: ids 1-15 are the
-  single-player squad's, and a map's block on one did not name the pilot [R, 1.004]. A vehicle with no pilot still moves and shoots [R, 1.003r]; what AI do with
-  their pilots and orders: `AI_PILOTS.md` (the skill `starsiege-ai-pilots`).
-- A new vehicle starts at 0,0,0, under the ground, and falls for ever there: place it above the ground,
-  `setPosition(v, x, y, getTerrainHeight(x, y) + 5)` (placed 20 m up, a Herc logged one `vehicle::onAttacked` with
-  itself as attacker; 5 m up, none [R, 1.003r]). Its position reads 0,0,0 until a tick after that.
-- No command sets a live vehicle's loadout. A custom one comes from a file: `%v = loadObject(name, "x.veh");` then
-  `addToSet("MissionGroup", %v);` (Com. Sentinal, Desolation, Gen. Raven's C&D), then team, pilot and place it. A stock
-  `.fvh` by bare name (`"Olympian.fvh"`) or `"vehicles\\Olympian.fvh"`, and a `.veh` from `storeObject`, each gave a
-  vehicle [R, 1.003r and 1.000]; `vehicle::onAdd` runs inside `loadObject`; it starts at
-  0,0,0. The vehicle is whatever the file holds, whatever its name. After a drop-in it moved and
-  fired, and was gone after a mission change [R, 1.003r].
+- **One recipe, in this order** [C, the M.I.B. tutorial, chapters 6 and 8; the corpus's 907 script-made Hercs]:
+  make the vehicle, `setTeam`, `setPilotId`, `addToSet` into MissionGroup or a group in it, put it on the ground,
+  then `order` it a second later: orders given in the same instant are often lost [C] (SKILL.md, section 8;
+  `commands.md`). **On the ground: `reDrop(%v)` or `setPosition`, by the game type.** On a standard multiplayer
+  map (DM, TDM, CTF) and for every respawn, use `reDrop(%v)`: it puts the vehicle on the next drop point in turn (in
+  team play its team's group; it looks random in play) (`commands.md`, `redrop`). Use
+  `setPosition(%v, %x, %y, getTerrainHeight(%x, %y) + 5)` instead, slightly above the terrain, for a place of your
+  choosing (a guard post); for the first load of the AI at the map's start when there are more AI than drop points
+  (96 AI redropped onto 16 drop points all get stuck on top of each other: once every point is taken, `reDrop` uses
+  the last one it tried [E, 1.004]); and in novel game modes (Overrun and the community's other creative modes),
+  where the `.mis` does not tell you whom its drop points are meant for. Community scripts add 24 to
+  `getTerrainHeight()` most often (also 150, 20, 5) [C]. They put vehicles into MissionGroup or a group in it, and
+  rarely into MissionCleanup (36 of about 3,300 `addToSet` calls) [C]. In a function of your own:
+
+  ```
+  function my_makeGuard(%x, %y)
+  {
+     %v = newObject("MyHerc", Herc, 33);    // 33: the Olympian (script-kinds.md, section 6)
+     setTeam(%v, *IDSTR_TEAM_PURPLE);
+     setPilotId(%v, 28);                    // a Pilot block of your own, id 28 or more
+     addToSet("MissionGroup", %v);          // deleted with MissionGroup at the next mission load
+     setPosition(%v, %x, %y, getTerrainHeight(%x, %y) + 5);   // or reDrop(%v);
+     return %v;                             // order it a second later
+  }
+  ```
+- **The type id** in `newObject("Name", Herc, typeId)` comes from the table (`script-kinds.md`, section 6): a wrong
+  one ends the server. `cloneVehicle(v)` copies a vehicle (it needs the `Temp` folder).
+- **Give the pilot your own id, 28 or more.** Ids 1-15 read only the campaign roster, which multiplayer leaves empty:
+  a map's `Pilot` block for one is never used, and on 1.004 the vehicle gets no pilot (retail 1.000 ends the server)
+  [E, 1.004; R, 1.004 and 1.000]. A vehicle with no pilot still moves and shoots [R, 1.003r]. What AI do with their
+  pilots and orders: the skill `starsiege-ai-pilots`.
+- **A new vehicle starts at 0,0,0**, under the ground, and falls for ever there: place it above the ground. 5 m up
+  is enough; from 20 m up a Herc took one `vehicle::onAttacked` with itself as attacker [R, 1.003r]. Its position
+  reads 0,0,0 until a tick after it is placed (`servers-and-lifecycle.md`, section 5).
+- **No command sets a live vehicle's loadout;** the corpus makes a custom one from a file [C]:
+  `%v = loadObject(name, "x.veh");`, then `addToSet("MissionGroup", %v);` (Com. Sentinal, Desolation, Gen. Raven's
+  C&D), then team, pilot and place. A stock `.fvh` (`"Olympian.fvh"` or `"vehicles\\Olympian.fvh"`) or a `.veh`
+  written by `storeObject` works; the vehicle is whatever the file holds, whatever its name; `vehicle::onAdd` runs
+  inside `loadObject`; it starts at 0,0,0 [R, 1.003r and 1.000].
 
 ## Scoreboard
 
-- **The board is a table.** A row for each joined player (and, with team play, a second table with a row per team);
-  a column for each pair `$ScoreBoard::PlayerColumnHeaderN` (its title) and `$ScoreBoard::PlayerColumnFunctionN` (the
-  bare name of a function), `TeamColumn...` for the team table. Each cell is that function called with the row's
-  player number (or team bit), and the cell shows what it returns. `initScoreBoard()` fills in the pairs and ends with
-  `serverInitScoreBoard();` once per map load. The player sorts the rows: the client keeps them in the order of the selected column, PLAYER (by name, ascending, a green up-arrow on its header) until a header is clicked; a number that changes in another column moves no row [R, 1.000 server, two 1.003r clients]. Stock `DMstdLib.cs`'s, in order:
-  `deleteVariables("$ScoreBoard::PlayerColumn*");` and the same for `TeamColumn*`; the player columns in two layouts
-  under `if($server::TeamPlay == "True")` / `else`; the four team columns after the branch, so set in both cases (they
-  are asked only in team play); then `serverInitScoreBoard();` [S].
+- **The board is a table.** A row for each joined player, and with team play a second table with a row per team. A
+  column for each pair `$ScoreBoard::PlayerColumnHeaderN` (its title) and `$ScoreBoard::PlayerColumnFunctionN` (the
+  bare name of a function); `$ScoreBoard::TeamColumnHeaderN` and `...FunctionN` for the team table. Each cell is that
+  function called with the row's player ID (or team bit); the cell shows what it returns.
+- **`initScoreBoard()` builds it once per map load and ends with `serverInitScoreBoard();`.** Stock `DMstdLib.cs`'s,
+  in order: `deleteVariables("$ScoreBoard::PlayerColumn*");` and the same for `TeamColumn*`; the player columns in two
+  layouts, under `if($server::TeamPlay == "True")` / `else`; the four team columns after the branch (asked only in
+  team play); then `serverInitScoreBoard();` [S]. Never rebuild it on a timer: rebuilding resets the board on the
+  players' screens. Changed once in play (`deleteVariables(...)`, the new pairs, `serverInitScoreBoard()`), the board
+  shows the new columns [R, 1.004 and 1.000].
 - **A column holds text, not a function.** `$ScoreBoard::PlayerColumnFunction3 = "getKills";` stores a name as a
-  string, the way `schedule()` and `eval()` take their code as text: nothing is called and nothing is checked when
-  the line runs. Each time the board updates, the game makes the call from that text for every player in turn,
-  `getKills(<player number>)`, one call per row (about once a second while a player has the board open [R, 1.004]).
-  So what answers is whatever function has that name at that moment: the definition loaded last, as a `$global`
-  named in scheduled text is read when the text runs. A map therefore changes what a column shows without touching
-  the board: it defines a function of the name the column holds. `Martian_Jailbreak.cs` writes no board, keeps
-  `DMstdLib.cs`'s, and defines `getKills()` to return `%player.numKills`; 47 maps keep `DMstdLib.cs`'s board and
-  define their own `getPlayerScore()` [C].
-- The function is any function, an engine command or a script's own: the board calls whatever bare name the column
-  holds with the row's player number and shows the return (`"randomInt"` would do). `getKills` is only the name the
-  stock libraries write into a column. A map shows what
-  it wants by naming a function of its own (`$ScoreBoard::PlayerColumnFunction5 = "getCredits";` with
-  `function getCredits(%player) { return %player.credits; }`, Gen. Raven's C&D maps [C]). What each game type puts in
-  its columns: `patterns.md`, section 9.
-- **Where a stock deathmatch map counts kills: in no script.** `DMstdLib.cs`'s `vehicle::onDestroyed()` logs the
-  death, says the death message and calls `antiTeamKill()` in team play; nothing on the chain defines `getKills()` or
-  `getDeaths()`, so the Kills and Deaths columns are answered by the engine's commands of those names [S]. A map that
-  defined neither read `getKills(2049)` 0, and after `deleteFunctions("getKills")` the call printed `getKills: Unknown
-  command.` until the server was restarted [R, 1.004 and 1.000]. A script kill counted a death
-  (`getDeaths()` 1) [R, 1.000]; a player's kill prints `KILL: <killer's player number> <the killed's>` on the server
-  console (2048 for an AI) [R, 1.000]; `serverResetScores()`, called by stock `loadMission()`, zeroes the counts at
-  each load [S, R]. Stock CTF counts its own kills in script (`getPlayerGenericKills`, `CTFstdLib.cs`) [S]; a map
-  that counts differently defines its own `getKills()` (`patterns.md` 9, "How a map counts kills its own way").
-- Columns are numbered from 1, left to right: stock deathmatch has Squad, Score, Kills, Deaths (1-4) and with
-  team play Team first (1-5) [S, `DMstdLib.cs` `initScoreBoard()`]; a new column takes the next number. The stock
-  headers are tags: `*IDMULT_SCORE_TEAM`, `*IDMULT_SCORE_SQUAD`, `*IDMULT_SCORE_SCORE`, `*IDMULT_SCORE_KILLS`,
-  `*IDMULT_SCORE_DEATHS`, and for the team columns `*IDMULT_SCORE_SCORE`, `*IDMULT_SCORE_PLAYERS`, `*IDMULT_SCORE_KILLS`,
-  `*IDMULT_SCORE_DEATHS` [S]; a header of your own is text. The board
-  reads the headers from 1 up to the first one that is empty or unset, at most 49 [E, retail 1.000].
-- A player column function gets the player number; a team column function the team's bit (Yellow 1, Blue 2, Red 4,
-  Purple 8). Team columns exist only with `$server::TeamPlay` true. A cell shows any text as text, cut to the column:
-  `<F2>` tags show as typed, `"two\nlines"` as `two`, a box, `lines` [R, 1.004] (an earlier picture of a board showed
-  such a cell empty). The board asks the server for every cell about once a second while a player has it open, so a
-  value changed on the server shows at the next look; a team column's number shows on its row even for a team with
-  no players (an AI-only team's player count stays 0: it counts players) [R, 1.004].
-- Build it once, never on a timer: rebuilding resets the board on the players' screens.
-- The board asked 49 player columns at most (a 50th was never asked); the cell that takes a row past 800 bytes kept
-  its old text; the column functions run at a player's join and while the board is open, not otherwise;
-  `serverResetScores()` zeroed the deaths; without `$server::TeamPlay` true no team column is asked [R, retail 1.000].
-- Team columns stop at 49 too: of 50 set, the 50th was never asked and has no header on the board [R, 1.004 and 1.000]. The board in the field shows only the columns that fit its width (with 50 short ones, `T1` and `T2`);
-  the wait room's scoreboard tab shows every header, scrolled right with the Right arrow. In team play that tab has a
-  team board (`TEAM`, then the team columns) above the player board, each with its own scroll bar [R, 1.004 and 1.000].
-- A board may be listed the other way round: one team column per AI (headed by `getHUDName(%ai)`) and one team row per
-  statistic (the team column's function returns a label for each team bit), changed in the field by
-  `deleteVariables("$ScoreBoard::TeamColumn*")`, the new names and `serverInitScoreBoard()`. It worked; the team rows
-  are sorted by team name, so the statistics come in the order of the team names, not of the bits [R, 1.004 and 1.000; a test layout, in no script of the corpus].
-- The board has a row for each joined player only: an AI on a Pilot block with id 2050, or with the client's own
-  2049, got no row and changed nothing on the player's; the board asked `getPlayerScore()` for 2049 only [R, 1.004
+  string, as `schedule()` takes its code as text: nothing is called or checked when the line runs. At each update the
+  game calls `getKills(<player ID>)` once per row, so whatever function has that name at that moment answers: the
+  definition loaded last. A map changes what a column shows by defining a function of that name, without touching
+  the board: `Martian_Jailbreak.cs` keeps `DMstdLib.cs`'s board and defines `getKills()` to return
+  `%player.numKills`; 47 maps keep the board and define their own `getPlayerScore()` [C].
+- **Any function will do**, an engine command or the script's own (`"randomInt"` would): `getKills` is only the name
+  the stock libraries write into a column. A map names a function of its own:
+  `$ScoreBoard::PlayerColumnFunction5 = "getCredits";` with `function getCredits(%player) { return %player.credits; }`
+  (Gen. Raven's C&D maps) [C]. What each game type puts in its columns: `patterns.md`, section 9. Not run: what a
+  cell shows when no function has its column's name.
+- **When the board asks:** at a player's join, then about once a second while a player has the board open; not
+  otherwise, and not at `serverInitScoreBoard()` or `serverResetScores()` [R, 1.004 and 1.000]. A value changed on the
+  server shows at the next look.
+- **Columns** are numbered from 1, left to right. Stock deathmatch has Squad, Score, Kills, Deaths (1-4), and with
+  team play Team first (1-5) [S, `DMstdLib.cs`]; a new column takes the next number. The stock headers are tags:
+  `*IDMULT_SCORE_TEAM`, `*IDMULT_SCORE_SQUAD`, `*IDMULT_SCORE_SCORE`, `*IDMULT_SCORE_KILLS`, `*IDMULT_SCORE_DEATHS`,
+  and for the team columns `*IDMULT_SCORE_SCORE`, `*IDMULT_SCORE_PLAYERS`, `*IDMULT_SCORE_KILLS`,
+  `*IDMULT_SCORE_DEATHS` [S]; a header of your own is text. The board reads the headers from 1 up to the first one
+  that is empty or unset: at most 49 player columns [E, retail 1.000; R, retail 1.000] and 49 team columns [R, 1.004
   and 1.000].
+- **Cells:** any text shows as text, cut to the column's width: `<F2>` tags show as typed, `"two\nlines"` as `two`,
+  a box, `lines`; `""` is a blank cell [R, 1.004]. A cell that would take its row past 800 bytes keeps its old text
+  [R, retail 1.000].
+- **Rows:** one per joined player. AI have no row, even an AI whose `Pilot` block has the id 2050 or a joined
+  player's 2049 [R, 1.004 and 1.000]. Each player sorts the rows on their own screen: by name (the PLAYER column)
+  until they click another header; a changing number does not move a row [R, 1.000 server, 1.003r clients].
+- **Team columns** exist only with `$server::TeamPlay` true. A team column function gets the team's bit (Yellow 1,
+  Blue 2, Red 4, Purple 8). Every team's row shows, also with no players on it; stock's player count counts players,
+  so an AI-only team shows 0 [R, 1.004]. The team rows come sorted by team name, not by bit [R, 1.004 and 1.000].
+- **Seeing wide boards:** the board in the field shows only the columns that fit its width; the wait room's
+  scoreboard tab shows every header, scrolled with the Right arrow, and in team play the team board above the player
+  board [R, 1.004 and 1.000].
+- **Where a stock deathmatch map counts kills: in no script.** `DMstdLib.cs`'s `vehicle::onDestroyed()` logs the
+  death, says the death message and calls `antiTeamKill()` in team play. Nothing on the chain defines `getKills()` or
+  `getDeaths()`, so the engine's commands of those names answer the Kills and Deaths columns [S]. A kill by script
+  counts a death for the vehicle's player [R, 1.000]. A player's kill prints `KILL: <killer's player ID> <the
+  killed's>` on the server console (2048 for an AI) [R, 1.000]. `serverResetScores()`, called by stock
+  `loadMission()`, zeroes the counts at each load [S; R, 1.000]. Stock CTF counts its own kills in script
+  (`getPlayerGenericKills`, `CTFstdLib.cs`) [S]. A map that counts differently defines its own `getKills()`, which
+  stays in effect for every later map on that server (`patterns.md` 9, "How a map counts kills its own way";
+  `fixing-scripts.md` 2).
+- **The stock Score column is `getPlayerScore()`:** kills times `$killPoints` less deaths times `$deathPoints`, set
+  to 3 and 2 at `DMstdLib.cs`'s top level [S]. A deathmatch map changes them in its `onMissionStart()` (community
+  `Cybrid_Hall_Ways.cs`: `$killPoints = 5;`); set before its `exec("DMstdLib.cs");` they are replaced [S, C;
+  `script-kinds.md`, section 10]. The rules text `DMstdLib.cs` built with `setRules()` still shows 3 and 2; stock
+  `DM_Requiem_for_Gen_Lanz.cs` writes its own rules text with `$killPoints` in `onMissionLoad()` [S].
 
 ## Deathmatch
 
-- In DM there are no teams: everyone fights everyone,
-  whatever colour `setTeam` gives them (DMstdLib's `setTeam(%this, *IDSTR_TEAM_RED)` for players is not a team).
+- In DM there are no teams: everyone fights everyone, whatever colour `setTeam` gives them (DMstdLib's
+  `setTeam(%this, *IDSTR_TEAM_RED)` for players is not a team).
+- DM is `$server::TeamPlay` false. The server reads it once, when it is created (Create Game's choice, or a dedicated
+  server's own file); then every new player is Red and all vehicles are hostile to all. A map that sets
+  `$server::TeamPlay` later changes only the stock scripts' branches (rules text, scoreboard), not the engine's team
+  mode [E, retail 1.000 and 1.004] (SKILL.md, section 2.2).
 
 ## Servers
 
-- Hosted (Create Game): the host leaving ends it; the console needs `focusServer();`, then `focusClient();`. Dedicated
-  (`Starsiege.exe -s Server_X.cs`): joined and left freely; its window is its console.
+- Hosted (Create Game): the host leaving ends it; the console needs `focusServer();`, then `focusClient();`.
+  Dedicated (`Starsiege.exe -s Server_X.cs`): joined and left freely; its window is its console.
 - AI start only when the first player drops in, and no script can start them; then they run until the next mission
   load, players or not.
-- Every vehicle a script makes survives each mission change unless the script removes it: move it into MissionGroup
-  (`addToSet("MissionGroup", %v);`, stock WAR), which works on every exe. Hunter's loop (delete MissionCleanup's members
-  in `onMissionEnd`) catches only vehicles in MissionCleanup: 1.004 puts every new vehicle there by itself [R, 1.004 and 1.003r].
-- After a mission change a dedicated server's clock races to its uptime; scheduled text fires during the race.
+- **Every vehicle a script makes is left on the server at a mission change unless the script removes it,** on every
+  build. Put it in MissionGroup, `addToSet("MissionGroup", %v);` (stock WAR) [S]: it is deleted with MissionGroup at
+  the next load, and so is its wreck [R, 1.004, 1.003r and 1.000], so it needs no delete in `onMissionEnd()`. A
+  loop in `onMissionEnd()` that deletes MissionCleanup's members (Hunter's, `HunterStdLib.cs`) [C] catches only
+  vehicles in MissionCleanup: 1.004 puts every new vehicle there by itself, retail 1.000 none [R, 1.004, 1.003r and
+  1.000] (`servers-and-lifecycle.md`, section 3).
+- A `schedule` made in `onMissionLoad()` of a later mission on a dedicated server runs early by the server's uptime:
+  start long timers from a player's join [R, 1.004, 1.003r and 1.000] (`servers-and-lifecycle.md`, section 4).
 - Some commands work on one side only (`setTeam`, `redrop`, `dropPod`: server; `drop`: client).
-- Test servers are never public (`$Server::HostPublicGame = false; $ServerHeartBeat = false;`), one per folder, few at a
-  time, each stopped after its run.
-- Ghost objects build up on long-running servers; AI slow down; servers cycle hourly and restart daily.
-  A script can count what is left after a mission change; the AI slowing down is judged by eye.
+- A server not meant for the public list sets `$Server::HostPublicGame = false;` and `$ServerHeartBeat = false;` in
+  its server file. Both default to true; the heartbeat's failed master-server lookups stall a stock 1.004 server
+  about 30 s every 2 minutes, freezing joined clients [E, 1.004; R, 1.004].
+- Ghost objects build up on a long-running server and AI react more slowly. Servers commonly changed the mission
+  about hourly (a script ends one with `missionEndConditionMet();` [S]) and restarted daily. What a mission change
+  leaves behind can be counted from script (`servers-and-lifecycle.md`, section 3).

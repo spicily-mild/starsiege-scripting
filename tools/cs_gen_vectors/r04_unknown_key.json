@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "hostName": "Y",
+ "hostname": "X",
+ "kind": "server_config",
+ "mission_name": "DM_X",
+ "missions": [
+  "DM_Lunacy"
+ ]
+}

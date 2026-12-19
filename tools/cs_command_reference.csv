@@ -8,26 +8,26 @@ addSquadOrder,ESBasePlugin,"addSquadOrder(<label>, <consoleExecStr>)",7,1,2:7,2,
 addStatusBar,ToolPlugin,,0,0,,,,,,yes
 addToolButton,ToolPlugin,,0,0,,3,5,sweep,,yes
 addToolGap,ToolPlugin,,0,0,,2,2,sweep,,yes
-addToSet,,,8,4,2:6 4:1 5:1,1,,traced,,yes
+addToSet,,,7,3,2:5 4:1 5:1,1,,traced,,yes
 addVehicleMass,HercPlugin,addVehicleMass id metricTons,0,0,,2,2,sweep,,yes
 addWeaponToPlanetSalvage,DatPlugin,"AddWeaponToPlanetSalvage(weapon, amount)",1,1,2:1,2,2,usage,,yes
 addWeaponToStashSalvage,DatPlugin,AddWeaponToStashSalvage: no save game loaded,1,1,2:1,,,,,yes
-allowComponent,DatPlugin,"allowComponent(<short name or id>, <bool>);",915,16,2:915,2,2,usage,,yes
-allowVehicle,DatPlugin,"allowVehicle(<short name or id>, <bool>);",339,16,2:339,2,2,usage,,yes
-allowWeapon,DatPlugin,"allowWeapon(<short name or keyword>, <bool>);",293,15,2:293,2,2,usage,,yes
+allowComponent,DatPlugin,"allowComponent(<short name or id>, <bool>);",1823,28,2:1823,2,2,usage,,yes
+allowVehicle,DatPlugin,"allowVehicle(<short name or id>, <bool>);",588,24,2:588,2,2,usage,,yes
+allowWeapon,DatPlugin,"allowWeapon(<short name or keyword>, <bool>);",583,27,2:583,2,2,usage,,yes
 appendSearchPath,ESBasePlugin,,3,2,0:3,,,,,no
 armorInfo1,DatPlugin,,6,1,7:6,,,,,yes
 armorInfo2,DatPlugin,,6,1,6:6,,,,,yes
 armorInfoSpecial,DatPlugin,,3,1,3:3,,,,,yes
 ban,ESBasePlugin,"ban(playerId, minutes, <reason>);",0,0,,2,3,traced,,yes
-bind,SimInputPlugin,"bind keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName}",35,5,3:10 5:14 6:11,,,,,yes
+bind,SimInputPlugin,"bind keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName}",45,6,3:10 5:14 6:21,,,,,yes
 bindAction,SimInputPlugin,"bindAction keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName}",815,27,4:2 5:190 6:433 7:128 8:43 9:17 10:2,,,,,yes
 bindCommand,SimInputPlugin,"bindCommand keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName}",30,2,5:20 6:10,,,,,yes
 browseBox,ToolPlugin,,0,0,,5,,sweep,,yes
 cameraLockFocus,HercPlugin,cameraLockFocus(on);,9,4,1:9,1,1,usage,server,yes
 CampaignEcho,DynamicDataPlugin,CampaignEcho(),0,0,,0,0,usage,,yes
 CampaignLoad,DynamicDataPlugin,"CampaignLoad(<campaign>,<playerName>)",0,0,,2,2,usage,,yes
-cdAudioCycle,ESBasePlugin,cdAudioCycle <track num 1> <track num 2> <track num n>,61,60,2:12 3:46 4:3,1,,traced,,yes
+cdAudioCycle,ESBasePlugin,cdAudioCycle <track num 1> <track num 2> <track num n>,63,62,2:12 3:48 4:3,1,,traced,,yes
 cdAudioFadeStop,ESBasePlugin,,11,11,0:11,,,,,yes
 cdAudioGetVolume,ESBasePlugin,,0,0,,,,,,yes
 cdAudioNew,ESBasePlugin,,1,1,0:1,,,,,yes
@@ -37,7 +37,7 @@ checkDirectXVersion,ESBasePlugin,,1,1,0:1,,,,,yes
 checkDisk,ESBasePlugin,,1,1,0:1,,,,,yes
 checkDiskFreeSpace,ESBasePlugin,checkDiskFreeSpace(<sizeInMB>);,1,1,1:1,1,1,usage,,yes
 CheckForDups,ESBasePlugin,,0,0,,,,,,yes
-checkForFile,ESBasePlugin,,0,0,,,,,,yes
+checkForFile,ESBasePlugin,,1,1,6:1,,,,,yes
 clearStatusField,ToolPlugin,,0,0,,,,,,yes
 clientCursorOff,ESBasePlugin,,0,0,,,,,,yes
 clientCursorOn,ESBasePlugin,,5,3,0:5,,,,,yes
@@ -51,9 +51,9 @@ combatCamera,HercPlugin,,0,0,,,,,client,yes
 componentIsInPlanetInventory,HercPlugin,componentIsInPlanetInventory(%componentId),1,1,1:1,1,1,usage,,yes
 confirmBox,ToolPlugin,,0,0,,2,2,sweep,,yes
 connect,NetPlugin,Connect: <net_address>,2,2,1:2,1,1,sweep,,yes
-Console::enable,,,2,1,1:2,1,1,sweep,,yes
+Console::enable,,,3,2,1:3,1,1,sweep,,yes
 Control::getActive,SimGui::Plugin,,0,0,,1,2,sweep,,yes
-Control::getText,SimGui::Plugin,,14,1,1:14,1,2,sweep,,yes
+Control::getText,SimGui::Plugin,,0,0,,1,2,sweep,,yes
 Control::getValue,SimGui::Plugin,,2,1,1:2,1,2,sweep,,yes
 Control::getVisible,SimGui::Plugin,,24,1,1:24,1,2,sweep,,yes
 Control::performClick,SimGui::Plugin,,0,0,,1,2,sweep,,yes
@@ -78,12 +78,12 @@ dataStore,,,79,11,3:79,3,3,sweep,,yes
 dbecho,,,233,7,2:205 4:14 9:14,2,,traced,,yes
 deactivateObject,,,0,0,,2,2,sweep,,yes
 debug,,,0,0,,,,,,yes
-defaultMountables,DatPlugin,,70,70,2:7 3:1 4:1 5:4 6:5 8:52,,,,,yes
+defaultMountables,DatPlugin,,71,71,2:7 3:1 4:1 5:5 6:5 8:52,,,,,yes
 defaultWeapons,DatPlugin,,54,54,1:7 2:21 3:1 4:19 6:6,,,,,yes
 defineKey,SimInputPlugin,defineKey expected 4 parameters,120,1,4:120,,,,,no
 deleteClient,,,0,0,,,,,,yes
 deleteFunctions,,,18,2,1:18,1,1,sweep,,yes
-deleteObject,,,8,3,1:8,1,,traced,,yes
+deleteObject,,,7,3,1:7,1,,traced,,yes
 deleteServer,,,4,3,0:4,,,,,yes
 deleteVariables,,,8,4,1:8,1,1,sweep,,yes
 delStatusBar,ToolPlugin,,0,0,,1,1,sweep,,yes
@@ -94,7 +94,7 @@ DNet::TranslateAddress,NetPlugin,,0,0,,,,,,yes
 droneAnim,DatPlugin,,8,8,2:8,,,,,yes
 droneBase,DatPlugin,,19,19,8:19,,,,,yes
 droneColl,DatPlugin,,8,8,4:8,,,,,yes
-droneExplosion,DatPlugin,droneExplosion allwaysFieryDeath_t/f extraExplosionImpulse,28,28,2:28,2,2,sweep,,yes
+droneExplosion,DatPlugin,droneExplosion allwaysFieryDeath_t/f extraExplosionImpulse,29,29,2:29,2,2,sweep,,yes
 dronePos,DatPlugin,,8,8,4:8,,,,,yes
 droneRot,DatPlugin,,8,8,4:8,,,,,yes
 droneSlide,DatPlugin,,0,0,,,,,,yes
@@ -118,7 +118,7 @@ EncyclopediaWrite,DynamicDataPlugin,encyclopediaWrite(<dest filename>,2,2,1:2,1,
 engineInfo1,DatPlugin,,32,1,7:32,,,,,yes
 engineInfo2,DatPlugin,,32,1,6:32,,,,,yes
 eval,,,10,5,1:10,1,1,sweep,,yes
-exec,,,195,72,1:195,1,1,sweep,,yes
+exec,,,211,86,1:211,1,1,sweep,,yes
 export,,,2,1,2:1 3:1,1,3,sweep,,yes
 exportFunctions,,,0,0,,1,3,sweep,,yes
 fadeEvent,ESBasePlugin,fadeEvent id In/Out duration redF greenF blueF,139,24,6:139,6,6,sweep,,yes
@@ -129,7 +129,7 @@ flushChannel,ChatPlugin,flushChannel(channel);,1,1,1:1,1,1,usage,,yes
 flushConsoleScheduler,ESBasePlugin,,1,1,0:1,,,,,yes
 flushDustManager,ESBasePlugin,flushDustManager: no client manager,2,2,0:2,,,,,yes
 FlushPilots,DynamicDataPlugin,FlushPilots(),2,2,0:2,0,0,usage,,yes
-flushTextureCache,GFXPlugin,flushTextureCache: simCanvasName,18,6,0:16 1:2,,,,,yes
+flushTextureCache,GFXPlugin,flushTextureCache: simCanvasName,14,5,0:12 1:2,,,,,yes
 flushVolFromDisk,ESBasePlugin,flushVolFromDisk(<volName>);,0,0,,1,1,usage,,yes
 flybyCamera,HercPlugin,,0,0,,,,,client,yes
 FlyerAI,DatPlugin,,11,11,1:11,,,,,yes
@@ -144,8 +144,8 @@ FlyerRot,DatPlugin,,11,11,3:11,,,,,yes
 FlyerSound,DatPlugin,flyerSound: startup shutdown fly damagedFly,11,11,4:11,4,4,sweep,,yes
 focus,,,4,2,1:4,,,,,yes
 focusCamera,ESBasePlugin,,73,15,2:73,,,,,yes
-focusClient,,,20,8,0:20,,,,,yes
-focusServer,,,20,8,0:20,,,,,yes
+focusClient,,,18,8,0:18,,,,,yes
+focusServer,,,18,8,0:18,,,,,yes
 forceCommandPopup,HercPlugin,,8,5,0:8,,,,,yes
 forceFrameRender,ESBasePlugin,,1,1,0:1,,,,,yes
 forceScope,HercPlugin,"forceScope(%object, [%timeoutTime])",48,6,2:48,1,2,usage,,yes
@@ -170,7 +170,7 @@ getDate,ESBasePlugin,,1,1,1:1,,,,,yes
 getDeaths,ESBasePlugin,getDeaths( id );,2,2,1:2,1,1,usage,,yes
 getDistance,ESBasePlugin,"getDistance( obj1, obj2 );",148,32,2:148,2,2,usage,,yes
 getFancyDeathMessage,ESBasePlugin,"getFancyDeathMessage(destroyedName, destroyerName)",3,3,2:3,2,2,usage,,yes
-getGroup,,,66,16,1:66,1,1,sweep,,yes
+getGroup,,,65,15,1:65,1,1,sweep,,yes
 getGroupDistance,ESBasePlugin,,1,1,2:1,,,,,yes
 getHUDName,ESBasePlugin,GetHUDName( objectId );,28,3,1:28,1,1,usage,,yes
 getInputDeviceInfo,SimInputPlugin,,0,0,,1,1,sweep,,yes
@@ -179,9 +179,9 @@ GetLeader,ESBasePlugin,,7,4,1:7,,,,,yes
 getMarkerName,ESBasePlugin,getMarkerName( id ),0,0,,1,1,usage,,yes
 getName,ESBasePlugin,getName( id );,14,3,1:14,1,1,usage,,yes
 getNavMarkerStatus,ESBasePlugin,getNavMarkerStatus(<Nav Marker ID>);,2,1,1:2,1,1,usage,,yes
-getNextObject,,,71,12,2:71,2,2,sweep,,yes
-getObjectId,ESBasePlugin,getObjectId: objectName,773,50,1:773,1,1,sweep,,yes
-getObjectName,ESBasePlugin,getObjectName: objectId,28,14,1:28,1,1,sweep,,yes
+getNextObject,,,56,11,2:56,2,2,sweep,,yes
+getObjectId,ESBasePlugin,getObjectId: objectName,791,52,1:791,1,1,sweep,,yes
+getObjectName,ESBasePlugin,getObjectName: objectId,27,13,1:27,1,1,sweep,,yes
 getPathOf,,,0,0,,1,1,sweep,,yes
 getPing,ESBasePlugin,getPing( id );,0,0,,1,1,usage,,yes
 getPlanet,DatPlugin,,2,1,0:2,,,,,yes
@@ -219,7 +219,7 @@ GuiEditMode,SimGui::Plugin,,3,2,1:3,1,1,sweep,,yes
 GuiEditNewControl,SimGui::Plugin,,1,1,2:1,2,2,sweep,,yes
 GuiInspect,SimGui::Plugin,GuiInspect: simCanvas [simTagDictionary],3,2,1:3,1,2,sweep,,yes
 GuiJustify,SimGui::Plugin,,0,0,,2,2,sweep,,yes
-GuiLoadContentCtrl,SimGui::Plugin,,13,5,2:13,2,2,sweep,,yes
+GuiLoadContentCtrl,SimGui::Plugin,,9,4,2:9,2,2,sweep,,yes
 GuiLoadSelection,SimGui::Plugin,,0,0,,2,2,sweep,,yes
 GuiNewContentCtrl,SimGui::Plugin,,2,2,2:2,2,2,sweep,,yes
 GuiPopDialog,SimGui::Plugin,,1,1,2:1,2,2,sweep,,yes
@@ -232,7 +232,7 @@ GuiSetAddSet,SimGui::Plugin,,0,0,,2,2,sweep,,yes
 GuiSetSelection,SimGui::Plugin,,0,0,,3,3,sweep,,yes
 GuiToolbar,SimGui::Plugin,GuiToolbar is already running,2,1,1:2,1,1,sweep,,yes
 hardPointDamage,DatPlugin,,33,20,1:33,,,,,yes
-hardPointSpecial,DatPlugin,,10,8,1:10,,,,,yes
+hardPointSpecial,DatPlugin,,12,9,1:12,,,,,yes
 healObject,ESBasePlugin,"healObject( targetId, fValue );",21,10,2:21,2,2,usage,,yes
 heapCheck,ESBasePlugin,,0,0,,,,,,yes
 hercAI,DatPlugin,,33,33,3:1 4:32,,,,,yes
@@ -282,7 +282,7 @@ ircWho,IRCPlugin,,0,0,,,,,,yes
 isButtonDown,ToolPlugin,,0,0,,2,3,sweep,,yes
 isCloaked,ESBasePlugin,isCloaked(<Vehicle ID>);,6,1,1:6,1,1,usage,,yes
 isEqualIP,ESBasePlugin,"isEqualIP( address, mask );",0,0,,2,2,usage,,no
-isFile,,,9,3,1:9,1,,sweep,,yes
+isFile,,,10,4,1:10,1,,sweep,,yes
 isFullscreenMode,GFXPlugin,,0,0,,,,,,yes
 isGfxDriver,GFXPlugin,,0,0,,2,2,sweep,,yes
 isGroupDestroyed,ESBasePlugin,"isGroupDestroyed: groupId [, objectId, groupId,...]",80,17,1:80,1,,traced,,yes
@@ -306,7 +306,7 @@ listToolWindows,ToolPlugin,,0,0,,,,,,yes
 listVolumes,,,0,0,,,,,,yes
 loadExplosionTables,ESBasePlugin,,1,1,0:1,,,,,yes
 loadMissionSoundVolume,ESBasePlugin,loadMissionSoundVolume();,1,1,0:1,0,0,usage,,yes
-loadObject,,,2,2,2:2,2,2,sweep,,yes
+loadObject,,,1,1,2:1,2,2,sweep,,yes
 loadSinglePlayMission,ESBasePlugin,,0,0,,,,,,yes
 loadSky,SkyPlugin,,0,0,,,,,,no
 loadTerrain,,,0,0,,,,,,yes
@@ -377,7 +377,7 @@ MissionObjectList::Apply,MEObjectList,,1,1,0:1,,,,,no
 MissionObjectList::ClearDisplayGroups,MEObjectList,,2,2,0:2,,,,,no
 MissionObjectList::ClearSelection,MEObjectList,,0,0,,,,,,no
 MissionObjectList::ExpandToObject,MEObjectList,,0,0,,,,,,no
-MissionObjectList::Inspect,MEObjectList,,5,1,2:5,,,,,no
+MissionObjectList::Inspect,MEObjectList,,4,1,2:4,,,,,no
 MissionObjectList::SelectObject,MEObjectList,,0,0,,,,,,no
 MissionObjectList::SetSelMode,MEObjectList,,1,1,1:1,,,,,no
 MissionObjectList::UnselectObject,MEObjectList,,0,0,,,,,,no
@@ -397,10 +397,10 @@ newActionMap,SimInputPlugin,,11,10,1:11,,,,,yes
 newAmplifier,DatPlugin,,1,1,3:1,,,,,yes
 newArmor,DatPlugin,,6,1,11:6,,,,,yes
 newBattery,DatPlugin,,1,1,3:1,,,,,yes
-newBeam,DatPlugin,,18,1,32:13 33:5,,,,,yes
-newBomb,DatPlugin,,3,1,19:3,,,,,yes
+newBeam,DatPlugin,,14,1,32:9 33:5,,,,,yes
+newBomb,DatPlugin,,2,1,19:2,,,,,yes
 newBooster,DatPlugin,,2,1,6:2,,,,,yes
-newBullet,DatPlugin,,7,1,23:4 24:3,,,,,yes
+newBullet,DatPlugin,,6,1,23:4 24:2,,,,,yes
 newCapacitor,DatPlugin,,2,1,5:2,,,,,yes
 newClient,,,0,0,,,,,,yes
 newCloak,DatPlugin,,2,1,6:2,,,,,yes
@@ -413,16 +413,16 @@ newEnergy,DatPlugin,,9,1,24:6 25:3,,,,,yes
 newEngine,DatPlugin,,32,1,4:32,,,,,yes
 newFlyer,DatPlugin,,1,1,1:1,,,,,yes
 newFormation,DatPlugin,,102,44,4:1 7:4 10:33 13:49 16:7 19:2 22:2 25:1 28:2 31:1,,,,,yes
-newHardPoint,DatPlugin,,171,55,11:171,,,,,yes
+newHardPoint,DatPlugin,,167,55,11:167,,,,,yes
 newHardPointExt,DatPlugin,,27,1,11:27,,,,,yes
 newHerc,DatPlugin,,1,1,2:1,,,,,yes
 newInputManager,SimInputPlugin,,0,0,,,,,,yes
-newMine,DatPlugin,,3,1,25:3,,,,,yes
-newMissile,DatPlugin,,9,1,35:9,,,,,yes
+newMine,DatPlugin,,2,1,25:2,,,,,yes
+newMissile,DatPlugin,,7,1,35:7,,,,,yes
 newMissionGroup,MissionPlugin,newMissionGroup MissionGroup already exists,0,0,,,,,,yes
 newModulator,DatPlugin,,1,1,3:1,,,,,yes
 newMountable,DatPlugin,,6,1,2:6,,,,,yes
-newMountPoint,DatPlugin,newMountPoint: vehicle already has the max # of mount points (%d),501,71,4:357 5:14 6:5 10:1 11:1 16:55 17:6 19:61 20:1,,,,,yes
+newMountPoint,DatPlugin,newMountPoint: vehicle already has the max # of mount points (%d),499,71,4:356 5:14 6:7 10:1 11:1 16:52 17:6 19:62,,,,,yes
 newMovPlay,MovPlayPlugin,newMovPlay <objId>,0,0,,1,1,sweep,,yes
 newNavigation,ESBasePlugin,,0,0,,,,,,yes
 newObject,,,51,7,2:19 3:20 4:1 5:3 7:1 8:1 9:2 10:1 13:1 15:2,2,,traced,,yes
@@ -440,7 +440,7 @@ newThermal,DatPlugin,,1,1,6:1,,,,,yes
 newToolStrip,ToolPlugin,,0,0,,3,4,sweep,,yes
 newToolWindow,ToolPlugin,,0,0,,2,3,sweep,,yes
 newTurret,DatPlugin,,34,1,1:34,1,1,sweep,,yes
-newWeapon,DatPlugin,,64,1,6:9 7:55,,,,,yes
+newWeapon,DatPlugin,,53,1,6:8 7:45,,,,,yes
 nextRes,GFXPlugin,nextRes: simCanvasName,0,0,,1,1,sweep,,yes
 nightVision,HercPlugin,,0,0,,,,,,yes
 notifyMissionEnd,ESBasePlugin,NotifyMissionEnd <SimTag/Text>,0,0,,1,1,sweep,,yes
@@ -455,7 +455,7 @@ pauseMovie,MovPlayPlugin,pauseMovie <movObjId>,0,0,,1,1,sweep,,yes
 Pick,ESBasePlugin,pick() no objects to pick from,151,23,1:138 2:5 3:3 5:2 6:3,1,,traced,,yes
 PickStaticShape,ESBasePlugin,,0,0,,,,,,yes
 PickVehicle,ESBasePlugin,,0,0,,,,,,yes
-playAnimSequence,ESBasePlugin,playAnimSequence: shape-id seq-num [forward(t/f)],51,16,2:10 3:41,,,,,yes
+playAnimSequence,ESBasePlugin,playAnimSequence: shape-id seq-num [forward(t/f)],57,18,2:10 3:47,,,,,yes
 playDemo,NetPlugin,PlayDemo: no CSDelegate.,0,0,,,,,,yes
 PlayerDropNavMarker,ESBasePlugin,"playerDropNavMarker(x,y)",0,0,,2,2,usage,,yes
 playerFocusCamera,ESBasePlugin,,5,1,1:5,,,,,yes
@@ -509,15 +509,15 @@ reCalcCRC,TerrainPlugin,,2,1,0:2,,,,,no
 record,ESBasePlugin,already recording,0,0,,,,,client,yes
 redrop,HercPlugin,,4,2,1:4,,,,server,yes
 regEqual,ESBasePlugin,"regEqual(<path>,<tag>,<value>);",1,1,3:1,3,3,usage,,no
-registerCdAudioTrack,ESBasePlugin,"registerCdAudioTrack(%trackNo, %trackName)",17,1,2:17,2,2,usage,,yes
-regOk,ESBasePlugin,"regOk(<path>,<tag>);",0,0,,2,2,usage,,yes
+registerCdAudioTrack,ESBasePlugin,"registerCdAudioTrack(%trackNo, %trackName)",12,1,2:12,2,2,usage,,yes
+regOk,ESBasePlugin,"regOk(<path>,<tag>);",1,1,2:1,2,2,usage,,yes
 reloadObject,ESBasePlugin,"reloadObject( targetId, fValue );",11,8,2:11,2,2,usage,,yes
 remoteEval,,,0,0,,2,32,traced,,yes
 removeGeneralOrder,ESBasePlugin,removeGeneralOrder(<label>),38,11,1:38,1,1,usage,,yes
 removeMissionButton,MissionPlugin,removeMissionButton [buttonName],0,0,,0,1,sweep,,yes
 removeMissionButtons,MissionPlugin,removeMissionButtons: failed to remove button(s),0,0,,,,,,yes
 removeSquadOrder,ESBasePlugin,removeSquadOrder(<label>),7,1,1:7,1,1,usage,,yes
-renameObject,,,16,1,2:16,2,2,sweep,,yes
+renameObject,,,0,0,,2,2,sweep,,yes
 resetGhostManager,ESBasePlugin,,2,2,0:2,,,,,yes
 resetLastHitBy,ESBasePlugin,resetLastHitBy(vehicleId);,4,2,1:4,1,1,usage,,yes
 resetPlayerManager,ESBasePlugin,,2,2,0:2,,,,,yes
@@ -568,18 +568,18 @@ setObjectId,,,0,0,,2,2,sweep,,yes
 setOrbitCamera,HercPlugin,"setOrbitCamera(object, [ distance, azimuthDegrees, incidenceDegrees ])",6,5,1:2 3:2 4:2,1,4,usage,server,yes
 setPilotId,HercPlugin,"SetPilotId( vehicleId, pilotId );",0,0,,2,2,usage,,yes
 setPlayerCamera,HercPlugin,,8,8,0:8,,,,server,yes
-setPosition,ESBasePlugin,setPosition objName x y z [zrot [xrot]],109,29,4:109,4,6,traced,,yes
+setPosition,ESBasePlugin,setPosition objName x y z [zrot [xrot]],108,28,4:108,4,6,traced,,yes
 setScreenShotSeq,GFXPlugin,,0,0,,,,,,yes
-setShapeVisibility,HercPlugin,setShapeVisibility id t/f,18,6,2:18,2,2,sweep,,yes
+setShapeVisibility,HercPlugin,setShapeVisibility id t/f,24,8,2:24,2,2,sweep,,yes
 setSkyMaterialListTag,SkyPlugin,,8,4,1:8,,,,,yes
 setStarsVisibility,SkyPlugin,,8,3,1:8,,,,,yes
 setStaticShapeLongName,ESBasePlugin,"setStaticShapeLongName(shapeId, string)",1,1,2:1,2,2,usage,,yes
 setStaticShapeShortName,ESBasePlugin,"setStaticShapeShortName(shapeId, string)",8,2,2:8,2,2,usage,,yes
 setStatusField,ToolPlugin,,0,0,,,,,,yes
 setTeam,ESBasePlugin,"setTeam( id/name, team );",33,11,2:33,2,2,usage,server,yes
-setTerrainContainer,TerrainPlugin,setTerrainContainer NEEDS: objectName Gravity Drag Height,1,1,4:1,,,,,yes
-setTerrainDetail,TerrainPlugin,setTerrainDetail: objectName perspectiveDist screenSquareSize,3,3,3:3,3,3,sweep,,yes
-setTerrainVisibility,TerrainPlugin,setTerrainVisibility: objectName visibleDist hazeDist hazeVerticalMin hazeVerticalMax,2,2,5:2,,,,,yes
+setTerrainContainer,TerrainPlugin,setTerrainContainer NEEDS: objectName Gravity Drag Height,0,0,,5,5,sweep,,yes
+setTerrainDetail,TerrainPlugin,setTerrainDetail: objectName perspectiveDist screenSquareSize,2,2,3:2,3,3,sweep,,yes
+setTerrainVisibility,TerrainPlugin,setTerrainVisibility: objectName visibleDist hazeDist hazeVerticalMin hazeVerticalMax,1,1,5:1,,,,,yes
 setToolCommand,ToolPlugin,,0,0,,3,4,sweep,,yes
 setToolWinPos,ToolPlugin,,0,0,,,,,,yes
 setTowerCamera,HercPlugin,"setTowerCamera(object, cameraPositionX, Y, Z, [ objectOffsetX, Y, Z]",8,6,4:7 7:1,4,7,sweep,server,yes
@@ -630,9 +630,9 @@ squawkEnabled,ESBasePlugin,"squawkEnabled( squadmateId, t/f );",8,4,1:6 2:2,1,2,
 stopAnimSequence,ESBasePlugin,stopAnimSequence: shape-id seq-num,11,3,2:11,2,2,sweep,,yes
 stopMovie,MovPlayPlugin,stopMovie <movObjId>,0,0,,1,1,sweep,,yes
 stopPlayerVehicle,ESBasePlugin,stopPlayerVehicle(<Player ID>);,2,1,1:2,1,1,usage,,yes
-storeObject,,,1,1,2:1,2,3,sweep,,yes
+storeObject,,,0,0,,2,3,sweep,,yes
 strAlign,ESBasePlugin,"strAlign(width, left/right, string)",6,1,3:6,3,3,usage,,yes
-strcat,,,97,22,2:56 3:35 4:1 5:2 9:2 12:1,1,,traced,,yes
+strcat,,,109,34,2:68 3:35 4:1 5:2 9:2 12:1,1,,traced,,yes
 strlen,ESBasePlugin,,1,1,1:1,,,,,yes
 swapSurfaces,GFXPlugin,swapSurfaces: simCanvasName,0,0,,1,1,sweep,,yes
 tagGetString,ESBasePlugin,tagGetString id,0,0,,1,1,sweep,,yes
@@ -747,17 +747,17 @@ unfocus,,,7,2,1:7,,,,,yes
 unFocusCamera,ESBasePlugin,,1,1,1:1,,,,,no
 unlockWindowSize,GFXPlugin,unlockWindowSize: simCanvasName,0,0,,1,1,sweep,,yes
 vehicleArtillery,DatPlugin,,3,3,1:3,,,,,yes
-vehiclePilotable,DatPlugin,,19,19,1:19,,,,,yes
+vehiclePilotable,DatPlugin,,18,18,1:18,,,,,yes
 violate,HercPlugin,violate must be called from server,2,2,1:2,1,1,sweep,,yes
 warpObject,ESBasePlugin,warpObject objName,0,0,,1,1,sweep,,yes
-weaponAmmo,DatPlugin,,38,1,4:38,,,,,yes
-weaponEnergy,DatPlugin,,26,1,3:26,,,,,yes
-weaponGeneral,DatPlugin,,64,1,3:64,,,,,yes
-weaponInfo1,DatPlugin,,64,1,6:64,,,,,yes
-weaponInfo2,DatPlugin,,64,1,3:64,,,,,yes
+weaponAmmo,DatPlugin,,32,1,4:32,,,,,yes
+weaponEnergy,DatPlugin,,21,1,3:21,,,,,yes
+weaponGeneral,DatPlugin,,53,1,3:53,,,,,yes
+weaponInfo1,DatPlugin,,53,1,6:53,,,,,yes
+weaponInfo2,DatPlugin,,53,1,3:53,,,,,yes
 weaponIsInPlanetInventory,HercPlugin,,1,1,1:1,,,,,yes
-weaponMuzzle,DatPlugin,,49,1,7:49,,,,,yes
-weaponShot,DatPlugin,,79,1,3:66 4:13,,,,,yes
+weaponMuzzle,DatPlugin,,42,1,7:42,,,,,yes
+weaponShot,DatPlugin,,57,1,3:54 4:3,,,,,yes
 windowsKeyboardDisable,SimGui::Plugin,,0,0,,1,1,sweep,,yes
 windowsKeyboardEnable,SimGui::Plugin,,0,0,,1,1,sweep,,yes
 windowsMouseDisable,SimGui::Plugin,,1,1,1:1,1,1,sweep,,yes

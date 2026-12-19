@@ -1,0 +1,5 @@
+author: must be plain text: printable ASCII characters only, on one line
+exe: must be one of: 1000, 1004
+line_end: "CRLF" must be written "crlf" (the case matters)
+hostname: must not hold " or \ (it is written inside "..." in the script)
+password: must not hold " or \ (it is written inside "..." in the script)

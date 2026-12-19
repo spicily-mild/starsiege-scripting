@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "exe": "1000",
+ "hostname": "T",
+ "kind": "server_config",
+ "missions": [
+  "DM_Lunacy"
+ ],
+ "team_damage": false
+}

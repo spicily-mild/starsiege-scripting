@@ -1,0 +1,31 @@
+{
+ "author": "cs_gen vectors",
+ "components": {
+  "off": [
+   840
+  ],
+  "on": [
+   840
+  ]
+ },
+ "hostname": "I",
+ "kind": "server_config",
+ "missions": [
+  "DM_Lunacy"
+ ],
+ "vehicles": {
+  "all": "default",
+  "on": [
+   999,
+   30,
+   30
+  ],
+  "some": 1
+ },
+ "weapons": {
+  "all": "yes",
+  "off": [
+   101.5
+  ]
+ }
+}

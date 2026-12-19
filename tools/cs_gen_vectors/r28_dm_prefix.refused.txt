@@ -1,0 +1,1 @@
+mission_name: this tool names a deathmatch map DM_... (the stock maps' prefix)

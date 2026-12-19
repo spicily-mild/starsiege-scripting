@@ -1,0 +1,32 @@
+{
+ "author": "cs_gen vectors",
+ "components": {
+  "all": false,
+  "on": [
+   840,
+   875
+  ]
+ },
+ "exe": "1000",
+ "hostname": "Warnings",
+ "items_form": "set_allowed_items",
+ "kind": "server_config",
+ "max_players": 20,
+ "missions": [
+  "CTF_Balance_of_Power",
+  "WAR_Martian_Standoff"
+ ],
+ "team_play": true,
+ "teams": [
+  "red",
+  "yellow"
+ ],
+ "time_limit": 0,
+ "vehicles": {
+  "all": "default",
+  "on": [
+   150,
+   20
+  ]
+ }
+}

@@ -1,0 +1,2 @@
+teams: needs at least 2 teams (DM_Template.cs: "All TDM's must include at least 2 teams")
+ctf: is written only for "game_type": "ctf"

@@ -15,24 +15,25 @@ from a search hit, a count, a file of the same name, or one function read alone.
 1. **What is it meant for?** Read the file name's prefix (`DM_`, `CTF_`, `WAR_`, `C&D_`, `RACE_` ...: a game type, or
    the clan, league or server the map was made for), then the author's own words: the comments at the head of the
    file, `$missionName`, the `setGameInfo("... GAME TYPE: ...")` line, the welcome `say()` in `player::onAdd`, and
-   the team settings in `setDefaultMissionOptions()`. Odd names are usually explained there (a map whose welcome line
+   the team settings in `setDefaultMissionOptions()` (only the Create Game screen calls it; on a dedicated server the
+   server file's values count [E, retail 1.000 and 1.004]). Odd names are usually explained there (a map whose welcome line
    says "you earn scarps (credits)" has a column function `getScarps`).
-2. **What is the order of execution?** It is one chain, and it decides everything. At game start `console.cs` runs
-   top to bottom and execs its files: the string tables, `squadActions.cs`, `stdlib.cs`, `datLoad.cs` (the data
-   scripts and `autoexec.cs`), and on a dedicated server that server's own file and `server.cs`. Then, for every
-   mission, `loadMission()` in `stdlib.cs` execs `missionStdLib.cs` and the map script; the map's top-level
-   statements run in the order they are written, each `exec()` loading its library at that point; and last
-   `loadMission()` calls `onMissionPreLoad()`, `initScoreBoard()` and `onMissionLoad()`. An unpacked file beside a
-   volume is the one loaded. An `exec()` inside a function loads only when that function runs. An exec'd file you do
-   not have is unknown: say so, do not guess what it holds.
-3. **What does the map inherit, and which definition is in effect?** A map is the last link of the chain. Every
-   function a library or a stock script defined before it is the map's to call, and to be called by the game, as if
-   the map had written it: that is what a library is. A simple `DM_` map writes no scoreboard, no `player::onAdd`, no
-   `vehicle::onDestroyed`: it has `DMstdLib.cs`'s. For each name the definition in effect is the one loaded last, and
+2. **What is the order of execution?** It is one chain, and it decides everything: `console.cs` at game start (on a
+   dedicated server the server's own file and `server.cs` come last), then for every mission `loadMission()` in
+   `stdlib.cs` (`missionStdLib.cs`, `setAllowedItems()`, the map script, the `.mis`, `onMissionPreLoad()`,
+   `initScoreBoard()`, `onMissionLoad()`). Each step and what it loads: SKILL.md 2.0 and `script-kinds.md` section 7;
+   `cs_read.py` prints it for a map. While reading: the map's top-level statements run in the order they are written,
+   each `exec()` loading its library at that point; an unpacked file beside a volume is the one loaded; an `exec()`
+   inside a function loads only when that function runs; an exec'd file you do not have is unknown: say so, do not
+   guess what it holds.
+3. **What does the map inherit, and which definition is in effect?** A map is the last link of the chain and has
+   every function loaded before it (SKILL.md 2.0: a simple `DM_` map has `DMstdLib.cs`'s scoreboard,
+   `player::onAdd` and `vehicle::onDestroyed`). For each name the definition in effect is the one loaded last, and
    only that one: a map's function written below its `exec()` lines replaces the library's; written above them, it is
    itself replaced; the same name twice in a file, the later; a function written inside another function or block
-   exists only once that code has run; and nothing below a file's first syntax error is defined at all. So never
-   judge a map by its own file alone: ask what its chain has.
+   exists only once that code has run. Nothing from a file's first syntax error on is defined: not the function or
+   block that holds the error, nor anything below it. So never judge a map by its own file alone: ask what its chain
+   has.
 4. **Who calls it?** The game calls callbacks by name (`onMissionStart`, `player::onAdd`, `vehicle::onDestroyed`,
    `<name>::trigger::onEnter` ...); the libraries call the rest (`initScoreBoard()`, `setRules()`,
    `getPlayerScore()`). A map that defines one of them again has replaced the library's whole function: read the
@@ -56,10 +57,11 @@ from a search hit, a count, a file of the same name, or one function read alone.
 ## The tool
 
 ```
-python -I scripts/cs_read.py MAP.cs                      # add --lib <folder with the game's unpacked scripts>
-python -I scripts/cs_read.py MAP.cs --function getKills  # every definition of one function, the one in effect, its body,
-                                                         # and whether anything the game runs calls it at all
+python3 -I scripts/cs_read.py MAP.cs                      # add --lib <folder with the game's unpacked scripts>
+python3 -I scripts/cs_read.py MAP.cs --function getKills  # every definition of one function, the one in effect, its body,
+                                                          # and whether anything the game runs calls it at all
 ```
+(On Windows: `python -I ...`.)
 
 It does steps 1 to 7 from the files and prints seven parts: what the map is meant for; the order of execution, from
 `console.cs` to the calls `loadMission()` makes; what the map inherits, library by library; the map's own functions
@@ -70,7 +72,9 @@ a stock library that is not at hand is known by its function names only. It read
 
 ## A worked reading: what does the Kills column of stock `WAR_Martian_Standoff.cs` count?
 
-1. Prefix `WAR_`; team play only (`$server::TeamPlay = True`, `$server::AllowDeathmatch = False`).
+1. Prefix `WAR_`; team play only: its `setDefaultMissionOptions()` sets `$server::TeamPlay = True` and
+   `$server::AllowDeathmatch = False` (lines 99-100) for the Create Game screen; stock `Server_WAR.cs`, the dedicated
+   server's side, sets `$server::TeamPlay` true (line 62) and allows Red and Yellow only (lines 91-94).
 2. It execs `multiplayerStdLib.cs` and nothing else: the deathmatch library is not in its chain, so nothing of
    `DMstdLib.cs` is inherited.
 3. `initScoreBoard()` is the map's own (line 316). Its player table is Team `getTeam2`, Kills `getKills`, Buildings
@@ -93,7 +97,7 @@ player's own team never. Every part of that answer is a line of the script; none
 | "These maps exec only `multiplayerStdLib.cs`." | True of one file; another file of the same name execs two more libraries. | 2, 8 |
 | "What does the Kills column count? A game run must show it." | The map's own `vehicle::onDestroyed()` raises the count under two conditions, in plain sight. | 5 |
 | "The board has these seven columns." | Two layouts of five and four columns, set in the two branches of `if ($server::TeamPlay == "True")`. | 6 |
-| "Only 42 of the map files define this function, so most maps lack it." | A map is not its file: 810 maps have `initScoreBoard()` because `DMstdLib.cs`, which they exec, defines it. Count by chain, never by file. | 2, 3 |
+| "Only 42 of the map files define this function, so most maps lack it." | A map is not its file: over 800 maps of the corpus have `initScoreBoard()` because `DMstdLib.cs`, which they exec, defines it. Count by chain, never by file. | 2, 3 |
 | "No file of this map's chain defines the function: a gap." | Nothing the map runs calls that function: it needs none. | 7 |
-| "A map of this kind is a deathmatch map with extras." | Its prefix and its GAME TYPE line name a game type of its own, with its own rules in the script. | 1 |
-| "To count only some kills, add this condition." (worked out, not read) | Twenty-eight working maps of that game type already count kills and credits their way. | all: read the scripts that do it first |
+| "A `C&D_` map is a deathmatch map with extras." | Its prefix and its GAME TYPE line ("Command & Destroy") name a game type of its own, with its own rules in the script. | 1 |
+| "To count only some kills in a `C&D_` map, add this condition." (worked out, not read) | The 28 Command & Destroy maps (Gen. Raven's and Com. Sentinal's, M.I.B.) already count kills their way: their Kills column's `getAllKills()` returns `getKills(%player) + %player.extraKills` (`corpus-map-scripts.md`, "Command & Destroy"). | all: read the scripts that do it first |

@@ -1,0 +1,7 @@
+vehicles.some: is not a key of this kind (see the manual for the keys)
+vehicles.all: "default" (exec("defaultVehicles.cs")) is written only with "items_form": "set_allowed_items"
+vehicles.on: item 1 is not an id the stock data files define
+vehicles.on: item 3 names an id that is already named
+weapons.all: must be true or false
+weapons.off: item 1 is not a whole number
+components.off: item 1 names an id that is already named

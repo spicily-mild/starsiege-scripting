@@ -6,11 +6,15 @@ usage:
   dat_lint.py [--stock DIR | --facts FILE] [--no-defaults] [-q] file.cs|dir [...]
   dat_lint.py --dump-facts DIR > dat_stock.json
 
-  --stock DIR    the stock data scripts to learn from (argument counts per command, existing ids)
+  --stock DIR    a folder of the stock data scripts to learn from (argument counts per command,
+                 existing ids): the dat*.cs files of the game's scripts.vol, unpacked
   --facts FILE   the same knowledge as a JSON file made by --dump-facts, for use where the stock
                  scripts are not at hand
-  Without either, ../game_scripts/patched is used if it exists, else dat_stock.json beside this
-  file. --no-defaults turns that off (then only the checks that need no stock knowledge run).
+  Without either, a folder stock_data_retail (the dat*.cs files of the game's 1.004 scripts.vol) is used if
+  one is found beside this file or one level up, in docs/ or in references/; else dat_stock.json
+  beside this file (made by --dump-facts from those files). A mod's data files (new weapons,
+  projectiles) are not stock: give them as files to check, not as --stock. --no-defaults turns the
+  defaults off (then only the checks that need no stock knowledge run).
 
 Every data command takes positional arguments, so the mistakes that matter are silent ones: a
 dropped or extra value shifts every later column, an id that is used twice replaces the first
@@ -24,6 +28,10 @@ record, a default loadout names a part that does not exist. What it reports (W u
      the file; hard point or mount point ids used twice; more default weapons than hard points
      or more default mountables than mount points; hard point and mount point sizes outside
      S M L X; newConfiguration fractions of one internal part that do not add up to 1
+  -  a tag (IDSTR_..., IDSFX_..., IDVEH_...) used that no stock string table (cs_tags.txt beside
+     this file) and no file given defines
+Not checked: whether a component in defaultMountables fits its mount point's size and allowed
+types (check that by hand against the newMountPoint lines).
 Exit status: 1 if any file has a syntax error, otherwise 0. Nothing here was checked by running
 the game; the rules are the regularities of the stock files.
 """
@@ -47,7 +55,7 @@ VARIADIC = {'newmountpoint': (4, 'id, size, damage parent, then at least one all
             'defaultweapons': (1, 'one weapon id per hard point', lambda n: n >= 1),
             'defaultmountables': (1, 'one component id per mount point', lambda n: n >= 1),
             'newformation': (4, 'a name, then x, y, z for each slot', lambda n: n >= 4 and (n - 1) % 3 == 0)}
-SIZES = {'s', 'm', 'l', 'x', 'xl'}          # one stock flyer writes XL
+SIZES = {'s', 'm', 'l', 'x', 'xl'}          # stock writes S M L X only; XL is the community FlyerPack's (datFlyer_kn_bans.cs): accepted, as nothing shows the engine refuses it
 
 
 def lit(arg):
@@ -175,7 +183,7 @@ def main(argv):
     if opt.stock: stock = gather([opt.stock])
     elif opt.facts: stock = json.load(open(opt.facts))
     elif not opt.no_defaults:
-        d = cs_lint.find_default([os.path.join('..', 'game_scripts', 'patched')], want_dir=True)
+        d = cs_lint.find_default(['stock_data_retail', os.path.join('..', 'game_scripts', 'stock1004')], want_dir=True)   # the scripts.vol dat*.cs files
         f = cs_lint.find_default(['dat_stock.json'])
         if d: stock = gather([d])
         elif f:

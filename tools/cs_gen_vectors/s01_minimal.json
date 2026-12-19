@@ -1,0 +1,8 @@
+{
+ "author": "cs_gen vectors",
+ "hostname": "My Server",
+ "kind": "server_config",
+ "missions": [
+  "DM_Avalanche"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "custom_maps_ok": true,
+ "hostname": "Custom",
+ "kind": "server_config",
+ "missions": [
+  "DM_Avalanche",
+  "DM_My_Map"
+ ]
+}

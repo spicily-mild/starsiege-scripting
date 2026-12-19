@@ -1,0 +1,7370 @@
+{
+ "cd_tracks": [
+  "Yougot",
+  "Newtech",
+  "CloudBurst",
+  "SS4",
+  "Purge",
+  "Mechsoul",
+  "SS3",
+  "Watching",
+  "Terror",
+  "Gnash",
+  "Cyberntx",
+  "SS1"
+ ],
+ "commands": {
+  "activateobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "activateObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "addcomponenttoplanetsalvage": {
+   "max_args": null,
+   "min_args": null,
+   "name": "addComponentToPlanetSalvage",
+   "retail_1000": true,
+   "side": "",
+   "usage": "AddComponentToPlanetSalvage: no save game loaded"
+  },
+  "addcomponenttostashsalvage": {
+   "max_args": null,
+   "min_args": null,
+   "name": "addComponentToStashSalvage",
+   "retail_1000": true,
+   "side": "",
+   "usage": "AddComponentToStashSalvage: no save game loaded"
+  },
+  "addgeneralorder": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "addGeneralOrder",
+   "retail_1000": true,
+   "side": "",
+   "usage": "addGeneralOrder(<label>, <consoleExecStr>)"
+  },
+  "addmissionbutton": {
+   "max_args": 5,
+   "min_args": 5,
+   "name": "addMissionButton",
+   "retail_1000": true,
+   "side": "",
+   "usage": "addMissionButton buttonName bitmap helpString commandA commandB"
+  },
+  "addsquadorder": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "addSquadOrder",
+   "retail_1000": true,
+   "side": "",
+   "usage": "addSquadOrder(<label>, <consoleExecStr>)"
+  },
+  "addstatusbar": {
+   "max_args": null,
+   "min_args": null,
+   "name": "addStatusBar",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "addtoolbutton": {
+   "max_args": 5,
+   "min_args": 3,
+   "name": "addToolButton",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "addtoolgap": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "addToolGap",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "addtoset": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "addToSet",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "addvehiclemass": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "addVehicleMass",
+   "retail_1000": true,
+   "side": "",
+   "usage": "addVehicleMass id metricTons"
+  },
+  "addweapontoplanetsalvage": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "addWeaponToPlanetSalvage",
+   "retail_1000": true,
+   "side": "",
+   "usage": "AddWeaponToPlanetSalvage(weapon, amount)"
+  },
+  "addweapontostashsalvage": {
+   "max_args": null,
+   "min_args": null,
+   "name": "addWeaponToStashSalvage",
+   "retail_1000": true,
+   "side": "",
+   "usage": "AddWeaponToStashSalvage: no save game loaded"
+  },
+  "allowcomponent": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "allowComponent",
+   "retail_1000": true,
+   "side": "",
+   "usage": "allowComponent(<short name or id>, <bool>);"
+  },
+  "allowvehicle": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "allowVehicle",
+   "retail_1000": true,
+   "side": "",
+   "usage": "allowVehicle(<short name or id>, <bool>);"
+  },
+  "allowweapon": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "allowWeapon",
+   "retail_1000": true,
+   "side": "",
+   "usage": "allowWeapon(<short name or keyword>, <bool>);"
+  },
+  "appendsearchpath": {
+   "max_args": null,
+   "min_args": null,
+   "name": "appendSearchPath",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "armorinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "armorInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "armorinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "armorInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "armorinfospecial": {
+   "max_args": null,
+   "min_args": null,
+   "name": "armorInfoSpecial",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ban": {
+   "max_args": 3,
+   "min_args": 2,
+   "name": "ban",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ban(playerId, minutes, <reason>);"
+  },
+  "bind": {
+   "max_args": null,
+   "min_args": null,
+   "name": "bind",
+   "retail_1000": true,
+   "side": "",
+   "usage": "bind keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName}"
+  },
+  "bindaction": {
+   "max_args": null,
+   "min_args": null,
+   "name": "bindAction",
+   "retail_1000": true,
+   "side": "",
+   "usage": "bindAction keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName}"
+  },
+  "bindcommand": {
+   "max_args": null,
+   "min_args": null,
+   "name": "bindCommand",
+   "retail_1000": true,
+   "side": "",
+   "usage": "bindCommand keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, keyName}"
+  },
+  "browsebox": {
+   "max_args": null,
+   "min_args": 5,
+   "name": "browseBox",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cameralockfocus": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "cameraLockFocus",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "cameraLockFocus(on);"
+  },
+  "campaignecho": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "CampaignEcho",
+   "retail_1000": true,
+   "side": "",
+   "usage": "CampaignEcho()"
+  },
+  "campaignload": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "CampaignLoad",
+   "retail_1000": true,
+   "side": "",
+   "usage": "CampaignLoad(<campaign>,<playerName>)"
+  },
+  "cdaudiocycle": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "cdAudioCycle",
+   "retail_1000": true,
+   "side": "",
+   "usage": "cdAudioCycle <track num 1> <track num 2> <track num n>"
+  },
+  "cdaudiofadestop": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cdAudioFadeStop",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cdaudiogetvolume": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cdAudioGetVolume",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cdaudionew": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cdAudioNew",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cdaudiostop": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cdAudioStop",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cdaudiostoponendcurtrack": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cdAudioStoponEndCurTrack",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "checkdirectxversion": {
+   "max_args": null,
+   "min_args": null,
+   "name": "checkDirectXVersion",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "checkdisk": {
+   "max_args": null,
+   "min_args": null,
+   "name": "checkDisk",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "checkdiskfreespace": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "checkDiskFreeSpace",
+   "retail_1000": true,
+   "side": "",
+   "usage": "checkDiskFreeSpace(<sizeInMB>);"
+  },
+  "checkfordups": {
+   "max_args": null,
+   "min_args": null,
+   "name": "CheckForDups",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "checkforfile": {
+   "max_args": null,
+   "min_args": null,
+   "name": "checkForFile",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "clearstatusfield": {
+   "max_args": null,
+   "min_args": null,
+   "name": "clearStatusField",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "clientcursoroff": {
+   "max_args": null,
+   "min_args": null,
+   "name": "clientCursorOff",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "clientcursoron": {
+   "max_args": null,
+   "min_args": null,
+   "name": "clientCursorOn",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cloakinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cloakInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cloakinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cloakInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "clonevehicle": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "cloneVehicle",
+   "retail_1000": true,
+   "side": "",
+   "usage": "cloneVehicle(%id), returns id of clone"
+  },
+  "closemovie": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "closeMovie",
+   "retail_1000": true,
+   "side": "",
+   "usage": "closeMovie <movObjId>"
+  },
+  "cls": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cls",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "collisiondetail": {
+   "max_args": null,
+   "min_args": null,
+   "name": "CollisionDetail",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "combatcamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "combatCamera",
+   "retail_1000": true,
+   "side": "client",
+   "usage": ""
+  },
+  "componentisinplanetinventory": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "componentIsInPlanetInventory",
+   "retail_1000": true,
+   "side": "",
+   "usage": "componentIsInPlanetInventory(%componentId)"
+  },
+  "confirmbox": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "confirmBox",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "connect": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "connect",
+   "retail_1000": true,
+   "side": "",
+   "usage": "Connect: <net_address>"
+  },
+  "console::enable": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Console::enable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::getactive": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "Control::getActive",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::gettext": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "Control::getText",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::getvalue": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "Control::getValue",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::getvisible": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "Control::getVisible",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::performclick": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "Control::performClick",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::setactive": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "Control::setActive",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::settext": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "Control::setText",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::setvalue": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "Control::setValue",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "control::setvisible": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "Control::setVisible",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "convertspaces": {
+   "max_args": null,
+   "min_args": null,
+   "name": "convertSpaces",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "copyvoltodisk": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "copyVolToDisk",
+   "retail_1000": true,
+   "side": "",
+   "usage": "copyVolToDisk(<volName>);"
+  },
+  "createserver": {
+   "max_args": 3,
+   "min_args": 1,
+   "name": "createServer",
+   "retail_1000": true,
+   "side": "",
+   "usage": "createServer serverName [noPlayers] [password]"
+  },
+  "createssmutex": {
+   "max_args": null,
+   "min_args": null,
+   "name": "createSSMutex",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cursoroff": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "cursorOff",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cursoron": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "cursorOn",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "cyclecamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "cycleCamera",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "damage": {
+   "max_args": null,
+   "min_args": null,
+   "name": "damage",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "damagearea": {
+   "max_args": 6,
+   "min_args": 6,
+   "name": "damageArea",
+   "retail_1000": true,
+   "side": "",
+   "usage": "damageArea( objectId, posx, posy, posz, radius, damage );"
+  },
+  "damagedetail": {
+   "max_args": null,
+   "min_args": null,
+   "name": "damageDetail",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "damageobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "damageObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "damageObject( targetId, fValue );"
+  },
+  "datarelease": {
+   "max_args": null,
+   "min_args": null,
+   "name": "dataRelease",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "dataretrieve": {
+   "max_args": null,
+   "min_args": null,
+   "name": "dataRetrieve",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "datastore": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "dataStore",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "dbecho": {
+   "max_args": null,
+   "min_args": 2,
+   "name": "dbecho",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "deactivateobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "deactivateObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "debug": {
+   "max_args": null,
+   "min_args": null,
+   "name": "debug",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "defaultmountables": {
+   "max_args": null,
+   "min_args": null,
+   "name": "defaultMountables",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "defaultweapons": {
+   "max_args": null,
+   "min_args": null,
+   "name": "defaultWeapons",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "definekey": {
+   "max_args": null,
+   "min_args": null,
+   "name": "defineKey",
+   "retail_1000": false,
+   "side": "",
+   "usage": "defineKey expected 4 parameters"
+  },
+  "deleteclient": {
+   "max_args": null,
+   "min_args": null,
+   "name": "deleteClient",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "deletefunctions": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "deleteFunctions",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "deleteobject": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "deleteObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "deleteserver": {
+   "max_args": null,
+   "min_args": null,
+   "name": "deleteServer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "deletevariables": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "deleteVariables",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "delstatusbar": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "delStatusBar",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "deltoolbutton": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "delToolButton",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "disconnect": {
+   "max_args": null,
+   "min_args": null,
+   "name": "disconnect",
+   "retail_1000": true,
+   "side": "",
+   "usage": "Disconnect: no CSDelegate."
+  },
+  "dist": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "dist",
+   "retail_1000": true,
+   "side": "",
+   "usage": "dist(<x y z>, <x y z>);"
+  },
+  "dnet::translateaddress": {
+   "max_args": null,
+   "min_args": null,
+   "name": "DNet::TranslateAddress",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "droneanim": {
+   "max_args": null,
+   "min_args": null,
+   "name": "droneAnim",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "dronebase": {
+   "max_args": null,
+   "min_args": null,
+   "name": "droneBase",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "dronecoll": {
+   "max_args": null,
+   "min_args": null,
+   "name": "droneColl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "droneexplosion": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "droneExplosion",
+   "retail_1000": true,
+   "side": "",
+   "usage": "droneExplosion allwaysFieryDeath_t/f extraExplosionImpulse"
+  },
+  "dronepos": {
+   "max_args": null,
+   "min_args": null,
+   "name": "dronePos",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "dronerot": {
+   "max_args": null,
+   "min_args": null,
+   "name": "droneRot",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "droneslide": {
+   "max_args": null,
+   "min_args": null,
+   "name": "droneSlide",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "dronesound": {
+   "max_args": null,
+   "min_args": null,
+   "name": "droneSound",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "drop": {
+   "max_args": null,
+   "min_args": null,
+   "name": "drop",
+   "retail_1000": true,
+   "side": "client",
+   "usage": "drop [dropPointNo]"
+  },
+  "droppod": {
+   "max_args": 7,
+   "min_args": 1,
+   "name": "dropPod",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "dropPod(marker,[vehicle]); or dropPod(x,y,z,[vehicle]); or"
+  },
+  "dumpdamage": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "dumpDamage",
+   "retail_1000": true,
+   "side": "",
+   "usage": "dumpDamage(%vehicle)"
+  },
+  "dyndatareadclasstype": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "dynDataReadClassType",
+   "retail_1000": true,
+   "side": "",
+   "usage": "dynDataReadClassType(<fileName>);"
+  },
+  "dyndatareadobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "dynDataReadObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "dynDataReadObject(<objectName>, <fileName>);"
+  },
+  "dyndatawriteclasstype": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "dynDataWriteClassType",
+   "retail_1000": true,
+   "side": "",
+   "usage": "dynDataWriteClassType(className, <fileName>);"
+  },
+  "dyndatawriteobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "dynDataWriteObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "echo": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "echo",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "edit2box": {
+   "max_args": 6,
+   "min_args": 6,
+   "name": "edit2Box",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "editactionmap": {
+   "max_args": null,
+   "min_args": null,
+   "name": "editActionMap",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "editbox": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "editBox",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "editwg": {
+   "max_args": null,
+   "min_args": null,
+   "name": "editWG",
+   "retail_1000": true,
+   "side": "",
+   "usage": "editWG: group[A|B|C] wp1 wp2 wp3..."
+  },
+  "encyclopediaecho": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "EncyclopediaEcho",
+   "retail_1000": true,
+   "side": "",
+   "usage": "EncyclopediaEcho()"
+  },
+  "encyclopediaflush": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "EncyclopediaFlush",
+   "retail_1000": true,
+   "side": "",
+   "usage": "EncyclopediaFlush()"
+  },
+  "encyclopediaload": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "EncyclopediaLoad",
+   "retail_1000": true,
+   "side": "",
+   "usage": "EncyclopediaLoad(<filename>)"
+  },
+  "encyclopediawrite": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "EncyclopediaWrite",
+   "retail_1000": true,
+   "side": "",
+   "usage": "encyclopediaWrite(<dest filename>"
+  },
+  "engineinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "engineInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "engineinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "engineInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "eval": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "eval",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "exec": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "exec",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "export": {
+   "max_args": 3,
+   "min_args": 1,
+   "name": "export",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "exportfunctions": {
+   "max_args": 3,
+   "min_args": 1,
+   "name": "exportFunctions",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "fadeevent": {
+   "max_args": 6,
+   "min_args": 6,
+   "name": "fadeEvent",
+   "retail_1000": true,
+   "side": "",
+   "usage": "fadeEvent id In/Out duration redF greenF blueF"
+  },
+  "ffevent": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ffEvent",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ffEvent: PlayerPacketStreamClient doesn't exist"
+  },
+  "filewrite": {
+   "max_args": null,
+   "min_args": 3,
+   "name": "fileWrite",
+   "retail_1000": true,
+   "side": "",
+   "usage": "fileWrite(filename, append/overwrite, string0, ... , stringn)"
+  },
+  "floor": {
+   "max_args": null,
+   "min_args": null,
+   "name": "floor",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flushchannel": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "flushChannel",
+   "retail_1000": true,
+   "side": "",
+   "usage": "flushChannel(channel);"
+  },
+  "flushconsolescheduler": {
+   "max_args": null,
+   "min_args": null,
+   "name": "flushConsoleScheduler",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flushdustmanager": {
+   "max_args": null,
+   "min_args": null,
+   "name": "flushDustManager",
+   "retail_1000": true,
+   "side": "",
+   "usage": "flushDustManager: no client manager"
+  },
+  "flushpilots": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "FlushPilots",
+   "retail_1000": true,
+   "side": "",
+   "usage": "FlushPilots()"
+  },
+  "flushtexturecache": {
+   "max_args": null,
+   "min_args": null,
+   "name": "flushTextureCache",
+   "retail_1000": true,
+   "side": "",
+   "usage": "flushTextureCache: simCanvasName"
+  },
+  "flushvolfromdisk": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "flushVolFromDisk",
+   "retail_1000": true,
+   "side": "",
+   "usage": "flushVolFromDisk(<volName>);"
+  },
+  "flybycamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "flybyCamera",
+   "retail_1000": true,
+   "side": "client",
+   "usage": ""
+  },
+  "flyerai": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerAI",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flyerbase": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerBase",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flyercoll": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerColl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flyercpit": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerCpit",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flyerexhaust": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "FlyerExhaust",
+   "retail_1000": true,
+   "side": "",
+   "usage": "flyerExhaust(shapeT,shapeNT,numSources)"
+  },
+  "flyerexhaustoffset": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerExhaustOffset",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flyernav": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerNav",
+   "retail_1000": true,
+   "side": "",
+   "usage": "flyerNav: maxlean maxBank"
+  },
+  "flyerpos": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerPos",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flyerrot": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FlyerRot",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "flyersound": {
+   "max_args": 4,
+   "min_args": 4,
+   "name": "FlyerSound",
+   "retail_1000": true,
+   "side": "",
+   "usage": "flyerSound: startup shutdown fly damagedFly"
+  },
+  "focus": {
+   "max_args": null,
+   "min_args": null,
+   "name": "focus",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "focuscamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "focusCamera",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "focusclient": {
+   "max_args": null,
+   "min_args": null,
+   "name": "focusClient",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "focusserver": {
+   "max_args": null,
+   "min_args": null,
+   "name": "focusServer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "forcecommandpopup": {
+   "max_args": null,
+   "min_args": null,
+   "name": "forceCommandPopup",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "forceframerender": {
+   "max_args": null,
+   "min_args": null,
+   "name": "forceFrameRender",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "forcescope": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "forceScope",
+   "retail_1000": true,
+   "side": "",
+   "usage": "forceScope(%object, [%timeoutTime])"
+  },
+  "forcetodebrief": {
+   "max_args": 1,
+   "min_args": 0,
+   "name": "forceToDebrief",
+   "retail_1000": true,
+   "side": "",
+   "usage": "forceToDebrief(<reason>)"
+  },
+  "forcetoshellres": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ForceToShellRes",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "fov": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "fov",
+   "retail_1000": true,
+   "side": "",
+   "usage": "fov radians"
+  },
+  "fpu_setcw": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "FPU_setCW",
+   "retail_1000": true,
+   "side": "",
+   "usage": "FPU_setCW: control word is set to 0x%x"
+  },
+  "fpu_showcw": {
+   "max_args": null,
+   "min_args": null,
+   "name": "FPU_showCW",
+   "retail_1000": true,
+   "side": "",
+   "usage": "FPU_showCW: control word is set to 0x%x"
+  },
+  "freelookcamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "freeLookCamera",
+   "retail_1000": true,
+   "side": "client",
+   "usage": ""
+  },
+  "gameload": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "GameLoad",
+   "retail_1000": true,
+   "side": "",
+   "usage": "gameLoad(<filename>)"
+  },
+  "gamesave": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "GameSave",
+   "retail_1000": true,
+   "side": "",
+   "usage": "gameSave(<filename>)"
+  },
+  "gamesetsquadmate": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GameSetSquadMate",
+   "retail_1000": true,
+   "side": "",
+   "usage": "gameSetSquadMate(<1-3>, <name of pilot>)"
+  },
+  "gamesetvehicle": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GameSetVehicle",
+   "retail_1000": true,
+   "side": "",
+   "usage": "gameSetVehicle(<0-3>, <*.fvh or *.veh>)"
+  },
+  "getcdromdrive": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getCDRomDrive",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getcomponentcount": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getComponentCount",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getComponentCount(%objectId)"
+  },
+  "getcomponentid": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "getComponentId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getComponentId(%objectId, %componentIndex)"
+  },
+  "getconnectedclient": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "getConnectedClient",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getConnectedClient();"
+  },
+  "getconnection": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getConnection",
+   "retail_1000": true,
+   "side": "server",
+   "usage": ""
+  },
+  "getcurrenttargetid": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getCurrentTargetID",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getCurrentTargetID(<Vehicle ID>);"
+  },
+  "getcurrenttime": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getCurrentTime",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getdate": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getDate",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getdeaths": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getDeaths",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getDeaths( id );"
+  },
+  "getdistance": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "getDistance",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getDistance( obj1, obj2 );"
+  },
+  "getfancydeathmessage": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "getFancyDeathMessage",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getFancyDeathMessage(destroyedName, destroyerName)"
+  },
+  "getgroup": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getGroup",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getgroupdistance": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getGroupDistance",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "gethudname": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getHUDName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "GetHUDName( objectId );"
+  },
+  "getinputdeviceinfo": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getInputDeviceInfo",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getkills": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getKills",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getKills( id );"
+  },
+  "getleader": {
+   "max_args": null,
+   "min_args": null,
+   "name": "GetLeader",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getmarkername": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getMarkerName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getMarkerName( id )"
+  },
+  "getname": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getName( id );"
+  },
+  "getnavmarkerstatus": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getNavMarkerStatus",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getNavMarkerStatus(<Nav Marker ID>);"
+  },
+  "getnextobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "getNextObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getobjectid": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getObjectId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getObjectId: objectName"
+  },
+  "getobjectname": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getObjectName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getObjectName: objectId"
+  },
+  "getpathof": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getPathOf",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getping": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getPing",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getPing( id );"
+  },
+  "getplanet": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getPlanet",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getposition": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "getPosition",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getPosition(%object, [ x | y | z | rot ])"
+  },
+  "getshielddirstr": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getShieldDirStr",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getShieldDirStr(<Vehicle ID>);"
+  },
+  "getsimtime": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getSimTime",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getsquad": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getSquad",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getSquad( id );"
+  },
+  "getstatusfield": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getStatusField",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "gettargetid": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getTargetId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTargetId(%vehicle)"
+  },
+  "getteam": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getTeam",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTeam( id );"
+  },
+  "getteamavgping": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getTeamAvgPing",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTeamAvgPing( id );"
+  },
+  "getteambitsfromcolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getTeamBitsFromColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTeamBitsFromColor( color );"
+  },
+  "getteamcolorfrombits": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getTeamColorFromBits",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTeamColorFromBits( color );"
+  },
+  "getteamdeaths": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getTeamDeaths",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getteamkills": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getTeamKills",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTeamKills( id );"
+  },
+  "getteamnamefromteamid": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getTeamNameFromTeamId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTeamNameFromTeamId( id );"
+  },
+  "getterrainheight": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "getTerrainHeight",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getTerrainHeight(x, y) returns a negative value if no terrain at x,y"
+  },
+  "gettime": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getTime",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getvehicleavailablemass": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getVehicleAvailableMass",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "getvehiclehudname": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getVehicleHUDName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "GetVehicleHUDName( vehicleId );"
+  },
+  "getvehiclename": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getVehicleName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getVehicleName id"
+  },
+  "getvehiclenavmarkerid": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getVehicleNavMarkerId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getVehicleNavMarkerId(<Vehicle ID>);"
+  },
+  "getvehiclenavmarkerlocation": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getVehicleNavMarkerLocation",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getVehicleNavMarkerLocation(<Vehicle ID>);"
+  },
+  "getvehicletechbase": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getVehicleTechBase",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getVehicleTechBase(%vehicleId)"
+  },
+  "getweaponcount": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "getWeaponCount",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getWeaponCount(%objectId)"
+  },
+  "getweaponid": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "getWeaponId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "getWeaponId(%objectId, %weaponIndex)"
+  },
+  "getwindowtitle": {
+   "max_args": null,
+   "min_args": null,
+   "name": "getWindowTitle",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "globelines": {
+   "max_args": null,
+   "min_args": null,
+   "name": "globeLines",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "gofullwhenboth640x480": {
+   "max_args": null,
+   "min_args": null,
+   "name": "GoFullWhenBoth640x480",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "goto": {
+   "max_args": null,
+   "min_args": null,
+   "name": "goto",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "gotoshellres": {
+   "max_args": null,
+   "min_args": null,
+   "name": "GoToShellRes",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "gotosimres": {
+   "max_args": null,
+   "min_args": null,
+   "name": "GoToSimRes",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guibringtofront": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "GuiBringToFront",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guieditmode": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "GuiEditMode",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guieditnewcontrol": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiEditNewControl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guiinspect": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "GuiInspect",
+   "retail_1000": true,
+   "side": "",
+   "usage": "GuiInspect: simCanvas [simTagDictionary]"
+  },
+  "guijustify": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiJustify",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guiloadcontentctrl": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiLoadContentCtrl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guiloadselection": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiLoadSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guinewcontentctrl": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiNewContentCtrl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guipopdialog": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiPopDialog",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guipushdialog": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiPushDialog",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guisavecontentctrl": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiSaveContentCtrl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guisaveselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "GuiSaveSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guisendrootmessage": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiSendRootMessage",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guisendtoback": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "GuiSendToBack",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guisetaddset": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "GuiSetAddSet",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guisetselection": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "GuiSetSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "guitoolbar": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "GuiToolbar",
+   "retail_1000": true,
+   "side": "",
+   "usage": "GuiToolbar is already running"
+  },
+  "hardpointdamage": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hardPointDamage",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hardpointspecial": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hardPointSpecial",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "healobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "healObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "healObject( targetId, fValue );"
+  },
+  "heapcheck": {
+   "max_args": null,
+   "min_args": null,
+   "name": "heapCheck",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hercai": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercAI",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hercanim": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercAnim",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hercbase": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercBase",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "herccoll": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercColl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "herccpit": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercCpit",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hercfootprint": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercFootprint",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hercpos": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercPos",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hercrot": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hercRot",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hidetoolwin": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "hideToolWin",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "hidetoolwinall": {
+   "max_args": null,
+   "min_args": null,
+   "name": "hideToolWinAll",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "htmlopen": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "HTMLOpen",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "htmlopenandgowin": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "HTMLOpenAndGoWin",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "icactionallowed": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "icActionAllowed",
+   "retail_1000": true,
+   "side": "",
+   "usage": "icActionAllowed(<action tag>);"
+  },
+  "icdefaultaxialaction": {
+   "max_args": null,
+   "min_args": null,
+   "name": "icDefaultAxialAction",
+   "retail_1000": true,
+   "side": "",
+   "usage": "icDefaultAxialAction(<action tag>, <axisFlipped>, <deadzone>, <scale>, <centered>, <rangeType;linear;squared;cubed>, <optional moreInfoDesc>);"
+  },
+  "icdefaultbuttonaction": {
+   "max_args": null,
+   "min_args": null,
+   "name": "icDefaultButtonAction",
+   "retail_1000": true,
+   "side": "",
+   "usage": "icDefaultButtonAction(<action tag>, <make-break paired>, <make value>, <break value>, <optional moreInfoDesc>);"
+  },
+  "icechodefaultactiontable": {
+   "max_args": null,
+   "min_args": null,
+   "name": "icEchoDefaultActionTable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "icnewactionmaptype": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "icNewActionMapType",
+   "retail_1000": true,
+   "side": "",
+   "usage": "icNewActionMapType(<action map desc>, <sae name>);"
+  },
+  "ignoreplayer": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ignorePlayer",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "initializeserver": {
+   "max_args": null,
+   "min_args": null,
+   "name": "initializeServer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "inputactivate": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inputActivate",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inputActivate {[all/joystick/mouse/keyboard/device][0-n]}"
+  },
+  "inputcapture": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inputCapture",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "inputclose": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inputClose",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "inputdeactivate": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inputDeactivate",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inputDeactivate {[joystick/mouse/keyboard/device][0-n]}"
+  },
+  "inputopen": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inputOpen",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "inputrelease": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inputRelease",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "inspectobject": {
+   "max_args": 1,
+   "min_args": 0,
+   "name": "inspectObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "inventorycomponentadjust": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryComponentAdjust",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryComponentAdjust: no save game loaded"
+  },
+  "inventorycomponentset": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryComponentSet",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryComponentSet: no save game loaded"
+  },
+  "inventorylist": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryList",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryList: no save game loaded"
+  },
+  "inventorypilotset": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryPilotSet",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryPilotSet: no save game loaded"
+  },
+  "inventoryvehicleadjust": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryVehicleAdjust",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryVehicleAdjust: no save game loaded"
+  },
+  "inventoryvehicleset": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryVehicleSet",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryVehicleSet: no save game loaded"
+  },
+  "inventoryweaponadjust": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryWeaponAdjust",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryWeaponAdjust: no save game loaded"
+  },
+  "inventoryweaponset": {
+   "max_args": null,
+   "min_args": null,
+   "name": "inventoryWeaponSet",
+   "retail_1000": true,
+   "side": "",
+   "usage": "inventoryWeaponSet: no save game loaded"
+  },
+  "ircconnect": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "ircConnect",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ircConnect( ircServerAddress, {port} );"
+  },
+  "ircdisconnect": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "ircDisconnect",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ircDisconnect();"
+  },
+  "ircecho": {
+   "max_args": 1,
+   "min_args": 0,
+   "name": "ircEcho",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ircEcho( {all|system|current|none} );"
+  },
+  "irclistchannels": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ircListChannels",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "irclistpeople": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ircListPeople",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ircname": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "ircName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ircName( realname );"
+  },
+  "ircnick": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "ircNick",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ircNick( nickname );"
+  },
+  "ircsend": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "ircSend",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ircSend( \"message\" );"
+  },
+  "ircsetchannel": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "ircSetChannel",
+   "retail_1000": true,
+   "side": "",
+   "usage": "ircSetChannel( channel_name );"
+  },
+  "ircwho": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ircWho",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "isbuttondown": {
+   "max_args": 3,
+   "min_args": 2,
+   "name": "isButtonDown",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "iscloaked": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "isCloaked",
+   "retail_1000": true,
+   "side": "",
+   "usage": "isCloaked(<Vehicle ID>);"
+  },
+  "isequalip": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "isEqualIP",
+   "retail_1000": false,
+   "side": "",
+   "usage": "isEqualIP( address, mask );"
+  },
+  "isfile": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "isFile",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "isfullscreenmode": {
+   "max_args": null,
+   "min_args": null,
+   "name": "isFullscreenMode",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "isgfxdriver": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "isGfxDriver",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "isgroupdestroyed": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "isGroupDestroyed",
+   "retail_1000": true,
+   "side": "",
+   "usage": "isGroupDestroyed: groupId [, objectId, groupId,...]"
+  },
+  "ismember": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "isMember",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ismissionbuttonchecked": {
+   "max_args": 1,
+   "min_args": 0,
+   "name": "isMissionButtonChecked",
+   "retail_1000": true,
+   "side": "",
+   "usage": "isMissionButtonChecked [name]"
+  },
+  "ismissionbuttonenabled": {
+   "max_args": 1,
+   "min_args": 0,
+   "name": "isMissionButtonEnabled",
+   "retail_1000": true,
+   "side": "",
+   "usage": "isMissionButtonEnabled [name]"
+  },
+  "ismultiplayer": {
+   "max_args": null,
+   "min_args": null,
+   "name": "isMultiplayer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "isobject": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "isObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "issafe": {
+   "max_args": 4,
+   "min_args": 3,
+   "name": "isSafe",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "isshutdown": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "isShutdown",
+   "retail_1000": true,
+   "side": "",
+   "usage": "isShutdown( vehicle );"
+  },
+  "isvirtualfs": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "isVirtualFS",
+   "retail_1000": true,
+   "side": "",
+   "usage": "isVirtualFS: simCanvasName"
+  },
+  "joinserver": {
+   "max_args": 3,
+   "min_args": 1,
+   "name": "joinServer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "killchannel": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "killChannel",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "lightterrain": {
+   "max_args": 5,
+   "min_args": 1,
+   "name": "lightTerrain",
+   "retail_1000": true,
+   "side": "",
+   "usage": "lightTerrain: objectName [minx miny maxx maxy]"
+  },
+  "listdevices": {
+   "max_args": null,
+   "min_args": null,
+   "name": "listDevices",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "listhostilities": {
+   "max_args": null,
+   "min_args": null,
+   "name": "listHostilities",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "listinputdevices": {
+   "max_args": null,
+   "min_args": null,
+   "name": "listInputDevices",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "listobjects": {
+   "max_args": null,
+   "min_args": null,
+   "name": "listObjects",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "listtoolbuttons": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "listToolButtons",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "listtoolwindows": {
+   "max_args": null,
+   "min_args": null,
+   "name": "listToolWindows",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "listvolumes": {
+   "max_args": null,
+   "min_args": null,
+   "name": "listVolumes",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "loadexplosiontables": {
+   "max_args": null,
+   "min_args": null,
+   "name": "loadExplosionTables",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "loadmissionsoundvolume": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "loadMissionSoundVolume",
+   "retail_1000": true,
+   "side": "",
+   "usage": "loadMissionSoundVolume();"
+  },
+  "loadobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "loadObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "loadsingleplaymission": {
+   "max_args": null,
+   "min_args": null,
+   "name": "loadSinglePlayMission",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "loadsky": {
+   "max_args": null,
+   "min_args": null,
+   "name": "loadSky",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "loadterrain": {
+   "max_args": null,
+   "min_args": null,
+   "name": "loadTerrain",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "localmessagebox": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "localMessageBox",
+   "retail_1000": true,
+   "side": "",
+   "usage": "localMessageBox( mesg );"
+  },
+  "localnavignoreeverything": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "localNavIgnoreEverything",
+   "retail_1000": true,
+   "side": "",
+   "usage": "localNavIgnoreEverything(%object, t/f); causes %object to ignore all obsticles"
+  },
+  "localnavignoreobject": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "localNavIgnoreObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "localNavIgnoreObject(%object);"
+  },
+  "lockuserinput": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "lockUserInput",
+   "retail_1000": true,
+   "side": "",
+   "usage": "lockUserInput(<true / false>);"
+  },
+  "lockwindowsize": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "lockWindowSize",
+   "retail_1000": true,
+   "side": "",
+   "usage": "lockWindowSize: simCanvasName"
+  },
+  "logpacketstats": {
+   "max_args": null,
+   "min_args": null,
+   "name": "logPacketStats",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ls::addcommand": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::addCommand",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::addrule": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::addRule",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::addterraintexture": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::addTerrainTexture",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::addterraintype": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::addTerrainType",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::applylandscape": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::ApplyLandScape",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::applytextures": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::ApplyTextures",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::create": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::Create",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::creategridfile": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::createGridFile",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::editor": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::Editor",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::flushcommands": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::flushCommands",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::flushrules": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::flushRules",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::flushtextures": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::flushTextures",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::flushtypes": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::flushTypes",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::parsecommands": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::parseCommands",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::rules": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::Rules",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::script": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::Script",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ls::textures": {
+   "max_args": null,
+   "min_args": null,
+   "name": "LS::Textures",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::cameratoobject": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::CameraToObject",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::copyselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::CopySelection",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::create": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::Create",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::creategroup": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::CreateGroup",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::createobject": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::CreateObject",
+   "retail_1000": false,
+   "side": "",
+   "usage": "ME::CreateObject: failed on addObject"
+  },
+  "me::cutselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::CutSelection",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::deleteselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::DeleteSelection",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::dropselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::DropSelection",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::duplicateselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::DuplicateSelection",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::getconsoleoptions": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::GetConsoleOptions",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::gotobookmark": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::GotoBookmark",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::missionlight": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::MissionLight",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::objecttocamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::ObjectToCamera",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::objecttosc": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::ObjectToSC",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::onselected": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::onSelected",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::onselectioncleared": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::onSelectionCleared",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::onunselected": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::onUnselected",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::onuseterraingrid": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::onUseTerrainGrid",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::pastefile": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::PasteFile",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::pasteselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::PasteSelection",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::placebookmark": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::PlaceBookmark",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::rebuildcommandmap": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::RebuildCommandMap",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::redo": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::Redo",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::registertype": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::RegisterType",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::save": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::Save",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::setdefaultplacemask": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::SetDefaultPlaceMask",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::setgrabmask": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::SetGrabMask",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::setplacemask": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::SetPlaceMask",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "me::undo": {
+   "max_args": null,
+   "min_args": null,
+   "name": "ME::Undo",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "messagebox": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "messageBox",
+   "retail_1000": true,
+   "side": "",
+   "usage": "messageBox( id, mesg ); - id of 0 implies broadcast"
+  },
+  "messagecanvasdevice": {
+   "max_args": null,
+   "min_args": null,
+   "name": "messageCanvasDevice",
+   "retail_1000": true,
+   "side": "",
+   "usage": "messageCanvasDevice: simCanvasName string"
+  },
+  "missionaddobject": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "MissionAddObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionAddObject: Must call MissionCreate first"
+  },
+  "missionbriefecho": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "MissionBriefEcho",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionBriefEcho()"
+  },
+  "missionbriefflush": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "MissionBriefFlush",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionBriefFlush()"
+  },
+  "missionbriefload": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "MissionBriefLoad",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionBriefLoad()"
+  },
+  "missioncreateobject": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionCreateObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionCreateObject: failed argument list"
+  },
+  "missionendconditionmet": {
+   "max_args": null,
+   "min_args": null,
+   "name": "missionEndConditionMet",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "missionloadobjectpersist": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "missionLoadObjectPersist",
+   "retail_1000": true,
+   "side": "",
+   "usage": "missionLoadObjectPersist: parentobj filename"
+  },
+  "missionloadobjects": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "MissionLoadObjects",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionLoadObjects fileName.mis"
+  },
+  "missionobjectlist::adddisplaygroup": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::AddDisplayGroup",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::apply": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::Apply",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::cleardisplaygroups": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::ClearDisplayGroups",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::clearselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::ClearSelection",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::expandtoobject": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::ExpandToObject",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::inspect": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::Inspect",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::selectobject": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::SelectObject",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::setselmode": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::SetSelMode",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjectlist::unselectobject": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionObjectList::UnselectObject",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "missionobjstatus": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "missionObjStatus",
+   "retail_1000": true,
+   "side": "",
+   "usage": "missionObjStatus() returns \"ALL_COMPLETED\", \"ONE_OR_MORE_FAILED\", \"IN_PROGRESS\", \"NO_PRIMARY_OBJS\""
+  },
+  "missionregobject": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionRegObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionRegObject: Must call MissionCreate first"
+  },
+  "missionregterrain": {
+   "max_args": null,
+   "min_args": null,
+   "name": "MissionRegTerrain",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionRegTerrain: Must call MissionCreate first"
+  },
+  "missionregtype": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "MissionRegType",
+   "retail_1000": true,
+   "side": "",
+   "usage": "MissionRegType: Must call MissionCreate first"
+  },
+  "missionsaveobjectpersist": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "missionSaveObjectPersist",
+   "retail_1000": true,
+   "side": "",
+   "usage": "missionSaveObjectPersist: objName, fileName"
+  },
+  "missionsetautosaveinterval": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "missionSetAutoSaveInterval",
+   "retail_1000": true,
+   "side": "",
+   "usage": "missionSetAutoSaveInterval: < minutes > - 0 to turn off"
+  },
+  "missionsetautosavename": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "missionSetAutoSaveName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "missionSetAutoSaveName: < autosave.mis >"
+  },
+  "missionundomoverotate": {
+   "max_args": null,
+   "min_args": null,
+   "name": "missionUndoMoveRotate",
+   "retail_1000": true,
+   "side": "",
+   "usage": "missionUndoMoveRotate: must call MissionCreate first"
+  },
+  "mountinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "mountInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "mountinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "mountInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "net::kick": {
+   "max_args": null,
+   "min_args": null,
+   "name": "net::kick",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "netstats": {
+   "max_args": null,
+   "min_args": null,
+   "name": "netStats",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newactionmap": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newActionMap",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newamplifier": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newAmplifier",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newarmor": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newArmor",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newbattery": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newBattery",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newbeam": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newBeam",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newbomb": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newBomb",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newbooster": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newBooster",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newbullet": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newBullet",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newcapacitor": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newCapacitor",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newclient": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newClient",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newcloak": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newCloak",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newcomponent": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newComponent",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newcomputer": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newComputer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newconfiguration": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newConfiguration",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newdrone": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newDrone",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newecm": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newECM",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newenergy": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newEnergy",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newengine": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newEngine",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newflyer": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newFlyer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newformation": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newFormation",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newhardpoint": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newHardPoint",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newhardpointext": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newHardPointExt",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newherc": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newHerc",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newinputmanager": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newInputManager",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newmine": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newMine",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newmissile": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newMissile",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newmissiongroup": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newMissionGroup",
+   "retail_1000": true,
+   "side": "",
+   "usage": "newMissionGroup MissionGroup already exists"
+  },
+  "newmodulator": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newModulator",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newmountable": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newMountable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newmountpoint": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newMountPoint",
+   "retail_1000": true,
+   "side": "",
+   "usage": "newMountPoint: vehicle already has the max # of mount points (%d)"
+  },
+  "newmovplay": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "newMovPlay",
+   "retail_1000": true,
+   "side": "",
+   "usage": "newMovPlay <objId>"
+  },
+  "newnavigation": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newNavigation",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newobject": {
+   "max_args": null,
+   "min_args": 2,
+   "name": "newObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newreactor": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newReactor",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newredbook": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "newRedbook",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newrepair": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newRepair",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newsensor": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newSensor",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newserver": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newServer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newsfx": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newSfx",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newshield": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newShield",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newtank": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newTank",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newterrain": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newTerrain",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newterrainparam": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newTerrainParam",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newthermal": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newThermal",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newtoolstrip": {
+   "max_args": 4,
+   "min_args": 3,
+   "name": "newToolStrip",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newtoolwindow": {
+   "max_args": 3,
+   "min_args": 2,
+   "name": "newToolWindow",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newturret": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "newTurret",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "newweapon": {
+   "max_args": null,
+   "min_args": null,
+   "name": "newWeapon",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "nextres": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "nextRes",
+   "retail_1000": true,
+   "side": "",
+   "usage": "nextRes: simCanvasName"
+  },
+  "nightvision": {
+   "max_args": null,
+   "min_args": null,
+   "name": "nightVision",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "notifymissionend": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "notifyMissionEnd",
+   "retail_1000": true,
+   "side": "",
+   "usage": "NotifyMissionEnd <SimTag/Text>"
+  },
+  "objectswithinradius": {
+   "max_args": 4,
+   "min_args": 4,
+   "name": "objectsWithinRadius",
+   "retail_1000": true,
+   "side": "",
+   "usage": "objectsWithinRadius: (object-id) x y radius"
+  },
+  "openfile": {
+   "max_args": null,
+   "min_args": 3,
+   "name": "openFile",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "openmovie": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "openMovie",
+   "retail_1000": true,
+   "side": "",
+   "usage": "openMovie <movObjId> <avi, mpg, mov file>"
+  },
+  "orbitcamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "orbitCamera",
+   "retail_1000": true,
+   "side": "",
+   "usage": "orbitCamera objName"
+  },
+  "orbitplayer": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "orbitPlayer",
+   "retail_1000": true,
+   "side": "",
+   "usage": "orbitPlayer(dist, az, inc)"
+  },
+  "order": {
+   "max_args": null,
+   "min_args": 2,
+   "name": "order",
+   "retail_1000": true,
+   "side": "",
+   "usage": "Order: too few arguments. Order( obj, order, [params] );"
+  },
+  "ordersquadmate": {
+   "max_args": null,
+   "min_args": 2,
+   "name": "orderSquadMate",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "pausemovie": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "pauseMovie",
+   "retail_1000": true,
+   "side": "",
+   "usage": "pauseMovie <movObjId>"
+  },
+  "pick": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "Pick",
+   "retail_1000": true,
+   "side": "",
+   "usage": "pick() no objects to pick from"
+  },
+  "pickstaticshape": {
+   "max_args": null,
+   "min_args": null,
+   "name": "PickStaticShape",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "pickvehicle": {
+   "max_args": null,
+   "min_args": null,
+   "name": "PickVehicle",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "playanimsequence": {
+   "max_args": null,
+   "min_args": null,
+   "name": "playAnimSequence",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playAnimSequence: shape-id seq-num [forward(t/f)]"
+  },
+  "playdemo": {
+   "max_args": null,
+   "min_args": null,
+   "name": "playDemo",
+   "retail_1000": true,
+   "side": "",
+   "usage": "PlayDemo: no CSDelegate."
+  },
+  "playerdropnavmarker": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "PlayerDropNavMarker",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playerDropNavMarker(x,y)"
+  },
+  "playerfocuscamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "playerFocusCamera",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "playerlist": {
+   "max_args": null,
+   "min_args": null,
+   "name": "playerList",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "playermanager::getplayer": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "playerManager::getPlayer",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playerManager::getPlayer(index)"
+  },
+  "playermanager::getplayercount": {
+   "max_args": null,
+   "min_args": null,
+   "name": "playerManager::getPlayerCount",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "playermanager::getplayernum": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "playerManager::getPlayerNum",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playerManager::getPlayerNum(index)"
+  },
+  "playermanager::playernumtovehicleid": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "playerManager::playerNumToVehicleId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playerManager::playerNumToVehicleId(playerNum)"
+  },
+  "playermanager::vehicleidtoplayernum": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "playerManager::vehicleIdToPlayerNum",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playerManager::vehicleIdToPlayerNum(vehicleId)"
+  },
+  "players": {
+   "max_args": null,
+   "min_args": null,
+   "name": "players",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "playmovie": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "playMovie",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playMovie <movObjId>"
+  },
+  "playmovietocomp": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "playMovieToComp",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playMovieToComp <movObjId>"
+  },
+  "playsound": {
+   "max_args": 7,
+   "min_args": 3,
+   "name": "playSound",
+   "retail_1000": true,
+   "side": "",
+   "usage": "playSound( id, soundName, soundProfile, {,object or (x,y,z position) } );"
+  },
+  "playvoice": {
+   "max_args": null,
+   "min_args": null,
+   "name": "playVoice",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "popup::addline": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Popup::addLine",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "popup::clear": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Popup::clear",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "popup::getselected": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Popup::getSelected",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "popup::setselected": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Popup::setSelected",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "popupbutton::makecurrent": {
+   "max_args": null,
+   "min_args": null,
+   "name": "PopupButton::makeCurrent",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "postaction": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "postAction",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "preload": {
+   "max_args": null,
+   "min_args": null,
+   "name": "preLoad",
+   "retail_1000": true,
+   "side": "",
+   "usage": "$pref::preLoad"
+  },
+  "preloaddts": {
+   "max_args": null,
+   "min_args": null,
+   "name": "preLoadDTS",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "preloadecho": {
+   "max_args": null,
+   "min_args": null,
+   "name": "PreLoadEcho",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "preloadexplosiontables": {
+   "max_args": null,
+   "min_args": null,
+   "name": "PreLoadExplosionTables",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "preloadfile": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "preLoadFile",
+   "retail_1000": true,
+   "side": "",
+   "usage": "preLoadFile(<filename>);"
+  },
+  "preloadmateriallist": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "preLoadMaterialList",
+   "retail_1000": true,
+   "side": "",
+   "usage": "preLoadMaterialList(<filename>);"
+  },
+  "prevres": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "prevRes",
+   "retail_1000": true,
+   "side": "",
+   "usage": "prevRes: simCanvasName"
+  },
+  "purgedebris": {
+   "max_args": null,
+   "min_args": null,
+   "name": "purgeDebris",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "purgeresources": {
+   "max_args": null,
+   "min_args": null,
+   "name": "purgeResources",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "quit": {
+   "max_args": null,
+   "min_args": null,
+   "name": "quit",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "randomfloat": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "randomfloat",
+   "retail_1000": true,
+   "side": "",
+   "usage": "randomFloat( limit );"
+  },
+  "randomint": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "randomInt",
+   "retail_1000": true,
+   "side": "",
+   "usage": "randomInt( min, max );"
+  },
+  "rbclose": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbClose",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "rbeject": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbEject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "rbgetstatus": {
+   "max_args": null,
+   "min_args": null,
+   "name": "rbGetStatus",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "rbgettrackcount": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbGetTrackCount",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbGetTrackCount <obj Id>"
+  },
+  "rbgettrackinfo": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "rbGetTrackInfo",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbGetTrackInfo <obj Id> <track num>"
+  },
+  "rbgettrackposition": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbGetTrackPosition",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbGetTrackPosition <obj Id>"
+  },
+  "rbgetvolume": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbGetVolume",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbGetVolume <obj Id>"
+  },
+  "rbopen": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "rbOpen",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "rbpause": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbPause",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbPause <obj Id>"
+  },
+  "rbplay": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "rbPlay",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbPlay <obj Id> <track num>"
+  },
+  "rbresume": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbResume",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbResume <obj Id>"
+  },
+  "rbretract": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbRetract",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "rbsetplaymode": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "rbSetPlayMode",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbSetPlayMode <obj Id> <play mode [0=oneshot, 1=loop, 2=continuous]>"
+  },
+  "rbsetvolume": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "rbSetVolume",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbSetVolume <obj Id> <volume>"
+  },
+  "rbstop": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "rbStop",
+   "retail_1000": true,
+   "side": "",
+   "usage": "rbStop <obj Id>"
+  },
+  "reactorinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "reactorInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "reactorinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "reactorInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "recalccrc": {
+   "max_args": null,
+   "min_args": null,
+   "name": "reCalcCRC",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "record": {
+   "max_args": null,
+   "min_args": null,
+   "name": "record",
+   "retail_1000": true,
+   "side": "client",
+   "usage": "already recording"
+  },
+  "redrop": {
+   "max_args": null,
+   "min_args": null,
+   "name": "redrop",
+   "retail_1000": true,
+   "side": "server",
+   "usage": ""
+  },
+  "regequal": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "regEqual",
+   "retail_1000": false,
+   "side": "",
+   "usage": "regEqual(<path>,<tag>,<value>);"
+  },
+  "registercdaudiotrack": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "registerCdAudioTrack",
+   "retail_1000": true,
+   "side": "",
+   "usage": "registerCdAudioTrack(%trackNo, %trackName)"
+  },
+  "regok": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "regOk",
+   "retail_1000": true,
+   "side": "",
+   "usage": "regOk(<path>,<tag>);"
+  },
+  "reloadobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "reloadObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "reloadObject( targetId, fValue );"
+  },
+  "remoteeval": {
+   "max_args": 32,
+   "min_args": 2,
+   "name": "remoteEval",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "removegeneralorder": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "removeGeneralOrder",
+   "retail_1000": true,
+   "side": "",
+   "usage": "removeGeneralOrder(<label>)"
+  },
+  "removemissionbutton": {
+   "max_args": 1,
+   "min_args": 0,
+   "name": "removeMissionButton",
+   "retail_1000": true,
+   "side": "",
+   "usage": "removeMissionButton [buttonName]"
+  },
+  "removemissionbuttons": {
+   "max_args": null,
+   "min_args": null,
+   "name": "removeMissionButtons",
+   "retail_1000": true,
+   "side": "",
+   "usage": "removeMissionButtons: failed to remove button(s)"
+  },
+  "removesquadorder": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "removeSquadOrder",
+   "retail_1000": true,
+   "side": "",
+   "usage": "removeSquadOrder(<label>)"
+  },
+  "renameobject": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "renameObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "resetghostmanager": {
+   "max_args": null,
+   "min_args": null,
+   "name": "resetGhostManager",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "resetlasthitby": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "resetLastHitBy",
+   "retail_1000": true,
+   "side": "",
+   "usage": "resetLastHitBy(vehicleId);"
+  },
+  "resetplayermanager": {
+   "max_args": null,
+   "min_args": null,
+   "name": "resetPlayerManager",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "resetsimtimer": {
+   "max_args": null,
+   "min_args": null,
+   "name": "resetSimTimer",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "resetupdateregion": {
+   "max_args": null,
+   "min_args": null,
+   "name": "resetUpdateRegion",
+   "retail_1000": false,
+   "side": "",
+   "usage": "resetUpdateRegion: simCanvasName"
+  },
+  "roundingerrortest": {
+   "max_args": null,
+   "min_args": null,
+   "name": "roundingErrorTest",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "saveactionmap": {
+   "max_args": null,
+   "min_args": null,
+   "name": "saveActionMap",
+   "retail_1000": true,
+   "side": "",
+   "usage": "saveactionMap filename.cs mapname1 {mapname2 ...}"
+  },
+  "savefileas": {
+   "max_args": null,
+   "min_args": 3,
+   "name": "saveFileAs",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "saveinputdeviceinfo": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "saveInputDeviceInfo",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "saveterrain": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "saveTerrain",
+   "retail_1000": true,
+   "side": "",
+   "usage": "saveTerrain: objectName volumeName"
+  },
+  "say": {
+   "max_args": null,
+   "min_args": 3,
+   "name": "say",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "say3d": {
+   "max_args": 8,
+   "min_args": 5,
+   "name": "say3D",
+   "retail_1000": true,
+   "side": "",
+   "usage": "say3D(to, channel, \"message\", wav, profileid, [{x,y,z} | {simObject}] );"
+  },
+  "scanxecho": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "scanXEcho",
+   "retail_1000": true,
+   "side": "",
+   "usage": "scanXEcho()"
+  },
+  "scanxflush": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "scanXFlush",
+   "retail_1000": true,
+   "side": "",
+   "usage": "scanXFlush()"
+  },
+  "scanxload": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "scanXLoad",
+   "retail_1000": true,
+   "side": "",
+   "usage": "scanXLoad(<filename>)"
+  },
+  "scanxwrite": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "scanXWrite",
+   "retail_1000": true,
+   "side": "",
+   "usage": "scanXWrite(<dest filename>"
+  },
+  "schedule": {
+   "max_args": 3,
+   "min_args": 2,
+   "name": "schedule",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "screenshot": {
+   "max_args": null,
+   "min_args": null,
+   "name": "screenShot",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sensorinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sensorInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sensorinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sensorInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sensormode": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sensorMode",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "serverinitscoreboard": {
+   "max_args": null,
+   "min_args": null,
+   "name": "serverInitScoreBoard",
+   "retail_1000": true,
+   "side": "server",
+   "usage": ""
+  },
+  "serverresetscores": {
+   "max_args": null,
+   "min_args": null,
+   "name": "serverResetScores",
+   "retail_1000": true,
+   "side": "server",
+   "usage": ""
+  },
+  "setanimsequence": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "setAnimSequence",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setAnimSequence: shape-id seq-num pos"
+  },
+  "setbuttonhelp": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "setButtonHelp",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setchannel": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "setChannel",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setcombatcamera": {
+   "max_args": 4,
+   "min_args": 4,
+   "name": "setCombatCamera",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "setCombatCamera(object0, object1, L | R, angle"
+  },
+  "setcursor": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setCursor",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setdominantcamera": {
+   "max_args": 5,
+   "min_args": 2,
+   "name": "setDominantCamera",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "setDominantCamera(object0, object1, [ x, y, z ]"
+  },
+  "setdroppodparams": {
+   "max_args": 6,
+   "min_args": 3,
+   "name": "setDropPodParams",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setDropPodParams(dir.x,dir.y,dir.z,[dropHeight],[dropSpeed],[dropNearDist]);"
+  },
+  "setflybycamera": {
+   "max_args": 7,
+   "min_args": 1,
+   "name": "setFlybyCamera",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "setFlybyCamera(object, [ cameraOffsetX, Y, Z, objectOffsetX, Y, Z]"
+  },
+  "setfsresolution": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setFSResolution",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setFSResolution: simCanvasName CxC"
+  },
+  "setfullscreendevice": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setFullscreenDevice",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setFullscreenDevice: simCanvasName deviceName"
+  },
+  "setfullscreenmode": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setFullscreenMode",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setFullscreenMode: simCanvasName (true/false)"
+  },
+  "setgameinfo": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "setGameInfo",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setGameInfo(mesg);"
+  },
+  "setgamma": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setGamma",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setGamma: simCanvasName gammaValue"
+  },
+  "sethercowner": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setHercOwner",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sethostile": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setHostile",
+   "retail_1000": true,
+   "side": "server",
+   "usage": ""
+  },
+  "sethudchatdisplaytype": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "setHudChatDisplayType",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setHudChatDisplayType(<Type ID>);"
+  },
+  "sethudlabel": {
+   "max_args": 5,
+   "min_args": 5,
+   "name": "setHudLabel",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setHudLabel(index, txt, posX, posY, visible);"
+  },
+  "sethudmapviewoffset": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setHudMapViewOffset",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setHudMapViewOffset(originX, originY);"
+  },
+  "sethudtimer": {
+   "max_args": 5,
+   "min_args": 4,
+   "name": "setHudTimer",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setHudTimer: elapse direction header timerSet [playerId]"
+  },
+  "setmainwindow": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "setMainWindow",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setmissionbuttonchecked": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setMissionButtonChecked",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setMissionButtonChecked [name] [true|false]"
+  },
+  "setmissionbuttonenabled": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setMissionButtonEnabled",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setMissionButtonEnabled [name] [true|false]"
+  },
+  "setnavmarker": {
+   "max_args": 3,
+   "min_args": 2,
+   "name": "setNavMarker",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setNavMarker(markerId,active)"
+  },
+  "setobjectid": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setObjectId",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setorbitcamera": {
+   "max_args": 4,
+   "min_args": 1,
+   "name": "setOrbitCamera",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "setOrbitCamera(object, [ distance, azimuthDegrees, incidenceDegrees ])"
+  },
+  "setpilotid": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setPilotId",
+   "retail_1000": true,
+   "side": "",
+   "usage": "SetPilotId( vehicleId, pilotId );"
+  },
+  "setplayercamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setPlayerCamera",
+   "retail_1000": true,
+   "side": "server",
+   "usage": ""
+  },
+  "setposition": {
+   "max_args": 6,
+   "min_args": 4,
+   "name": "setPosition",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setPosition objName x y z [zrot [xrot]]"
+  },
+  "setscreenshotseq": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setScreenShotSeq",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setshapevisibility": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setShapeVisibility",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setShapeVisibility id t/f"
+  },
+  "setskymateriallisttag": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setSkyMaterialListTag",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setstarsvisibility": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setStarsVisibility",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setstaticshapelongname": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setStaticShapeLongName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setStaticShapeLongName(shapeId, string)"
+  },
+  "setstaticshapeshortname": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setStaticShapeShortName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setStaticShapeShortName(shapeId, string)"
+  },
+  "setstatusfield": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setStatusField",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setteam": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setTeam",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "setTeam( id/name, team );"
+  },
+  "setterraincontainer": {
+   "max_args": 5,
+   "min_args": 5,
+   "name": "setTerrainContainer",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setTerrainContainer NEEDS: objectName Gravity Drag Height"
+  },
+  "setterraindetail": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "setTerrainDetail",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setTerrainDetail: objectName perspectiveDist screenSquareSize"
+  },
+  "setterrainvisibility": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setTerrainVisibility",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setTerrainVisibility: objectName visibleDist hazeDist hazeVerticalMin hazeVerticalMax"
+  },
+  "settoolcommand": {
+   "max_args": 4,
+   "min_args": 3,
+   "name": "setToolCommand",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "settoolwinpos": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setToolWinPos",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "settowercamera": {
+   "max_args": 7,
+   "min_args": 4,
+   "name": "setTowerCamera",
+   "retail_1000": true,
+   "side": "server",
+   "usage": "setTowerCamera(object, cameraPositionX, Y, Z, [ objectOffsetX, Y, Z]"
+  },
+  "setturretowner": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setTurretOwner",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "setvehicleradarvisible": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setVehicleRadarVisible",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setVehicleRadarVisible(%object, true | false)"
+  },
+  "setvehiclespecialidentity": {
+   "max_args": 3,
+   "min_args": 2,
+   "name": "setVehicleSpecialIdentity",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setVehicleSpecialIdentity id on/off [Yellow/B/R/P]"
+  },
+  "setwidescreen": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "setWidescreen",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setWidescreen(<bool>);"
+  },
+  "setwindoweddevice": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "setWindowedDevice",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setWindowedDevice: simCanvasName deviceName"
+  },
+  "setwindowsize": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "setWindowSize",
+   "retail_1000": true,
+   "side": "",
+   "usage": "setWindowSize: simCanvasName width height"
+  },
+  "setwindowtitle": {
+   "max_args": null,
+   "min_args": null,
+   "name": "setWindowTitle",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxadd2dprofile": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxAdd2DProfile",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxAdd2DProfile( id, baseVolume, [flags] )"
+  },
+  "sfxadd3dprofile": {
+   "max_args": 11,
+   "min_args": 4,
+   "name": "sfxAdd3DProfile",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxAdd3DProfile( id, baseVolume, minDist, maxDist, [coneVolume, coneInside, coneOutside, vector.x, vector.y, vector.z,] [flags]"
+  },
+  "sfxaddpair": {
+   "max_args": 4,
+   "min_args": 3,
+   "name": "sfxAddPair",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxAddPair( id, profileId, wav_name. [0.0-1.0 priority] )"
+  },
+  "sfxclose": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxClose",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxgetformat": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxGetFormat",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxgetmaxbuffers": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxGetMaxBuffers",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxmute": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "sfxMute",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxMute( true/false );"
+  },
+  "sfxopen": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxOpen",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxplay": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "sfxPlay",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxPlay handle = %d"
+  },
+  "sfxquery": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxQuery",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxremovepair": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxRemovePair",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxremoveprofile": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxRemoveProfile",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxsetformat": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxSetFormat",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxSetFormat kHz bits bool(stereo)"
+  },
+  "sfxsetlistenerposition": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "sfxSetListenerPosition",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxSetListenerPosition x y z"
+  },
+  "sfxsetmaxbuffers": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxSetMaxBuffers",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "sfxsetpan": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxSetPan",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxSetPan id fPan(-1.0 to +1.0)"
+  },
+  "sfxsetposition": {
+   "max_args": 4,
+   "min_args": 4,
+   "name": "sfxSetPosition",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxSetPosition id x y z"
+  },
+  "sfxsetvolume": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sfxSetVolume",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxSetVolume float {SFX_HANDLE}"
+  },
+  "sfxstop": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "sfxStop",
+   "retail_1000": true,
+   "side": "",
+   "usage": "sfxStop id"
+  },
+  "shieldinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "shieldInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "shieldinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "shieldInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "showlowerstars": {
+   "max_args": null,
+   "min_args": null,
+   "name": "showLowerStars",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "showmem": {
+   "max_args": null,
+   "min_args": null,
+   "name": "showMem",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "showtoolwin": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "showToolWin",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "showtoolwinall": {
+   "max_args": null,
+   "min_args": null,
+   "name": "showToolWinAll",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "showversion": {
+   "max_args": null,
+   "min_args": null,
+   "name": "showVersion",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "simtreeaddset": {
+   "max_args": null,
+   "min_args": 2,
+   "name": "simTreeAddSet",
+   "retail_1000": true,
+   "side": "",
+   "usage": "simTreeAddSet: TreeName TargetSimSet [TargetSimSet...]"
+  },
+  "simtreecreate": {
+   "max_args": null,
+   "min_args": null,
+   "name": "simTreeCreate",
+   "retail_1000": true,
+   "side": "",
+   "usage": "simTreeCreate: TreeName parentWindowName [Server|Client]"
+  },
+  "simtreeregbitmaps": {
+   "max_args": null,
+   "min_args": 2,
+   "name": "simTreeRegBitmaps",
+   "retail_1000": true,
+   "side": "",
+   "usage": "simTreeRegBitmaps: TreeName bitmap1.bmp [bitmapn.bmp] ..."
+  },
+  "simtreeregclass": {
+   "max_args": null,
+   "min_args": null,
+   "name": "simTreeRegClass",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "simtreeregscript": {
+   "max_args": null,
+   "min_args": null,
+   "name": "simTreeRegScript",
+   "retail_1000": true,
+   "side": "",
+   "usage": "simTreeRegScript: TreeName menuText scriptName"
+  },
+  "smoothcamerapath": {
+   "max_args": null,
+   "min_args": null,
+   "name": "smoothCameraPath",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "snow": {
+   "max_args": 3,
+   "min_args": 1,
+   "name": "snow",
+   "retail_1000": true,
+   "side": "",
+   "usage": "snow: intensity [wind-x wind-y]"
+  },
+  "sqrt": {
+   "max_args": null,
+   "min_args": null,
+   "name": "sqrt",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "squadvictoryyell": {
+   "max_args": null,
+   "min_args": null,
+   "name": "SquadVictoryYell",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "squawkchatenabled": {
+   "max_args": null,
+   "min_args": null,
+   "name": "squawkChatEnabled",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "squawkenabled": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "squawkEnabled",
+   "retail_1000": true,
+   "side": "",
+   "usage": "squawkEnabled( squadmateId, t/f );"
+  },
+  "stopanimsequence": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "stopAnimSequence",
+   "retail_1000": true,
+   "side": "",
+   "usage": "stopAnimSequence: shape-id seq-num"
+  },
+  "stopmovie": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "stopMovie",
+   "retail_1000": true,
+   "side": "",
+   "usage": "stopMovie <movObjId>"
+  },
+  "stopplayervehicle": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "stopPlayerVehicle",
+   "retail_1000": true,
+   "side": "",
+   "usage": "stopPlayerVehicle(<Player ID>);"
+  },
+  "storeobject": {
+   "max_args": 3,
+   "min_args": 2,
+   "name": "storeObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "stralign": {
+   "max_args": 3,
+   "min_args": 3,
+   "name": "strAlign",
+   "retail_1000": true,
+   "side": "",
+   "usage": "strAlign(width, left/right, string)"
+  },
+  "strcat": {
+   "max_args": null,
+   "min_args": 1,
+   "name": "strcat",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "strlen": {
+   "max_args": null,
+   "min_args": null,
+   "name": "strlen",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "swapsurfaces": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "swapSurfaces",
+   "retail_1000": true,
+   "side": "",
+   "usage": "swapSurfaces: simCanvasName"
+  },
+  "taggetstring": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "tagGetString",
+   "retail_1000": true,
+   "side": "",
+   "usage": "tagGetString id"
+  },
+  "tankai": {
+   "max_args": null,
+   "min_args": null,
+   "name": "tankAI",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tankanim": {
+   "max_args": null,
+   "min_args": null,
+   "name": "tankAnim",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tankbase": {
+   "max_args": null,
+   "min_args": null,
+   "name": "TankBase",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tankcoll": {
+   "max_args": null,
+   "min_args": null,
+   "name": "TankColl",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tankcpit": {
+   "max_args": null,
+   "min_args": null,
+   "name": "TankCpit",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tankpos": {
+   "max_args": null,
+   "min_args": null,
+   "name": "TankPos",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tankrot": {
+   "max_args": null,
+   "min_args": null,
+   "name": "TankRot",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tankslide": {
+   "max_args": null,
+   "min_args": null,
+   "name": "tankSlide",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "tanksound": {
+   "max_args": null,
+   "min_args": null,
+   "name": "tankSound",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "targetprimarycamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "targetPrimaryCamera",
+   "retail_1000": true,
+   "side": "client",
+   "usage": ""
+  },
+  "targetsecondarycamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "targetSecondaryCamera",
+   "retail_1000": true,
+   "side": "client",
+   "usage": ""
+  },
+  "ted::addnamedselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::addNamedSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< name >"
+  },
+  "ted::assignmatlist": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::assignMatList",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< material list file >"
+  },
+  "ted::attachtoterrain": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::attachToTerrain",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<terrain name>"
+  },
+  "ted::clearflags": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::clearFlags",
+   "retail_1000": true,
+   "side": "",
+   "usage": "[rotate] [flipx] [flipy] [empty{0-7}] [edit] [all]"
+  },
+  "ted::clearpinmaps": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::clearPinMaps",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::clearselect": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::clearSelect",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::close": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::close",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::copy": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::copy",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::floatpaste": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::floatPaste",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::floatselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::floatSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::focus": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::focus",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::forceterraintype": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::forceTerrainType",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getactionname": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::getActionName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<action index>"
+  },
+  "ted::getbrushdetail": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getBrushDetail",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getconsoleoptions": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::GetConsoleOptions",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getlbuttonactionindex": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getLButtonActionIndex",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getmaterialcount": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getMaterialCount",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getmaterialindex": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getMaterialIndex",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getmaterialname": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getMaterialName",
+   "retail_1000": false,
+   "side": "",
+   "usage": "<material index>"
+  },
+  "ted::getmaxbrushdetail": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getMaxBrushDetail",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getnumactions": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getNumActions",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getnumterraintypes": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getNumTerrainTypes",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getrbuttonactionindex": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getRButtonActionIndex",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getterraintype": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getTerrainType",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::getterraintypename": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::getTerrainTypeName",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< index >"
+  },
+  "ted::getworldname": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::getWorldName",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "ted::initted": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::initTed",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::isactionmouseable": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::isActionMouseable",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<action index>"
+  },
+  "ted::listcommands": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::listCommands",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::listnamedselections": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::listNamedSelections",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::loadmatlist": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::loadMatList",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< material list file >"
+  },
+  "ted::loadpalette": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::loadPalette",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< palette file >"
+  },
+  "ted::loadselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::loadSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<name>"
+  },
+  "ted::mirrorgridblock": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::mirrorGridBlock",
+   "retail_1000": false,
+   "side": "",
+   "usage": "<top|bottom|left|right> [x,y - block position]"
+  },
+  "ted::new": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::new",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::open": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::open",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< filename >"
+  },
+  "ted::paste": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::paste",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< material | height | all >"
+  },
+  "ted::processaction": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::processAction",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<action>"
+  },
+  "ted::quitted": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::quitTed",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::redo": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::redo",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::relight": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::relight",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<hires - bool>"
+  },
+  "ted::removenamedselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::removeNamedSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::rotate": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::rotate",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::save": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::save",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< filename >"
+  },
+  "ted::saveselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::saveSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<name>"
+  },
+  "ted::selectmaterial": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::selectMaterial",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< material index >"
+  },
+  "ted::selectnamedselection": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::selectNamedSelection",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::setadjustval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setAdjustVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< height adjustment >"
+  },
+  "ted::setblockframecolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setBlockFrameColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<color>"
+  },
+  "ted::setblockoutline": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setBlockOutline",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< bool >"
+  },
+  "ted::setbrushdetail": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setBrushDetail",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<detail level>"
+  },
+  "ted::setbrushpos": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "Ted::setBrushPos",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< x > < y >"
+  },
+  "ted::setfeather": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setFeather",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<bool>"
+  },
+  "ted::setflags": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setFlags",
+   "retail_1000": true,
+   "side": "",
+   "usage": "[rotate] [flipx] [flipy] [empty{0-7}] [edit] [all]"
+  },
+  "ted::setflagval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setFlagVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": "[rotate] [flipx] [flipy] [empty{0-7}] [edit] [all]"
+  },
+  "ted::setheightval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setHeightVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< height >"
+  },
+  "ted::sethilightfillcolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setHilightFillColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<color>"
+  },
+  "ted::sethilightframecolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setHilightFrameColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<color>"
+  },
+  "ted::sethilightshow": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setHilightShow",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<frame fill outline>"
+  },
+  "ted::setlbuttonaction": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setLButtonAction",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<action>"
+  },
+  "ted::setmatindexval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setMatIndexVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< value >"
+  },
+  "ted::setpasteval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setPasteVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<material | height | all>"
+  },
+  "ted::setpindetailmax": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setPinDetailMax",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< detail level >"
+  },
+  "ted::setpindetailval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setPinDetailVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< detail level >"
+  },
+  "ted::setplanet": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setPlanet",
+   "retail_1000": false,
+   "side": "",
+   "usage": "setPlanet( planetName );"
+  },
+  "ted::setrbuttonaction": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setRButtonAction",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<action>"
+  },
+  "ted::setscaleval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setScaleVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::setselectfillcolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setSelectFillColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<color>"
+  },
+  "ted::setselectframecolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setSelectFrameColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<color>"
+  },
+  "ted::setselectshow": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setSelectShow",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<frame fill outline>"
+  },
+  "ted::setshadowfillcolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setShadowFillColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<color>"
+  },
+  "ted::setshadowframecolor": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setShadowFrameColor",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<color>"
+  },
+  "ted::setshadowshow": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setShadowShow",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<frame fill outline>"
+  },
+  "ted::setsmoothval": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setSmoothVal",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<smooth value>"
+  },
+  "ted::setsnap": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setSnap",
+   "retail_1000": true,
+   "side": "",
+   "usage": "<bool>"
+  },
+  "ted::setstatustext": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "Ted::setStatusText",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< pane > < text >"
+  },
+  "ted::setterraintype": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::setTerrainType",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< type index >"
+  },
+  "ted::setundolimit": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "Ted::setUndoLimit",
+   "retail_1000": true,
+   "side": "",
+   "usage": "< limit >"
+  },
+  "ted::terrainaction": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::terrainAction",
+   "retail_1000": false,
+   "side": "",
+   "usage": "<action>"
+  },
+  "ted::toggleflags": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::toggleFlags",
+   "retail_1000": true,
+   "side": "",
+   "usage": "[rotate] [flipx] [flipy] [empty{0-7}] [edit] [all]"
+  },
+  "ted::undo": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::undo",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::unfocus": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::unfocus",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::updatetoolbar": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::updateToolBar",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "ted::window": {
+   "max_args": null,
+   "min_args": null,
+   "name": "Ted::window",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "testdevice": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "testDevice",
+   "retail_1000": true,
+   "side": "",
+   "usage": "testDevice <deviceName>"
+  },
+  "textlist::addline": {
+   "max_args": 2,
+   "min_args": 2,
+   "name": "TextList::AddLine",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "textlist::clear": {
+   "max_args": 2,
+   "min_args": 1,
+   "name": "TextList::Clear",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "togglefps": {
+   "max_args": null,
+   "min_args": null,
+   "name": "toggleFPS",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "towercamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "towerCamera",
+   "retail_1000": true,
+   "side": "client",
+   "usage": ""
+  },
+  "trace": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "trace",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "translucentcockpit": {
+   "max_args": null,
+   "min_args": null,
+   "name": "translucentCockpit",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "trforcetodebrief": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "TRForceToDebrief",
+   "retail_1000": true,
+   "side": "",
+   "usage": "TRForceToDebrief: must be called from a single player training"
+  },
+  "trmissionobjstatus": {
+   "max_args": 0,
+   "min_args": 0,
+   "name": "TRMissionObjStatus",
+   "retail_1000": true,
+   "side": "",
+   "usage": "TRMissionObjStatus() returns \"ALL_COMPLETED\", \"ONE_OR_MORE_FAILED\", \"IN_PROGRESS\""
+  },
+  "turretai": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "turretAI",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "turretbase": {
+   "max_args": null,
+   "min_args": null,
+   "name": "turretBase",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "unbind": {
+   "max_args": null,
+   "min_args": null,
+   "name": "unbind",
+   "retail_1000": true,
+   "side": "",
+   "usage": "unbind keyboard[0-n] [make, break] {ctrl, alt, shift} {ascii, key}"
+  },
+  "unfocus": {
+   "max_args": null,
+   "min_args": null,
+   "name": "unfocus",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "unfocuscamera": {
+   "max_args": null,
+   "min_args": null,
+   "name": "unFocusCamera",
+   "retail_1000": false,
+   "side": "",
+   "usage": ""
+  },
+  "unlockwindowsize": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "unlockWindowSize",
+   "retail_1000": true,
+   "side": "",
+   "usage": "unlockWindowSize: simCanvasName"
+  },
+  "vehicleartillery": {
+   "max_args": null,
+   "min_args": null,
+   "name": "vehicleArtillery",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "vehiclepilotable": {
+   "max_args": null,
+   "min_args": null,
+   "name": "vehiclePilotable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "violate": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "violate",
+   "retail_1000": true,
+   "side": "",
+   "usage": "violate must be called from server"
+  },
+  "warpobject": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "warpObject",
+   "retail_1000": true,
+   "side": "",
+   "usage": "warpObject objName"
+  },
+  "weaponammo": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponAmmo",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "weaponenergy": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponEnergy",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "weapongeneral": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponGeneral",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "weaponinfo1": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponInfo1",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "weaponinfo2": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponInfo2",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "weaponisinplanetinventory": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponIsInPlanetInventory",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "weaponmuzzle": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponMuzzle",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "weaponshot": {
+   "max_args": null,
+   "min_args": null,
+   "name": "weaponShot",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "windowskeyboarddisable": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "windowsKeyboardDisable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "windowskeyboardenable": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "windowsKeyboardEnable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "windowsmousedisable": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "windowsMouseDisable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  },
+  "windowsmouseenable": {
+   "max_args": 1,
+   "min_args": 1,
+   "name": "windowsMouseEnable",
+   "retail_1000": true,
+   "side": "",
+   "usage": ""
+  }
+ },
+ "cs_lint": {
+  "bind_device_regex": "(?i)^(keyboard|mouse|joystick|device)\\d*$",
+  "bind_events": [
+   "break",
+   "make",
+   "move"
+  ],
+  "bind_mods": [
+   "alt",
+   "control",
+   "l_alt",
+   "l_control",
+   "l_shift",
+   "r_alt",
+   "r_control",
+   "r_shift",
+   "shift"
+  ],
+  "bind_object_regex": "(?i)^(xaxis|yaxis|zaxis|rxaxis|ryaxis|rzaxis|slider|pov|xpov|ypov|upov|dpov|lpov|rpov|button|key)\\d*$",
+  "bind_opts": [
+   "center",
+   "cube",
+   "deadzone",
+   "flip",
+   "none",
+   "scale",
+   "square",
+   "value"
+  ],
+  "events": {
+   "player": [
+    "onadd",
+    "onremove"
+   ],
+   "structure": [
+    "onadd",
+    "onattacked",
+    "ondestroyed",
+    "ondisabled",
+    "onenabled",
+    "onscan"
+   ],
+   "trigger": [
+    "onadd",
+    "oncontact",
+    "ondisabled",
+    "onenabled",
+    "onenter",
+    "onleave"
+   ],
+   "turret": [
+    "onadd",
+    "onattacked",
+    "ondestroyed",
+    "ondisabled",
+    "onenabled"
+   ],
+   "vehicle": [
+    "onaction",
+    "onadd",
+    "onarrived",
+    "onattacked",
+    "ondestroyed",
+    "ondisabled",
+    "onenabled",
+    "onmessage",
+    "onnewleader",
+    "onnewtarget",
+    "onscan",
+    "onspot",
+    "ontargeted"
+   ]
+  },
+  "gated_libs": {
+   "ctfstdlib.cs": "CTFstdLib.cs",
+   "dmstdlib.cs": "DMstdLib.cs",
+   "multiplayerstdlib.cs": "multiplayerStdLib.cs"
+  },
+  "keywords": [
+   "break",
+   "class",
+   "continue",
+   "else",
+   "for",
+   "function",
+   "global",
+   "if",
+   "instant",
+   "nil",
+   "return",
+   "while"
+  ],
+  "only_1000": {
+   "lsapplylandscape": [
+    "LSApplyLandScape",
+    "LS::ApplyLandScape"
+   ],
+   "lsapplytextures": [
+    "LSApplyTextures",
+    "LS::ApplyTextures"
+   ],
+   "lscreate": [
+    "LSCreate",
+    "LS::Create"
+   ],
+   "lseditor": [
+    "LSEditor",
+    "LS::Editor"
+   ],
+   "lsrules": [
+    "LSRules",
+    "LS::Rules"
+   ],
+   "lsscript": [
+    "LSScript",
+    "LS::Script"
+   ],
+   "lstextures": [
+    "LSTextures",
+    "LS::Textures"
+   ],
+   "missioneditor": [
+    "MissionEditor",
+    null
+   ]
+  },
+  "order_bool_false": [
+   "0",
+   "false",
+   "off"
+  ],
+  "order_bool_true": [
+   "on",
+   "set",
+   "true"
+  ],
+  "orders": {
+   "acknowledge": "b",
+   "attack": 1,
+   "clear": 0,
+   "cloak": "b",
+   "flythrough": "b",
+   "formation": null,
+   "guard": 1,
+   "height": null,
+   "holdfire": "b",
+   "holdposition": "b",
+   "makeleader": "b",
+   "retreat": 0,
+   "rotation": null,
+   "shutdown": "b",
+   "speed": "s",
+   "useactiveradar": "b",
+   "zigzag": "b"
+  },
+  "rules": {
+   "arg-count": [
+    "W",
+    "an engine command called with too few or too many arguments"
+   ],
+   "assign-in-if": [
+    "W",
+    "= where == was meant, as an if condition"
+   ],
+   "bare-local": [
+    "W",
+    "a bare word in a comparison or sum where the function has a %local of that name (the % left out)"
+   ],
+   "bind-words": [
+    "W",
+    "bindAction/bindCommand with words the game's parser refuses"
+   ],
+   "block-comment": [
+    "W",
+    "/* is not a comment in this language"
+   ],
+   "callback-replaced": [
+    "W",
+    "a map's callback that drops everything the library's definition did"
+   ],
+   "class-not-call": [
+    "W",
+    "'echo hello;' declares an object, it calls nothing"
+   ],
+   "client-only": [
+    "W",
+    "a client-only command in a map or server script"
+   ],
+   "createserver": [
+    "W",
+    "createServer() makes no server in 1.004"
+   ],
+   "dot-call": [
+    "W",
+    "%x.f(...) calls dot_op_f(%x, ...), and no dot_op_f is defined"
+   ],
+   "dot-number-entry": [
+    "W",
+    "$a[i].x where the entries hold small numbers, not object ids"
+   ],
+   "dot-unset-entry": [
+    "W",
+    "$a[i].x where no entry of $a is ever given a value"
+   ],
+   "exec-written-file": [
+    "W",
+    "exec of a file the script itself writes, with no appendSearchPath()"
+   ],
+   "extra-args": [
+    "W",
+    "with --strict: more arguments than the script function declares"
+   ],
+   "file-locals": [
+    "W",
+    "with --strict: %locals used outside every function"
+   ],
+   "getteam-compare": [
+    "W",
+    "getTeam(%a == %b): the bracket closes in the wrong place"
+   ],
+   "getteam-path": [
+    "W",
+    "getTeam() of a path string reads Neutral: give it the object's id"
+   ],
+   "global-param": [
+    "W",
+    "a $global as a function parameter"
+   ],
+   "guard-new-marker": [
+    "W",
+    "a Guard order on a nav marker made in the same function (the AI goes to 0,0)"
+   ],
+   "late-handler": [
+    "W",
+    "a <name>::vehicle::onX handler defined after the vehicle can exist"
+   ],
+   "library-not-loaded": [
+    "W",
+    "a call to a stock library function whose library this map does not exec"
+   ],
+   "mis-unreadable": [
+    "W",
+    "the mission file could not be read"
+   ],
+   "mission-log": [
+    "W",
+    "with --strict: a map's callback that leaves out only the library's mission-log call"
+   ],
+   "mission-path": [
+    "W",
+    "a \"MissionGroup/...\" path that is not in the mission file"
+   ],
+   "newobject-args": [
+    "W",
+    "newObject of a vehicle with arguments after the id makes nothing"
+   ],
+   "newobject-drone": [
+    "W",
+    "newObject with the class Drone makes nothing"
+   ],
+   "no-return-value": [
+    "W",
+    "the value of setPilotId() or order() is used: they return nothing"
+   ],
+   "not-in-1000": [
+    "W",
+    "with --exe 1000: a command that retail 1.000 does not have"
+   ],
+   "old-console-form": [
+    "W",
+    "a file in the older console form (set X y), which this checker does not read"
+   ],
+   "ondestroyed-steps": [
+    "W",
+    "a deathmatch map's vehicle::onDestroyed without DMstdLib's log and death message"
+   ],
+   "order-bool": [
+    "W",
+    "order() switch given something other than true/on/set (1 means off)"
+   ],
+   "order-keyword": [
+    "W",
+    "order() with a keyword the engine does not know"
+   ],
+   "order-speed": [
+    "W",
+    "order Speed with a value other than low, medium, high"
+   ],
+   "order-value": [
+    "W",
+    "order() keyword without the value it needs"
+   ],
+   "pilot-id": [
+    "W",
+    "a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004)"
+   ],
+   "position-same-tick": [
+    "W",
+    "getPosition of a vehicle in the tick it was made and placed reads 0,0,0"
+   ],
+   "redefined": [
+    "W",
+    "a function defined twice in one file: the later one replaces the earlier"
+   ],
+   "remoteeval-long": [
+    "W",
+    "a remoteEval text argument over 255 characters is cut"
+   ],
+   "rename-handler": [
+    "W",
+    "renameObject() does not give a vehicle the new name's handlers"
+   ],
+   "schedule-local": [
+    "W",
+    "a %local named inside schedule() text: it is empty when the text runs"
+   ],
+   "scoreboard-function": [
+    "W",
+    "a scoreboard column that names a function nobody defines"
+   ],
+   "scoreboard-timer": [
+    "W",
+    "a function that rebuilds the scoreboard on a timer"
+   ],
+   "script-text": [
+    "W",
+    "script text passed to schedule() or eval() that does not parse or does not end in ';'"
+   ],
+   "shadows-command": [
+    "W",
+    "a script function with the name of an engine command replaces the command"
+   ],
+   "shape-file": [
+    "W",
+    "a .dis in a StaticShape or a .dts in a StaticInterior (ends the server)"
+   ],
+   "single-colon": [
+    "W",
+    "a function name with one ':' where '::' was meant"
+   ],
+   "syntax": [
+    "E",
+    "the first syntax error of the file: the game runs what is above it and drops the rest"
+   ],
+   "team-hit-penalty": [
+    "W",
+    "$teamHittingPenalty is never read ($enableTeamHittingPenalty is)"
+   ],
+   "team-tag": [
+    "W",
+    "a team tag the wrong way round: getTeam/setTeam take *IDSTR_TEAM_RED, say() the bare tag"
+   ],
+   "trailing-chars": [
+    "W",
+    "up to three characters at the very end that do not parse (left by .vol extractors)"
+   ],
+   "trigger-handler": [
+    "W",
+    "a <name>::trigger:: handler for a trigger made by newObject: never called"
+   ],
+   "unknown-call": [
+    "W",
+    "a call to a name that is no engine command and no function of the files given"
+   ],
+   "unknown-event": [
+    "W",
+    "a callback name the engine never calls (vehicle::onKilled)"
+   ],
+   "unknown-tag": [
+    "W",
+    "an IDxxx tag that no string table defines"
+   ],
+   "unset-local": [
+    "W",
+    "a %local that is read but never set in its function (it is empty)"
+   ],
+   "vehicle-id": [
+    "W",
+    "newObject with a vehicle id that the stock data do not define for that class (ends the server)"
+   ],
+   "vehicle-unplaced": [
+    "W",
+    "a vehicle made by newObject that the file never places (it starts at 0,0,0)"
+   ],
+   "vehicles-kept": [
+    "W",
+    "a multiplayer script that makes vehicles and never removes them"
+   ]
+  },
+  "speeds": [
+   "high",
+   "low",
+   "medium"
+  ],
+  "strict_rules": [
+   "extra-args",
+   "file-locals",
+   "mission-log"
+  ],
+  "team_tags": [
+   "idstr_team_blue",
+   "idstr_team_neutral",
+   "idstr_team_purple",
+   "idstr_team_red",
+   "idstr_team_yellow"
+  ],
+  "veh_ids": {
+   "flyer": [
+    9,
+    18,
+    19,
+    91,
+    92,
+    93,
+    110,
+    111,
+    130,
+    131,
+    132
+   ],
+   "herc": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    11,
+    12,
+    13,
+    14,
+    20,
+    21,
+    22,
+    23,
+    24,
+    27,
+    28,
+    29,
+    30,
+    33,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    42,
+    43,
+    44,
+    50,
+    52,
+    55,
+    56
+   ],
+   "tank": [
+    6,
+    7,
+    8,
+    15,
+    16,
+    17,
+    25,
+    26,
+    31,
+    32,
+    41,
+    45,
+    51,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    90,
+    94,
+    95,
+    96,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    150
+   ]
+  },
+  "version": "1.2"
+ },
+ "data": {
+  "component": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139,
+   140,
+   141,
+   142,
+   143,
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   225,
+   226,
+   227,
+   228,
+   229,
+   230,
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   326,
+   327,
+   328,
+   329,
+   330,
+   331,
+   332,
+   333,
+   400,
+   401,
+   408,
+   409,
+   410,
+   411,
+   412,
+   413,
+   414,
+   426,
+   427,
+   428,
+   429,
+   430,
+   431,
+   432,
+   433,
+   434,
+   800,
+   801,
+   802,
+   805,
+   806,
+   807,
+   810,
+   811,
+   812,
+   813,
+   820,
+   830,
+   831,
+   840,
+   845,
+   850,
+   860,
+   865,
+   870,
+   875,
+   880,
+   885,
+   890,
+   900,
+   910,
+   912,
+   914,
+   926,
+   927,
+   928,
+   929,
+   930,
+   931
+  ],
+  "vehicle": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   50,
+   51,
+   52,
+   55,
+   56,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   110,
+   111,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   150
+  ],
+  "weapon": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   20,
+   21,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119,
+   120,
+   121,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   142,
+   147,
+   150
+  ]
+ },
+ "facts_format": 1,
+ "names": {
+  "component": {
+   "100": "Human Light Vehicle Engine",
+   "101": "Human High Output Light Engine",
+   "102": "Human Agile Light Engine",
+   "103": "Human Standard Medium Engine",
+   "104": "Human High Output Medium Engine",
+   "105": "Human Medium Agility Engine",
+   "106": "Human Standard Heavy Engine",
+   "107": "Human Improved Heavy Engine",
+   "108": "Human Heavy Cruise Engine",
+   "109": "Human High Output Heavy Engine",
+   "110": "Human Agile Heavy Engine",
+   "111": "Human Standard Assault Engine",
+   "112": "Human Improved Assault Engine",
+   "113": "Human heavy turbine engine",
+   "114": "High Output Turbine (HOT)",
+   "115": "Human super heavy engine",
+   "128": "Cybrid Alpha Light Vehicle Engine",
+   "129": "Cybrid Beta Light Agility Engine",
+   "130": "Cybrid Gamma Standard Medium Engine",
+   "131": "Cybrid Delta Medium Cruise Engine",
+   "132": "Cybrid Epsilon Improved Medium Engine",
+   "133": "Cybrid Zeta Medium High Output Engine",
+   "134": "Cybrid Eta Medium Agility Engine",
+   "135": "Cybrid Theta Standard Heavy Engine",
+   "136": "Cybrid Iota Heavy High Output Engine",
+   "137": "Cybrid Kappa Heavy Agility Engine",
+   "138": "Cybrid Lamda Standard Assault Engine",
+   "139": "Cybrid Mu Improved Assault Engine",
+   "140": "Cybrid Nu High Output Assault Engine",
+   "141": "Cybrid Xi Heavy Assault Engine",
+   "142": "Cybrid Omicron Heavy Assault Turbine",
+   "143": "Cybrid Pi Super Heavy Turbine",
+   "200": "Human Micro Reactor",
+   "201": "Small Human Reactor 2 -- small",
+   "202": "Medium Human Reactor 1 Standard",
+   "203": "Medium Human Reactor 2 medium",
+   "204": "Large Human Reactor 1 -- large",
+   "205": "Large Human Reactor 2-- Maxim",
+   "225": "Small Cybrid Reactor 1 -- Alpha",
+   "226": "Small Cybrid Reactor 2-- Beta",
+   "227": "Medium Cybrid Reactor 1 -- Gamma",
+   "228": "Medium Cybrid Reactor 2--delta",
+   "229": "Large Cybrid Reactor 1--epsilon",
+   "230": "Large Cybrid Reactor 2--theta",
+   "300": "Human Standard Shield",
+   "301": "Human Protector Shield",
+   "302": "Human Guardian Shield",
+   "303": "Human FastCharge Shield",
+   "304": "Human Centurian Shield",
+   "305": "Human Repulsor Shield",
+   "306": "Human Titan Shield",
+   "307": "Human Medusa Shield",
+   "326": "Cybrid Alpha Shield",
+   "327": "Cybrid Beta Shield",
+   "328": "Cybrid Gamma Shield",
+   "329": "Cybrid Delta Shield",
+   "330": "Cybrid Epsilon Shield",
+   "331": "Cybrid Zeta Shield",
+   "332": "Cybrid Eta Shield",
+   "333": "Cybrid Theta Shield",
+   "400": "Basic Human Sensor",
+   "401": "Long Range Sensor -- Ranger",
+   "408": "Standard Human Sensor",
+   "409": "Human Longbow Sensor",
+   "410": "Human Infiltrator Sensor",
+   "411": "Human Crossbow Sensor",
+   "412": "Human Ultralight Sensor",
+   "413": "Human Hound Dog Sensor",
+   "414": "Thermal Sensor",
+   "426": "Basic Cybrid Sensor (Alpha)",
+   "427": "Long Range Cybrid Sensor (Beta)",
+   "428": "Standard Cybrid Sensor (Gamma)",
+   "429": "Cybrid Longbow Sensor (Delta)",
+   "430": "Cybrid Infiltrator Sensor (Epsilon)",
+   "431": "Cybrid Crossbow Sensor (Zeta)",
+   "432": "Cybrid Ultralight Sensor (Eta)",
+   "433": "Cybrid Hound Dog Sensor (Theta)",
+   "434": "Motion Detector (Iota)",
+   "800": "Human Basic Computer",
+   "801": "Human Improved Computer",
+   "802": "Human Advanced Computer",
+   "805": "Cybrid Basic Systems Control",
+   "806": "Cybrid Enhanced Systems Control",
+   "807": "Cybrid Advanced Systems Control",
+   "810": "Guardian ECM",
+   "811": "Doppleganger ECM",
+   "812": "Cybrid Alpha ECM",
+   "813": "Cybrid Beta ECM",
+   "820": "Thermal Diffuser",
+   "830": "Chameleon",
+   "831": "Cuttlefish cloak",
+   "840": "Shield Modulator",
+   "845": "Shield Capacitor",
+   "850": "Shield Amplifier (increases shield constant)",
+   "860": "Laser Targeting Module",
+   "865": "Extra Battery",
+   "870": "Reactor Capacitor",
+   "875": "Field Stabilizer",
+   "880": "Rocket Booster",
+   "885": "Turbine Boost",
+   "890": "NanoRepair",
+   "900": "Angel Life Support",
+   "910": "Agrav Generator",
+   "912": "ElectroHull",
+   "914": "UAP",
+   "926": "Carbon Fiber (CARLAM)",
+   "927": "Quad Bonded Metaplas (QBM)",
+   "928": "DURAC (Depleteted Uranium)",
+   "929": "Ceramic",
+   "930": "Crystaluminum",
+   "931": "Quicksilver"
+  },
+  "vehicle": {
+   "1": "Terran Apocalypse",
+   "10": "Knight's Apocalypse",
+   "11": "Knight's Minotaur",
+   "12": "Knight's Gorgon",
+   "13": "Knight's Talon",
+   "14": "Knight's Basilisk",
+   "15": "Knight Paladin",
+   "16": "Knight Myrmidon",
+   "17": "Knight Disrupter",
+   "2": "Terran Minotaur",
+   "20": "Seeker",
+   "21": "Goad",
+   "22": "Shepherd",
+   "23": "Adjudicator",
+   "24": "Executioner",
+   "25": "Bolo",
+   "26": "Recluse",
+   "29": "Prometheus",
+   "3": "Terran Gorgon",
+   "30": "Emancipator",
+   "31": "Avenger",
+   "32": "Dreadlock",
+   "33": "Olympian",
+   "35": "Metagen Seeker",
+   "36": "Metagen Goad",
+   "37": "Metagen Shepherd",
+   "4": "Terran Talon",
+   "40": "Harabec's Apocalypse",
+   "41": "Predator",
+   "42": "Caanan's Basilisk",
+   "5": "Terran Basilisk",
+   "50": "Pirate apocalypse",
+   "52": "Pirate Emancipator",
+   "55": "Player Plat Adjudicator",
+   "56": "Player Plat Executioner",
+   "6": "Paladin",
+   "7": "Myrmidon",
+   "8": "Disrupter"
+  },
+  "weapon": {
+   "101": "Laser",
+   "102": "Heavy Laser",
+   "103": "Comp Laser",
+   "104": "Twin Laser",
+   "105": "Emp",
+   "106": "ELF",
+   "107": "Blaster",
+   "108": "Heavy Blaster",
+   "109": "PBW",
+   "110": "Plasma",
+   "111": "Blink Gun",
+   "112": "Qgun",
+   "113": "MFAC",
+   "114": "Nano Infuser",
+   "115": "Nanite Cannon",
+   "116": "Autocannon",
+   "117": "Hvy Autocannon",
+   "118": "EMC Autocannon",
+   "119": "Blast Cannon",
+   "120": "Hvy Blast Can",
+   "121": "Rail Gun",
+   "124": "Pit Viper 8",
+   "125": "Pit Viper 12",
+   "126": "Sparrow 6",
+   "127": "Sparrow 10",
+   "128": "SWARM 6",
+   "129": "Minion",
+   "130": "Shrike 8",
+   "131": "Arachnitron 4",
+   "132": "Arachnitron 8",
+   "133": "Arachnitron 12",
+   "134": "Proximity 6",
+   "135": "Proximity 10",
+   "136": "Proximity 15",
+   "142": "Radiation Gun",
+   "147": "Aphid",
+   "150": "SMART Gun",
+   "3": "Disrupter"
+  }
+ },
+ "planet_sounds": {
+  "desert": true,
+  "europa": true,
+  "ice": true,
+  "mars": true,
+  "mercury": true,
+  "moon": true,
+  "pluto": true,
+  "temperate": true,
+  "titan": true,
+  "venus": true
+ },
+ "sources": {
+  "1.000/Server_ATR_DM.cs": "f6b15e77b2578c1c77c9d392acc2bde87b14963a23c0cdfefbfbb89ae4e2f65d",
+  "1.000/Server_CTF.cs": "fe6f5945dd357a13c3030c0da6c1264555524f0c318fb13a3f82fbac49131847",
+  "1.000/Server_CTF_ALL.cs": "72a65f55dec73d76e628a8c22c1ad4eb3baf4887d31ba57b66344e66bb9bd4bb",
+  "1.000/Server_CTF_BIG.cs": "666655d3839d7aa3f6b810f04c6a6e5df348e4b035d3d89bcd31017c5d90df67",
+  "1.000/Server_CVH_CTF.cs": "eda852d9011bc0cd97a6f5d7b49f69cad9374565eed5fc76a0543325eb2e0751",
+  "1.000/Server_CVH_CTF_Limited.cs": "db388634e74e9a2821c006fe38afd8582325b0259c3244980087f7725a0c7377",
+  "1.000/Server_DM_ALL.cs": "2e61170b9cde41129bb06bf542ac7e1f80b4a58427dbd52ae85339eb540734a6",
+  "1.000/Server_DM_TANKS.cs": "32db47250269323dbb4b3ae3d9a9c46d2dbfa760a5aa6aa8b6094c2be8a4c1ef",
+  "1.000/Server_Football.cs": "29ac9ceea678b516fc52194116d808fd46499680390fec594bc0992a9c42f252",
+  "1.000/Server_TDM.cs": "e731274e183fb7885f9d27b3add0831666ea3900691edff58ff984164fe0f090",
+  "1.000/Server_TDM_ALL.cs": "3fb6f099c2a9da8af2b2fce1d92eadfcbf8f8937da3d51dc13d572ed8afc0de5",
+  "1.000/Server_WAR.cs": "8ede4861069d4579d55a722cc663a3d82514789dd980fbefff041b9566d537bf",
+  "1.000/multiplayer/CTF_Balance_of_Power.cs": "da7e8b5bb57ced3310685dc2c96f9c5a2a76cda4cb4b830d5d2cc9e8c58edf96",
+  "1.000/multiplayer/CTF_Balance_of_Power.mis": "b10e67ee178ba600a5f005e6b7748975bacac8dea3237ae2c286273c3c4436b6",
+  "1.000/multiplayer/CTF_Circular_Logic.cs": "a855560c7e61c29b9ba5c92d1d2f4700673c13838195b28aa6e47511f175c766",
+  "1.000/multiplayer/CTF_Circular_Logic.mis": "37b086ab5a6af36aeb8bf824d64e1e8e5197dc218f49b9bbdd45aaec74743081",
+  "1.000/multiplayer/CTF_City_on_the_Edge.cs": "025bc3ead8ab6e5b2dca95e4b7f6c63814d604f23e8c7344f6f13a503cf36478",
+  "1.000/multiplayer/CTF_City_on_the_Edge.mis": "ad1c7bbf5566c6d3d4a69525885d902e5eaacf80ea1f7404fbfb97708fb413c0",
+  "1.000/multiplayer/CTF_Stab_n_Grab.cs": "a34a1d80dfbc8df5f8169ed9e0106626f5ddbbf96fc435de2ca12f98d4140f50",
+  "1.000/multiplayer/CTF_Stab_n_Grab.mis": "8f42f26520b2486c484ae3a10aaa0ea0cbdb6b325e45bba8c3027b282fb50370",
+  "1.000/multiplayer/CTF_Titanic_Assault.cs": "5dc4afde7a4d879a2d5113255839b9df7098e78076bd66a7a0a56b6dd416bf30",
+  "1.000/multiplayer/CTF_Titanic_Assault.mis": "0581ca3e54694ba8646c29be8b693a7a4120bc1a94eceb80df5e9599832e4d3b",
+  "1.000/multiplayer/CTF_Winter_Wasteland.cs": "01de7763631458fe4cd65b879e19965de05f952fe9fda6498f3879b472ded10f",
+  "1.000/multiplayer/CTF_Winter_Wasteland.mis": "6ab85518abbfe1df0381e7a327490463f1358671fb0da67b3adfe0f1da49ab3b",
+  "1.000/multiplayer/DM_Avalanche.cs": "cb4198c9c2e9a0bb92aab1147a6729f0613e81fde1f19be925ddccd2228f0e54",
+  "1.000/multiplayer/DM_Avalanche.mis": "2a27e89ee40d3114c69d4de23832cd3b3cc38ad751073f8ce2c7194225fd512a",
+  "1.000/multiplayer/DM_Bloody_Brunch.cs": "d4f63d9a0bc8c750f76d31d1d46ea685133e821301cebd0f3422715bc9f4a448",
+  "1.000/multiplayer/DM_Bloody_Brunch.mis": "faf3fb1b3c81f03df85091fbcae1a72fab7196460cfbdbd8c62f2aecb0c935fd",
+  "1.000/multiplayer/DM_City_on_the_Edge.cs": "0bc310d1ac91dc5e1b6a2b66124b84cae3727da71038f59e396e549c44ec6667",
+  "1.000/multiplayer/DM_City_on_the_Edge.mis": "64d4d75b20175d099fab0d11d7f49063a9776530a83ff62922352938c4411673",
+  "1.000/multiplayer/DM_Cold_Titan_Night.cs": "71e2066698da510a4c096bab62d0597beb370a15b22a229d0ebe4e03bf4a5149",
+  "1.000/multiplayer/DM_Cold_Titan_Night.mis": "cd6fe723ea262bf4f35455ef11afdc29e8c63c1c96b8ad67f031b5c2ce4b51fe",
+  "1.000/multiplayer/DM_Fear_in_Isolation.cs": "4da0e14b4ea106090bce3e7f1c6e3b58e8d3497cc90f94212688da7de11a8ad5",
+  "1.000/multiplayer/DM_Fear_in_Isolation.mis": "db36faabcc4fbd543651bf83256c178289e7240c9d37903dd8a7d779d55e2421",
+  "1.000/multiplayer/DM_Heavens_Peak.cs": "05923db996f55a4862717a4d016232b0d144e1f0db082d3d904ebefec1f110f8",
+  "1.000/multiplayer/DM_Heavens_Peak.mis": "f83e50243a86c24c2b2f2f03f2f5e40d37952bc4b567d874b89bf5db82465bda",
+  "1.000/multiplayer/DM_Impact.cs": "2e5eee5712821ff14ba0abc1b243a728d168e5a6c0ae3e3020ddbb16fc390fe3",
+  "1.000/multiplayer/DM_Impact.mis": "6dac93b4c09794d66243d87c86b13705a439e5036867bcb11941998f19f4c0e5",
+  "1.000/multiplayer/DM_Lunacy.cs": "84b75d3de3d597ebe85f0d7045ee849bd204044da1483ed9ffc46d4f7740d652",
+  "1.000/multiplayer/DM_Lunacy.mis": "a9e8726fc24eccd2f1a7bfe93f0573d471afb0adbccbe11162d81b2fef9d061d",
+  "1.000/multiplayer/DM_Mercury_Rising.cs": "c2329459080ba93ef5b5364e5805de0a67766d45d0d676da8bce8333bbd02baf",
+  "1.000/multiplayer/DM_Mercury_Rising.mis": "d00ccddcf27092862b25fddf9d3ede7f9e83770c9f5d80fa1ec1939063795a20",
+  "1.000/multiplayer/DM_Moonstrike.cs": "ca980b0ed528db834ae803f5885e607236770f2de73c6b221a421bb06742721e",
+  "1.000/multiplayer/DM_Moonstrike.mis": "d72814bdf8bf2c06da2351883795865d9c648a8850eb34585339acbb643e70ff",
+  "1.000/multiplayer/DM_Requiem_for_Gen_Lanz.cs": "ace512aba49ebca83525bf419880de5a2754a3a264fed6c64bd3d1de00d6bc3e",
+  "1.000/multiplayer/DM_Requiem_for_Gen_Lanz.mis": "c306fc049cf9555c71d115875a60792a928447174ed38de44a5d515c67dcab46",
+  "1.000/multiplayer/DM_Sacrifice_to_Bast.cs": "f8f7a3b79a12e6dc6236d9b4ead427e9c8746cd13be2c18dc3fd67c97026e927",
+  "1.000/multiplayer/DM_Sacrifice_to_Bast.mis": "585e77c7bf7bfeb7199e13992b7af905abf0adc4897cb2653aa4a9073e57593a",
+  "1.000/multiplayer/DM_State_of_Confusion.cs": "9dfc10ee6f75b5d3f6aca97bd15c2c31ffd233671aeb935afa3f80954695c99e",
+  "1.000/multiplayer/DM_State_of_Confusion.mis": "c5ec99601e1e606ab04dabefa57934bd556b467c5a27989364175babb38ad0dc",
+  "1.000/multiplayer/DM_Terran_Conquest.cs": "0b6cad43048eee6179c067868efe0342cd064e25b87dd8cda17351eacf233d43",
+  "1.000/multiplayer/DM_Terran_Conquest.mis": "88e65bd51d8af07abd1fb92b555fdb5495c9f8fa59d1220bc13711b5ed255d87",
+  "1.000/multiplayer/DM_The_Guardian.cs": "6883a84cfcdd78218dbb9b93be0d0921bbb0616ecbdb91151ff97304d9b7acfd",
+  "1.000/multiplayer/DM_The_Guardian.mis": "cd4c86f39373094b33e37408e5611437fd41862a4b2adff2af33efd4744e1a72",
+  "1.000/multiplayer/DM_Twin_Siege.cs": "5a70f9e2752ea0647d01ea690d481cfb4a765a92bca15d3e3892b6594116f726",
+  "1.000/multiplayer/DM_Twin_Siege.mis": "4cda10bdcf871323b8aaec01b48967bf8fc9f174c4000cfc89084eb8264dbffe",
+  "1.000/multiplayer/Starsiege_Football.cs": "f0adbdde96237cc864a26a22ccb60e8a9b39d72bd38d8011bb888b419776d264",
+  "1.000/multiplayer/Starsiege_Football.mis": "8afbb739fc13a90c86461959e73ecf342a1c40f085a8bcdd3436e1dcef933605",
+  "1.000/multiplayer/WAR_Martian_Standoff.MIS": "5e73332124ab21cd1b66d83d32aefecc90ce86bde33589f382e1c6248e9ed2e7",
+  "1.000/multiplayer/WAR_Martian_Standoff.cs": "532ab512d7f2514faf13b767e7686715dc84bfba9cefb2ffb2f4f49db1bb85a0",
+  "1.004/cdaudiotracks.cs": "ae8fb0443f67f8816e188d30ab5f4d827b734eb0ed33b5029727e38e7fd0d42d",
+  "1.004/missionstdlib.cs": "25f708c539ef337cf0834ae1d5ef7e2540b784d648dc5d46449e1cb0d7719ad7",
+  "tools/cs_command_reference.csv": "670433e0ab62915ed4333bbbf6fbd348c16c74dc9fe9bf4528418542ad7e46c7",
+  "tools/cs_lint.py (its tables)": "d8c296e696615c4a02d084ded50dd1ee297447946d1765ca94b0e6f361637cb9",
+  "tools/dat_lint.py --dump-facts (the data files of the 1.004 scripts.vol)": "ac039e3644abdac1b7d805ac26071067f31987f70f939a70173e0cbe38d1a28e"
+ },
+ "stock_maps": {
+  "CTF_Balance_of_Power": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": false,
+    "yellow": false
+   },
+   "team_play": true
+  },
+  "CTF_Circular_Logic": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": false,
+    "yellow": false
+   },
+   "team_play": true
+  },
+  "CTF_City_on_the_Edge": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": false,
+    "yellow": false
+   },
+   "team_play": true
+  },
+  "CTF_Stab_n_Grab": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": false,
+    "yellow": false
+   },
+   "team_play": true
+  },
+  "CTF_Titanic_Assault": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": false,
+    "yellow": false
+   },
+   "team_play": true
+  },
+  "CTF_Winter_Wasteland": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": false,
+    "yellow": false
+   },
+   "team_play": true
+  },
+  "DM_Avalanche": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Bloody_Brunch": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_City_on_the_Edge": {
+   "allow_teams": {
+    "blue": true,
+    "purple": false,
+    "red": true,
+    "yellow": false
+   },
+   "team_play": false
+  },
+  "DM_Cold_Titan_Night": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Fear_in_Isolation": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Heavens_Peak": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Impact": {
+   "allow_teams": {},
+   "team_play": false
+  },
+  "DM_Lunacy": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Mercury_Rising": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Moonstrike": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Requiem_for_Gen_Lanz": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Sacrifice_to_Bast": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_State_of_Confusion": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Terran_Conquest": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_The_Guardian": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "DM_Twin_Siege": {
+   "allow_teams": {
+    "blue": true,
+    "purple": true,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": false
+  },
+  "Starsiege_Football": {
+   "allow_teams": {
+    "blue": true,
+    "purple": false,
+    "red": true,
+    "yellow": false
+   },
+   "team_play": true
+  },
+  "WAR_Martian_Standoff": {
+   "allow_teams": {
+    "blue": false,
+    "purple": false,
+    "red": true,
+    "yellow": true
+   },
+   "team_play": true
+  }
+ },
+ "terms": "Free to use and share; not to be sold.",
+ "weather_sounds": {
+  "avalanche": "Ice",
+  "earthquake": "Mercury",
+  "meteor": "Titan",
+  "storm": "Temperate",
+  "wind": "Mars"
+ }
+}

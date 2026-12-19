@@ -1,0 +1,16 @@
+{
+ "author": "cs_gen vectors",
+ "hostname": "CTF",
+ "kind": "server_config",
+ "line_end": "crlf",
+ "missions": [
+  "CTF_Balance_of_Power",
+  "CTF_Winter_Wasteland"
+ ],
+ "team_damage": true,
+ "team_play": true,
+ "teams": [
+  "blue",
+  "purple"
+ ]
+}

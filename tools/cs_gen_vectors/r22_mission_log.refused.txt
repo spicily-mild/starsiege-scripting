@@ -1,0 +1,1 @@
+mission_log: is written only with "music": without music the map writes no onMissionLoad(), and missionStdLib.cs's own, which writes the log, stays in effect

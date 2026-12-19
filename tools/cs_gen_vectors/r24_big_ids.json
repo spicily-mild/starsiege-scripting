@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "hostname": "Big",
+ "kind": "server_config",
+ "missions": [
+  "DM_Lunacy"
+ ],
+ "vehicles": {
+  "on": [
+   1e+21,
+   9007199254740993,
+   12345678901234567890,
+   30,
+   30.0
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+max_players: more than 16: the stock configs say "16 is highest recommended" (Server_WAR.cs: "12 is highest recommended for this game")

@@ -23,10 +23,15 @@ usage:
                    are checked against its object tree (needs mis_tree.py next to this file)
   --mis-dir DIR    folder searched (recursively) for <script name>.mis; a .mis with the script's
                    name in the script's own folder is always tried first
-  --exe 1000|1004   the build the script is for (default 1004, the latest release): with 1000, each call
-                   to a command retail 1.000 does not have is reported (column 'retail_1000' of the
-                   commands CSV: 79 names, among them every ME::, LS:: and Popup:: command; the 1.000
-                   exe prints "Unknown command" for each, in every mode it was called in)
+  --exe 1000|1004   the build the script is for (default 1004, the latest release). With 1000, each call
+                   to one of the 79 commands retail 1.000 does not have is reported (column
+                   'retail_1000' of the commands CSV: every ME::, LS:: and Popup:: command among them;
+                   the 1.000 exe answered "Unknown command" for each one called, all but the nine Ted::
+                   commands [R, 1.000]; all but ignorePlayer and LS::flushTypes, which are 1.004's, came
+                   with the 1.003 patch [E]). It accepts the eight commands only 1.000
+                   has: LSCreate, LSRules, LSTextures, LSScript, LSApplyTextures, LSApplyLandScape and
+                   LSEditor (1.003 renamed each to LS::Create, LS::Rules ...) and MissionEditor
+                   (dropped in 1.003). With 1004 a call to one of those eight is reported
   --strict         also report style-level findings: calls that pass more arguments than a script
                    function declares, % variables used at file scope, and a map's callback that
                    leaves out only the library's mission-log call
@@ -44,28 +49,29 @@ usage:
 
 Defaults. When an option is not given, these are used if they exist, looked for next to this file
 and in ../docs, ../data, ../out and ../references beside it: cs_command_reference.csv
-(--commands), tags.csv or cs_tags.txt (--tags), ../game_scripts/patched or stock_functions.csv
+(--commands), tags.csv or cs_tags.txt (--tags), ../game_scripts/stock1004 or stock_functions.csv
 (--lib), ../game_missions (--mis-dir). A script that the checked file exec()s is read as a
 library when it sits in the same folder.
 
 What it reports per file (E = error, W = warning):
-  E  the first syntax error. The engine prints "<file> Line: N - Syntax error.", runs the complete
+  E  the first syntax error (such as .5 for 0.5, a prefix ++, /* */, a keyword not in lower case). The
+     engine prints "<file> Line: N - SYNTAX ERROR.", runs the complete
      top-level statements BEFORE the broken one, and silently drops that statement and everything
      after it (a broken function body drops the whole function and the rest of the file)
   E  an if inside 23 others, an 'else if' counting one deeper: the game calls the 24th condition of a
-     chain, or the 24th nested if, a SYNTAX ERROR, and in eval() text it ends the server (a game run,
-     1.004 and 1.000; 160 separate if blocks loaded)
+     chain, or the 24th nested if, a SYNTAX ERROR, and in eval() text it ends the server [R, 1.004
+     and 1.000]; 160 separate if blocks one after another loaded
   W  up to three stray characters at the very end, as left by .vol extractors (the rest of the
      file is then checked)
   W  calls to names that are neither an engine command nor defined in the given files/libs, with
      the closest known name when there is one
-  W  suspect constructs: '=' as an if condition, single-colon callback names, numbers like .5,
+  W  suspect constructs: '=' as an if condition, single-colon callback names,
      a function defined twice, a function named like an engine command, a %local that is read
      but never set in its function, a bare word compared or computed with where the function has
      a %local of that name (the % left out), tags that are defined nowhere (with --tags)
   W  game-level mistakes: unknown order() keywords and values, callback names the engine never
      calls, team tags used the wrong way round (getTeam/setTeam take the starred text, say() the
-     bare number), script text for schedule()/eval() that does not parse, %locals inside
+     bare number), script text for schedule()/eval() that does not parse or ends without ;, %locals inside
      schedule() text
   W  wrong number of arguments, for commands whose range is known (min_args/max_args columns of
      the commands CSV; basis 'traced' = read from the handler, 'usage' = the engine's usage text,
@@ -78,13 +84,14 @@ What it reports per file (E = error, W = warning):
      (column 'side' of the commands CSV)
   W  what game runs showed (1.003r and retail 1.000): newObject forms that end the server
      (a vehicle id of the wrong class or unknown, a .dis in a StaticShape, a .dts in a StaticInterior) or make
-     nothing (class Drone, extra arguments); setPilotId or a Pilot block with an id of 1-15 (ends a 1.000 server);
+     nothing (class Drone, extra arguments); setPilotId or a Pilot block with an id of 1-15 (on a server these read the campaign roster,
+     which multiplayer never fills: no pilot on 1.004 [E], the server ends on 1.000 [R]);
      the value of setPilotId() or order() used (they have none); getTeam() of a path string (reads Neutral);
      exec of a file the script writes itself with no appendSearchPath()
   W  the stock and community way of redefining a callback (copy the chain's last definition, then
      append): a multiplayer map's callback that calls none of what the earlier definition on its chain
      calls, directly or through the map's own functions, while the map calls those nowhere else (the
-     stock bodies from ../game_scripts/patched, or the 'calls' column of stock_functions.csv);
+     stock bodies from ../game_scripts/stock1004, or the 'calls' column of stock_functions.csv);
      DMstdLib's vehicle::onDestroyed without its log and death-message steps. Where only a mission-log
      call is left out (logStandardMissionStart() in onMissionLoad(), as 23 of the 24 stock maps with
      their own onMissionLoad() do), the finding needs --strict
@@ -98,7 +105,7 @@ import sys, os, re, csv, json, argparse, difflib, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)                                           # for mis_tree and cs_read
 
-VERSION = '1.1'
+VERSION = '1.2'
 
 # ======================================================================================================================
 # HOW THIS FILE IS LAID OUT
@@ -145,8 +152,10 @@ class Msg(str):
 # ======================================================================================================================
 
 # order(vehicle, Keyword, value): the keywords the engine knows, in lower case, and what each takes after it:
-#   0 nothing, 1 a value, 's' a speed word, 'b' a switch (true/on/set switch it on), None not judged
-ORDERS = {'clear': 0, 'attack': 1, 'guard': 1, 'formation': 1, 'speed': 's', 'retreat': 0, 'rotation': None,
+#   0 nothing, 1 a value, 's' a speed word, 'b' a switch (true/on/set switch it on), None not judged. Formation is not
+#   judged: stock scripts give it a formation name and also call it bare (missionStdLib.cs onJoinOnMe():
+#   orderSquadMate($Order::Recipient, Formation); HA3.cs, HB4.CS, training4.cs) [S]; what the bare form does is not recorded
+ORDERS = {'clear': 0, 'attack': 1, 'guard': 1, 'formation': None, 'speed': 's', 'retreat': 0, 'rotation': None,
           'height': None, 'flythrough': 'b', 'zigzag': 'b', 'acknowledge': 'b', 'makeleader': 'b',
           'holdfire': 'b', 'holdposition': 'b', 'cloak': 'b', 'useactiveradar': 'b', 'shutdown': 'b'}
 BOOL_TRUE, BOOL_FALSE = {'true', 'on', 'set'}, {'false', 'off', '0'}
@@ -163,6 +172,18 @@ EVENTS = {
 }
 HELPERS = {'vehicle::ondestroyedlog', 'player::onaddlog', 'player::onremovelog'}   # stock library functions
 
+# the words of ORDERS and EVENTS as the stock scripts write them, for the messages (the lists above are lower case)
+SHOWN = {w.lower(): w for w in (
+    'Clear', 'Attack', 'Guard', 'Formation', 'Speed', 'Retreat', 'Rotation', 'Height', 'FlyThrough', 'ZigZag',
+    'Acknowledge', 'MakeLeader', 'HoldFire', 'HoldPosition', 'Cloak', 'UseActiveRadar', 'ShutDown',
+    'onAdd', 'onAttacked', 'onEnabled', 'onDisabled', 'onDestroyed', 'onArrived', 'onScan', 'onSpot', 'onNewLeader',
+    'onNewTarget', 'onTargeted', 'onMessage', 'onAction', 'onContact', 'onEnter', 'onLeave', 'onRemove')}
+
+
+def shown(words):
+    """Lower-case words of ORDERS or EVENTS, sorted, in the spelling of the stock scripts, joined with commas."""
+    return ', '.join(SHOWN.get(w, w) for w in sorted(words))
+
 # vehicle ids per class, from the stock datVehicle.cs (buildHerc/buildTank/buildFlyer/buildDrone); drones are made as Tank
 VEH_IDS = {
     'herc': {1, 2, 3, 4, 5, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 27, 28, 29, 30, 33, 35, 36, 37, 38, 39, 40, 42, 43, 44,
@@ -171,6 +192,20 @@ VEH_IDS = {
              60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 94, 95, 96, 135, 136},
     'flyer': {9, 18, 19, 91, 92, 93, 110, 111, 130, 131, 132},
 }
+
+# Commands of retail 1.000 that the 1.003 patch renamed or dropped, so they are in no row of the command table (whose
+# rows are the commands of 1.004): lower case -> (as written, the later name or None). In the 1.000 exe's strings and
+# not in 1.003's or 1.004's [E, every build compared]; Dynamix's stdlib.cs of the 1.000 disc calls all eight (its
+# terrain-building function and lse(); MissionEditor("simCanvas", SERVER)) [S]; stock 1.004's stdlib.cs still calls
+# the seven LS... ones in terrain() and lse() (lines 242-248, 349-354), which 1.004's exe no longer knows [S; E].
+ONLY_1000 = {
+    'lscreate': ('LSCreate', 'LS::Create'), 'lsrules': ('LSRules', 'LS::Rules'),
+    'lstextures': ('LSTextures', 'LS::Textures'), 'lsscript': ('LSScript', 'LS::Script'),
+    'lsapplytextures': ('LSApplyTextures', 'LS::ApplyTextures'),
+    'lsapplylandscape': ('LSApplyLandScape', 'LS::ApplyLandScape'), 'lseditor': ('LSEditor', 'LS::Editor'),
+    'missioneditor': ('MissionEditor', None),
+}
+ONLY_1004 = {'ignoreplayer', 'ls::flushtypes'}   # the two commands 1.004 added; 1.003 has the other 77 that 1.000 lacks [E]
 
 TEAM_TAGS = {'idstr_team_red', 'idstr_team_blue', 'idstr_team_yellow', 'idstr_team_purple', 'idstr_team_neutral'}
 
@@ -191,8 +226,8 @@ GATED_LIBS = {'multiplayerstdlib.cs': 'multiplayerStdLib.cs', 'dmstdlib.cs': 'DM
 
 # Engine commands a script may define again without a finding. The scoreboard's counting commands are among them: a
 # map counts its own way by defining a function of the name its column holds, as stock WAR_Martian_Standoff.cs does
-# with getKills and getTeamKills [S]
-MAY_BE_REDEFINED = ('focus', 'unfocus', 'getkills', 'getdeaths', 'getteamkills', 'getteamdeaths')
+# with getKills and getTeamKills [S]. Stock stdlib.cs defines loadSinglePlayMission() (the campaign's next mission) [S].
+MAY_BE_REDEFINED = ('focus', 'unfocus', 'getkills', 'getdeaths', 'getteamkills', 'getteamdeaths', 'loadsingleplaymission')
 
 LOG_NOTE = {   # missionStdLib.cs's mission-log calls: what they write, and what the stock maps do with them [S]
     'logstandardmissionstart': "logStandardMissionStart() writes \"Mission Started\" and the server's settings to the mission log, "
@@ -242,6 +277,7 @@ def old_console_form(s):
     def look():
         r = s.facts
         if not (r['error'] and not r['functions'] and not r['calls']): return False
+        if r.get('dropped') and (r['dropped']['functions'] or r['dropped']['calls']): return False
         lines = s.text_cr.split('\n')
         n = r['error'][0]
         if not 1 <= n <= len(lines): return False
@@ -250,11 +286,19 @@ def old_console_form(s):
     return s.memo('old_console_form', look)
 
 
+# The two messages of a file saved with a Unicode mark: nothing of such a file runs, so the usual "drops this statement
+# and everything after it" does not fit them; the syntax rule prints them as they are.
+WHOLE_FILE = ('the file starts with a UTF-8 mark', 'the file was saved as Unicode (UTF-16)')
+
+
 @rule('syntax', 'E', "the first syntax error of the file: the game runs what is above it and drops the rest")
 def syntax(s):
     """The parser (Part 3) stops at the first statement it cannot read and notes it as s.facts['error']."""
     if s.facts['error'] and not old_console_form(s):
-        yield s.facts['error'][0], 'syntax error: %s  (the engine drops this statement and everything after it in the file)' % s.facts['error'][1]
+        line, why = s.facts['error']
+        if why.startswith(WHOLE_FILE): yield line, why
+        else: yield line, ('syntax error: %s  (the engine drops this statement and everything after it in the file; '
+                           'nothing below it is checked: fix it and run the checker again)' % why)
 
 
 @rule('trailing-chars', 'W', "up to three characters at the very end that do not parse (left by .vol extractors)", parse=True)
@@ -327,8 +371,8 @@ def bare_local(s):
         for word, line, op in dict.fromkeys(sc['bare']):
             if '%' + word.lower() in sc['set']:
                 yield line, ("'%s' beside '%s' is a bare word, which the game reads as the text \"%s\" [E], not "
-                             "as a variable; this function has %%%s: was the %% left out? (stock multiplayerStdLib.cs has "
-                             "this slip in dropMeteor(): if(count != -1))" % (word, op, word, word))
+                             "as a variable; this function has %%%s: write %%%s if the variable was meant"
+                             % (word, op, word, word, word))
 
 
 @rule('redefined', 'W', "a function defined twice in one file: the later one replaces the earlier", parse=True)
@@ -373,14 +417,42 @@ def unknown_names(s):
     return s.memo('unknown_names', look)
 
 
+def one_edit(a, b):
+    """True when b is a with one letter added, dropped or changed, or two neighbouring letters swapped (ehco: echo)."""
+    if a == b or abs(len(a) - len(b)) > 1: return False
+    if len(a) == len(b):
+        d = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(d) == 1 or (len(d) == 2 and d[1] == d[0] + 1 and a[d[0]] == b[d[1]] and a[d[1]] == b[d[0]])
+    if len(a) > len(b): a, b = b, a
+    i = next((i for i in range(len(a)) if a[i] != b[i]), len(a))
+    return a[i:] == b[i + 1:]
+
+
+def close_name(low, pool):
+    """The known name closest to a misspelt one (lower case), or None: difflib's closest, else, for a short name that
+    difflib's measure passes by (ehco, sya), the first known name one typing slip away."""
+    near = difflib.get_close_matches(low, pool.keys(), n=1, cutoff=0.8)
+    if near: return near[0]
+    if len(low) < 3: return None
+    return next((n for n in sorted(pool) if one_edit(low, n)), None)
+
+
 @rule('unknown-call', 'W', "a call to a name that is no engine command and no function of the files given")
 def unknown_call(s):
     k = s.known
     if not k.commands: return
+    err = (s.facts['error'] or (0, ''))[1]
     for c, kind in unknown_names(s):
         if kind != 'plain' or c.get('column'): continue      # a scoreboard column's name: scoreboard-function reports it
-        near = difflib.get_close_matches(c['name'].lower(), k.suggest_pool.keys(), n=1, cutoff=0.8)
-        hint = " (did you mean '%s'?)" % k.suggest_pool[near[0]] if near else ''
+        if "'%s' is not a keyword" % c['name'] in err: continue     # 'If (...)': the syntax error names it already
+        old = ONLY_1000.get(c['name'].lower())
+        if old:
+            yield c['line'], ("call to '%s', a command of retail 1.000 only: the 1.003 patch %s, so 1.003 and 1.004 print "
+                              "'%s: Unknown command.' (--exe 1000 for a script meant for 1.000)" % (
+                                  c['name'], "renamed it '%s'" % old[1] if old[1] else 'dropped it', c['name']))
+            continue
+        near = close_name(c['name'].lower(), k.suggest_pool)
+        hint = " (did you mean '%s'?)" % k.suggest_pool[near] if near else ''
         yield c['line'], "call to '%s', which is not an engine command or a function defined in the files given%s" % (c['name'], hint)
 
 
@@ -462,8 +534,11 @@ def not_in_1000(s):
         seen.add(n)
         extra = (" (the mission editor's commands came with the 1.003 patch, Dynamix's 1.003 readme; the editor is "
                  "started with the -me argument)" if n.startswith('me::') else '')
+        later = '1.004' if n in ONLY_1004 else '1.003 and 1.004'
+        renamed = [v[0] for v in ONLY_1000.values() if v[1] and v[1].lower() == n]
+        extra += " (retail 1.000's name for it: '%s')" % renamed[0] if renamed else ''
         yield c['line'], ("'%s' is not a command of retail 1.000: the 1.000 exe prints '%s: Unknown command.' "
-                          "and the call does nothing [R, 1.000]; it is a command of 1.004%s" % (k.commands.get(n, c['name']), c['name'], extra))
+                          "and the call does nothing [R, 1.000]; it is a command of %s%s" % (k.commands.get(n, c['name']), c['name'], later, extra))
 
 
 @rule('unknown-tag', 'W', "an IDxxx tag that no string table defines")
@@ -486,23 +561,23 @@ def unknown_event(s):
         parts = f['name'].lower().split('::')
         if len(parts) >= 2 and parts[-2] in EVENTS and parts[-1].startswith('on'):
             if parts[-1] not in EVENTS[parts[-2]] and '::'.join(parts[-2:]) not in HELPERS:
-                yield f['line'], "'%s': the engine has no %s event called '%s' (it calls: %s)" % (
-                    f['name'], parts[-2], f['name'].split('::')[-1], ', '.join(sorted(EVENTS[parts[-2]])))
+                yield f['line'], "'%s': the engine has no %s event called '%s' (it calls: %s) [E]" % (
+                    f['name'], parts[-2], f['name'].split('::')[-1], shown(EVENTS[parts[-2]]))
 
 
 @rule('team-tag', 'W', "a team tag the wrong way round: getTeam/setTeam take *IDSTR_TEAM_RED, say() the bare tag", parse=True)
 def team_tag(s):
     for line, tag in s.facts['team_compares']:           # getTeam(%x) == IDSTR_TEAM_RED
         yield line, ("getTeam() returns the team's name text, but %s without a * is the tag's number, "
-                     "so this comparison never matches; write *%s" % (tag, tag))
+                     "so this comparison never matches; write *%s [S]" % (tag, tag))
     for c in s.typed_calls:
         n, a, at = c['name'].lower(), c.get('args') or [], c.get('argtoks') or []
         if n == 'setteam' and len(a) >= 2 and a[1] and a[1][0] == 'tag' and a[1][1].lower() in TEAM_TAGS:
             yield c['line'], ("setTeam() matches the team's name text; %s without a * is the tag's number, which matches "
-                              "no team and leaves the object neutral. Write *%s" % (a[1][1], a[1][1]))
+                              "no team and leaves the object neutral. Write *%s [R, 1.004]" % (a[1][1], a[1][1]))
         if n == 'say' and at and len(at[0]) == 2 and at[0][0] == ('op', '*') and at[0][1][0] == 'tag' and at[0][1][1].lower() in TEAM_TAGS:
-            yield c['line'], ("say() addresses a team by tag number: write %s without the *. With the * the text is not "
-                              "a known recipient and the message goes to everybody" % at[0][1][1])
+            yield c['line'], ("say() addresses a team by its unstarred tag number [S]: write %s without the *"
+                              % at[0][1][1])
 
 
 @rule('getteam-compare', 'W', "getTeam(%a == %b): the bracket closes in the wrong place", parse=True)
@@ -540,14 +615,21 @@ def orders(s):
 def order_keyword(s):
     for c, word, takes, val, n in orders(s):
         if word.lower() not in ORDERS:
-            yield c['line'], "order keyword '%s' is not one the engine knows (%s)" % (word, ', '.join(sorted(ORDERS)))
+            yield c['line'], ("order keyword '%s' is not one the engine knows (%s): the game prints 'parseOrder: unknown "
+                              "order' and does nothing [R, 1.000 and 1.003r]" % (word, shown(ORDERS)))
 
 
 @rule('order-value', 'W', "order() keyword without the value it needs", parse=True)
 def order_value(s):
     for c, word, takes, val, n in orders(s):
         if word.lower() in ORDERS and takes in ('b', 's', 1) and n < 3:
-            yield c['line'], "order '%s' needs a value after the keyword" % word
+            if takes == 'b':
+                yield c['line'], ("order %s with no value: a switch with no value is read as off, as HoldFire was "
+                                  "[R, 1.003r, HoldFire]; write true to switch it on, false to switch it off" % word)
+            elif takes == 's':
+                yield c['line'], ("order %s with no value runs at low [R, 1.004]; write low, medium or high" % word)
+            else:
+                yield c['line'], "order %s needs a value after the keyword (the object id or path it acts on)" % word
 
 
 @rule('order-bool', 'W', "order() switch given something other than true/on/set (1 means off)", parse=True)
@@ -555,16 +637,18 @@ def order_bool(s):
     for c, word, takes, val, n in orders(s):
         if word.lower() not in ORDERS or takes != 'b' or not val: continue
         if val[0] in ('id', 'str') and val[1].lower() not in BOOL_TRUE | BOOL_FALSE:
-            yield c['line'], "order %s value '%s': only true/on/set switch it on; anything else is off" % (word, val[1])
+            yield c['line'], ("order %s value '%s': only true/on/set switch it on; anything else is off [R, 1.003r, "
+                              "HoldFire]" % (word, val[1]))
         elif val[0] == 'int' and val[1] != '0':
-            yield c['line'], "order %s value %s: only true/on/set switch it on; a number, even 1, means off" % (word, val[1])
+            yield c['line'], ("order %s value %s: only true/on/set switch it on; a number, even 1, means off [R, 1.003r, "
+                              "HoldFire]" % (word, val[1]))
 
 
 @rule('order-speed', 'W', "order Speed with a value other than low, medium, high", parse=True)
 def order_speed(s):
     for c, word, takes, val, n in orders(s):
         if word.lower() in ORDERS and takes == 's' and val and val[0] in ('id', 'str') and val[1].lower() not in SPEEDS:
-            yield c['line'], "order Speed value '%s' is not low/medium/high; the engine falls back to low" % val[1]
+            yield c['line'], "order Speed value '%s' is not low/medium/high; the vehicle runs at the speed of low [R, 1.004]" % val[1]
 
 
 # ---- key bindings and script text ----------------------------------------------------------------------------------
@@ -607,13 +691,26 @@ def bind_words(s):
                               "drops this binding [E]" % (c['name'], why))
 
 
-@rule('script-text', 'W', "script text passed to schedule() or eval() that does not parse", parse=True)
+@rule('script-text', 'W', "script text passed to schedule() or eval() that does not parse or does not end in ';'", parse=True)
 def script_text(s):
     """s.facts['script_texts'] has every piece of script text given to a command of CODE_ARG, parsed (Part 3,
     expand_script_text)."""
     for t in s.facts['script_texts']:
         if t['error']:
             yield t['line'], "the script text passed to %s() does not parse: %s" % (t['name'], t['error'])
+    # text put together with @: only its last piece is judged, when it is typed text
+    for c in s.typed_calls:
+        n = c['name'].lower(); a, at = c.get('args') or [], c.get('argtoks') or []
+        if n not in CODE_ARG: continue
+        pos = CODE_ARG[n][0]
+        if len(at) <= pos or len(a) <= pos or a[pos] is not None: continue
+        toks = at[pos]
+        if len(toks) < 3 or toks[-1][0] != 'str' or toks[-2] not in (('op', '@'), ('op', '$+')): continue
+        end = unescape(re.sub(r'\\x([0-9a-fA-F]{2})', lambda m: chr(int(m.group(1), 16)), toks[-1][1])).rstrip()
+        if end and not end.endswith((';', '}')):
+            yield c['line'], ("the script text passed to %s() ends without ';' (its last piece is \"%s\"): eval text without "
+                              "a final ';' did not set its global [R, 1.003r]; end the text like any statement: "
+                              "... @ \"%s;\"" % (c['name'], toks[-1][1], toks[-1][1]))
 
 
 @rule('schedule-local', 'W', "a %local named inside schedule() text: it is empty when the text runs", parse=True)
@@ -639,23 +736,26 @@ def no_return_value(s):
                                                "time, whether it worked or not [R, 1.003r and 1.000]. Read the result back instead (getHUDName, the vehicle's behaviour)" % m.group(1))
 
 
-@rule('pilot-id', 'W', "a pilot id of 1-15 (the single-player squad's; ends a retail 1.000 server)", parse=True)
+@rule('pilot-id', 'W', "a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004)", parse=True)
 def pilot_id(s):
     """setPilotId with a number of 1-15, and, in a multiplayer script, a Pilot block with such an id."""
     for c in calls_to(s.typed_calls, 'setpilotid'):
         val = arg_number(c, 1)
         if isinstance(val, int) and 1 <= val <= 15:
-            yield c['line'], ("setPilotId(vehicle, %d): pilot ids 1-15 are the single-player squad's slots; on a retail 1.000 "
-                              "server this call ended the server, even with a Pilot block of that id in the map [R, "
-                              "1.000]; on 1.004 and 1.003r it did not, but ids 5 and 12 still showed the vehicle's name, not "
-                              "the block's [R]. Give the map's Pilot blocks ids of 28 or more, as the community does (blocks with ids 16-24 do not name the pilot [R])" % val)
+            yield c['line'], ("setPilotId(vehicle, %d): pilot ids 1-15 are read only from the campaign roster, which "
+                              "multiplayer never fills, so on 1.004 the vehicle gets no pilot [E, 1.004]; a Pilot block of "
+                              "that id in the map is not used (ids 5 and 12 showed the vehicle's name, not the block's [R, "
+                              "1.004 and 1.003r]); on retail 1.000 the call ends the server [R, 1.000]. Give the map's Pilot "
+                              "blocks ids of 28 or more, as the community does (blocks with ids 16-24 do not name the pilot [R])" % val)
     if MP_SCRIPT.search(s.text_cr):
         for m in re.finditer(r'\bPilot\s+[A-Za-z_]\w*\s*\{[^{}]*?\bid\s*=\s*(\d+)\s*;', s.masked_cr, re.I):
             if 1 <= int(m.group(1)) <= 15:
-                yield line_at(s.text_cr, m.start(1)), ("Pilot block with id %s: ids 1-15 are the single-player squad's slots, and setPilotId "
-                                                       "with one ended a retail 1.000 server even with this block defined [R, 1.000]; on 1.004 and 1.003r it did not, "
-                                                       "but ids 5 and 12 still showed the vehicle's name, not the block's [R]. Use an id "
-                                                       "of 28 or more, as the community does (blocks with ids 16-24 do not name the pilot [R])" % m.group(1))
+                yield line_at(s.text_cr, m.start(1)), ("Pilot block with id %s: a multiplayer server never uses it, as pilot ids 1-15 are "
+                                                       "read only from the campaign roster, which multiplayer never fills: on 1.004 "
+                                                       "setPilotId with it gives no pilot [E, 1.004] (ids 5 and 12 showed the vehicle's "
+                                                       "name, not the block's [R, 1.004 and 1.003r]), on retail 1.000 it ends the server "
+                                                       "[R, 1.000]. Use an id of 28 or more, as the community does (blocks with ids "
+                                                       "16-24 do not name the pilot [R])" % m.group(1))
 
 
 def new_objects(s):
@@ -878,7 +978,7 @@ def dot_number_entry(s):
         seen.add(base)
         yield line_at(text, m.start()), ("dot-operator variable on an entry of $%s, whose entries are given bare numbers below 2048 (line %d): "
                                          "a count or a pilot id is not an object ('Could not locate object: 40'); a dot-operator variable needs an entry "
-                                         "that holds an object's id (a player number or a vehicle id)" % (m.group(1), small[base]))
+                                         "that holds an object's id (a player ID or a vehicle ID)" % (m.group(1), small[base]))
 
 
 # ---- a map against the libraries on its chain [S] ------------------------------------------------------------------
@@ -898,13 +998,27 @@ def ondestroyed_steps(s):
                                              "Repeat them (and antiTeamKill(%destroyer) for a team kill in team play), unless the map means to drop them")
 
 
+STOCK_FILE_NAMES = {n.lower(): n for n in ('multiplayerStdLib.cs', 'DMstdLib.cs', 'CTFstdLib.cs', 'missionStdLib.cs', 'stdlib.cs')}
+
+
+def comment_above(d):
+    """The // comment lines right above a definition, joined (up to three lines), when its file's text is at hand."""
+    f = d.get('file')
+    if not hasattr(f, 'text') or not d.get('line'): return ''
+    lines = f.text.replace('\r\n', '\n').split('\n')
+    got, n = [], d['line'] - 2
+    while n >= 0 and len(got) < 3 and lines[n].strip().startswith('//'):
+        got.insert(0, lines[n].strip().lstrip('/').strip()); n -= 1
+    return '; '.join(g for g in got if g)
+
+
 def replaced_callbacks(s):
     """A callback that a multiplayer map defines again, replacing the definition of an earlier file on its chain, and
     that calls none of that definition's calls (itself or through the map's own functions), while nothing else of the
     map's own files calls them either: what the earlier definition did no longer happens. The way the stock and
     community scripts write it: copy the last definition on the chain, then append. DMstdLib's vehicle::onDestroyed
     has its own, finer rule (ondestroyed-steps). -> [(line, True when only mission-log calls are left out, text)].
-    The chain is read by cs_read.py (the stock bodies from ../game_scripts/patched, or the 'calls' column of
+    The chain is read by cs_read.py (the stock bodies from ../game_scripts/stock1004, or the 'calls' column of
     stock_functions.csv)."""
     def look():
         path, k = s.path, s.known
@@ -948,16 +1062,19 @@ def replaced_callbacks(s):
             if any(c.lower() in got for c in pcalls): continue
             pcalls = [c for c in pcalls if c.lower() not in elsewhere]    # a job moved to another of the map's functions
             if not pcalls: continue
+            pfile = STOCK_FILE_NAMES.get(pfile.lower(), pfile)
             where = '%s line %d' % (pfile, prev['line']) if prev.get('line') else pfile
             notes = [LOG_NOTE[c.lower()] for c in pcalls if c.lower() in LOG_NOTE]
+            said = comment_above(prev)
             # What is left out only writes to the mission log, and only when $missionLogFile is set (missionStdLib.cs's
             # onMissionLoad(), onMissionEnd() and the ...Log() helpers); 23 of the 24 stock maps with an onMissionLoad() of
             # their own leave the call out [S]: a rule of its own, reported only with --strict
             log_only = all(c.lower() in LOG_NOTE for c in pcalls)
             out.append((cur['line'], log_only, "%s() replaces the definition in %s, and calls none of what it calls: %s. Those no longer run on "
                         "this map. To keep them, copy that definition (the last one on the chain) and append what this map adds; "
-                        "if the map means to drop them, a comment over the function can say so%s"
-                        % (cur['name'], where, ', '.join(c + '()' for c in pcalls), ' [S: ' + '; '.join(notes) + ']' if notes else '')))
+                        "if the map means to drop them, a comment over the function can say so%s%s"
+                        % (cur['name'], where, ', '.join(c + '()' for c in pcalls), ' [S: ' + '; '.join(notes) + ']' if notes else '',
+                           '. The library\'s comment over it: %s' % said if said else '')))
         return out
     return s.memo('replaced_callbacks', look)
 
@@ -984,11 +1101,11 @@ def scoreboard_function(s):
         n = m.group(1).lower()
         if n not in k.commands and n not in k.functions:
             yield line_at(code, m.start()), ("the scoreboard column function '%s' is no engine command, no stock library function and is not "
-                                             "defined in the files given: the board calls it by this name with a player number (a team column: "
+                                             "defined in the files given: the board calls it by this name with a player ID (a team column: "
                                              "the team's bit)" % m.group(1))
 
 
-# ---- servers and the life of a mission (what the game runs of 2026-11-20/21 showed; all read from the text) ---------
+# ---- servers and the life of a mission (what game runs showed, 1.003r and 1.004; all read from the text) -------------
 
 def is_multiplayer_map(s):
     """The script execs a multiplayer library or a multiplayer map, or is named as one (dm_, ctf_, war_, tdm_)."""
@@ -1031,14 +1148,14 @@ def vehicle_unplaced(s):
         if fn and var and re.search(r'\bdeleteObject\s*\(\s*' + re.escape(var.group(1)) + r'(?![\w.\[:])', masked[nv.end():fn[1]], re.I):
             continue
         yield line_at(text, nv.start()), ("a vehicle made by newObject starts at 0,0,0, which is under the ground on most maps, and this "
-                                          "file never places one: reDrop() it, or put it somewhere with setPosition / warp / dropPod")
+                                          "file never places one: reDrop() it, or put it somewhere with setPosition / warp / dropPod [C, R]")
         break
 
 
 @rule('position-same-tick', 'W', "getPosition of a vehicle in the tick it was made and placed reads 0,0,0")
 def position_same_tick(s):
     """A vehicle made by newObject in a function, placed with setPosition or warp, and its position read in the same
-    function: seen 0,0,0 (test 8b, 2026-11-20: N2 and N4; the reDrop'd N1 read its place at once). Only for a vehicle
+    function: it read 0,0,0 [R, 1.003r] (a vehicle placed by reDrop read its place at once). Only for a vehicle
     just made: nothing shows it for an object that already existed (community scripts move and read those freely)."""
     text, masked = s.code, s.masked
     for name, a, b in s.function_bodies:
@@ -1079,7 +1196,7 @@ def team_hit_penalty(s):
     m = re.search(r'(?<![\w:])\$teamHittingPenalty\s*=(?!=)', s.masked, re.I)
     if m:
         yield line_at(s.code, m.start()), ("$teamHittingPenalty is never read: the stock multiplayerStdLib.cs comment names it, but "
-                                           "its vehicle::onAttacked tests $enableTeamHittingPenalty (set that to true to turn the team-hit penalty on)")
+                                           "its vehicle::onAttacked tests $enableTeamHittingPenalty (set that to true to turn the team-hit penalty on) [S]")
 
 
 @rule('createserver', 'W', "createServer() makes no server in 1.004")
@@ -1243,7 +1360,7 @@ OPS1 = '@[]()+-*/<>|.!:;{},&%^~='
 LETTER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_'
 IDTAIL = LETTER + '0123456789:'
 re_num = re.compile(r'0[xX][0-9a-fA-F]+|\d+\.\d+(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+|\d+')
-# console built-ins registered by the console itself (0x5E6698), outside the plugin tables
+# console built-ins registered by the console itself, outside the plugin tables [E]
 BUILTINS = ('cls', 'floor', 'sqrt', 'echo', 'dbecho', 'strcat', 'quit', 'export', 'deleteVariables',
             'exportFunctions', 'deleteFunctions', 'exec', 'eval', 'debug', 'trace')
 
@@ -1310,16 +1427,23 @@ def lex(text):
             i = m.end(); continue
         if c in OPS1: add(('op', c, line)); i += 1; continue
         if i == 0 and (text.startswith('\xef\xbb\xbf') or text.startswith('\xff\xfe') or text.startswith('\xfe\xff')):
-            # a Unicode mark at the start: the file was saved as UTF-8 or Unicode (UTF-16), not ANSI text. Text copied
-            # from a Word document and saved that way breaks the script; which form the engine refuses
-            # is not yet run. No script of the corpus starts with such a mark.
-            kind = 'UTF-8' if c == '\xef' else 'Unicode (UTF-16)'
-            add(('bad', 'the file starts with a %s mark: it was saved as %s, not ANSI text; save it again as ANSI (Notepad: Encoding ANSI)' % (kind, kind), line))
+            # a Unicode mark at the start: the file was saved as UTF-8 or Unicode (UTF-16), not ANSI text. Runs of each
+            # form exec'd by a server, the same on 1.004, 1.003r and retail 1.000 [R]: a UTF-8 mark is a syntax error at
+            # line 1 and nothing of the file runs; a UTF-16 file runs nothing and prints no error at all. No script of
+            # the corpus starts with such a mark. The syntax rule prints these messages as they are (WHOLE_FILE).
+            if c == '\xef':
+                add(('bad', WHOLE_FILE[0] + ' (it was saved as UTF-8, not ANSI text): the game prints a syntax error at '
+                     'line 1 and runs nothing of the file [R, 1.004, 1.003r and retail 1.000]; save it again as ANSI '
+                     '(Notepad: Encoding ANSI)', line))
+            else:
+                add(('bad', WHOLE_FILE[1] + ' (Notepad\'s "Unicode"), not ANSI text: the game runs nothing of the file '
+                     'and prints no error at all [R, 1.004, 1.003r and retail 1.000]; save it again as ANSI (Notepad: '
+                     'Encoding ANSI)', line))
             i = n; continue
         if c in '\x91\x92\x93\x94' or (c == '\xe2' and text[i+1:i+2] == '\x80' and text[i+2:i+3] in '\x98\x99\x9c\x9d'):
             # a word processor's curly quote outside a string (latin-1 reading of cp1252 or UTF-8): Rock's admin
             # guide warns that text pasted from a document gives syntax errors for this reason [C]
-            add(('bad', 'illegal character %r: a curly quote (text pasted from a word processor); type a straight " or \'' % c, line))
+            add(('bad', 'a curly quote (text pasted from a word processor): type a straight " or \'', line))
             i += 3 if c == '\xe2' else 1; continue
         add(('bad', 'illegal character %r' % c, line)); i += 1
     i = n; add(('eof', '', line))
@@ -1337,13 +1461,14 @@ ASSIGN_OPS = ('+=', '-=', '*=', '/=', '%=', '&=', '^=', '|=', '<<=', '>>=')
 
 def new_facts():
     """What the parser notes about a script. The first two lines are what --json prints and other tools read; the
-    third is noted for single rules (Part 2) and filled by the parser, study() and expand_script_text()."""
+    rest is noted for single rules (Part 2) and filled by the parser, study() and expand_script_text()."""
     return dict(functions=[], calls=[], datablocks=[], objects=[], tags=[], warn=[], strings=[],
                 barewords=[], vars=set(), taguses=[], filelocals={}, error=None,
-                if_assigns=[], global_params=[], scopes=[], team_compares=[], getteam_compares=[], script_texts=[], trailing=None)
+                if_assigns=[], global_params=[], scopes=[], team_compares=[], getteam_compares=[], script_texts=[], trailing=None,
+                dropped=dict(functions=[], calls=[]))
 
 
-IF_DEPTH_LIMIT = 24   # a game run, 2026-11-23, 1.004 and 1.000: 23 conditions load, the 24th is a SYNTAX ERROR
+IF_DEPTH_LIMIT = 24   # [R, 1.004 and 1.000]: 23 conditions load, the 24th is a SYNTAX ERROR
 
 
 class Parser:
@@ -1377,7 +1502,17 @@ class Parser:
 
     # ---- statements ----
     def program(self):
-        while self.peek()[0] != 'eof': self.stmt()
+        """The top-level statements. The game drops the statement that holds a syntax error, a function among them, and
+        everything after it: the functions and calls of the broken statement are taken out of the facts before the error
+        goes on (the error itself stays in facts['error']; what was taken out is in facts['dropped'])."""
+        while self.peek()[0] != 'eof':
+            nf, nc = len(self.f['functions']), len(self.f['calls'])
+            try:
+                self.stmt()
+            except SyntaxErr:
+                self.f['dropped'] = dict(functions=self.f['functions'][nf:], calls=self.f['calls'][nc:])
+                del self.f['functions'][nf:], self.f['calls'][nc:]
+                raise
 
     def block(self):
         if self.is_op('{'):
@@ -1646,12 +1781,34 @@ class Parser:
         return node
 
 
+# Forms of other script languages that are not in this one, as a hint added to the syntax error on their line
+# (SKILL.md 1.5). Each is looked for in the line's code, with comments and the insides of strings blanked out.
+OTHER_LANGUAGE = [
+    (re.compile(r'\]\s*\['), "$a[i][j] is not in this language: write $a[i, j]"),
+    (re.compile(r'!?\$='), "$= and !$= are not in this language: compare text with == and !="),
+    (re.compile(r'\?'), "?: is not in this language: use if / else"),
+    (re.compile(r'\b(?:SPC|TAB|NL)\b'), "SPC, TAB and NL are not in this language: join with @ \" \" @"),
+]
+
+
+def language_hint(text, line):
+    """The hint for a form of another language on this line of the text, or ''."""
+    lines = text.split('\n')
+    if not 1 <= line <= len(lines): return ''
+    code = re.sub(r'"(?:[^"\\]|\\.)*"', '""', lines[line - 1])
+    code = re.split(r'//|#', code)[0]
+    for rx, hint in OTHER_LANGUAGE:
+        if rx.search(code): return hint
+    return ''
+
+
 def parse(text):
     facts = new_facts()
     try:
         Parser(lex(text), facts).program()
     except SyntaxErr as e:
-        facts['error'] = (e.line, e.msg)
+        hint = language_hint(text.replace('\r\n', '\n').replace('\r', '\n'), e.line)
+        facts['error'] = (e.line, e.msg + ('  (%s)' % hint if hint and hint not in e.msg else ''))
     return facts
 
 
@@ -1689,7 +1846,9 @@ class Script:
                       args (per argument (kind, text) when it is one token, else None; kinds: 'id' a bare word, 'str'
                       quoted text, 'int', 'flt', 'var', 'tag'), argtoks (per argument its tokens). %x.f() has
                       method=True and no args. Calls found inside schedule()/eval() text have 'later' (True: the text
-                      runs after the function has ended)
+                      runs after the function has ended). The calls of the statement that holds the first syntax error,
+                      above the error, are in s.calls too (dropped=True): the game drops them, but they are lines to fix
+                      all the same; facts['calls'], which other tools index, leaves them out
       s.typed_calls   s.calls without those found inside script text
       s.lines         the file's lines as typed
       s.facts         all of it: also ['strings'] [(text, line)], ['taguses'] [(tag, line)], ['datablocks'], ['tags'],
@@ -1717,9 +1876,10 @@ class Script:
         return self._kept[key]
 
     functions = property(lambda self: self.facts['functions'])
-    calls = property(lambda self: self.facts['calls'])
+    calls = property(lambda self: self.memo('calls', lambda: self.facts['calls'] + [
+        dict(c, dropped=True) for c in (self.facts.get('dropped') or {}).get('calls', ())]))
     lines = property(lambda self: self.facts.get('lines') or [])
-    typed_calls = property(lambda self: self.memo('typed_calls', lambda: [c for c in self.facts['calls'] if 'later' not in c]))
+    typed_calls = property(lambda self: self.memo('typed_calls', lambda: [c for c in self.calls if 'later' not in c]))
     code = property(lambda self: self.memo('code', lambda: _blank_comments(self.raw.replace('\r\n', '\n'))))
     masked = property(lambda self: self.memo('masked', lambda: _mask_strings(self.code)))
     text_cr = property(lambda self: self.memo('text_cr', lambda: self.raw.replace('\r\n', '\n').replace('\r', '\n')))
@@ -1732,9 +1892,9 @@ class Script:
     @property
     def calls_and_columns(self):
         """s.calls and, as calls, the functions named by the scoreboard's columns: the board calls each with the row's
-        player number or team bit [S]. Such an entry has column=True and no argc."""
+        player ID or team bit [S]. Such an entry has column=True and no argc."""
         def look():
-            calls = list(self.facts['calls'])
+            calls = list(self.calls)
             for m in re.finditer(r'^[^/\n]*\$scoreboard::(?:player|team)columnfunction\d+\s*=\s*"([A-Za-z_][\w:]*)"\s*;',
                                  self.raw, re.I | re.M):
                 calls.append(dict(name=m.group(1), line=self.raw.count('\n', 0, m.start(1)) + 1, args=[], column=True))
@@ -1984,7 +2144,7 @@ def body_calls(text):
 
 def _exec_texts(path, seen=None):
     """The text of the files a script execs that sit in its own folder, followed recursively (a test map execs its
-    libraries: dm_claude_x.cs < claudeTestStdLib.cs). Used where a rule is met by a library, e.g. the clean-up."""
+    libraries: dm_my_x.cs < myTestStdLib.cs). Used where a rule is met by a library, e.g. the clean-up."""
     seen = seen if seen is not None else {os.path.abspath(path)}
     try: text = read(path)
     except Exception: return ''
@@ -2024,7 +2184,7 @@ _LIB_CACHE = {}                                         # a library's reading, k
 
 def analyse_lib(path):
     """analyse() of a library file, read once per process while the file is unchanged (the corpus census calls main()
-    once per script: without this, every call parsed the 150 stock libraries again, 95% of its time)."""
+    once per script: without this, every call parsed the 149 stock libraries again, 95% of its time)."""
     try: st = os.stat(path); key = (os.path.abspath(path), st.st_mtime_ns, st.st_size)
     except OSError: return analyse(read(path))
     if key not in _LIB_CACHE: _LIB_CACHE[key] = analyse(read(path))
@@ -2040,7 +2200,7 @@ def build_parser():
                     'rest of a file, calls to names that do not exist, wrong argument counts, and the mistakes that '
                     'game runs showed. It reads the scripts; it changes nothing.',
         epilog='Each finding is "file:line: E|W text [rule]": E is a syntax error, W a warning. A line that ends in '
-               '"// cs_lint: ok, <why>" has its warnings passed. Exit status: 1 when a file has a syntax error, else 0. '
+               '"// cs_lint: ok, <why>" has its warnings passed. Exit status: 1 when a file has a syntax error, else 0; 2 for a wrong command line. '
                '--rules lists every rule, --help-all prints the full description.')
     ap.add_argument('files', nargs='*', help='.cs files, folders (every .cs file inside) or wildcards (maps\\*.cs)')
     ap.add_argument('--mis', metavar='FILE', help='the .mis the script belongs to: its "MissionGroup/..." paths are checked '
@@ -2054,7 +2214,7 @@ def build_parser():
                          'commands). May be repeated')
     ap.add_argument('--exe', choices=['1000', '1004'], default='1004',
                     help='the build the script is for (default 1004): with 1000, calls to the 79 commands retail 1.000 '
-                         'lacks are reported')
+                         'lacks are reported, and the eight commands only 1.000 has are accepted')
     ap.add_argument('--strict', action='store_true', help='also report style-level findings (%s)' % ', '.join(sorted(STRICT_RULES)))
     ap.add_argument('--disable', action='append', default=[], metavar='RULE',
                     help='do not report this rule (a name from --rules); several with commas or by repeating the option')
@@ -2106,6 +2266,8 @@ def read_tables(opt):
     if opt.tags:
         k.tags = {r['tag'].lower() for r in load_names(opt.tags, 'tag')[0] if r['tag']}
     k.exe, k.mis, k.mis_dir, k.libs, k.no_defaults = opt.exe, opt.mis, opt.mis_dir, opt.lib, opt.no_defaults
+    if k.commands and k.exe == '1000':                  # retail 1.000's own commands, which no later build has
+        for low, (name, _) in ONLY_1000.items(): k.commands.setdefault(low, name)
     for p in cs_files(opt.lib): k.load_lib(p, by_name=True)
     return k
 
@@ -2184,7 +2346,7 @@ def main(argv):
             d = find_default(['cs_command_reference.csv']); opt.commands = [d] if d else []
         if not opt.tags: opt.tags = find_default(['tags.csv', 'cs_tags.txt'])
         # the stock libraries are always read: a --lib (a community library) is added to them, never put in their place
-        d = find_default([os.path.join('..', 'game_scripts', 'patched')], want_dir=True) or find_default(['stock_functions.csv'])
+        d = find_default([os.path.join('..', 'game_scripts', 'stock1004')], want_dir=True) or find_default(['stock_functions.csv'])
         if d and os.path.abspath(d) not in [os.path.abspath(p) for p in opt.lib]: opt.lib = [d] + opt.lib
         if not opt.mis_dir: opt.mis_dir = find_default([os.path.join('..', 'game_missions')], want_dir=True)
 

@@ -1,0 +1,1 @@
+allow_deathmatch: must be true or false

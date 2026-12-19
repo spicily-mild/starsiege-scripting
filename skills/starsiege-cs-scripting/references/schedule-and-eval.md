@@ -1,25 +1,68 @@
 # `schedule()` and `eval()` text: the worked forms
 
-The rules are in `SKILL.md`, section 6. These are the forms stock and community scripts use beyond them, and what
-the runs showed.
+**Home of:** the forms stock and community scripts use for `schedule()` and `eval()` text beyond the rules, and what
+pending text does at a mission change. **Not here:** the rules (`SKILL.md`, section 6); the return value and the third
+argument (`commands.md`, section 5); counts of the forms in the corpus (`corpus-script-text-forms.md`).
 
-- A name inside escaped quotes arrives as text, a `$global`'s as much as a `%local`'s: `schedule("f(\"$g\");", 1)`
-  calls `f` with the text `$g`, in `eval` text the same. Stock's form `schedule("trevorsCloneVehicle(\"$yellowHerc1\",
-  ...);", ...)` (`WAR_Martian_Standoff.cs:222`) passes the global's **name** on purpose: `trevorsCloneVehicle(%globalVarName,
-  ...)` builds new script text from it, `schedule(%globalVarName @ " = " @ %clone @ ";", 0)` (so `$yellowHerc1` is
-  set to the clone's id) and `%path = %globalVarName @ "Path"` put bare into the `order` text (so `$yellowHerc1Path` is
-  read when it runs) [S]. A name passed so works like a pointer to a `$global`, read or written by text built from it
-  (in a run, `eval("%v = " @ %name @ ";")` gave the global's value when the text ran); it never reaches a `%local`,
-  which belongs to one call [R, 1.004, 1.000 and 1.003r].
-- A text value goes in **inside escaped quotes, concatenated**, so that its spaces and commas stay one argument:
-  `schedule("say(0," @ $playerId @ ", \"" @ %str @ "\");", 0.25);` (stock `CC2.cs:601`), `"repeatGeneralOrder(" @
-  %playerId @ ", \"" @ %order @ "\");"` (stock `missionStdLib.cs`), and a `$global` array indexed by a local's value,
-  `"setPosition($Shockwave[\"" @ %team @ "\"], ...);"` (`Harvest_StdLib.cs`, `%team` holding `Red Team`) [S; C]: the
-  `%local`'s value is fixed when the text is made, the `$global` named bare is read when it runs.
-- Eval text can build the name of a `%local` (`eval("%r = %" @ %name @ ";")`) or of a dot-operator variable (`eval("%v." @ %field @ " = 4;")`) [R, 1.004, 1.000 and 1.003r; no script of the corpus builds a `%local`'s name]. Text built from a value holding a quote runs what follows the quote: the value `x"); $hack = 1; f("y` set `$hack` [R, the same three]: never build text from a player's words.
-- **A repeating check that outlives its mission.** Give it a stop condition, and remember
-  that only a dedicated server clears pending schedules at a map change (2.1); a generation counter in a global lets
-  stale timers recognise themselves and quit (one script of the corpus does it: Rock's `RocksRandomThoughts.cs`,
-  `$RRTStartID` [C]).
-- **A check that runs every few seconds sees a moving vehicle only where it is at that moment.** Dolf Kooz's `checkConvoyArrive()` (`ovcStdlib.cs`, Over Run Convoy, 2000) starts with the convoy (`startConvoy()`), then schedules itself every `$OVendPointScheduleTime = 10;` s; each time it walks `MissionGroup/Convoy` with `getNextObject()`, heals each live vehicle by 20 and measures `getDistance()` to `$endNav`; one within 200 m calls `humansWin()` (`messageBox`, `order($convoyGroup, shutdown, true)`, `killAllAI()`, `flushConsoleScheduler()`, `missionEndConditionMet()` in 8 s). The 200 is written in the comparison (`if ( %dist < 200 )`): the library also sets `$OVendPointRadius = 200;` under "how close the convoy needs to get", and no line reads it, so changing that variable changes nothing. The loss is not polled: his `vehicle::onDestroyed()` calls `checkForAIWin()`, which ends the game once `isGroupDestroyed($convoyGroup)`. His comment on the win check: "NOTE smaller disatnces may be missed by the routine as it is scheduled", the convoy moving "about 100M per 10 seconds?" [C]. Make the radius larger than the distance covered between two checks, or let a trigger at the point report the arrival (`trigger::onEnter`, no polling).
-- **Pending text at a mission change, a community note.** Dolf Kooz stops his repeating `newAIOrder()` when the convoy is within 800 m of the end: "a scheduled event that has not occured, seems to keep the game from loading" (his comment over `convoyNearEndNav()`) [C]. On a dedicated server a `deleteObject` pending 20 s at `missionEndConditionMet()` neither ran nor stopped the next mission [R, 1.004, 1.003r and 1.000] (stock `stdlib.cs` calls `flushConsoleScheduler()` at every `loadMission()` on a command-line server [S]). On a game hosted from a client (Create Game) pending text did not hold up the next load: the next mission's `onMissionLoad()` ran in the tick of `missionEndConditionMet()`, with nothing, one call 60 s ahead, a self-scheduling 2 s chain or 40 calls pending, and the mission started at the host's JOIN GAME 10.6-10.7 s later in each case; the pending text then ran in the next mission at its time (the chain went on across the change), the sim clock not reset [R, retail 1.000 hosted, lab PendingLoad]. So what Dolf Kooz saw may be his `newAIOrder()` running on into the next mission, not a held load (a reading; a pending text that touches the old mission's objects in the new one was not run). Community scripts flush with `flushConsoleScheduler()` themselves: `MTC_Into_Thick_Air.cs` in its victory functions before the end ("Just the missionEnd stuff now"), the Post-Prometheus campaign's `ab4.cs` in `onMissionStart()` ("To prevent self-scheduling functions from ghosting over") and `ab6.cs` as its file loads, Rock's server admin in `OnMissionEnd()` (its version.txt) [C].
+## Names and values in the text
+
+- **A name inside escaped quotes arrives as text,** a `$global`'s as much as a `%local`'s: `schedule("f(\"$g\");", 1)`
+  calls `f` with the text `$g`, and `eval` text the same [R, 1.004, 1.000 and 1.003r]. Stock passes a global's
+  **name** so on purpose: `schedule("trevorsCloneVehicle(\"$yellowHerc1\", ...);", ...)` (`WAR_Martian_Standoff.cs`),
+  and `trevorsCloneVehicle(%globalVarName, ...)` builds new text from it, `schedule(%globalVarName @ " = " @ %clone @
+  ";", 0)` (so `$yellowHerc1` is set to the clone's id) and `%path = %globalVarName @ "Path"` put bare into the
+  `order` text (so `$yellowHerc1Path` is read when it runs) [S].
+- **A name passed so works like a pointer to a `$global`,** read or written by text built from it:
+  `eval("%v = " @ %name @ ";")` gives the global's value when the text runs. It never reaches a `%local`, which
+  belongs to one call [R, 1.004, 1.000 and 1.003r].
+- **A text value goes in inside escaped quotes, concatenated,** so that its spaces and commas stay one argument:
+  `schedule("say(0," @ $playerId @ ", \"" @ %str @ "\");", 0.25);` (stock `CC2.cs`), `"repeatGeneralOrder(" @
+  %playerId @ ", \"" @ %order @ "\"" @ ");"` (stock `missionStdLib.cs`), and a `$global` array indexed by a local's
+  value, `"setPosition($Shockwave[\"" @ %team @ "\"], ...);"` (`Harvest_StdLib.cs`, `%team` holding `Red Team`) [S;
+  C]. The `%local`'s value is fixed when the text is made; the `$global` named bare is read when it runs.
+- **Eval text can build the name of a `%local`** (`eval("%r = %" @ %name @ ";")`) or of a dot-operator variable
+  (`eval("%v." @ %field @ " = 4;")`) [R, 1.004, 1.000 and 1.003r; no script of the corpus builds a `%local`'s name].
+- **Never build text from a player's words:** text built from a value that holds a quote runs what follows the quote.
+  The value `x"); $hack = 1; f("y` set `$hack` [R, 1.004, 1.000 and 1.003r].
+
+## Repeating checks
+
+- **A repeating check is a function that schedules itself again, with a stop condition.** Only a server started from
+  the command line clears pending schedules at a map change: stock `loadMission()` calls `flushConsoleScheduler()` only
+  when `$CmdLineServer` is true (`stdlib.cs`; `SKILL.md` 2.1) [S]. On a hosted game a timer goes on into the next
+  mission (below). Two forms stop it:
+  - a generation counter in a `$global`, which stale timers compare with the number they were given, and quit: Rock's
+    `RocksRandomThoughts.cs`, `$RRTStartID`, the one script of the corpus that does it [C]; worked out in
+    `patterns.md` 3;
+  - `flushConsoleScheduler()` in `onMissionEnd()`, which cancels every pending schedule, the stock libraries' too
+    (about 50 community maps, `patterns.md` 3) [C].
+- **A text that names an object by its id can meet another object under that id:** ids of deleted objects are handed
+  out again, across a mission change too: the first vehicle made in the next mission took a deleted wreck's id [R,
+  1.004, 1.003r and 1.000] (`dot-operator-variables.md`, "How long it lasts"). The corpus guards a scheduled delete with `isObject()`
+  inside the text (`patterns.md` 1) [C]; `isObject()` is True for whatever object then holds the id. A generation
+  counter or a flush at the mission's end also stops such a text from running in the next mission.
+- **A check made every few seconds sees a moving vehicle only where it is at that moment.** Make the radius larger
+  than the distance covered between two checks, or let a trigger at the point report the arrival (`trigger::onEnter`,
+  no polling). Dolf Kooz's `checkConvoyArrive()` (`ovcStdlib.cs`, Over Run Convoy, 2000) schedules itself every
+  `$OVendPointScheduleTime = 10;` s and walks `MissionGroup/Convoy` with `getNextObject()`, measuring `getDistance()`
+  to `$endNav`; one vehicle within 200 m wins the round. His comment: "NOTE smaller disatnces may be missed by the
+  routine as it is scheduled", the convoy moving "about 100M per 10 seconds?" [C]. The same library sets
+  `$OVendPointRadius = 200;` under "how close the convoy needs to get", but the test is written `if ( %dist < 200 )`
+  and no line reads the variable, so changing it changes nothing [C].
+
+## Pending text at a mission change
+
+- **On a dedicated server pending text is dropped at the load:** a `deleteObject` pending 20 s at
+  `missionEndConditionMet()` neither ran nor stopped the next mission [R, 1.004, 1.003r and 1.000].
+- **On a game hosted from a client (Create Game) pending text does not hold up the next load,** whatever is pending
+  (one call far ahead, a self-scheduling chain, 40 calls). The next mission's `onMissionLoad()` runs in the same tick
+  as `missionEndConditionMet()`, and the mission starts at the host's JOIN GAME. The pending text then runs in the next
+  mission at its time, a chain goes on across the change, and the sim clock is not reset [R, retail 1.000 hosted].
+  Not run: a pending text that touches the old mission's objects in the new one.
+- Dolf Kooz stops his repeating `newAIOrder()` when the convoy is within 800 m of the end: "a scheduled event that has
+  not occured, seems to keep the game from loading" (his comment over `convoyNearEndNav()`) [C]. The hosted run above
+  saw no held load; what he saw may be his `newAIOrder()` running on into the next mission (a reading).
+- Community scripts flush with `flushConsoleScheduler()` themselves: `MTC_Into_Thick_Air.cs` in its victory functions
+  before the end ("Just the missionEnd stuff now"), the Post-Prometheus campaign's `ab4.cs` in `onMissionStart()` ("To
+  prevent self-scheduling functions from ghosting over") and `ab6.cs` as its file loads, Rock's server admin in
+  `OnMissionEnd()` [C].

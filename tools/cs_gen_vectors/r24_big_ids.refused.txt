@@ -1,0 +1,4 @@
+vehicles.on: item 1 is not an id the stock data files define
+vehicles.on: item 2 is not an id the stock data files define
+vehicles.on: item 3 is not an id the stock data files define
+vehicles.on: item 5 names an id that is already named

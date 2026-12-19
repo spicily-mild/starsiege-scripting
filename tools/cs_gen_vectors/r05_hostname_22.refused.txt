@@ -1,0 +1,1 @@
+hostname: must be less than 22 characters (the stock configs' rule)

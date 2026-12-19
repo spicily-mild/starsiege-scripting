@@ -1,0 +1,19 @@
+{
+ "components": {
+  "all": 0
+ },
+ "exe": "caf\u00e9",
+ "hostname": 5,
+ "items_form": 5,
+ "kind": "server_config",
+ "team_play": true,
+ "teams": "red",
+ "vehicles": {
+  "all": "x",
+  "on": 3
+ },
+ "weapons": [
+  101
+ ],
+ "\u00e9": 1
+}

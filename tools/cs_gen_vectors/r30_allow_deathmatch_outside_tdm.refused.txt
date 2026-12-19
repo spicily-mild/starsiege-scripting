@@ -1,0 +1,1 @@
+allow_deathmatch: is written only for "game_type": "tdm" (a deathmatch map allows deathmatch, as DM_Template.cs; a capture the flag map keeps CTF_Template.cs's false)

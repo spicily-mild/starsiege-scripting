@@ -1,0 +1,7 @@
+missions item 1: "DM_Nowhere" is not a stock map; a stage naming a map that does not exist stops the cycle and leaves the server with no mission. For a map of your own, set "custom_maps_ok": true
+missions item 2: "CTF_Winter_Wasteland" is a team map (its script sets $server::TeamPlay true): on a dedicated server the config's $server::TeamPlay stands, so set "team_play": true
+missions item 3: must be a map name
+missions item 4: must be the map's name alone, with no folder and no .mis or .cs (the game adds ".mis" and ".cs" to it)
+missions item 5: must be plain text without " or \
+missions item 6: must be the map's name alone, with no folder and no .mis or .cs (the game adds ".mis" and ".cs" to it)
+missions item 7: must be a map name

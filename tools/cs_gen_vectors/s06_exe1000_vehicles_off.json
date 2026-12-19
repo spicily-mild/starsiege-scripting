@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "exe": "1000",
+ "hostname": "Old",
+ "kind": "server_config",
+ "missions": [
+  "DM_Lunacy"
+ ],
+ "vehicles": {
+  "all": false,
+  "on": [
+   30
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+teams: is required with "team_play": true: a list of at least two of red, blue, yellow, purple
