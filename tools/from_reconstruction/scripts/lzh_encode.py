@@ -4,7 +4,11 @@ threshold 2, adaptive Huffman over 314 symbols, window pre-filled with spaces, b
 upper 6 position bits, bits written MSB-first, the last bits padded with zeros and one zero byte after them; no length header). Written for request S-004
 (the scripting project builds .veh/.fvh files to spawn by script), 2026-11-21.
 
-usage (library):  from lzh_encode import lzh_encode; payload = lzh_encode(plain_bytes)
+usage (library):  from lzh_encode import lzh_encode; payload = lzh_encode(plain_bytes[, log=list][, fill=byte])
+  log: every symbol written is appended (length, position); fill: the byte assumed in the text buffer past the end of the data
+  (2026-12-15). The game's LZHWStream (Tribes lzhwstrm.cpp, in the relink as recon/core/code/lzhwstrm.cpp) allocates that buffer
+  with new and fills only the first N-F bytes with spaces, so the bytes the match search sees past the end are stale heap: 0 gives
+  every held vehicle file and 2,460 of 2,462 distinct mission vehicle streams; two community missions need a non-zero byte (any).
 usage (cli):      python3 -I lzh_encode.py <in> <out>
 GATE (2026-11-21): scored against the shipped and community vehicle files (see build_vehicle_config.py's docstring for the figures):
 re-encoding the decoded record (cut at its real end, the Herc/Tank `01` byte) reproduces the compressed payload byte for byte
@@ -44,7 +48,8 @@ class _BitOut:
         return bytes(self.out)
 
 
-def lzh_encode(data):
+def lzh_encode(data, log=None, fill=0):
+    """log: an optional list; every symbol written is appended as (length, position) (length 1, position None for a literal)"""
     # ---- adaptive Huffman tree (identical to the decoder's)
     freq = [0] * (T + 1); prnt = [0] * (T + N_CHAR); son = [0] * T
     for i in range(N_CHAR):
@@ -114,7 +119,7 @@ def lzh_encode(data):
         bits.put(6, (c & 0x3f) << 10)
 
     # ---- binary-tree dictionary (Okumura's InsertNode/DeleteNode)
-    text = bytearray(N + F - 1)
+    text = bytearray([fill]) * (N + F - 1)
     lson = [NIL] * (N + 1); rson = [NIL] * (N + 257); dad = [NIL] * (N + 1)
     m = {'len': 0, 'pos': 0}
 
@@ -178,8 +183,10 @@ def lzh_encode(data):
         if m['len'] > ln: m['len'] = ln
         if m['len'] <= THRESHOLD:
             m['len'] = 1; encode_char(text[r])
+            if log is not None: log.append((1, None))
         else:
             encode_char(255 - THRESHOLD + m['len']); encode_position(m['pos'])
+            if log is not None: log.append((m['len'], m['pos']))
         last = m['len']; i = 0
         while i < last and si < len(src):
             c = src[si]; si += 1

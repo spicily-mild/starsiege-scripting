@@ -1,31 +1,41 @@
 # Mission and vehicle file tools (from the Starsiege reconstruction project)
 
-Byte copies (2026-12-04, reconstruction commit e83f637; sha256 below) of the reconstruction project's tools for `.mis` mission
-files and `.veh`/`.fvh` vehicle files. The reconstruction keeps the maintained copies; fixes come in later releases.
+Byte copies of the reconstruction project's tools for `.mis` mission files and `.veh`/`.fvh` vehicle files, as it
+published them on 2026-12-15 to 2026-12-19 (sha256 below). The reconstruction keeps the maintained copies; fixes come in
+later releases. The release of 2026-12-04 had older copies of the same tools and three probes (below).
 
-Python 3, standard library only. Run them from this folder (`tools/from_reconstruction/`): `python3 -I scripts/TOOL.py ...`
-(the probes find `scripts/mis_tool.py` from here). The first lines of each file say what it does and how to call
-it (`mis_tool.py`, `build_vehicle_config.py` and `decode_vehicle_config.py` print that when run without arguments; the others
-stop with an error then).
+Python 3, standard library only. Run them from this folder (`tools/from_reconstruction/`): `python3 -I scripts/TOOL.py ...`.
+The first lines of each file say what it does and how to call it (`mis_tool.py`, `build_vehicle_config.py` and
+`decode_vehicle_config.py` print that when run without arguments; `parse_mission.py` stops with an error then). Game
+files are untrusted data: always run with `-I`.
 
 | tool | what |
 |---|---|
-| `scripts/mis_tool.py` | dump, build and check `.mis` mission files at container level (the object tree), retail 1.000 |
-| `scripts/parse_mission.py` | parse a `.mis` (Darkstar persistent object stream) into an object tree |
-| `scripts/build_vehicle_config.py` | build `.veh` / `.fvh` vehicle files (HERC or TANK objects) from a JSON spec, and dump existing ones to that spec |
-| `scripts/decode_vehicle_config.py` | decode vehicle configurations (`.fvh`/`.veh`, and HERC/TANK/FLYR objects inside a `.mis`) |
-| `scripts/lzh_decode.py`, `scripts/lzh_encode.py` | the LZH compression the vehicle files use (imported by the two vehicle tools) |
-| `scripts/probes/mis_field_coverage.py` | per object class, how many `.mis` objects `mis_tool.py` decodes field by field and how many it keeps as hex |
-| `scripts/probes/shape_anim_scan.py` | the animation slots of the StaticShape records in `.mis` files |
-| `scripts/probes/trigger_gate.py` | a self-test of `mis_tool.py`'s SimTrigger decoding (170 of 170 missions of the 1.000 install) |
+| `scripts/mis_tool.py` | dump, build and check `.mis` mission files (the object tree, with the fields it decodes), retail 1.000; reads `tables/persist_classes_retail.csv` |
+| `scripts/parse_mission.py` | parse a `.mis` into a flat list of its objects (`mission_objects.csv`); it wants the class table as `persist_classes.csv` in the output folder: `mkdir out && cp tables/persist_classes_retail.csv out/persist_classes.csv && python3 -I scripts/parse_mission.py out FILE.mis` |
+| `scripts/build_vehicle_config.py` | build `.veh` / `.fvh` vehicle files (HERC, TANK or FLYR objects) from a JSON spec, dump existing ones to that spec, and `check` / `checkmis` a file or a mission's vehicles (dump, build, compare) |
+| `scripts/decode_vehicle_config.py` | one line per vehicle configuration (`.fvh`/`.veh`, and the HERC/TANK/FLYR objects inside a `.mis`) |
+| `scripts/lzh_decode.py`, `scripts/lzh_encode.py` | the LZH compression the vehicle files use (imported by the tools above) |
+| `tables/persist_classes_retail.csv` | the object classes a `.mis` can hold, with their tags and ids (read by `mis_tool.py`) |
+
+`build_vehicle_config.py checkrec` reads the reconstruction's network recordings and needs modules that are not here; every
+other command works from this folder.
+
+Checked on 2026-12-19 from a clean copy of this folder: `mis_tool.py check` on 27 stock `.mis` files (multiplayer, campaign,
+training): 27 the same after dump and build; `build_vehicle_config.py checkmis` on the same
+files: 8 vehicle objects, 8 byte-identical; `build_vehicle_config.py check` on three `.veh` files: 3
+byte-identical.
+
+**Not carried any more:** the three probes of the 2026-12-04 release (`probes/mis_field_coverage.py`,
+`probes/shape_anim_scan.py`, `probes/trigger_gate.py`). They read the older dump form of `mis_tool.py` (the `data`
+field, now given only with `--legacy`): with the current `mis_tool.py` two of them find nothing and the third
+miscounts. They return if the reconstruction publishes versions that match.
 
 sha256:
-    147c2f6eb585242c6e146675a8bdeb6d06b960e80face187aa18a0cb31a91e93  build_vehicle_config.py
-    133910ba9abfc89be68f205451e0f4bb16109209564f0099085719b39c37b416  decode_vehicle_config.py
-    e800ca233888de73f2b49fd2379b5646195773f4b70f32fdcc78f0d4e841fd64  lzh_decode.py
-    760da5dba339f85dff276a127e55eedf387b64a0d3e86f276f585b0224eeaf6d  lzh_encode.py
-    b4bed22c77d6913fc6243b7edebebe9b600b3b328ffba5ff93a5d6172eca619b  mis_tool.py
-    828150a81191e4bf4b0b7c28a4c2d9743376c037c0bef7859a210ac888ac1b7c  parse_mission.py
-    5b5b0de528541de11d9234d27ad56d7739c1f1b9c1feffd9024ad6ac79256244  probes/mis_field_coverage.py
-    6c061994cae1a495cc5b109a6f3c872905c0508402df60505bd2f2c5ab59012e  probes/shape_anim_scan.py
-    62b9fa288cc4d3c8e40d3048f6de1eda04e0f220fc8475da67b2f44e5f6d0cad  probes/trigger_gate.py
+    84630baf125b51332934d729b72c1f535dbf70ae565bc1de13668e27a985b2e2  scripts/build_vehicle_config.py
+    22bed346f48ca296ac493b48b7bc1cb9b83c64779fe2499d5c134b10c857bff0  scripts/decode_vehicle_config.py
+    7bc1826168badeec194bc376b2d04927a9178e60e86714e77745b624728d9768  scripts/lzh_decode.py
+    d435f5d3a18d8410b548c58ac64ab5b73e57bf004fbe016d258c0a9f8be9ab1e  scripts/lzh_encode.py
+    6a276956ce2978056661ab784fe528d692d29aee56667c6b425d58167451c43f  scripts/mis_tool.py
+    828150a81191e4bf4b0b7c28a4c2d9743376c037c0bef7859a210ac888ac1b7c  scripts/parse_mission.py
+    bf350dd2ca1f72f034277022368c5e1f5ad3839e80df9ad4688644890a494470  tables/persist_classes_retail.csv

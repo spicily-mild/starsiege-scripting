@@ -46,7 +46,10 @@ class _Bits:
 
 
 def lzh_decode(data, max_out=1 << 24, stats=None):
-    """stats: an optional dict; 'bits' is set to the number of input bits consumed"""
+    """stats: an optional dict; 'bits' is set to the number of input bits consumed; when it holds the key 'tokens' (a list), every
+    decoded symbol is appended as (output offset, length, position): length 1 and position None for a literal, the match length and
+    its window distance-1 for a match (what lzh_encode's encoder chose; used to find where another encoder chose differently)"""
+    toks = stats.get('tokens') if stats is not None else None
     freq = [0] * (T + 1); prnt = [0] * (T + N_CHAR); son = [0] * T
     for i in range(N_CHAR):
         freq[i] = 1; son[i] = i + T; prnt[i + T] = i
@@ -104,12 +107,14 @@ def lzh_decode(data, max_out=1 << 24, stats=None):
             c -= T
             update(c)
             if c < 256:
+                if toks is not None: toks.append((len(out), 1, None))
                 out.append(c); text[r] = c; r = (r + 1) & (N - 1)
             else:
                 b = bits.byte(); hi = _D_CODE[b]; ln = _D_LEN[b] - 2
                 for _ in range(ln): b = (b << 1) | bits.bit()
                 pos = (hi << 6) | (b & 0x3f)
                 start = (r - pos - 1) & (N - 1)
+                if toks is not None: toks.append((len(out), c - 255 + THRESHOLD, pos))
                 for k in range(c - 255 + THRESHOLD):
                     ch = text[(start + k) & (N - 1)]
                     out.append(ch); text[r] = ch; r = (r + 1) & (N - 1)
