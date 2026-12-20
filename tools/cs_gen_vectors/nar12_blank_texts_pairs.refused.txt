@@ -1,0 +1,4 @@
+track_name: must hold a character other than a space (every player reads it in the game info and the welcome)
+download_message: must hold a character other than a space: it is added after the maps' own download message (RACE_WC_FartWay.cs's form); leave the key out for that message alone
+sounds: two planet sounds: a pair is one planet sound (desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus) and one weather sound (avalanche, earthquake, meteor, storm, wind)
+music: "gnash" is named twice

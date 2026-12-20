@@ -1,0 +1,3 @@
+name: is required
+cur_mission: is required
+cur_date: is required: the campaign's starting date, 8 digits (stock Human 28281002) or 7 (stock Cybrid 3583860)

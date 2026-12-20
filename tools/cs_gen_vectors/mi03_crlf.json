@@ -1,0 +1,11 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mercs_sandd_map",
+ "line_end": "crlf",
+ "lobby": "MercsIncMarsA",
+ "location": "Mars, Gamma Sector",
+ "map_name": "MI_Mars_4_SandD",
+ "max_distance": 1500.0,
+ "min_distance": 1000.0,
+ "planet_sound": "mars"
+}

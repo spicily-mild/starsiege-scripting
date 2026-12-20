@@ -8,7 +8,8 @@ in SKILL.md (no tag: settled knowledge of the game): **[S]** = seen in stock scr
 **[R]** = seen in a game run (with the exe version: 1.004, 1.003r, retail 1.000), **[E]** = read from the
 executable (the weakest). **In every table below, a row with no tag of its own rests on the engine's usage text and
 its handlers [E].** For a name that is not on this page, search `command-index.md`; it lists every registered
-command. A long row's rules are in a subsection under its table (`postAction`, `messageBox`, `healObject`, `export`).
+command. A long row's rules are in a subsection under its table (`postAction`, `messageBox`, `healObject`, `export`); what
+commands return for an id that names nothing is under section 2's table.
 
 ## Contents
 
@@ -121,6 +122,9 @@ command. A long row's rules are in a subsection under its table (`postAction`, `
 - **A smaller heal goes down a priority list:** first the Head's armor (the first part `dumpDamage` lists; a heal
   larger than its lack does not flow on to another part), then the `Armor:` total alone, then the other parts'
   armor together, then the weapons one at a time in `dumpDamage` order [R, 1.004 and 1.000].
+- **A heal puts back a weapon that was shot off,** of its mount's type: one weapon per heal call, with a positive
+  amount only, once that part's repair has nothing left to change; `reloadObject` skips an empty mount [E, 1.004;
+  not run].
 - **A negative heal kills:** `healObject(veh, -50000)` leaves a wreck that is still an object, its fields and
   data-store keys kept [S; R, 1.004, 1.003r and 1.000]. Such a kill, or one by `damageObject()`, names the vehicle's
   last attacker as `%destroyer`, or the vehicle itself when nothing had hit it [R, 1.000] (`handlers.md`, "Who
@@ -133,6 +137,23 @@ command. A long row's rules are in a subsection under its table (`postAction`, `
   on structures [C].
 - **A new vehicle is full:** it is added with full ammunition and armor, so a `reloadObject` or `healObject` in
   `vehicle::onAdd` changes nothing; reload or heal after damage or firing.
+
+### Commands given an id that names nothing
+
+**Test `isObject()` first; never read a command's return value as success.** Given an id or path that names no
+object, a command may print a line such as `isGroupDestroyed: object not found: <id>` and goes on; the line is only a
+print [E, retail 1.000 and 1.004; not run]. What it then returns:
+
+- **A true value:** `"true"` from `getPosition()`, `setPosition()`, `orbitCamera()`, `warpObject()`,
+  `playAnimSequence()`, `stopAnimSequence()`, `editWG()`; `"True"` from `listObjects()` and `inspectObject()`. An
+  `if` takes both as true.
+- **`0` or `False`** from the others, among them `isObject()`, `getGroup()`, `isMember()`, `deleteObject()`,
+  `storeObject()`, `focusCamera()`, `orbitPlayer()`, `setHercOwner()`, `setTurretOwner()`, `redrop()`,
+  `cloneVehicle()`, `getVehicleName()`, `getWeaponCount()`, `getWeaponId()`, `getComponentCount()`,
+  `getComponentId()`, `setShapeVisibility()`, `setVehicleRadarVisible()`, `forceScope()`,
+  `playerManager::vehicleIdToPlayerNum()` (`0`).
+- `addToSet()` returns `False` but still adds the members that exist; `objectsWithinRadius()` skips the id and counts
+  the others; `isGroupDestroyed()` stops at that id (its row in section 5).
 
 ## 3. Creating objects at run time
 
@@ -228,9 +249,9 @@ server, 1.003r client].
 | `getCurrentTime()` | whole seconds of simulation time; stock pads compare it with stored reset times |
 | `getSimTime()` | simulation time in seconds, with fractions; differences give durations [C]. In a scheduled call it is the time the call was scheduled for, to 0.01 s (a 0.01 s chain reads 5, 5.01, 5.02 ...) [R, 1.004, 1.003r and 1.000]. It works on a joined client too: client scripts time with it (Nova's `Nova_NetLib.cs` ping, Gen. Raven's `quickchat.cs` ping and flood guard `$lastQCtime`, SQCGen's `$qcx::daemonTime`) [C] |
 | `getDate()`, `getTime()` | wall-clock text, for logs |
-| `randomInt(min, max)` | both ends included; if `max` is below `min` the result is always `min` [R, 1.003r and 1.000] |
+| `randomInt(min, max)` | both ends included; if `max` is below `min` the result is always `min` [R, 1.003r and 1.000]. Seeded from the clock when the game starts (the AI's shared generator at each vehicle made); no command sets a seed, so a scene with AI never plays the same twice [E, 1.004; not run] |
 | `randomFloat(min, max)` | needs both arguments (its usage text says one) |
-| `isGroupDestroyed(group [, more…])` | `True` when every listed object or group is destroyed; a single vehicle id works too. A wreck counts as destroyed; a group or list with one live vehicle does not [R, 1.003r and 1.000]. **A deleted vehicle is not "destroyed":** after `deleteObject()` it reads `isObject` `False` and `isGroupDestroyed` `False` (the console prints `isGroupDestroyed: object not found: <id>`), as does a path or id that names nothing; so test `isObject()` first [R, 1.000]. **It works on structures:** stock `CE2.cs` tests `isGroupDestroyed(myGetObjectId("MissionGroup/Metagens/Alpha"))` [S], and `.mis` Zen generators destroyed by `damageObject()` read destroyed [R, retail 1.000] |
+| `isGroupDestroyed(group [, more…])` | `True` when every listed object or group is destroyed; a single vehicle id works too. A wreck counts as destroyed; a group or list with one live vehicle does not [R, 1.003r and 1.000]. **A deleted vehicle is not "destroyed":** after `deleteObject()` it reads `isObject` `False` and `isGroupDestroyed` `False` (the console prints `isGroupDestroyed: object not found: <id>`), as does a path or id that names nothing; so test `isObject()` first [R, 1.000]. **It stops at the first id that names nothing** and returns `False`; later arguments are not looked at. With no argument it prints its usage and returns lowercase `"true"` [E, retail 1.000 and 1.004; not run]. **It works on structures:** stock `CE2.cs` tests `isGroupDestroyed(myGetObjectId("MissionGroup/Metagens/Alpha"))` [S], and `.mis` Zen generators destroyed by `damageObject()` read destroyed [R, retail 1.000] |
 | `isSafe(team, centreObject, radius [, flag])` | `True` when no live object hostile to `team` (a team name, not Neutral) is inside the box reaching `radius` metres each way from the object. The fourth argument changes which object kinds count (not fully traced) |
 | `Pick(objOrSet, …)` | a random vehicle or shape from the objects/sets given |
 | `deleteVariables(pattern)` / `deleteFunctions(pattern)` | wildcards, e.g. `"$ScoreBoard::*"`. `deleteVariables("$st*")` cleared `$stNote` and `$stPlace` and left `$st` itself [R, retail 1.000]: to clear the bare name as well, name it too |
@@ -401,8 +422,8 @@ that pilot name. Seen in runs on 1.004 and retail 1.000, one client joined [R], 
 - **`playerNumToVehicleId(%player)` is empty while the player has no vehicle:** in the wait room before a drop-in,
   and for anything but a player ID; test it with `if (%veh)` or `isObject()`. **After the player's vehicle is
   destroyed it goes on giving that wreck's id** (10 s on, with the player back at the vehicle choice), so test it
-  with `isObject()` and `isGroupDestroyed()` (a wreck counts as destroyed) before using it. Not run: deleting a
-  player's wreck while the player is at the vehicle choice.
+  with `isObject()` and `isGroupDestroyed()` (a wreck counts as destroyed) before using it. Deleting that wreck
+  while the player is at the vehicle choice is safe.
 - **A player who goes back from play to the wait room** (Esc, then YES) still counts in the player count, and that
   vehicle still exists (`isObject` `True` half a minute later); after the wait room's EXIT GAME both are gone [R,
   1.000 server, 1.003r client]. Not run: what `playerNumToVehicleId()` gives then, and whether that vehicle is

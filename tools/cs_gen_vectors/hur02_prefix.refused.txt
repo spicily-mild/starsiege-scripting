@@ -1,0 +1,1 @@
+mission_name: this tool names a Hunter map HUNT_ and a name after it (as every map of hunter.zip is named)

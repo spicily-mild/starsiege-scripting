@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "drop_radius": 150,
+ "hud_map_offset_x": 0,
+ "hud_map_offset_y": 0,
+ "kind": "swarm_map",
+ "mission_name": "SWARM_Small",
+ "warning_buffer": 150,
+ "warning_distance": 300
+}

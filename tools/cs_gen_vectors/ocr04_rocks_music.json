@@ -1,0 +1,19 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "overrun_convoy_map",
+ "mission_name": "say \"hi\"",
+ "music": [
+  "gnash",
+  "Nope",
+  7
+ ],
+ "rocks": [
+  "xSnowRock1",
+  "x Rock.dts",
+  ".dts",
+  "a\"b.dts",
+  3,
+  "caf\u00e9.dts",
+  "ok_1.dts"
+ ]
+}

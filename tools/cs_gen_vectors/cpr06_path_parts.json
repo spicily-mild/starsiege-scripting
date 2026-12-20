@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "cinematic_rec": ".rec",
+ "cur_date": 28300101,
+ "cur_mission": "x1",
+ "encyclopedia": "campaign\\ x\\encyclopedia.ddb",
+ "inventory_file": "campaign\\x\\.cs",
+ "kind": "campaign_definition",
+ "name": "X",
+ "pilot_file": "..\\..\\Windows\\x.cs",
+ "scan_x": " scanX.ddb"
+}

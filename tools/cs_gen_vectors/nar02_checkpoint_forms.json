@@ -1,0 +1,18 @@
+{
+ "author": "cs_gen vectors",
+ "checkpoint1": [
+  "968.682",
+  "142.599",
+  "96.2706",
+  "0"
+ ],
+ "checkpoint2": {
+  "rot": "1,5",
+  "x": "1e3",
+  "y": ".5",
+  "z": "+1"
+ },
+ "file_name": "RACE_WC_A",
+ "kind": "nasherc_map",
+ "track_name": "A"
+}

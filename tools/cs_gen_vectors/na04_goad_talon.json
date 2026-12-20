@@ -1,0 +1,26 @@
+{
+ "author": "cs_gen vectors",
+ "checkpoint1": {
+  "rot": "-180",
+  "x": "-0",
+  "y": "0.5",
+  "z": "21"
+ },
+ "checkpoint2": {
+  "rot": "-114.6",
+  "x": "-1153.12",
+  "y": "1989.74",
+  "z": "102.711"
+ },
+ "file_name": "race_gt_Short_Oval",
+ "kind": "nasherc_map",
+ "music": [
+  "gnash"
+ ],
+ "series": "Goad/Talon",
+ "sounds": [
+  "earthquake",
+  "titan"
+ ],
+ "track_name": "Short Oval"
+}

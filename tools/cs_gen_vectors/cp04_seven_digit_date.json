@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "campaign_end_smk": "cybrid_finale.smk",
+ "cinematic_rec": "cinCA.rec",
+ "cur_date": 3583860,
+ "cur_mission": "CA0",
+ "inventory_file": "cy_planet_init.cs",
+ "kind": "campaign_definition",
+ "name": "Cybrid Too",
+ "pilot_file": "DatPilot_cy.cs",
+ "player_race": "cybrid"
+}

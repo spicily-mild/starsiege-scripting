@@ -1,0 +1,9 @@
+mission_name: this tool names a Capture and Hold map CnH_... (the prefix of every map that execs CnHStdLib.cs)
+teams: needs at least 2 teams (Capture and Hold is played by teams)
+allow_deathmatch: must be true or false
+planet_sound: "Mars" must be written "mars" (the case matters)
+weather_sounds: "Wind" must be written "wind" (the case matters)
+weather_sounds: item 2 is not one of: avalanche, earthquake, meteor, storm, wind
+weather_sounds: "storm" is named twice
+weather_sounds: item 5 is not one of: avalanche, earthquake, meteor, storm, wind
+bases: must be a list of at least one base, one for each trigger of script class Capture in the mission

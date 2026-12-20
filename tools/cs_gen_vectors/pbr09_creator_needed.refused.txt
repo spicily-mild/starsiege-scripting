@@ -1,0 +1,1 @@
+mission_creator: is required when "author" holds " or \ (the creator is written inside "..." in the setGameInfo() text, and is "author" when not given)

@@ -1,0 +1,2 @@
+download_info: is written only with "game_info": true (it is part of the setGameInfo() text)
+mission_title: is written only with "game_info": true (it is part of the setGameInfo() text)

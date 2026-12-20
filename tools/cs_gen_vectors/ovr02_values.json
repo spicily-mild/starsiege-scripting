@@ -1,0 +1,14 @@
+{
+ "attacker_tech": 4,
+ "author": "cs_gen vectors",
+ "drop_zones": [
+  1,
+  1,
+  1
+ ],
+ "kind": "overrun_map",
+ "mission_name": "say \"hi\"",
+ "music": [],
+ "planet_sound": "Venus",
+ "weather_sound": "rain"
+}

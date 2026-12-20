@@ -1,0 +1,18 @@
+{
+ "author": "cs_gen vectors",
+ "drop_zones": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "kind": "overrun_map",
+ "mission_name": "OV_Nowhere",
+ "music": [
+  "SS3"
+ ]
+}

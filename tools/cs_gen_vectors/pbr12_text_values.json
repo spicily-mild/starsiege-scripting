@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "download_info": "say \"hi\"",
+ "form": "full",
+ "kind": "paintball_map",
+ "mission_creator": "a\\b",
+ "mission_name": "PB_A",
+ "mission_title": "",
+ "music": [
+  "SS1"
+ ]
+}

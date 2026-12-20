@@ -1,0 +1,1 @@
+min_distance: equals max_distance: MI_SandD_StdLib.cs (Mercs::moveMarker) then needs a point at exactly that distance from the first player, which its random draws almost never give: the server can hang

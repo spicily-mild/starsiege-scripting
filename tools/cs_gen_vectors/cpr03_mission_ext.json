@@ -1,0 +1,11 @@
+{
+ "author": "cs_gen vectors",
+ "cinematic_rec": "intro.smk",
+ "cur_date": 100000000,
+ "cur_mission": "ha0.cs",
+ "kind": "campaign_definition",
+ "name": "X",
+ "pilot_file": "",
+ "scan_x": "scanX.txt",
+ "tech_level": 11
+}

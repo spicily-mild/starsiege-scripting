@@ -1,0 +1,1 @@
+music: is required with "form": "full": the map's onMissionLoad() replaces PBstdLib.cs's, which plays the music (PBstdLib.cs names "Purge", "Terror", "Watching")

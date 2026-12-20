@@ -1,0 +1,56 @@
+// Author: cs_gen vectors
+// Made with cs_gen.py 1.2 (Starsiege scripting tools)
+// Untested until loaded in the game.
+// Free to use and share; not to be sold.
+// Needs PBstdLib.cs (:e: PyRo),
+// not included with this file. The copy this script was made for has the sha256
+// 1e7c0a68b6ffa765bc0d5c3b6ef0cf6f6f17b75a7121adf3e8b958a850c48504
+// (PBstdLib.cs names no version or date in its own text.)
+//
+// Paintball map script. Save it as PB_Indoor_Court.cs beside PB_Indoor_Court.mis.
+// PB Readme.txt says:
+//    PB Maps are pretty simple to make expecially with the PBstdLib.cs file. All you do under
+//    exec("DMstdLib.cs"); is add exec("PBstdLib.cs); and you are set. If you wish to make
+//    PB maps that is all it takes is adding that to your script.
+// PBstdLib.cs says (over its setAllowedItems()):
+//    This is to allow certain weapons only. It is very useful in banning waeapons and components that cause lag
+//    it is useful because you dont have to set it in the Server Setup part you just make your server and they are banned.
+// stdlib.cs calls setAllowedItems() before it execs a map's script: the bans start with the
+// mission after the first PB map, and stay until a file defines setAllowedItems() again.
+// PBstdLib.cs's vehicle::onAttacked() (healObject(%attacked, -50000);) is in effect in this map.
+
+$missionName = "PB_Indoor_Court";
+
+exec("multiplayerStdLib.cs");
+exec("DMstdLib.cs");
+exec("PBstdLib.cs");
+
+function setDefaultMissionOptions()
+{
+   $server::TeamPlay = false;
+   $server::AllowDeathmatch = true;
+   $server::AllowTeamPlay = true;
+
+   // what can the client choose for a team
+   $server::AllowTeamRed = true;
+   $server::AllowTeamBlue = true;
+   $server::AllowTeamYellow = false;
+   $server::AllowTeamPurple = false;
+
+   // what can the server admin choose for available teams
+   $server::disableTeamRed = false;
+   $server::disableTeamBlue = false;
+   $server::disableTeamYellow = true;
+   $server::disableTeamPurple = true;
+}
+
+function onMissionStart()
+{
+   marsSounds();
+}
+
+function onMissionLoad()
+{
+   cdAudioCycle("Purge", "Terror", "Watching");
+   setGameInfo("<F2>GAME TYPE:<F0>  Paintball\n\n<F2>MISSION:<F0>  Indoor Court\n\n<F2>MISSION CREATOR:<F0> cs_gen vectors \n\n<F2>RULES:<F0>\n\n 1. No seeking weapons of any kind this includes mines.\n 2. Try to keep it fair.\n 3. Try to keep from doing Kamakazi kills \n <F0>");
+}

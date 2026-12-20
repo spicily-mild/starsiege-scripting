@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "hunter_map",
+ "mission_name": "HUNT_My_Map",
+ "music": [
+  "Purge",
+  "Newtech",
+  "SS4",
+  "SS3"
+ ],
+ "planet_sound": "pluto"
+}

@@ -1,0 +1,1 @@
+drop_radius: is smaller than the library's own $dropRadius: the library draws a drop point again while any mission object (ids 8195 to 8249) is within 120 metres of it (CheckForObjects()), so a small radius may leave no point to find; the maps use 300 and 400

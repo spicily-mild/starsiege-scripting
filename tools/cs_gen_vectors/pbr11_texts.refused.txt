@@ -1,0 +1,3 @@
+team_play: must be true or false
+music: must be a list of at least one track name
+game_info: must be true or false

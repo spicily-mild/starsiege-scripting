@@ -1,0 +1,9 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "hunter_map",
+ "mission_name": 5,
+ "music": [],
+ "pads": 5,
+ "planet_sound": "rain",
+ "teams": "red"
+}

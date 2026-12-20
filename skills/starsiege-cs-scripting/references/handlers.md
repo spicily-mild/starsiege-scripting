@@ -147,6 +147,10 @@ tests `if (getGroup(%this) == $delta)` [S].
 - Read in 1.004's code [E, 1.004; not run]: it runs on the server only, while the vehicle is not destroyed, for plain
   weapon damage and collision damage. Fire, heat, electric and internal damage do not call it. Splash damage calls it
   once for each part of the vehicle the blast reaches, so a script that counts calls counts parts, not shots.
+- **A collision is told the same way as a hit:** no argument tells weapons fire from a hull collision, for
+  `vehicle::onAttacked` and `turret::onAttacked` alike [E, 1.004; not run] (a ram into a building called no
+  `structure::onAttacked`, above [R]). A script that counts attacks also counts a team mate's bump; in a ram the one
+  named attacked can be the rammer (above).
 - `damageObject()` calls none (above).
 
 ## When `vehicle::onTargeted(%targeted, %targeter)` runs

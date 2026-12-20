@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mercs_sandd_map",
+ "lobby": "MercsIncPlutoA",
+ "location": "a \"b\"",
+ "location_comment": "two\nlines",
+ "map_name": "MI_Titan_1a_SandD",
+ "max_distance": 2.5,
+ "min_distance": 0,
+ "mission_name": "MI_X",
+ "music": [
+  "Gnash"
+ ],
+ "planet_sound": "Pluto"
+}

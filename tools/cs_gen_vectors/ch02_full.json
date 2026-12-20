@@ -1,0 +1,56 @@
+{
+ "allow_deathmatch": false,
+ "author": "cs_gen vectors",
+ "bases": [
+  {
+   "name": "Alpha Base",
+   "points": 20,
+   "seconds_to_hold": 30,
+   "spoils": [
+    "MissionGroup\\Bases\\Alpha\\T1",
+    "MissionGroup\\Bases\\Alpha\\T2",
+    "MissionGroup\\Bases\\Alpha\\nav"
+   ],
+   "trigger": "MissionGroup\\Bases\\Alpha\\trigger"
+  },
+  {
+   "name": "Bravo Base",
+   "points": 15,
+   "spoils": [
+    "MissionGroup\\B2\\T1",
+    "MissionGroup\\B2\\T2",
+    "MissionGroup\\B2\\T3",
+    "MissionGroup\\B2\\T4",
+    "MissionGroup\\B2\\nav"
+   ],
+   "trigger": "MissionGroup\\B2\\trigger"
+  },
+  {
+   "name": "Omega Base",
+   "points": 0,
+   "seconds_to_hold": 1,
+   "spoils": [],
+   "trigger": "MissionGroup\\Bases\\OmegaTrigger"
+  }
+ ],
+ "exe": "1004",
+ "kind": "cnh_map",
+ "line_end": "lf",
+ "mission_name": "CnH_Five_Bases",
+ "music": [
+  "CloudBurst",
+  "Newtech",
+  "Mechsoul"
+ ],
+ "planet_sound": "temperate",
+ "teams": [
+  "red",
+  "blue",
+  "yellow",
+  "purple"
+ ],
+ "weather_sounds": [
+  "storm",
+  "wind"
+ ]
+}

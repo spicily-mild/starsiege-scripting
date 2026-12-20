@@ -1,0 +1,2 @@
+game_type: is not a key of this kind (see the manual for the keys)
+weather_sound: is not a key of this kind (see the manual for the keys)

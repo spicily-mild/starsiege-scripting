@@ -1,0 +1,18 @@
+{
+ "author": "cs_gen vectors",
+ "greed_enabled": false,
+ "hoard_enabled": false,
+ "kind": "hunter_map",
+ "line_end": "crlf",
+ "mission_name": "HUNT_Blue_Purple",
+ "music": [
+  "Purge",
+  "Cyberntx",
+  "Yougot"
+ ],
+ "planet_sound": "titan",
+ "teams": [
+  "purple",
+  "blue"
+ ]
+}

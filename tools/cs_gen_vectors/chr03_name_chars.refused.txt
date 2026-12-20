@@ -1,0 +1,3 @@
+mission_name: must be letters, digits and _ only (it is the file name of the .mis and the .cs)
+weather_sounds: must be a list of at least one of: avalanche, earthquake, meteor, storm, wind
+bases: must be a list of at least one base, one for each trigger of script class Capture in the mission

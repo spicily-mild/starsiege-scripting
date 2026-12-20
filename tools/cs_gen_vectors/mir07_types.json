@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mercs_sandd_map",
+ "lobby": [
+  "MercsIncPlutoA"
+ ],
+ "location": "Titan, Delta Sector",
+ "map_name": 5,
+ "max_distance": true,
+ "min_distance": "1000",
+ "planet_sound": "rain"
+}

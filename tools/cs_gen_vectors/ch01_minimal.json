@@ -1,0 +1,11 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  {
+   "name": "Alpha Base",
+   "trigger": "MissionGroup\\B1\\trigger"
+  }
+ ],
+ "kind": "cnh_map",
+ "mission_name": "CnH_One_Base"
+}

@@ -11,6 +11,8 @@ u32 count), which is how ESDP drop-point groups holding DPNT entries are recogni
 Classes registered with a numeric id store that id (u32) where the tag would be ('#<id>').
 Tags and ids are mapped to classes with outdir/persist_classes.csv.
 writes outdir/mission_objects.csv: file, depth, offset, tag, class, version, size, read_func
+Superseded for reading and editing by mis_tool.py (exact framing from the retail readers, every class's fields since 2026-12-15,
+`mis_tool.py census` for the class counts); kept for its CSV listing.
 """
 import sys, os, struct, csv, collections
 od, files = sys.argv[1], sys.argv[2:]

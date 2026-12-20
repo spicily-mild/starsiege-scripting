@@ -73,7 +73,7 @@ function vehicle::onDestroyed(%destroyed, %destroyer)
 - **Some scripts test the object inside the text first,** `schedule("if (isObject(" @ %v @ ")) deleteObject(" @ %v @
   ");", 5);` (64 `schedule()` texts of the corpus, the Nova libraries among them) [C]. `isObject()` is True for any
   object that then holds the id (`schedule-and-eval.md`, "Repeating checks").
-- Not run: deleting a player's own wreck while the player is at the vehicle choice.
+- **Deleting a player's own wreck while the player is at the vehicle choice is safe.**
 - **`cloneVehicle` writes `temp\temp.veh`,** so the game's `Temp` folder must exist [R, 1.003r].
 - **A script-made vehicle that is neither in MissionGroup nor deleted survives every mission change** [R, 1.003r and
   1.000].
@@ -98,6 +98,17 @@ function gateWarn::trigger::onEnter(%trigger, %vehicle)
 
 `onEnter` runs at each entry, so the message comes each time the vehicle drives in.
 
+- **A `.mis` trigger is for a small area:** a doorway, a gate, a heal or repair pad. Large triggers are not used. For a
+  base or any wide area, scripts measure with `getDistance()` (which takes two objects) from an object the base already has: its HQ
+  building, a nav marker
+  to each vehicle, in a `schedule()` loop over the players when a script must notice an arrival ({HM} Sabre's Desolation:
+  `checkstartbounds()` runs every 15 s), or at the moment of another event: the proof-of-concept `dropship.cs` (no author named; its doorways are triggers) talks only to the players near a base with
+  `getDistance(%vehicle, getObjectId("MissionGroup\\Alpha base\\navMarker"))<1000` in a loop over the players [C];
+  Desolation (a work in progress) checks `getdistance(%this, $humanbase.center) > 150`, `$HumanBase.center` holding the base's HQ building (`getobjectid("Missiongroup\\yellowbase\\HQ")`) [C]; stock `HD1.cs` measures a
+  vehicle's distance to a zone object (`getDistance( getObjectId($har), getObjectId($cZone) )`) [S].
+  What happens on arrival depends on the game mode: to act once per visit, a flag in a dot-operator variable on the
+  player or the vehicle records that it has entered (cleared when it leaves); to act on it for as long as it is
+  inside, act at every check that finds it there.
 - **A `.mis` trigger's size is set in its properties in the mission editor (F2);** "a normal heal pad trigger" is
   `40 40 40`. Untick "Is Sphere" there for every new trigger: "it may cause problems with your trigger, especially if
   you want to make it bigger than a normal heal pad" (Com. Sentinal, M.I.B. Scripting Tutorial, chapter 1) [C].

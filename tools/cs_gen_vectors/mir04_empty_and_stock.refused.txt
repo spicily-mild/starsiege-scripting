@@ -1,0 +1,2 @@
+map_name: "dm_lunacy" is a stock map: a loose .cs of that name would replace the stock map's script. Give the map a name of its own
+lobby: must not be empty

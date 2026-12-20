@@ -1,0 +1,1 @@
+moving_sphere_speed: is written only with "library": "movingSwarmStdLib.cs" (swarmStdLib.cs has no $movingSphereSpeed)

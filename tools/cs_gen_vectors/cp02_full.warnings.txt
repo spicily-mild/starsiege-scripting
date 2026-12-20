@@ -1,0 +1,1 @@
+player_team: not yellow: every campaign of the corpus writes playerTeam = *IDSTR_TEAM_YELLOW, and their missions and libraries take the player as yellow (stock missions setHostile(*IDSTR_TEAM_YELLOW, *IDSTR_TEAM_RED); Post-Prometheus's library: "Thumper functions assume Yellow Team is friendly"); the other teams come only from the list in the stock head comment

@@ -1,0 +1,11 @@
+{
+ "author": "cs_gen vectors",
+ "campaign_end_smk": "human_finale.smk",
+ "cur_date": 27975015,
+ "cur_mission": "TA0",
+ "inventory_file": "QSS_Traces_inventory.cs",
+ "kind": "campaign_definition",
+ "line_end": "crlf",
+ "name": "Traces",
+ "tech_level": 5
+}

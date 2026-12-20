@@ -1,0 +1,9 @@
+{
+ "author": "cs_gen vectors",
+ "hud_map_offset_x": true,
+ "hud_map_offset_y": 0,
+ "kind": "swarm_map",
+ "library": "tagStdlib.cs",
+ "moving_sphere_speed": -1,
+ "win_score": "150"
+}

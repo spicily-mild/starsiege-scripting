@@ -1,0 +1,14 @@
+{
+ "author": "cs_gen vectors",
+ "cinematic_rec": "caf\u00e9.rec",
+ "cur_date": 2.5,
+ "cur_mission": "",
+ "kind": "campaign_definition",
+ "name": 5,
+ "nextMission": "ha1",
+ "player_race": "ghost",
+ "player_team": "Yellow",
+ "scan_x": 3,
+ "tech_level": 0,
+ "use_planet_inv": "yes"
+}

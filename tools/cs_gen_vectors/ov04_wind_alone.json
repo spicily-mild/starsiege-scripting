@@ -1,0 +1,21 @@
+{
+ "author": "cs_gen vectors",
+ "drop_zones": [
+  0,
+  3,
+  0,
+  0,
+  0,
+  3,
+  0,
+  0
+ ],
+ "kind": "overrun_map",
+ "mission_name": "OV_Hideout",
+ "music": [
+  "Purge",
+  "NewTech",
+  "YouGot"
+ ],
+ "weather_sound": "wind"
+}

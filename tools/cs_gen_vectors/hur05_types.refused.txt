@@ -1,0 +1,5 @@
+mission_name: must be text
+teams: must be a list of team colours: red, blue, yellow, purple
+planet_sound: "rain" is not one of: desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+music: must be a list of at least one track name
+pads: must be an object with the keys ammo_rate, heal_rate, pad_wait_time, zen_wait_time

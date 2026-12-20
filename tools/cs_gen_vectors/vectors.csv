@@ -1,51 +1,51 @@
 file,sha256,note
-facts.json,d1cc08f6a3fdf71c0af48cb7683448157fc9a73de1f8af3ba0ee3046abe5c133,the facts every vector was built with
+facts.json,eb4f5e230305fd96abb32d0c1875599049873d64b490b061105ca46b4468fcb3,the facts every vector was built with
 s01_minimal.json,0df8aac752496b88a81e9d584086074d9e3467eb4af797833832a254d681437a,"spec: server config, every default; one stage"
-s01_minimal.cs,6f1ee1731e076e8856bd064e0757be8db4901125a87e1bfbf996a3a2b72ff31a,"server config, every default; one stage"
+s01_minimal.cs,f8da9d9003d4436e281a33433506aff370181b26dc254e1a31f7f903461133db,"server config, every default; one stage"
 s02_all_keys_tdm.json,fb79d9dc77b172fe735140bcef05d1ecde1750d09f583584c8573e7e742c9a4e,"spec: server config, most keys, team play, private, stock case variant of a map name, top-level item lists with names"
-s02_all_keys_tdm.cs,3e141cfacc7e4b76339296aee8f0632a45365f9d1c79aa7ca3ef0488a90ba8cb,"server config, most keys, team play, private, stock case variant of a map name, top-level item lists with names"
+s02_all_keys_tdm.cs,54f0da07acb88bafd40d7455651e15099a67b12fd5b3f59a18a034b4c5c3c92f,"server config, most keys, team play, private, stock case variant of a map name, top-level item lists with names"
 s03_set_allowed_items.json,201a11f9b507122fc5c142e62976d1ed89d72a18ebed7a1105fb4c31b228f0e4,"spec: server config, the community setAllowedItems() form with exec(""defaultVehicles.cs"") and per-id lines"
-s03_set_allowed_items.cs,3180b721af52ecbf11209da2d338f42b5b2bee1c4851214394d1528f480f1a5f,"server config, the community setAllowedItems() form with exec(""defaultVehicles.cs"") and per-id lines"
+s03_set_allowed_items.cs,e5fc3b5eb9f0bad49ea7052ca13faa4003e537e99079f30ae3999faa5df50692,"server config, the community setAllowedItems() form with exec(""defaultVehicles.cs"") and per-id lines"
 s04_ctf_crlf.json,66a2636beb06de72a51e641577b4492a8bc99f7a837e08277ea6a726e5e31511,"spec: server config for the stock CTF maps, CR LF line ends, team damage on"
-s04_ctf_crlf.cs,3773ba86620cf3ba6cbefd0b07a4e5b8e88e91403a0a0fd236d9492e8d03347f,"server config for the stock CTF maps, CR LF line ends, team damage on"
+s04_ctf_crlf.cs,fd9cf1042c97941b71a45668322243feb80be30491231ea41d117aabcb27bd5f,"server config for the stock CTF maps, CR LF line ends, team damage on"
 s05_custom_maps.json,f28fca533152a03fe16dbc80aa93f310e999eac5f305f144a342b4b62ff1bbc7,"spec: server config with a map that is not stock: builds, with a warning"
-s05_custom_maps.cs,f94f6b7d6a3d00589dc687c5010d2c9d7699c88e10fc6c7988218643417c7c48,"server config with a map that is not stock: builds, with a warning"
+s05_custom_maps.cs,cb0f8986c9a94a2acc09753aa25457f656bd4030b998824c11eccbb83a1511ec,"server config with a map that is not stock: builds, with a warning"
 s05_custom_maps.warnings.txt,ac2495e066e43f91b2af05adb1f55ed672dce3a0895b1c210e9cf3fbaed619f3,"server config with a map that is not stock: builds, with a warning"
 s06_exe1000_vehicles_off.json,7a16bd36e74682cfd4f24518a7d38a5295a86e9a892c695e30bb403ff6cacf9b,"spec: server config for retail 1.000 with allowVehicle(all, FALSE): builds, with a warning"
-s06_exe1000_vehicles_off.cs,aedf3acd4157028c2300b3a0eb1405e648eacb6d429d4b3bab76812c6f864aa4,"server config for retail 1.000 with allowVehicle(all, FALSE): builds, with a warning"
+s06_exe1000_vehicles_off.cs,5fd7102501903f288fb0f57162903f30573843fe3ea0690b8974ea2b6e3e0288,"server config for retail 1.000 with allowVehicle(all, FALSE): builds, with a warning"
 s06_exe1000_vehicles_off.warnings.txt,d9beacc39f223f1aec840ea960b51a4159b54cb6acd3d9f3304d641f01135133,"server config for retail 1.000 with allowVehicle(all, FALSE): builds, with a warning"
 s07_warnings.json,24f14c7617e12eed50e6d7792604755c7c1fccc38b09b5563386796293526e82,"spec: server config: more than 16 players and a CTF map whose fixed teams the config does not allow (warnings), time limit 0 (none, stock Server_WAR.cs), setAllowedItems() and ""default"" vehicles on retail 1.000 (warnings), vehicle 150 (no name in the stock configs), components switched on by id"
-s07_warnings.cs,19510d02107cca05b48848d24269e9e67ab6ef303918fe0689083c5b987005ce,"server config: more than 16 players and a CTF map whose fixed teams the config does not allow (warnings), time limit 0 (none, stock Server_WAR.cs), setAllowedItems() and ""default"" vehicles on retail 1.000 (warnings), vehicle 150 (no name in the stock configs), components switched on by id"
+s07_warnings.cs,9babebc3627ded5b6bb9470b61d9e0a6dc64a6dde79b69a7ea2617d938ca48ca,"server config: more than 16 players and a CTF map whose fixed teams the config does not allow (warnings), time limit 0 (none, stock Server_WAR.cs), setAllowedItems() and ""default"" vehicles on retail 1.000 (warnings), vehicle 150 (no name in the stock configs), components switched on by id"
 s07_warnings.warnings.txt,70ad0acc20aac9c1d1461812f38fd3218169e1f770c6b8ff1d18c12ddc9c3661,"server config: more than 16 players and a CTF map whose fixed teams the config does not allow (warnings), time limit 0 (none, stock Server_WAR.cs), setAllowedItems() and ""default"" vehicles on retail 1.000 (warnings), vehicle 150 (no name in the stock configs), components switched on by id"
 m01_dm_minimal.json,6f95ffdda401d4ccf567fdf53cd23f9c653617a07b986418e1b9b6371b32efa2,"spec: deathmatch map, every default: no music, no sounds (no onMissionLoad, no onMissionStart)"
-m01_dm_minimal.cs,5fa606f3e5415c04bfa72140953014b39a7620edba836753bef0588ad82e2829,"deathmatch map, every default: no music, no sounds (no onMissionLoad, no onMissionStart)"
+m01_dm_minimal.cs,bcb9042e102bd23465d76d3f0d73f756b3f63aa7799f6441bdc455c5a1b62973,"deathmatch map, every default: no music, no sounds (no onMissionLoad, no onMissionStart)"
 m02_dm_full.json,d8bdfb10e736bcdf26f3e3f8088262a8e097a6458f4a5240e6a263303c78b68f,"spec: deathmatch map with music, weather and planet sounds and the stock pads"
-m02_dm_full.cs,0af01ff7c4b06a4c255dbec91c19f6750578e3c45a05932fb8b94ba73a0e602c,"deathmatch map with music, weather and planet sounds and the stock pads"
+m02_dm_full.cs,2ad1cc64f6f022f996e16eda82f80df5a34c4fec5d55dae0feca2491961e7239,"deathmatch map with music, weather and planet sounds and the stock pads"
 m03_tdm.json,cdd4cdcfa4f04e0d2fd44b50d35d8aad41bbe6f44f08fd5822585ea3186cee7e,"spec: team deathmatch map, four tracks"
-m03_tdm.cs,0e748b03a6af0bc98457616bc4daa3d9fc8d3b3df0eae9a474b7e5e84e8778e7,"team deathmatch map, four tracks"
+m03_tdm.cs,9b4fd31af2cfe1a23613c2da6bd0b3d4c85d8c0685229c4c03c8dbdc007a9545,"team deathmatch map, four tracks"
 m04_ctf_defaults.json,aa7581734017e857487c7f138faec2df139f3fd4c74ce7d7a60b6c64767cb5f6,"spec: capture the flag map, the template's flag values, disable lines the opposite of AllowTeam (the stock maps' form), the mission log kept"
-m04_ctf_defaults.cs,fd5f33c8bad8c1c788e1e9965a2f11f4ebbd048113bdff4ab83a0ad789e1e9d6,"capture the flag map, the template's flag values, disable lines the opposite of AllowTeam (the stock maps' form), the mission log kept"
+m04_ctf_defaults.cs,07f3fe8e50df23e8d93d478b61c7fe01e748aca09485f6cfa0f09394387b1493,"capture the flag map, the template's flag values, disable lines the opposite of AllowTeam (the stock maps' form), the mission log kept"
 m05_ctf_values_crlf.json,6383c29e33fee73a1126d942e28c151a5132fa2201826091388ade6c41916ee6,"spec: capture the flag map, CTF_Template.cs's team lines unedited (four AllowTeam and four disableTeam true: a dedicated server allows the four teams, the Create Game screen closes all four; a warning), own flag values, CR LF"
-m05_ctf_values_crlf.cs,eca106b0229b2c134c32e5d8e469c99cb25eb4fa86b86f5b7337319faec17ea3,"capture the flag map, CTF_Template.cs's team lines unedited (four AllowTeam and four disableTeam true: a dedicated server allows the four teams, the Create Game screen closes all four; a warning), own flag values, CR LF"
+m05_ctf_values_crlf.cs,5585a271a8f574d3f645e32a4cee09644177976f6dd67b16a6b27ba316af36bf,"capture the flag map, CTF_Template.cs's team lines unedited (four AllowTeam and four disableTeam true: a dedicated server allows the four teams, the Create Game screen closes all four; a warning), own flag values, CR LF"
 m05_ctf_values_crlf.warnings.txt,55f50fdeae5c1d4fbc071722203126d17ba14a9bb53fdbaf5fe0033420af886b,"capture the flag map, CTF_Template.cs's team lines unedited (four AllowTeam and four disableTeam true: a dedicated server allows the four teams, the Create Game screen closes all four; a warning), own flag values, CR LF"
 m06_whole_numbers.json,829ca13c4ef353853d5148468563a29eecabb0a0da6abebc8574e64bb261774a,spec: whole numbers given as 100.0 and 90.0 (in the spec 9e1): written 100 and 90
-m06_whole_numbers.cs,281c67ccdbb25fa29f7c3d04c83f1fd256c0308f11a480e5081a84b5d1b418ed,whole numbers given as 100.0 and 90.0 (in the spec 9e1): written 100 and 90
+m06_whole_numbers.cs,282c323282c584cf056357cd51664b719fd0df8f42185b84c799a462d7448a14,whole numbers given as 100.0 and 90.0 (in the spec 9e1): written 100 and 90
 m07_tdm_disable.json,0ee2843dbbef0677e2594d988e39dfb7bc07869b12d8295f15fb8dc8cd69a4a3,"spec: team deathmatch map (TeamPlay true; AllowDeathmatch false, the default: no deathmatch in the Create Game menu) with disable lines and five tracks (community TDM_Buzzbum.cs names these five)"
-m07_tdm_disable.cs,5bd6a9c964dc7e372c6879e1f7d3fdf285dc0c9d2621f3019dbc44c2c1a1ee0b,"team deathmatch map (TeamPlay true; AllowDeathmatch false, the default: no deathmatch in the Create Game menu) with disable lines and five tracks (community TDM_Buzzbum.cs names these five)"
+m07_tdm_disable.cs,34859cd20a56497e6bc608ff76421d050281ce77566d17634f9954a20bb0c832,"team deathmatch map (TeamPlay true; AllowDeathmatch false, the default: no deathmatch in the Create Game menu) with disable lines and five tracks (community TDM_Buzzbum.cs names these five)"
 m08_dm_city_form.json,123bd8546a4fd8f37a04dd6f0216310e122dbf9cff60bd3613f8f952203a81ec,spec: deathmatch map with the disable lines of stock DM_City_on_the_Edge.cs and one track
-m08_dm_city_form.cs,a18336718a6997aa41b317f56d01762fc5cdd9f028a7b629c42a9cb7170cb29f,deathmatch map with the disable lines of stock DM_City_on_the_Edge.cs and one track
+m08_dm_city_form.cs,01b69b4b2ab078591dc9fdac40e096a5f856017b1fb45ebc3db52a6582b5989d,deathmatch map with the disable lines of stock DM_City_on_the_Edge.cs and one track
 m09_tdm_allow_dm.json,1f70bcefe396b744e91692463247f2a040769184e87be98ba974443a36038c5e,"spec: team deathmatch map that may also be started as a deathmatch (AllowDeathmatch true, as DM_Template.cs keeps it), all four teams; the head says the .mis then needs MissionGroup\DropPointGroup"
-m09_tdm_allow_dm.cs,b93906308334cca0e6d2ff9bd170aef19ca9e2ea005d8bf55736f0f2d1479a5e,"team deathmatch map that may also be started as a deathmatch (AllowDeathmatch true, as DM_Template.cs keeps it), all four teams; the head says the .mis then needs MissionGroup\DropPointGroup"
+m09_tdm_allow_dm.cs,e971e052fb0d33da1a2e595dcb8717e50b3699c10c541345e320e457f4ae22d1,"team deathmatch map that may also be started as a deathmatch (AllowDeathmatch true, as DM_Template.cs keeps it), all four teams; the head says the .mis then needs MissionGroup\DropPointGroup"
 m10_tdm_no_dm.json,cb29d950aeea374c5033024c1751402a26bc5a9742a254df1c151e86321613a2,"spec: team deathmatch map, allow_deathmatch false given (the default: no deathmatch drop points, as community TDM_Balance_of_Power.cs)"
-m10_tdm_no_dm.cs,a0d8284d1eb4941f85b90d88d4c74c898431a25afb72308ec1184722971d0d42,"team deathmatch map, allow_deathmatch false given (the default: no deathmatch drop points, as community TDM_Balance_of_Power.cs)"
+m10_tdm_no_dm.cs,2d224e4283af70f3e4c7469e1b462c726758b79c2a90b4d757ea37d77edd9ca8,"team deathmatch map, allow_deathmatch false given (the default: no deathmatch drop points, as community TDM_Balance_of_Power.cs)"
 m11_dm_only.json,221696b892624f78937357c2a667231ba8d4cbf2c63432d3b80c5fb598aba9ba,"spec: deathmatch-only map (AllowTeamPlay false, as community Night_Time.cs: ""DeathMatch only for this map"")"
-m11_dm_only.cs,6f0a7ef8b89371f4b5b22d242486dcac66c22be6ab01535c1025a0456dd47027,"deathmatch-only map (AllowTeamPlay false, as community Night_Time.cs: ""DeathMatch only for this map"")"
+m11_dm_only.cs,e58b4332f18a12e5a338fa1991421e7b7504f1b7940268fa9cdc8072d4b01f5b,"deathmatch-only map (AllowTeamPlay false, as community Night_Time.cs: ""DeathMatch only for this map"")"
 m12_dm_team_play_on.json,5910606e4b0aea88e091379472cab46ddd01fada99d628f285c77b32c82f8466,"spec: deathmatch map, allow_team_play true given (the default, DM_Template.cs's ""Do not edit"" line)"
-m12_dm_team_play_on.cs,d69a643e51c843a11911d6838cc129131707193c9264ba85d148ea4ff5778c35,"deathmatch map, allow_team_play true given (the default, DM_Template.cs's ""Do not edit"" line)"
+m12_dm_team_play_on.cs,f6d8f491f9eb6a14bf442217d6124ad67a481a47958f458ef4f306d7c997aa74,"deathmatch map, allow_team_play true given (the default, DM_Template.cs's ""Do not edit"" line)"
 r01_not_object.json,724b3f552928576f7efbeb01feaea8d5a9f3f5d01884444bec231c4a43b5b1f5,spec: refused: the spec is not an object
 r01_not_object.refused.txt,63e15acdfa485e8576abda15d913e9a5c125c6c0ab69b5d7e74f644f7b062ce6,refused: the spec is not an object
 r02_no_kind.json,a7658138edc18f1db6d5dcbb424444f5d2ddb45e91cdd014c0e3480da0814fb3,spec: refused: no kind
-r02_no_kind.refused.txt,cd573198d5e1489db76ae0bbb91b1ea33a5af1948faa9c4dae8565c65a360726,refused: no kind
+r02_no_kind.refused.txt,9d5193b01835d582ab052f09c7e4e88bc72048bd74452b79ed5cb2128b78d891,refused: no kind
 r03_kind_case.json,69ea8ad685b11c83b222b1189de7c8b4abe12f5b38d68ae7766eaa4b3ef8602c,spec: refused: kind in the wrong case
 r03_kind_case.refused.txt,2923527f7d784aa2b6e622152263717747cb00dd04620000b5e0d60f225cb6f6,refused: kind in the wrong case
 r04_unknown_key.json,7f612dd2a6c6ed6016c7bbd5fcd935e6b04c1a9d3ac57c37c4d1b8f81d882fec,"spec: refused: an unknown key, and a key of the other kind"
@@ -75,7 +75,8 @@ r15_stock_name.refused.txt,2fb4b65483a2429854eba065a6009f78ac001bcb52487d2d6ae58
 r16_name_chars.json,dd2bad81d9f2763b4478c339a880e7c3758cf4bedbc97ff83215051f1f8140c5,spec: refused: a space in the mission name
 r16_name_chars.refused.txt,002f8c23bbc74d7982c7f6ce84f1e324a89b39fd68de5a44d4aabba57d552db2,refused: a space in the mission name
 r17_map_options.json,2c4ff997651618826947282939daf39b6441548968b465a8fe403bb9e1a1b8d6,"spec: refused: game type case, track case, unknown track, sound case, unknown weather"
-r17_map_options.refused.txt,7755785e131c17aba727a21f9c61a297dd5a8bf8dd1a20790733f286ca2dad9c,"refused: game type case, track case, unknown track, sound case, unknown weather"
+r17_map_options.refused.txt,e5e8354c78640ede0ac097dd2b0ec613ac39f181e800c886dac3964d6df55ff5,"refused: game type case, track case, unknown track, sound case, unknown weather"
+r17_map_options.warnings.txt,82a6bf32f0b0dff27f5f1bcaf18f17f1ed8620d35263ce6c7c2c01d7263a0eda,"refused: game type case, track case, unknown track, sound case, unknown weather"
 r18_tdm_ctf_teams.json,71b3cf7a0425947e2a79eb12363dbe22d12c1a13d616a0fb516dbbdb82bee0ea,"spec: refused: one team for a team map, ctf outside CTF (disable_teams is accepted for tdm)"
 r18_tdm_ctf_teams.refused.txt,96ef394229df9341f98dc23183b249e7ddc50c5b0eccbb33fbe14863862d79e4,"refused: one team for a team map, ctf outside CTF (disable_teams is accepted for tdm)"
 r19_pads.json,ee1fd31012c3cbae884046a1765c79f15f436d1c89671ae096ac3369a6973b02,"spec: refused: a pad value missing, a negative value, an unknown pad key"
@@ -107,3 +108,252 @@ r31_allow_team_play_outside_dm.json,c23deec3b74c6566fd55e191253557dc5a6d6af8dca9
 r31_allow_team_play_outside_dm.refused.txt,256053f5504c848779997562338981fab48cd6b230576a9f1c2b88a95da00467,refused: allow_team_play on a capture the flag map (only dm takes it)
 r32_allow_not_bool.json,37a22d4fd5182283fde85608ff176908ebc5fbb46a3ff99a682588dc95c0e49b,spec: refused: allow_deathmatch neither true nor false
 r32_allow_not_bool.refused.txt,636656335f730b33a760c105a723f40e2c5afc4e90cdbf94184713eccf44f363,refused: allow_deathmatch neither true nor false
+ov01_minimal.json,d823d2a563e702a083f962860a10646829d611ca5e068f010d49878260f03bbd,"spec: Overrun map, every default but one track: Cybrid attackers, all eight drop zones 1, no sound"
+ov01_minimal.cs,79357b99927eed8ac67a32e93f9324ee3148b641f9ae800703992538f2455fb5,"Overrun map, every default but one track: Cybrid attackers, all eight drop zones 1, no sound"
+ov02_full.json,9b0053fa7f95740c0841e202c8be08c4c2fd41d46664739f45d214eaacd697e7,"spec: Overrun map, every key: human attackers, the drop zones and music of OV_EaglesNest.cs, a weather sound before the planet's"
+ov02_full.cs,517326120fee60aec78465443105c95a1306c81172b358065cfbd6c833d55573,"Overrun map, every key: human attackers, the drop zones and music of OV_EaglesNest.cs, a weather sound before the planet's"
+ov03_crlf.json,03f772521854bbe078ab64154992995098f45f273370f27acab534f37932a049,"spec: Overrun map, CR LF line ends, mixed attackers, a title that is free text, OV_Venus.cs's music"
+ov03_crlf.cs,6be2fba22dbce952cc563bed5b4275752c929b55f718fe950ceb38ed55a0ee4a,"Overrun map, CR LF line ends, mixed attackers, a title that is free text, OV_Venus.cs's music"
+ov04_wind_alone.json,fe6675547d50fe27d220b0ae2ce845f459ab8ec2d33626a6872fcef8d0a9151e,"spec: Overrun map with a weather sound alone (OV_Rebel_Hideaway.cs), track names in another case, two drop zones (OV_Becks_Last_Stand.cs)"
+ov04_wind_alone.cs,27d977446b980504922393981dcc7e9820e74da03241d514135a574c54748ca2,"Overrun map with a weather sound alone (OV_Rebel_Hideaway.cs), track names in another case, two drop zones (OV_Becks_Last_Stand.cs)"
+ov07_ss2.json,8b8fe0cc1b4f767279fcf6fe0651250e0af4857accacb8e5930f65fb9a65bfb4,"spec: Overrun map naming ""SS2"" as OV_Anvil.cs does: builds, with the warning that stock 1.004 does not register it"
+ov07_ss2.cs,77110942e20dbfc998949adc04ec3318975a34af3117c9c380f8f0a6f285c268,"Overrun map naming ""SS2"" as OV_Anvil.cs does: builds, with the warning that stock 1.004 does not register it"
+ov07_ss2.warnings.txt,c0e6398a847b1a06b2e3efe05d72a5a3698674c85f8d1c7241ad0c9ebe252ae7,"Overrun map naming ""SS2"" as OV_Anvil.cs does: builds, with the warning that stock 1.004 does not register it"
+ov06_no_music.json,abc1f94f491d4970fa09c302fde223012a5cb5b823249f45a0c0396452a1d925,"spec: Overrun map with no music: onMissionLoad() without cdAudioCycle, the form of OV_DullWR.cs"
+ov06_no_music.cs,e52b9b3ae747e9260f1a08557ac1e5ffd8da353f4e4ae2fd84023c6c6f3c3ce0,"Overrun map with no music: onMissionLoad() without cdAudioCycle, the form of OV_DullWR.cs"
+ov05_no_drop_zone.json,99c095a91b3c26d94679be6c4fac868df3822da226be8fbb56d257f10a81c0ed,"spec: Overrun map with all eight drop zones 0: builds, with a warning (the library turns them all back on)"
+ov05_no_drop_zone.cs,138e701dd6555ea3657e40e7b0bf36398ddf5ff289082ff3852f23841036a54f,"Overrun map with all eight drop zones 0: builds, with a warning (the library turns them all back on)"
+ov05_no_drop_zone.warnings.txt,e27515672778228e311187cba4a0dfd6b03ceb3ae375fb3025a1d3b0177983e3,"Overrun map with all eight drop zones 0: builds, with a warning (the library turns them all back on)"
+ovr01_no_name.json,3d070337d7a96b829a32c284234d6e07bd665b90484d2bd60979c87770152e60,spec: refused: an Overrun map without mission_name
+ovr01_no_name.refused.txt,ea0fb36fe055ffef1173c7252d0e8a83cc68cbaf582ae1d93595e6aee127247b,refused: an Overrun map without mission_name
+ovr02_values.json,5b14e1e3a462367676041ccf8c7a75c55e64ca33b23074aa02e1055ad9201148,"spec: refused: a quote in the title, an attacker tech past 3, three drop zones, no tracks, a sound in the wrong case, an unknown weather sound"
+ovr02_values.refused.txt,0798670d9f951559ea337c328d3e8bffe59ea20099651fca86ffaa09da024efa,"refused: a quote in the title, an attacker tech past 3, three drop zones, no tracks, a sound in the wrong case, an unknown weather sound"
+ovr03_items.json,9fd45afd18873d165ed24eb3c4e76e53e8f017f7b4dc2cfcfeea30d42ef0a73c,"spec: refused: an empty title, attacker tech 0, drop zones negative, a fraction, a bool, too big and text, a track the stock 1.004 cdAudioTracks.cs does not register (OV_Anvil.cs's ""SS2"") and a number for a track"
+ovr03_items.refused.txt,d24f4d72dd4ee5ac9d67e4cca7920f94b4ff491b023a2cb1e7852fc3eb6830f1,"refused: an empty title, attacker tech 0, drop zones negative, a fraction, a bool, too big and text, a track the stock 1.004 cdAudioTracks.cs does not register (OV_Anvil.cs's ""SS2"") and a number for a track"
+ovr03_items.warnings.txt,c0e6398a847b1a06b2e3efe05d72a5a3698674c85f8d1c7241ad0c9ebe252ae7,"refused: an empty title, attacker tech 0, drop zones negative, a fraction, a bool, too big and text, a track the stock 1.004 cdAudioTracks.cs does not register (OV_Anvil.cs's ""SS2"") and a number for a track"
+ovr04_types.json,afcf81cfa53006fe7aa3bfe668cc2efc5075dacac63e6c29b9f60a9c08f50660,"spec: refused: a number for the title, a key of map_script, drop zones and music not lists, text for the tech"
+ovr04_types.refused.txt,642665dc7bf12efe0d69b036868819a151eee214cb53e26af983984ddfd354e5,"refused: a number for the title, a key of map_script, drop zones and music not lists, text for the tech"
+ovr05_plain.json,f3a680949838ab097599451d33b073f21813d42e39346efe959a83c75a7b6cbe,spec: refused: a title that is not plain ASCII
+ovr05_plain.refused.txt,4db9bd5ab17dc8c2acbd491d6b8eba707f2148218445da55d374c111d736a414,refused: a title that is not plain ASCII
+ovr06_blank_title.json,a77ceda23c8a3a3528cb64de927c5f94fa7bdcbfd9b1fcab87ec73e31a810046,spec: refused: a title of spaces only (setRules() would show a blank map name)
+ovr06_blank_title.refused.txt,97e115965027f2b82aee8b92d117b658f7a8303a97f586a27397e122e8b08ac3,refused: a title of spaces only (setRules() would show a blank map name)
+sw01_minimal.json,b438e6a36aee4e1ad81ee296e574307484be70f8a30ab87d2875f0d7b5433cd5,"spec: swarm map, every default: swarmStdLib.cs and its own values; the map offset 0 and 0, with a warning"
+sw01_minimal.cs,6f39c02f7fcd2b3eb7a980e37891d93981acdd4b8b6ceeea1ca9c3bb547bd316,"swarm map, every default: swarmStdLib.cs and its own values; the map offset 0 and 0, with a warning"
+sw01_minimal.warnings.txt,52c94aebf9820e3a9df0bf459b68e3d7146f215f80515aa63ee79d1f233cd4d8,"swarm map, every default: swarmStdLib.cs and its own values; the map offset 0 and 0, with a warning"
+sw02_full_moving.json,d64306a76a46dc3feaab5cd733c3b0192fbb81df6128b0fc9411edbe0aeb0060,"spec: swarm map, every key: movingSwarmStdLib.cs with the values it writes only when given, a buffer of 0 and a centre that does not move, for retail 1.000; warned that the library's ""800m"" message is fixed text"
+sw02_full_moving.cs,482dbb636559f6435628f72ff8df22a54c689e291a241867300c09339f76e885,"swarm map, every key: movingSwarmStdLib.cs with the values it writes only when given, a buffer of 0 and a centre that does not move, for retail 1.000; warned that the library's ""800m"" message is fixed text"
+sw02_full_moving.warnings.txt,eac6b0e5b150af55b507ee15d8e1e0953026a2e935026a88023ba76501319872,"swarm map, every key: movingSwarmStdLib.cs with the values it writes only when given, a buffer of 0 and a centre that does not move, for retail 1.000; warned that the library's ""800m"" message is fixed text"
+sw03_kick_the_can_crlf.json,54bf6f531d222b0e7bfda59f6eb32b893bd44320ba2858bce0bfafc5d918c042,"spec: swarm map with the values of SWARM Kick the Can.cs (its offsets rounded), CR LF"
+sw03_kick_the_can_crlf.cs,a3ba6c093289645eacfbcabe21926bbfc94f9cedb572e24105492d69bf8b22a9,"swarm map with the values of SWARM Kick the Can.cs (its offsets rounded), CR LF"
+sw04_titan_run.json,b3682ecf99b3548e5585c5e66b47c938b54474da1ecae3e2d4f4e4aa5f9ad485,"spec: swarm map in the form of SWARM Titan Run.cs: movingSwarmStdLib.cs, $winScore and $movingSphereSpeed only; the prefix in lower case"
+sw04_titan_run.cs,8f10b5dc6011b0640bfa515bdfeabf1cdb731b1ac52e509e7dcb027d30ddc457,"swarm map in the form of SWARM Titan Run.cs: movingSwarmStdLib.cs, $winScore and $movingSphereSpeed only; the prefix in lower case"
+swr01_prefix.json,699055aa240fe7f8f593399e49e759c63e319daea474b1d2cf20f8b2bf426764,spec: refused: a swarm map whose name does not start SWARM_
+swr01_prefix.refused.txt,66456506f5eba940a0c4d886b0a8972a8733d3b760d9eb0c2dd19f3d8a0f7a60,refused: a swarm map whose name does not start SWARM_
+swr02_spaces.json,fdb2fce946618fff05a75d7ca202420af091bb9cc81ffaab2eefeac82045aa84,"spec: refused: spaces in the name (the community maps' file names have them; this tool takes letters, digits and _)"
+swr02_spaces.refused.txt,002f8c23bbc74d7982c7f6ce84f1e324a89b39fd68de5a44d4aabba57d552db2,"refused: spaces in the name (the community maps' file names have them; this tool takes letters, digits and _)"
+swr03_stock_name.json,a3245e2575fa2646f147d5975992a79c74768c4712511fd6922ed9a5f1dc0e04,"spec: refused: the name of a stock map, and a key of another kind"
+swr03_stock_name.refused.txt,7c81387dfe122c0fe775e85229c16dc5cfdf2fd4623e26547de6f38468050904,"refused: the name of a stock map, and a key of another kind"
+swr04_numbers.json,637612229d4dfffb13226a509679e78b6486fad1469205f5b57258214a543082,"spec: refused: library case, numbers out of range, a fraction for an offset"
+swr04_numbers.refused.txt,0a7b200201993732cc0858b8eb9c7d732165f012e0482122a0a9c0bfe2f6c68e,"refused: library case, numbers out of range, a fraction for an offset"
+swr05_speed_without_moving.json,7ab50f12a1173a221bc10d379a2ebb3fb46291edd2ac65e4764ba86a154b3f02,spec: refused: moving_sphere_speed with swarmStdLib.cs
+swr05_speed_without_moving.refused.txt,6d6bcbd1246973c623a61aa23346b8e502f481e8754177d4c61deeb102c56780,refused: moving_sphere_speed with swarmStdLib.cs
+swr06_offset_x_alone.json,59cda4b2c5ec976567a4a6157ab108e0d52993b46626d4b6e29c415c88bbbbda,spec: refused: hud_map_offset_x without hud_map_offset_y
+swr06_offset_x_alone.refused.txt,5f0f8665db4a550b1250b37ab631c15a9dad33188210ac0e2d9370e11cb47b38,refused: hud_map_offset_x without hud_map_offset_y
+swr07_offset_y_alone.json,257e1d1235ccd2016cab6cd873ccbedd1aa300d2ee75e25a33da2c3c6fe75edb,spec: refused: hud_map_offset_y without hud_map_offset_x
+swr07_offset_y_alone.refused.txt,5d0bd548a26abf6d33a54b116d6c93e700d3f9f6c2d41b9d7a7c22ca86acf5e4,refused: hud_map_offset_y without hud_map_offset_x
+swr08_types.json,b62113b6e618363152e279cdd3fb3fad54d9a9b19ca458988aec0aacdaaeea65,"spec: refused: no mission name, an unknown library (speed then checked as a number only), text and a bool for numbers"
+swr08_types.refused.txt,8a5c4fcf265e3a38aec02759ee2e35c5e91ff8c2c4162b3a6925eea120fac44f,"refused: no mission name, an unknown library (speed then checked as a number only), text and a bool for numbers"
+sw05_warning_inside_drop.json,de23a4a68298dfa6f1971689336633773f114d7edc68e65b9fd4a32b19b6f09e,"spec: swarm map whose warning distance lies inside the drop radius: built, with a warning (boundryCheck())"
+sw05_warning_inside_drop.cs,faee646b5d353ba6342867d2d6337a96a9c39fd7361d30cd4430cb11a5b7bff7,"swarm map whose warning distance lies inside the drop radius: built, with a warning (boundryCheck())"
+sw05_warning_inside_drop.warnings.txt,97a48ec4acc24af590f76c4e4e18354f6c36a73e448cabff8dc435041043b8a6,"swarm map whose warning distance lies inside the drop radius: built, with a warning (boundryCheck())"
+sw06_small_drop_radius.json,58a8e29e1354a50bae324513db045b188fc60bd13d6bd2d3f06899fb8e08cd21,"spec: swarm map with a drop radius below the library's own: built, with a warning (CheckForObjects())"
+sw06_small_drop_radius.cs,9d71a585a17ab1db36fe5f344b3b0d05bc62bce6f8362ccdfed498d9c9a3d017,"swarm map with a drop radius below the library's own: built, with a warning (CheckForObjects())"
+sw06_small_drop_radius.warnings.txt,db2a32f45cec03607bd917d6f9e1d8c8dacc8c6f729f82041aa66334d93ed93d,"swarm map with a drop radius below the library's own: built, with a warning (CheckForObjects())"
+swr09_boundary_inside_drop.json,491c8edf3d8dbfc829d70a76dd5c9c1bea8da4c6d42dbc36443ee8dd86f6d7fa,spec: refused: warning_distance + warning_buffer not past drop_radius (IT could drop where it is destroyed)
+swr09_boundary_inside_drop.refused.txt,fb39cb86647951bdc5138cd8c7c692f95f92f264909a5de4f4629b14093e87f3,refused: warning_distance + warning_buffer not past drop_radius (IT could drop where it is destroyed)
+swr10_prefix_only.json,68b4b3c5f341ccecfeaa7898920eceeded5d6ba0543924928dd48eabbe5e9a84,spec: refused: the prefix SWARM_ with no name after it
+swr10_prefix_only.refused.txt,cd86cee159ab63356a2f462d404a28c519dfb570d61fdf3ec44c625dde04e284,refused: the prefix SWARM_ with no name after it
+oc01_minimal.json,06f98b5c94ce405c97bbe4f97005e025877636749d45276ceba890f1b4bb55e2,"spec: Overrun Convoy map, every default: no rocks ($numRocks = 0), attackers Cybrid, convoy Human, no planet sound (the form of ovconvoy.cs)"
+oc01_minimal.cs,77e11dee523bada67bf96572549f44683fe2b66ccade007ea8500c49260f6f41,"Overrun Convoy map, every default: no rocks ($numRocks = 0), attackers Cybrid, convoy Human, no planet sound (the form of ovconvoy.cs)"
+oc02_full.json,39343b97b54f5e8c21afb1ef3f0d9cbe94822cd8807f2e30710b36cbc37146ae,"spec: Overrun Convoy map, every key: three rocks (OVC_siberia.cs), human attackers and a Cybrid convoy, the library's two AI counts set after the exec"
+oc02_full.cs,a463e17dfda7d5b6d04541ce20d048b735d7d5e6be9c48525ca66f6baae70b6f,"Overrun Convoy map, every key: three rocks (OVC_siberia.cs), human attackers and a Cybrid convoy, the library's two AI counts set after the exec"
+oc03_crlf_1000.json,827eb3582bb57c26b3dd128660ec3b3c72f49e13340c6040f639aa6053e2a71e,"spec: Overrun Convoy map for retail 1.000, CR LF, one rock (.DTS in capitals, as stock RegisterObjects.cs writes some shapes), mixed attackers and convoy, extra_ai alone"
+oc03_crlf_1000.cs,8beebc1ddb1e92f0b63786cfdcfc09c517f48ca8f40c080e4b360365a847d590,"Overrun Convoy map for retail 1.000, CR LF, one rock (.DTS in capitals, as stock RegisterObjects.cs writes some shapes), mixed attackers and convoy, extra_ai alone"
+oc04_ratio_only.json,6a19ce4117dc1fdbf7ff868287da171663f494b65ff81799380258831d7d6263,"spec: Overrun Convoy map, ai_to_human_ratio 0 alone (the library's $extraAI 3 stands), rocks an empty list"
+oc04_ratio_only.cs,8dac64e50a1b9655822aac7ec23e0562a29abe0f77ce5feb2ba85d6db7c7b6c3,"Overrun Convoy map, ai_to_human_ratio 0 alone (the library's $extraAI 3 stands), rocks an empty list"
+ocr01_required.json,c8e661c782b8e2c2c5593951db6eeef798587ceac217bd72dbb99491d22459e9,spec: refused: Overrun Convoy map without mission_name and music
+ocr01_required.refused.txt,9c8c65a9918b0fc5b2a6c9c159a0f575080089096ba79066b18c671ff1b4e3f7,refused: Overrun Convoy map without mission_name and music
+ocr02_types.json,1e5fab1e631f4c493476995d64881fb58ff3c0a974fabf4e4391c760d259764b,"spec: refused: a number for the name, music and rocks not lists, tech as text and as a fraction, a negative ratio, a bool for extra_ai, sound case, a key of map_script"
+ocr02_types.refused.txt,a49dd72f4cc22ea6725ddf9774a8d40a7276ece0729e90080c042a5deb473f54,"refused: a number for the name, music and rocks not lists, tech as text and as a fraction, a negative ratio, a bool for extra_ai, sound case, a key of map_script"
+ocr03_values.json,fdd1e83200a3f619ec51aefedc42ee142a81128251cbda76ed49088df7f36e6a,"spec: refused: an empty name, an empty music list, tech values outside 1 to 3"
+ocr03_values.refused.txt,afa505236feeb29718e5d591e337c8af52ac683d1f632045213b9c1542990a77,"refused: an empty name, an empty music list, tech values outside 1 to 3"
+ocr04_rocks_music.json,378eae8ab0dcbed006f93093f00b19402b8c085b3c196e8b41880ab4d41d9785,"spec: refused: a quote in the name, rock names without .dts, with a space, empty before .dts, with a quote, a number, not ASCII (the last is accepted); an unknown track and a number among the tracks (a track in any case is accepted)"
+ocr04_rocks_music.refused.txt,e6f08d8d9174e034527afaa9ce16a0d529dd3d55f5ef3fb2a3cf16adec5d28e9,"refused: a quote in the name, rock names without .dts, with a space, empty before .dts, with a quote, a number, not ASCII (the last is accepted); an unknown track and a number among the tracks (a track in any case is accepted)"
+ocr04_rocks_music.warnings.txt,82a6bf32f0b0dff27f5f1bcaf18f17f1ed8620d35263ce6c7c2c01d7263a0eda,"refused: a quote in the name, rock names without .dts, with a space, empty before .dts, with a quote, a number, not ASCII (the last is accepted); an unknown track and a number among the tracks (a track in any case is accepted)"
+ocr05_no_attackers.json,d62b4562f46bd68377778c3680ffa1e2643df14d8f61b0b9460c9d8bee06fa41,spec: refused: ai_to_human_ratio and extra_ai both 0 (checkAICount() never drops an attacker)
+ocr05_no_attackers.refused.txt,0cbd3da205522c45be94a954bb0da740db6d48a3c91939d65aed8d332284b711,refused: ai_to_human_ratio and extra_ai both 0 (checkAICount() never drops an attacker)
+ocr06_blank_name.json,64220ad13dcc4e4ec1bf63f676d0f42982e335908817c99423ea69dcbd6dbb9b,spec: refused: a mission_name of only spaces (the same refusal as an empty one)
+ocr06_blank_name.refused.txt,dc7f7c8efd902ac99efb2069afa3c841cb50b900676a1ef68de55bb5dab98e6c,refused: a mission_name of only spaces (the same refusal as an empty one)
+mi01_minimal.json,1501f5b2c0e899b41f6781b1fe4c77d7525c390204cb37d6cfdec0efabac3106,"spec: Mercenaries, Inc. Seek and Destroy map, every default: the library's distances 1000 and 1500, no planet sound (no onMissionStart)"
+mi01_minimal.cs,f224e0ffef27490043e7cb10bb072ca1c27128f46a44398c1c54e12517e3f099,"Mercenaries, Inc. Seek and Destroy map, every default: the library's distances 1000 and 1500, no planet sound (no onMissionStart)"
+mi02_full.json,56da6020384fca71ab6cbdeb2c4edf6e8ba14f306667369fccce05fb02a46e4a,"spec: Mercenaries, Inc. Seek and Destroy map, every key: the form of MI_Pluto_1a_SandD.cs (its distances, its comment)"
+mi02_full.cs,a2c8a6d165adcbc869b548f8b2d395fbf0e111ac8aee7d27e6c6764ce282ad1b,"Mercenaries, Inc. Seek and Destroy map, every key: the form of MI_Pluto_1a_SandD.cs (its distances, its comment)"
+mi03_crlf.json,d8b085030f9190e6bdd5e5c35c007d2d003467bfd47f312eda98179506568a18,"spec: Mercenaries, Inc. Seek and Destroy map, CR LF line ends (as the mod's maps), distances given as 1000.0 and 1.5e3"
+mi03_crlf.cs,51e469c666351913b9022aebe5ca8714d0087cb90a381b05ab9154fcecd2e022,"Mercenaries, Inc. Seek and Destroy map, CR LF line ends (as the mod's maps), distances given as 1000.0 and 1.5e3"
+mi04_equal_distances.json,8c4a8d2152515892329f51db79ddc66f9606cf6fd556602a81963c0933efe004,"spec: Mercenaries, Inc. Seek and Destroy map, min_distance equal to max_distance: builds, with a warning"
+mi04_equal_distances.cs,a2f5da11db251beab6daa3139b18ec99cdd5acf31d9efcd33cc2875cfd8f9cb9,"Mercenaries, Inc. Seek and Destroy map, min_distance equal to max_distance: builds, with a warning"
+mi04_equal_distances.warnings.txt,f650bb886fa96d8ec5fc1c3a4559b16487b5fd8cc078ac2db3974d135f0a127f,"Mercenaries, Inc. Seek and Destroy map, min_distance equal to max_distance: builds, with a warning"
+mir01_required.json,1e555dac99969485446fd3e035c29edea37f40ce982fbad7cd6a649b401a96fb,"spec: refused: no map_name, no lobby, no location"
+mir01_required.refused.txt,485c5ea6834c30e28d0f92827d126daa7e43620901b20e5f9c1d996193594af5,"refused: no map_name, no lobby, no location"
+mir02_min_over_max.json,9ff787db50370b70a09c13f73843182762220c1bdb95924a7da5271a85d3a82f,spec: refused: min_distance more than max_distance (Mercs::moveMarker would loop without end)
+mir02_min_over_max.refused.txt,9172a2be728bfd5661884ee3b5d5e500d1b2af77d7b32b81ff4f0ec886ef1e39,refused: min_distance more than max_distance (Mercs::moveMarker would loop without end)
+mir03_names.json,3c3e2d8f3e4828ad92936c8a2f56f30d730a3ca16cdc532f9fbc22560f878801,"spec: refused: a space in the map name, a stock map as the lobby, an empty location"
+mir03_names.refused.txt,e51173e810b50f8400dcdf8e0318a3acd8f56373b707a74699b61cf051d94ced,"refused: a space in the map name, a stock map as the lobby, an empty location"
+mir08_blank_location.json,bcce083a77e9cc47f3109902b65f82a1ba17b2d48737d4718004d536cb04be43,spec: refused: a location of spaces only
+mir08_blank_location.refused.txt,27e254a70210ac4258a0a07f368d30d2ae625309cfed33af190e775f31a473ab,refused: a location of spaces only
+mir04_empty_and_stock.json,60a886da9b236dc3945cf07f9f3d84e4c3d691664969c64685df5134954224e2,"spec: refused: a stock map's name for the map (any case), an empty lobby"
+mir04_empty_and_stock.refused.txt,1b4cb37ba8d88b5d3dc47cd83da8c2caa9c60b0862e2eea676122a3571711e9e,"refused: a stock map's name for the map (any case), an empty lobby"
+mir05_lobby_is_map.json,3df0aca048579f2479ad8d92c1dd0cabe4bab97f8db526e56492669f90414db0,spec: refused: the lobby is the map itself (any case)
+mir05_lobby_is_map.refused.txt,cefb77b0a80f42b859fc2781efc3a4877fb982b9df9dbe22d350ae0138ed63f1,refused: the lobby is the map itself (any case)
+mir06_values.json,354ecc02133538bab946d8e678ec96d3f9512d3b13c1a7abdaebb127482fa070,"spec: refused: a distance of 0, a fraction, a sound in the wrong case, a quote in the location, a comment of two lines, keys of the map_script kind"
+mir06_values.refused.txt,5e5a253dc237567254dac4729014fdc10f019907529f946ac51297af27142984,"refused: a distance of 0, a fraction, a sound in the wrong case, a quote in the location, a comment of two lines, keys of the map_script kind"
+mir07_types.json,dc4462e76a68536b696ec354b5c4a34d703a93130a15efdebde7b83f5ffebbbe,"spec: refused: a number for the map name, a list for the lobby, text and a bool for distances, an unknown sound"
+mir07_types.refused.txt,6123e93326391496735cca38d295acf4d38400c262ad25fe7bceb6a7b75b4073,"refused: a number for the map name, a list for the lobby, text and a bool for distances, an unknown sound"
+pb01_minimal.json,076fd67711c82ad9a2f33aea0ce22c5ef6b3b8c6f3142c2fec9995b846b2ac3a,"spec: paintball map, the minimal form of PB Readme.txt: $missionName and the three exec() lines"
+pb01_minimal.cs,b8434485740d5cdfc6f0de608bfa6982a75e0e67791228fcfbd2f95ac0a60226,"paintball map, the minimal form of PB Readme.txt: $missionName and the three exec() lines"
+pb02_full.json,db449279e536f7589a4d72218aac2700348b01c37e6de0f7949d33464e97c288,"spec: paintball map, every key: the full form of PB_Indoor_Arena.cs, TeamPlay true (PB_MaNiaK_City.cs), the setGameInfo() text with its own title, creator and download line"
+pb02_full.cs,436c64a25cf99cebe77acc0054c30e308f4f6cb20afd7b98fbb9a49940a06926,"paintball map, every key: the full form of PB_Indoor_Arena.cs, TeamPlay true (PB_MaNiaK_City.cs), the setGameInfo() text with its own title, creator and download line"
+pb03_full_crlf.json,bdaf5e7dd4ee5cd129ae2ddc20d3ff5e00d3eafe1fe8f575730c1536b0b46a9c,"spec: paintball map, the full form with its defaults (title from the name, creator the author, no download line), CR LF"
+pb03_full_crlf.cs,676f139646b5db84ffd8ec105a4a5a0ea474dc6fe33a80be963de61ae4a33e89,"paintball map, the full form with its defaults (title from the name, creator the author, no download line), CR LF"
+pb04_exe1000.json,27e027686bd6a4aa4e5e535ed17550252271479cd54c6a9756ef7e02494a801f,"spec: paintball map for retail 1.000: builds, with a warning (its loadMission() never calls setAllowedItems())"
+pb04_exe1000.cs,03b9f3debb32e2370b8ae9b380debc8dd7be8b15cb2f838fce619373530968fb,"paintball map for retail 1.000: builds, with a warning (its loadMission() never calls setAllowedItems())"
+pb04_exe1000.warnings.txt,7cdf126eb3da5948bb91ea2e1c21de22835cf27f0c8470a1beb174c74b96954a,"paintball map for retail 1.000: builds, with a warning (its loadMission() never calls setAllowedItems())"
+pb05_no_game_info.json,ea9e726676e69df0301604b13f6f452807b46f0aa6b93a6bc0dafa38caa61c97,"spec: paintball map, the full form without setGameInfo() (the form of PB_Hot_Stuff.cs's onMissionLoad())"
+pb05_no_game_info.cs,f9eb9ff301ff38b8438e237efa9733d5cd89a56f7e62a839b4d74d09cc6906ef,"paintball map, the full form without setGameInfo() (the form of PB_Hot_Stuff.cs's onMissionLoad())"
+pbr01_name_prefix.json,06acce97d808edc719f7fd99c93b684a30218a5c3f7ac68c895bc53759985769,spec: refused: a paintball map whose name does not start PB_
+pbr01_name_prefix.refused.txt,01e57d795b53e07ee6ebac79e189ed9e8a6b0800d5d50cff514e6f7f1ffc20ce,refused: a paintball map whose name does not start PB_
+pbr02_name_chars.json,ac866c0e69b7a9bde710183f184ff06bfb0222dd8e927e852df0cd1c02db612b,spec: refused: a space in the mission name
+pbr02_name_chars.refused.txt,002f8c23bbc74d7982c7f6ce84f1e324a89b39fd68de5a44d4aabba57d552db2,refused: a space in the mission name
+pbr03_name_bare.json,d52e6ad5bda136041911da42ef14396bd46f91732062ef44683201efd9cc1db1,spec: refused: no name after the prefix
+pbr03_name_bare.refused.txt,ae3852901c6e6918ff26dacae5dfc9ae12a28bf9d56d5c1ad75419b101fd0fe5,refused: no name after the prefix
+pbr04_minimal_keys.json,7cdad66c74e6fa1ec8aaeb8adbfc45ec0e62f6eb7c90f150c33050e892e2cbf9,spec: refused: keys of the full form in the minimal form
+pbr04_minimal_keys.refused.txt,2b91bff2bd6873f912c8695805cec040131613c5bb1e3b9feffaf001de0abc8e,refused: keys of the full form in the minimal form
+pbr05_full_no_music.json,1adc0c51d3a561e9d25c533c1e1a7eded0916fc4309f016e462558f2bf36c8fc,spec: refused: the full form without music
+pbr05_full_no_music.refused.txt,a5c77fbf2b080b8e496b56492d40c61d58995d0f9e1d5c84f400d0521839d903,refused: the full form without music
+pbr06_music_names.json,56add1fbe73e8a1b1709fa7f6299f4059c02cf868af6404528d7a8c3dd62c501,spec: refused: track names not in cdAudioTracks.cs (a name in another case is accepted)
+pbr06_music_names.refused.txt,0a6922669814d0436d216c91b360295a22a08495663f787eac15dd1fb25db040,refused: track names not in cdAudioTracks.cs (a name in another case is accepted)
+pbr06_music_names.warnings.txt,82a6bf32f0b0dff27f5f1bcaf18f17f1ed8620d35263ce6c7c2c01d7263a0eda,refused: track names not in cdAudioTracks.cs (a name in another case is accepted)
+pbr07_music_empty.json,0dc7e8cd867c1be9d01a981496b63af7be2bc7b1446e7b758d847e0c1ca3ceb8,spec: refused: an empty track list
+pbr07_music_empty.refused.txt,da36ebb392eb251f557bc548b0288efd2e0d476022c2878534cb720456eed165,refused: an empty track list
+pbr08_info_off.json,46fbd93b366b3dbc2cfc092eceee7c76d9af130a7dd386b7e548b81484b66dd8,"spec: refused: setGameInfo() values with ""game_info"": false"
+pbr08_info_off.refused.txt,7dbef966e7a88c7bbe3e884040256714ad4aedb7646e7d12cec4f1df52f0a0f6,"refused: setGameInfo() values with ""game_info"": false"
+pbr09_creator_needed.json,562fcc2468f414f6c193e7dec3aeeee0d32263237c71dfd62ddae8431f95e283,"spec: refused: an author with a quote and no mission_creator (the creator is written inside ""..."")"
+pbr09_creator_needed.refused.txt,e1775b7c41065a52561a7b7f3b6e7123d8cc24b9b68d028277419344079be61c,"refused: an author with a quote and no mission_creator (the creator is written inside ""..."")"
+pbr10_types.json,dda0493cef072506cdf4429085c6abedf9999422fa6151b9429c146bdb0a1b5e,"spec: refused: form in the wrong case (the keys of the full form are then not checked), a number for the name"
+pbr10_types.refused.txt,f82457c69438e3455d17f7065c691462ccc0fa0ba63dfb34ff4649ab4e525083,"refused: form in the wrong case (the keys of the full form are then not checked), a number for the name"
+pbr11_texts.json,9b9d3eb542e4432cb9b2bc86345548060b73de93a4fea12b4f4645049f538019,"spec: refused: music not a list, team_play and game_info neither true nor false (the setGameInfo() values are then not checked)"
+pbr11_texts.refused.txt,8fb3cbf610c9d25c52060e35b85d602137d2029f290419e7c79af76337be8a69,"refused: music not a list, team_play and game_info neither true nor false (the setGameInfo() values are then not checked)"
+pbr12_text_values.json,858662bc90af7675eba548bd47aa4cd27139f642b514b63985af0fbb82fcf1e5,"spec: refused: an empty title, \ and "" in the setGameInfo() values"
+pbr12_text_values.refused.txt,2e83dde9ee17047904cbaa660d9f6dcf5de4b20082af0432dc543035b1e7681e,"refused: an empty title, \ and "" in the setGameInfo() values"
+pbr13_text_spaces.json,1db2c220433fbd3f1ccd494360ebbdaa2b427e4b36e6da89e80bd134f20a6a64,spec: refused: a setGameInfo() value of spaces only
+pbr13_text_spaces.refused.txt,7ef092f56d1fd9b2c8a38a49b0187062d2ff347c3031b77bd1a1dd5626c65fa0,refused: a setGameInfo() value of spaces only
+pb06_pb_map_name.json,fb2714b422c8dba916be217a25c0413aa74f7e48adf34c7c787dabdd5d57b69f,"spec: paintball map under the name of one of the six PB maps: builds, with a warning (its script would replace that map's own)"
+pb06_pb_map_name.cs,2df5a60b86dc0c74d25aeb2c27c28b66c5fa2925d8899101c0f46093976609bf,"paintball map under the name of one of the six PB maps: builds, with a warning (its script would replace that map's own)"
+pb06_pb_map_name.warnings.txt,18e0980a80499eb04228a44625a2b770e379d75c4f05f6f8040bda4332bf74ff,"paintball map under the name of one of the six PB maps: builds, with a warning (its script would replace that map's own)"
+ch01_minimal.json,6adc37ce5b8ea69b6cb66d7a054dd8fb08043be401965feeccfa8f3b48de3a87,"spec: Capture and Hold map, every default: yellow and purple, one base with no spoils, no sounds, no music"
+ch01_minimal.cs,e97f7159ed2fe819cf82e26ff0e9ac4c890d7e639e3ac4fbb943bfa7a224d93a,"Capture and Hold map, every default: yellow and purple, one base with no spoils, no sounds, no music"
+ch02_full.json,0af90617bb5fd3a894c0b81660a549d16c701a161fff95bdf9dfdbec8dedcfc4,"spec: Capture and Hold map, every key: four teams (no disable lines), no deathmatch, three tracks, a planet and two weather sounds (CnH_Battlefield_Earth_2.cs), three bases with their own points, hold times and spoils"
+ch02_full.cs,9f4d0cf87d6bf2ad30678019e672e6c664a57a20284823f832959eddd2c39b16,"Capture and Hold map, every key: four teams (no disable lines), no deathmatch, three tracks, a planet and two weather sounds (CnH_Battlefield_Earth_2.cs), three bases with their own points, hold times and spoils"
+ch03_crlf.json,f94b08cc7a85d710de007cd8ebb9a88184e19b6d69f814539393219195d5e562,"spec: Capture and Hold map for retail 1.000, red and blue (CnH_Stonehenge.cs's teams), CR LF"
+ch03_crlf.cs,5a567109edb660c82ac2f75dee7597c01430f76ebfed26e1069a4951f4099712,"Capture and Hold map for retail 1.000, red and blue (CnH_Stonehenge.cs's teams), CR LF"
+chr01_required.json,cd581bc51b648f8e699f9ad7b324e0fc54284d55df94156e5a63e5fcf70db2b0,"spec: refused: no mission name, no bases"
+chr01_required.refused.txt,23389b8000ac5871849ad773db12b7b53eac8f3369fc757804da9a86c8464ea2,"refused: no mission name, no bases"
+chr02_names_and_teams.json,d4d2433c5a5ea4517709a48a96f7fe1a604959442ed14d3243ced4854ff6c0f9,"spec: refused: a name without CnH_, one team, allow_deathmatch not a bool, an unknown track, a sound in the wrong case, weather sounds in the wrong case, unknown, twice and not text, an empty list of bases"
+chr02_names_and_teams.refused.txt,a992042a2c381eccf522bcb28d6acb78553f3b55b5f7684ac73ad837a34c89d4,"refused: a name without CnH_, one team, allow_deathmatch not a bool, an unknown track, a sound in the wrong case, weather sounds in the wrong case, unknown, twice and not text, an empty list of bases"
+chr02_names_and_teams.warnings.txt,50aceba89e36cb5875c576e35668cb80329e0c70a080683ac1e061fee50b6d48,"refused: a name without CnH_, one team, allow_deathmatch not a bool, an unknown track, a sound in the wrong case, weather sounds in the wrong case, unknown, twice and not text, an empty list of bases"
+chr03_name_chars.json,7356a26be9adcc9eae3ca5605f94e528e4b78789c1c2c968d9039686b8223852,"spec: refused: a space in the mission name, an empty list of weather sounds, bases not a list"
+chr03_name_chars.refused.txt,3ff14498006ab3591315d21a07bd9f13d93026bfc1d72a9434925ed1f44b6745,"refused: a space in the mission name, an empty list of weather sounds, bases not a list"
+chr04_bases.json,72b93c5fd563ca7426ee1dcd5356ee883e1dca659781fb5c193cdcfbf0a1c02c,"spec: refused: a base not an object, no trigger, an empty name, points and hold time out of range, spoils not a list, an unknown key (owner: the library gives a preset owner no points), a trigger not text, a quote in the name, / in a path, a fraction, a path not from MissionGroup, no name, an empty name in a path, a spoil not text, a "" in a path, a trigger of an earlier base (any case); a spoil named twice is not refused"
+chr04_bases.refused.txt,35f407e44e74a0ec35921e388875ffca28d5f1203aa127c8a27ad259bf881376,"refused: a base not an object, no trigger, an empty name, points and hold time out of range, spoils not a list, an unknown key (owner: the library gives a preset owner no points), a trigger not text, a quote in the name, / in a path, a fraction, a path not from MissionGroup, no name, an empty name in a path, a spoil not text, a "" in a path, a trigger of an earlier base (any case); a spoil named twice is not refused"
+na01_minimal.json,9a2d31e76ec844eaee6ceef8f0c0c3873eb399cbb0da262a62c4cb7a3af0777a,"spec: NASHERC racing map, every default: Winston Cup, the author as $missionCreator, the maps' download message, the sound and music hooks blank"
+na01_minimal.cs,6b0588b9abe79bd6a5cf75191d0071c012850cb6ab955044b517a0209cdeeac7,"NASHERC racing map, every default: Winston Cup, the author as $missionCreator, the maps' download message, the sound and music hooks blank"
+na02_full.json,f7d0d804429ac5e854db3858f9ac17b22628789a4dec97b9e639bc65abb5814d,"spec: NASHERC racing map, every key: the Busch series, a creator of its own, a text added to the maps' download message (RACE_WC_FartWay.cs's form), two sounds (RACE_WC_Martinsville.cs's pair), four tracks, a rotation above 180 (RACE_BSH_FartWay.cs writes 193.84)"
+na02_full.cs,0cefea2357ce254932f43a7c37d196c7119ebcc7852709b688bec2082e21f1d5,"NASHERC racing map, every key: the Busch series, a creator of its own, a text added to the maps' download message (RACE_WC_FartWay.cs's form), two sounds (RACE_WC_Martinsville.cs's pair), four tracks, a rotation above 180 (RACE_BSH_FartWay.cs writes 193.84)"
+na03_tank_crlf.json,72599b3702a68a6d7e2e78cb59b9ed697a16763dfd7c2761100a9b0e164ff99f,"spec: NASHERC racing map, the Craftsman Tank series, one sound (RACE_WC_Texas.cs: titanSounds();), the three tracks of 86 maps, CR LF"
+na03_tank_crlf.cs,cf1710828cd9471da1faaddb61bafe84be9c4b52b6821de535434cd6ebeb8da4,"NASHERC racing map, the Craftsman Tank series, one sound (RACE_WC_Texas.cs: titanSounds();), the three tracks of 86 maps, CR LF"
+na04_goad_talon.json,0df6a5ea41d2c56e41428d04c3584dd18d52407a8c600bf85ef9d7ade5dc17a3,"spec: NASHERC racing map, the Goad/Talon series (a / in $Series), the RACE_GT_ prefix in lower case, a weather sound before the planet's (RACE_WC_Sewer.cs), a track name in another case written as given"
+na04_goad_talon.cs,b8d090620f0e7ded3d6c04e4e64bff38796eea4bde7fab0610ae34b8d08dece9,"NASHERC racing map, the Goad/Talon series (a / in $Series), the RACE_GT_ prefix in lower case, a weather sound before the planet's (RACE_WC_Sewer.cs), a track name in another case written as given"
+nar01_checkpoints.json,def34611a0cb4c1a43bf8d86708aa4a2ed865b1477f9f4910d611f7ed334ac08,"spec: refused: a checkpoint missing; a coordinate given as a JSON number, ""1."" and ""-"" (not decimals), rot missing, an unknown key"
+nar01_checkpoints.refused.txt,b1d277211a1275e2eb99ec0c7943f6652ec015aff912bedf258b57e4875debea,"refused: a checkpoint missing; a coordinate given as a JSON number, ""1."" and ""-"" (not decimals), rot missing, an unknown key"
+nar02_checkpoint_forms.json,3881bf7523bcd876cfcd67a6d4792bf7aea0c1410e3392073a735d960a407ee4,"spec: refused: a checkpoint as a list; an exponent, no digit before the point, a + sign, a comma"
+nar02_checkpoint_forms.refused.txt,f1235d3d29b55353a81693e849473d2eb660fc4a0f15ebb757b13ea007b73ea8,"refused: a checkpoint as a list; an exponent, no digit before the point, a + sign, a comma"
+nar03_file_name_chars.json,9e4590b4a1b2322f603bd73272404b7ca23bb6382bfa60d87dd028ae40e07b53,spec: refused: a space in the file name
+nar03_file_name_chars.refused.txt,131605c05c14e40bed306966a01a0d54c8c8a41dbe564b64d9bc6b3d5248f4fc,refused: a space in the file name
+nar04_prefix.json,351ac62829075b3f7ce96d6aa002122f09ec71be214d9824122bf98183c5ac45,spec: refused: a file name whose second prefix is not its series' abbreviation (Seeker: RACE_SK_)
+nar04_prefix.refused.txt,d6381eb701fc693fef4d4a2bc036f82831786f00d3f0a970f4b2e0e5eb08020d,refused: a file name whose second prefix is not its series' abbreviation (Seeker: RACE_SK_)
+nar05_prefix_alone.json,5ca2e9c003cd0e44c9c130f0d963eaf454135d90982abb89d5658770a806a77a,spec: refused: a file name that is the prefix alone
+nar05_prefix_alone.refused.txt,b87eedd9d950ca5aa8d33abb799ff679c86c356cb1ee178d7c482950c1a84dd4,refused: a file name that is the prefix alone
+nar06_texts.json,a0fbfa51c2d038d6e4d4e11ce6690394877457119087195fd88a72a35a6a070c,"spec: refused: the series in the wrong case, an empty track name and creator, a quote in the download message"
+nar06_texts.refused.txt,604eb5dc7a16f319af2da11e40b5832167c9b9b3773d51eb58770439650737da,"refused: the series in the wrong case, an empty track name and creator, a quote in the download message"
+nar07_author_quote.json,aca2259ccea68b917cc650d365b991a1a85687702a4fcd6be13d164fba1b794d,"spec: refused: no mission_creator while the author, which would be written as $missionCreator, holds a quote"
+nar07_author_quote.refused.txt,7c74e33bf5e7c2ad3662f82f0381e048ad5630895e3e3e5701223d3c5baed6a7,"refused: no mission_creator while the author, which would be written as $missionCreator, holds a quote"
+nar08_sounds_case_music_empty.json,a68fb2e0e2ad2e8aa476c9dae07c95031782babf3ba578bfd902986b23030f42,"spec: refused: a sound in the wrong case, an unknown sound, an empty music list"
+nar08_sounds_case_music_empty.refused.txt,9d988f2f60f6f937d84942c03f6331f17f98020e991bd7a5925eedee56a771ef,"refused: a sound in the wrong case, an unknown sound, an empty music list"
+nar09_sounds_twice_music_names.json,9df04262c3d3fb017969e736dd9bf025099f709988b4ccdc09f91a71cc9c50fa,"spec: refused: a sound twice, an unknown track, a number for a track"
+nar09_sounds_twice_music_names.refused.txt,1e87be874196b01e0e822add5735a7c28b19ed4bb2dc5fb4d635ecf4cff8126e,"refused: a sound twice, an unknown track, a number for a track"
+nar09_sounds_twice_music_names.warnings.txt,82a6bf32f0b0dff27f5f1bcaf18f17f1ed8620d35263ce6c7c2c01d7263a0eda,"refused: a sound twice, an unknown track, a number for a track"
+nar12_blank_texts_pairs.json,aae43ceb9117f67408e6f672a5d83b1405b9bdb8d28674e7544037a3396e39cd,"spec: refused: a track name and a download message of spaces only, two planet sounds, a track named twice"
+nar12_blank_texts_pairs.refused.txt,8343717a951ec75c1cccaa54b926a62ecd60cd114732d7526739ae764419acc8,"refused: a track name and a download message of spaces only, two planet sounds, a track named twice"
+nar13_two_weather_sounds.json,16e87bf9ae0ef0c509cb055d9321414479fbd02bcf06f9975cf0b430a9f38caf,spec: refused: two weather sounds
+nar13_two_weather_sounds.refused.txt,fe82a9c82d49ba38b30f0ab685b82129b0e183febc9e8f3000d188452314583e,refused: two weather sounds
+nar10_lists.json,e23bc5b9410bc0e88edc76fc9953b17cfdce21cec1817ee4a2d27590c6d1849f,"spec: refused: an unknown series (no prefix check then), three sounds, music not a list"
+nar10_lists.refused.txt,32b6f11deef0f5cba89e4dd680259478cf92d8b8f1c31c84e814c8aabef6cbc1,"refused: an unknown series (no prefix check then), three sounds, music not a list"
+nar11_missing.json,3ff52471ce58672f6b3864b7028705b116a79c6e8886a4a6557e46527ad19b0f,"spec: refused: no file name, no track name, no checkpoints, an empty sound list, a key the kind does not have (the library fixes the laps at 5)"
+nar11_missing.refused.txt,7e5981441658ba137c27fba0e0286464d6c3ee8d18a0e7d60f6740acdd036c2e,"refused: no file name, no track name, no checkpoints, an empty sound list, a key the kind does not have (the library fixes the laps at 5)"
+hu01_minimal.json,c2e9c0bd4b7192a9352647914a45f3b6ed969ce947a57282732e5f96d551b2f7,"spec: Hunter map, the required keys only: both switches false, all four teams (the form of HUNT_Fear_in_Isolation.cs)"
+hu01_minimal.cs,e7c549deb530667921ceb1bfcc8558b22651c8959e756196071678f1e3531021,"Hunter map, the required keys only: both switches false, all four teams (the form of HUNT_Fear_in_Isolation.cs)"
+hu02_full.json,68ea8c4e5e1548f08d6740d63155f4ea7d7bd7db424322a0558d4e711df7d1db,"spec: Hunter map, every key: greed and hoard on, two teams with the disable lines (HUNT_Broadside.cs), the pads of HUNT_Heavens_Peak.cs after the exec() lines, retail 1.000"
+hu02_full.cs,19c8d92532ce4845cd25c71f3b31e7ae8954464ce8ea69c4cf966fb8a81ad3cf,"Hunter map, every key: greed and hoard on, two teams with the disable lines (HUNT_Broadside.cs), the pads of HUNT_Heavens_Peak.cs after the exec() lines, retail 1.000"
+hu03_crlf.json,8efad10df4c2ef7dad033eba696aa24958e2c7325ca9286b8fccd08d2db4a9e2,"spec: Hunter map, CR LF, blue and purple only (HUNT_Circular_Logic.cs's teams; the order of the list does not matter)"
+hu03_crlf.cs,d701d85e457ad01d7b847ca454fd44b54765ff6a00a17e09333d9e94de38c446,"Hunter map, CR LF, blue and purple only (HUNT_Circular_Logic.cs's teams; the order of the list does not matter)"
+hu04_pads.json,cffd4aa466732c4ac88b19e02493d4adb49b839745b9e3eb2895d285c94d6480,"spec: Hunter map with the pads, all four teams (HUNT_Heavens_Peak.cs); the prefix in any case; 100.0 and 9e1 written 100 and 90"
+hu04_pads.cs,b4ee9b6b729346250e1f33b96e569ca2e4a6ab21909df23e4451369ca97dc422,"Hunter map with the pads, all four teams (HUNT_Heavens_Peak.cs); the prefix in any case; 100.0 and 9e1 written 100 and 90"
+hur01_required.json,3efb9ce6a3fc91286b861b485cc729c914933f85a962669097f58b081e8ae43e,"spec: refused: no mission name, no planet sound, no music"
+hur01_required.refused.txt,c7c658ca9dfb014fc0e7d5693c1a5e7f67d2de9baca1d0f33b07563a9fc54dbb,"refused: no mission name, no planet sound, no music"
+hur02_prefix.json,938532823fb4a195cb8eacca4988fcf88edba898f3d8c1ecd6b4925d39990f73,spec: refused: a Hunter map whose name does not start HUNT_ (a bare HUNT_ is refused too)
+hur02_prefix.refused.txt,afae1701f00314e50fcca690b61200e793e3c60bc4cd2eedff3a1118c9781ce3,refused: a Hunter map whose name does not start HUNT_ (a bare HUNT_ is refused too)
+hur03_name_chars.json,26d9fcb28d6f32840ee67ee41ae2fd78427580e9714cc8f3641209999591ccf8,spec: refused: a space in the mission name
+hur03_name_chars.refused.txt,002f8c23bbc74d7982c7f6ce84f1e324a89b39fd68de5a44d4aabba57d552db2,refused: a space in the mission name
+hur04_values.json,8f37ad4fedd11174d3fac23f74e355b036a7cd59c61310818f5dccb7dc17e684,"spec: refused: switches neither true nor false, one team, a sound in the wrong case, an unknown track (a track in any case is accepted)"
+hur04_values.refused.txt,757d876b02a25458de6e65d58fcdcf315929da12b2e4060812e159fc9464a2ff,"refused: switches neither true nor false, one team, a sound in the wrong case, an unknown track (a track in any case is accepted)"
+hur04_values.warnings.txt,82a6bf32f0b0dff27f5f1bcaf18f17f1ed8620d35263ce6c7c2c01d7263a0eda,"refused: switches neither true nor false, one team, a sound in the wrong case, an unknown track (a track in any case is accepted)"
+hur05_types.json,960a2c24f2efce18b062c5152eeb5451a6be1eff82cb50fa831ce5676b1f3077,"spec: refused: a number for the name, an unknown sound, no tracks, pads not an object, teams not a list"
+hur05_types.refused.txt,c8a53f940190c60a28f84cda8a36b0812a4fed314023718ea69181ca694d6eee,"refused: a number for the name, an unknown sound, no tracks, pads not an object, teams not a list"
+hur06_pads.json,ca56a7b7c01ceb0c530b215ddbcd3e3f3b76e28a801df71cd3981b9efc5ba128,"spec: refused: a pad value missing, a negative value, an unknown pad key"
+hur06_pads.refused.txt,218a2c7818d24b0d4ad92dd24329a1052f4a36052d6c2edb01004719162159c6,"refused: a pad value missing, a negative value, an unknown pad key"
+hur07_other_keys.json,5e0a282e22a122ccde853f4b6feec844d324d5c718f8db126b2f1cdf6594b4d3,"spec: refused: keys of map_script (game_type, weather_sound) that a Hunter map does not take"
+hur07_other_keys.refused.txt,9d05c02dce6234a79f3da2b004d9feb5676a33c5e7224e78a7de1645c4ab870c,"refused: keys of map_script (game_type, weather_sound) that a Hunter map does not take"
+cp01_minimal.json,8341e8f0a2d4a08749895ce642ff7e28a6fe1ab597723eedeb48d216f39c66ab,"spec: campaign definition, every default: the stock Human campaign's values, no cinematics, the stock pilot and planet inventory files"
+cp01_minimal.cs,798d4c9961eb5c973fd05da8cde5e33296fe68d0641ae6b4f476aa2f6df2237a,"campaign definition, every default: the stock Human campaign's values, no cinematics, the stock pilot and planet inventory files"
+cp02_full.json,4b57d0a1266215360ef9a158958e4ef27842c26ac35b6690ae9a153e6d874ced,"spec: campaign definition, every key: folder paths (Post-Prometheus's form, each \ written \\), usePlanetInv false (training\campaign.cs), cinematicSmk (Dynamix's 1998 campaign.cs), tech level 10, Haunts' end cinematic"
+cp02_full.cs,f845b860f9ea91275dd46f7c52f55e5f55e051b91cc50c7e1f204cafb3bda391,"campaign definition, every key: folder paths (Post-Prometheus's form, each \ written \\), usePlanetInv false (training\campaign.cs), cinematicSmk (Dynamix's 1998 campaign.cs), tech level 10, Haunts' end cinematic"
+cp02_full.warnings.txt,da2c14f9a844540fe931754036b7b2f518369871a787a45e9886f67707c80f89,"campaign definition, every key: folder paths (Post-Prometheus's form, each \ written \\), usePlanetInv false (training\campaign.cs), cinematicSmk (Dynamix's 1998 campaign.cs), tech level 10, Haunts' end cinematic"
+cp03_crlf.json,cb29d0f22c5ea1d069cd6c2869d48369a9817724d8d9b52f654fc1bb8094ce72,"spec: campaign definition with CR LF line ends: the values of Traces (Mercurial, ShatteredStar), stock pilot file, its own inventory file"
+cp03_crlf.cs,b9d695b16f1e5a2bd27c8c4a94e871a08ad46680e875583650d816aded360a56,"campaign definition with CR LF line ends: the values of Traces (Mercurial, ShatteredStar), stock pilot file, its own inventory file"
+cp04_seven_digit_date.json,169154149fe93d6b568ab057f62a73fe8ee195dc63a044ab08a3c34856ef12cc,"spec: campaign definition with stock Cybrid (Advanced)'s values: a date of seven digits, as its scanX.cs says (no warning)"
+cp04_seven_digit_date.cs,9de9d1301971df32e6603d72c9be816e1a3eb08af651d11ea4acb0ba821ccdb7,"campaign definition with stock Cybrid (Advanced)'s values: a date of seven digits, as its scanX.cs says (no warning)"
+cp05_training_blanks.json,3271e4c3757dcd71535652ebf2ab4e886a1645b22f04865ba20ae418730af62e,"spec: campaign definition with training\campaign.cs's empty name, scanX and encyclopedia, date 0, a red team and a Cybrid player with the Human pilot and inventory files: builds, with a warning for each"
+cp05_training_blanks.cs,6c710709ae527d545dc3d584e1ce54732edbae15caae905a091380bbe23874a0,"campaign definition with training\campaign.cs's empty name, scanX and encyclopedia, date 0, a red team and a Cybrid player with the Human pilot and inventory files: builds, with a warning for each"
+cp05_training_blanks.warnings.txt,b29041fce2ccbd1ee6f5869242461197c4a0de35706c345a89fd2f16c3ae50b6,"campaign definition with training\campaign.cs's empty name, scanX and encyclopedia, date 0, a red team and a Cybrid player with the Human pilot and inventory files: builds, with a warning for each"
+cpr01_required.json,ce93dcc54d1e4fc8734668cf6175e064610fa186bc592b3cc8e40fd7cab590db,"spec: refused: no name, no cur_mission, no cur_date"
+cpr01_required.refused.txt,9a1fd907a7e7d0e212248184563ac9590cee861f5d939b87da22c1d1a7aa5036,"refused: no name, no cur_mission, no cur_date"
+cpr02_types.json,e7b0ae50763b1cce85fd9df67d0b7888f45c1213851a6176b060e6dec6fd532a,"spec: refused: a number for text, text for a bool, an empty mission, a fraction, a choice in the wrong case, an unknown choice, tech level 0, text not plain, a key the Campaign block does not have"
+cpr02_types.refused.txt,db9066e76bcab957afa83c8608f54796afb3ca9152badbdadba85d81fd59ddb3,"refused: a number for text, text for a bool, an empty mission, a fraction, a choice in the wrong case, an unknown choice, tech level 0, text not plain, a key the Campaign block does not have"
+cpr03_mission_ext.json,81f400ce3485ecd5daf348198e5c7049b56047709fac358eb240bf049a6b6da3,"spec: refused: a mission name with .cs, a date of 9 digits, tech level 11, a scanX that is not .ddb, an empty pilot file, a .smk for cinematicRec"
+cpr03_mission_ext.refused.txt,f8eacaa473ed2cb38a62161b201bd9d2e8336bfd947efa40d585c048839fc5ea,"refused: a mission name with .cs, a date of 9 digits, tech level 11, a scanX that is not .ddb, an empty pilot file, a .smk for cinematicRec"
+cpr04_mission_chars.json,0d40776e914134d50a9a480c69214d09e1baaadeaef147e59ef63ceaf2f4093b,"spec: refused: a quote in the name, a folder in the mission name, / between folders, \\ between folders, a path that starts with \, a space in a bare file name, a .rec for campaignEndSmk"
+cpr04_mission_chars.refused.txt,bc5faaeab1aba6aff88a40adfa2f2f55b4daa96e2b687fd817d9e2ea4f72fba8,"refused: a quote in the name, a folder in the mission name, / between folders, \\ between folders, a path that starts with \, a space in a bare file name, a .rec for campaignEndSmk"
+cpr05_mission_space.json,6647b63ef015fb0244b0969669a22f2e1dfebbb7cd002ab5f9f3a819a391f32b,"spec: refused: a space in the mission name, a pilot file that is not .cs, a path that ends with \"
+cpr05_mission_space.refused.txt,281534cb324485d3784acf7f36a6e2f7a83406d3b76826009f89a7a429d15fe7,"refused: a space in the mission name, a pilot file that is not .cs, a path that ends with \"
+cpr06_path_parts.json,917c7926eac6f03606bc109a15966d5a53dc0a19d551962f8de509b0a7c75fff,"spec: refused: a leading space, a space at the start of a folder name, the folder above (..), a file name that is only its suffix (in a folder, and alone)"
+cpr06_path_parts.refused.txt,4cf3ad44b26cb549b8a5f37f1f5036d12f4e13b1ddca720a3c22e04f61583551,"refused: a leading space, a space at the start of a folder name, the folder above (..), a file name that is only its suffix (in a folder, and alone)"

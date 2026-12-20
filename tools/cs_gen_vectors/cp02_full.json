@@ -1,0 +1,20 @@
+{
+ "author": "cs_gen vectors",
+ "campaign_end_smk": "haunts_finale.smk",
+ "cinematic_rec": "cin_AA1.rec",
+ "cinematic_smk": "mission1.smk",
+ "cur_date": 28324784,
+ "cur_mission": "aa1",
+ "encyclopedia": "campaign\\Post-Prometheus\\encyclopedia.ddb",
+ "exe": "1000",
+ "inventory_file": "campaign\\Post-Prometheus\\pp_planet_init.cs",
+ "kind": "campaign_definition",
+ "line_end": "lf",
+ "name": "Post-Prometheus (Alliance)",
+ "pilot_file": "campaign\\Post-Prometheus\\DatPilot_pp.cs",
+ "player_race": "human_imperial",
+ "player_team": "purple",
+ "scan_x": "campaign\\Post-Prometheus\\scanX.ddb",
+ "tech_level": 10,
+ "use_planet_inv": false
+}

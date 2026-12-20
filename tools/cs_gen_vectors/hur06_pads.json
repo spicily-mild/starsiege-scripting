@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "hunter_map",
+ "mission_name": "HUNT_P",
+ "music": [
+  "SS1"
+ ],
+ "pads": {
+  "ammo_rate": -3,
+  "extra": 1,
+  "heal_rate": 100,
+  "pad_wait_time": 45
+ },
+ "planet_sound": "ice"
+}

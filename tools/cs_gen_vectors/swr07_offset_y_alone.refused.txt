@@ -1,0 +1,1 @@
+hud_map_offset_x: is required with hud_map_offset_y (the maps set both)

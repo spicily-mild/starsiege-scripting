@@ -1,0 +1,1 @@
+location: must not be empty or only spaces

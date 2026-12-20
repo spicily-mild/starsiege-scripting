@@ -1,0 +1,1 @@
+hud_map_offset_x: not given: 0 and 0 are written. The library says "Don't forget to move the overhead map": give the centre of the map (the X and Y of MissionGroup\CenterPoint)

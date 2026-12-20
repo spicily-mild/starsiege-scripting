@@ -252,6 +252,7 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `schedule-local` | W | a %local named inside schedule() text: it is empty when the text runs |
 | `no-return-value` | W | the value of setPilotId() or order() is used: they return nothing |
 | `pilot-id` | W | a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004) |
+| `pilot-fields` | W | a Pilot block that leaves out one of its ten fields (it holds whatever was in memory) |
 | `vehicle-id` | W | newObject with a vehicle id that the stock data do not define for that class (ends the server) |
 | `newobject-drone` | W | newObject with the class Drone makes nothing |
 | `newobject-args` | W | newObject of a vehicle with arguments after the id makes nothing |

@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "overrun_convoy_map",
+ "mission_name": "Convoy Run",
+ "music": [
+  "Purge",
+  "Terror",
+  "Watching"
+ ]
+}

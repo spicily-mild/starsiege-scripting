@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "hud_map_offset_x": 0,
+ "hud_map_offset_y": 0,
+ "kind": "swarm_map",
+ "library": "movingSwarmStdLib.cs",
+ "mission_name": "swarm_titan_run2",
+ "moving_sphere_speed": 100,
+ "win_score": 150
+}

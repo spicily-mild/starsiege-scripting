@@ -1,0 +1,1 @@
+mission_name: must not be empty or only spaces (it opens the rules text: OVConMissionLoad() in ovcStdlib.cs)

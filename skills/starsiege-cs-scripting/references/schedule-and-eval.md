@@ -42,8 +42,8 @@ argument (`commands.md`, section 5); counts of the forms in the corpus (`corpus-
   inside the text (`patterns.md` 1) [C]; `isObject()` is True for whatever object then holds the id. A generation
   counter or a flush at the mission's end also stops such a text from running in the next mission.
 - **A check made every few seconds sees a moving vehicle only where it is at that moment.** Make the radius larger
-  than the distance covered between two checks, or let a trigger at the point report the arrival (`trigger::onEnter`,
-  no polling). Dolf Kooz's `checkConvoyArrive()` (`ovcStdlib.cs`, Over Run Convoy, 2000) schedules itself every
+  than the distance covered between two checks, or let a small trigger at the point (across the road
+  there: a trigger is for a small area, `patterns.md` 2) report the arrival (`trigger::onEnter`, no polling). Dolf Kooz's `checkConvoyArrive()` (`ovcStdlib.cs`, Over Run Convoy, 2000) schedules itself every
   `$OVendPointScheduleTime = 10;` s and walks `MissionGroup/Convoy` with `getNextObject()`, measuring `getDistance()`
   to `$endNav`; one vehicle within 200 m wins the round. His comment: "NOTE smaller disatnces may be missed by the
   routine as it is scheduled", the convoy moving "about 100M per 10 seconds?" [C]. The same library sets

@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mercs_sandd_map",
+ "lobby": "MercsIncEarthA",
+ "location": "Terra, Beta Sector",
+ "map_name": "MI_Earth_3a_SandD",
+ "max_distance": 1200,
+ "min_distance": 1200,
+ "planet_sound": "temperate"
+}

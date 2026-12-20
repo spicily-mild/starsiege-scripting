@@ -1,0 +1,26 @@
+// Author: cs_gen vectors
+// Made with cs_gen.py 1.2 (Starsiege scripting tools)
+// Untested until loaded in the game.
+// Free to use and share; not to be sold.
+// Needs PBstdLib.cs (:e: PyRo),
+// not included with this file. The copy this script was made for has the sha256
+// 1e7c0a68b6ffa765bc0d5c3b6ef0cf6f6f17b75a7121adf3e8b958a850c48504
+// (PBstdLib.cs names no version or date in its own text.)
+//
+// Paintball map script. Save it as PB_My_Arena.cs beside PB_My_Arena.mis.
+// PB Readme.txt says:
+//    PB Maps are pretty simple to make expecially with the PBstdLib.cs file. All you do under
+//    exec("DMstdLib.cs"); is add exec("PBstdLib.cs); and you are set. If you wish to make
+//    PB maps that is all it takes is adding that to your script.
+// PBstdLib.cs says (over its setAllowedItems()):
+//    This is to allow certain weapons only. It is very useful in banning waeapons and components that cause lag
+//    it is useful because you dont have to set it in the Server Setup part you just make your server and they are banned.
+// stdlib.cs calls setAllowedItems() before it execs a map's script: the bans start with the
+// mission after the first PB map, and stay until a file defines setAllowedItems() again.
+// PBstdLib.cs's vehicle::onAttacked() (healObject(%attacked, -50000);) is in effect in this map.
+
+$missionName = "PB_My_Arena";
+
+exec("multiplayerStdLib.cs");
+exec("DMstdLib.cs");
+exec("PBstdLib.cs");

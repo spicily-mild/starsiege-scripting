@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "form": "minimal",
+ "kind": "paintball_map",
+ "mission_name": "PB_A",
+ "music": [
+  "Purge"
+ ],
+ "team_play": false
+}

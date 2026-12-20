@@ -1,0 +1,13 @@
+{
+ "ai_to_human_ratio": -1,
+ "attacker_tech": "1",
+ "author": "cs_gen vectors",
+ "convoy_tech": 2.5,
+ "extra_ai": true,
+ "game_type": "dm",
+ "kind": "overrun_convoy_map",
+ "mission_name": 5,
+ "music": "Gnash",
+ "planet_sound": "Ice",
+ "rocks": "xSnowRock1.dts"
+}

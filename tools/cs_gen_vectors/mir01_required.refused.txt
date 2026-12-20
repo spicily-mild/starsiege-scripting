@@ -1,0 +1,3 @@
+map_name: is required
+lobby: is required
+location: is required

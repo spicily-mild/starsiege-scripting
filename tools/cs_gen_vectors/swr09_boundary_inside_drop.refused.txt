@@ -1,0 +1,1 @@
+warning_distance: with warning_buffer must reach past drop_radius: the library drops players up to drop_radius from the centre (checkCenter()) and destroys IT from warning_distance + warning_buffer, taking its snuffs and sacks (boundryCheck())

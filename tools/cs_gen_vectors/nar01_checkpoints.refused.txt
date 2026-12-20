@@ -1,0 +1,6 @@
+checkpoint1: is required: {"x": "...", "y": "...", "z": "...", "rot": "..."}, the checkpoint trigger's position and rotation in degrees, as text (NASHERCstdLib.cs: "Be sure to fill these out if you're making a custom track")
+checkpoint2.w: is not a key of this kind (see the manual for the keys)
+checkpoint2.x: must be text, as the mission editor shows the number (e.g. "-191.844"); the tool writes it as given
+checkpoint2.y: must be a decimal number: an optional -, digits, and an optional . followed by digits (e.g. "-191.844", "76")
+checkpoint2.z: must be a decimal number: an optional -, digits, and an optional . followed by digits (e.g. "-191.844", "76")
+checkpoint2.rot: is required

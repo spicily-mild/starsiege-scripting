@@ -1,0 +1,2 @@
+mission_name: is required
+bases: is required: one base for each trigger of script class Capture in the mission

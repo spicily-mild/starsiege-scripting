@@ -1,1 +1,1 @@
-kind: is required: map_script, server_config
+kind: is required: map_script, server_config, overrun_map, swarm_map, overrun_convoy_map, mercs_sandd_map, paintball_map, cnh_map, nasherc_map, hunter_map, campaign_definition

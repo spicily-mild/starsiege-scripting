@@ -1,0 +1,8 @@
+mission_name: must not hold " or \ (it is written inside "..." in the script)
+rocks: item 1 is not a shape file name: letters, digits and _, then .dts (the maps' xSnowRock1.dts, xMarsrock1.dts; stock RegisterObjects.cs lists the shapes)
+rocks: item 2 is not a shape file name: letters, digits and _, then .dts (the maps' xSnowRock1.dts, xMarsrock1.dts; stock RegisterObjects.cs lists the shapes)
+rocks: item 3 is not a shape file name: letters, digits and _, then .dts (the maps' xSnowRock1.dts, xMarsrock1.dts; stock RegisterObjects.cs lists the shapes)
+rocks: item 4 is not a shape file name: letters, digits and _, then .dts (the maps' xSnowRock1.dts, xMarsrock1.dts; stock RegisterObjects.cs lists the shapes)
+rocks: item 5 is not a shape file name: letters, digits and _, then .dts (the maps' xSnowRock1.dts, xMarsrock1.dts; stock RegisterObjects.cs lists the shapes)
+rocks: item 6 is not a shape file name: letters, digits and _, then .dts (the maps' xSnowRock1.dts, xMarsrock1.dts; stock RegisterObjects.cs lists the shapes)
+music: item 3 must be a track name: plain text, not empty, without " or \

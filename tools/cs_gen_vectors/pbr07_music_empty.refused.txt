@@ -1,0 +1,1 @@
+music: must be a list of at least one track name

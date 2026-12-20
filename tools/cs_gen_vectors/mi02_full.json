@@ -1,0 +1,13 @@
+{
+ "author": "cs_gen vectors",
+ "exe": "1000",
+ "kind": "mercs_sandd_map",
+ "line_end": "lf",
+ "lobby": "MercsIncPlutoA",
+ "location": "Pluto, Omega Sector",
+ "location_comment": "DM_Fear_In_Isolation, Nighttime",
+ "map_name": "MI_Pluto_2a_SandD",
+ "max_distance": 2500,
+ "min_distance": 2000,
+ "planet_sound": "pluto"
+}

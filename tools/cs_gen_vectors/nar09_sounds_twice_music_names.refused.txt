@@ -1,0 +1,2 @@
+sounds: "ice" is named twice
+music: item 3 must be a track name: plain text, not empty, without " or \

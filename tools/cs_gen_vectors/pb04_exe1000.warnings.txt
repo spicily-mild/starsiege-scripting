@@ -1,0 +1,1 @@
+exe: retail 1.000's loadMission() never calls setAllowedItems() (stock 1.004's does, in stdlib.cs): on 1.000 the vehicle, weapon and component bans of PBstdLib.cs's setAllowedItems() do not run

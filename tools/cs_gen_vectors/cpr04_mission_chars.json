@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "campaign_end_smk": "end.rec",
+ "cinematic_smk": "a b.smk",
+ "cur_date": 28300101,
+ "cur_mission": "campaign\\x",
+ "inventory_file": "campaign\\\\pp\\\\init.cs",
+ "kind": "campaign_definition",
+ "name": "say \"hi\"",
+ "pilot_file": "campaign/pp/DatPilot_pp.cs",
+ "scan_x": "\\scanX.ddb"
+}

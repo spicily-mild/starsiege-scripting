@@ -1,0 +1,6 @@
+scan_x: must end with .ddb (the compiled file the block names: stock scanX = "scanX.ddb";), or be empty
+cur_mission: must be the mission's file name alone, with no .cs or .mis (stock curMission = "ha0", whose files are HA0.cs and HA0.mis)
+cur_date: must be a whole number from 0 to 99999999 (a date of 8 digits, as stock Human 28281002, or 7, as stock Cybrid 3583860)
+tech_level: must be a whole number from 1 to 10 (the stock campaigns start at 3; missionStdLib.cs raises it to 10)
+cinematic_rec: must end with .rec (stock cinematicRec = "cinHA.rec";), or be empty
+pilot_file: must not be empty: exec() runs the file it names

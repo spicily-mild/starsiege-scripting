@@ -1,0 +1,11 @@
+{
+ "author": "cs_gen vectors",
+ "game_type": "dm",
+ "kind": "hunter_map",
+ "mission_name": "HUNT_K",
+ "music": [
+  "SS1"
+ ],
+ "planet_sound": "ice",
+ "weather_sound": "wind"
+}

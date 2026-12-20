@@ -1,0 +1,1 @@
+warning_distance: is not past drop_radius: IT can drop where the library warns it every 10 seconds and destroys it after five warnings (boundryCheck())

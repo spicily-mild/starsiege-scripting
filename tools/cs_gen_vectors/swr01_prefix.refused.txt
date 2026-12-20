@@ -1,0 +1,1 @@
+mission_name: this tool names a swarm map SWARM_... (the prefix of Dynamix's swarm maps)

@@ -33,7 +33,8 @@ statements tagged [R] have been seen in the game. This is a description of behav
   and `SHIELDS: 100%` only, with no focus line and no numbers, and the focus and rotation keys change nothing; with the
   Modulator, the focus line and the two numbers (`50 / 50`), which the keys shift and turn. Not run: a generator or
   Modulator destroyed in play. The keys (PgUp, Delete): `starsiege-cs-scripting`, `client-server.md` 4.
-- **The lightest computers, 800 and 805, cannot select the closest enemy (the T key) and give no lead indicator.
+- **The lightest computers, 800 and 805, cannot select the closest enemy (the T key) nor the next enemy (the Y key),
+  and give no lead indicator.
   Every computer selects the target under the aim reticle.** Each heavier computer of a tech also gives a longer zoom
   distance. The columns, the HUD and the stock rows: Components, Computers.
 - **A weapon with no target selected shoots straight ahead from its own mount; with a target selected, the shots
@@ -136,6 +137,9 @@ vehicle data file. `newObject` with that id then makes the Herc, for a new id (4
   (stock `gui.strings.cs`, `IDSTR_CN_ERR_BAD_NUM_VEHICLES`) [S; R, 1.000 server, 1.003r and 1.000 clients]. So a new
   vehicle id goes into every client's data files too. Beside it stand `..._BAD_NUM_WEAPONS` and
   `..._BAD_NUM_COMPONENTS`, the same refusal for weapons and components [S]; not run. Not run on a 1.004 server.
+  Every id, vehicle, weapon or component, is to match between server and client: a new one goes into every client's
+  files. What an existing vehicle or component does, the server may change, and its clients get the change. A
+  client may not add anything of its own: a server disallows that, as cheating.
 - **A new id defined on both sides before the join works**: the client joined and drew the new Herc [R, retail 1.000
   server, 1.003r client]. There the server defined it at the top of the map's `.cs` (run at the map's load, before
   anyone joined) and the client ran the same two lines before `joinServer`. Defined on the server only, after a client
@@ -274,12 +278,15 @@ weaponAmmo(projectileId, maxAmmo, startAmmo, roundsPerVolley);     // ammunition
   lock needs a selected target (T, or the target under the reticle: Components, Computers). The Pilot Guide calls the
   lock shown "a TA (Target Acquisition) box around the targeting crosshairs", and of a missile fired with no lock says
   "your chance of scoring a hit is very low". Not known: whether a lock under way survives the target leaving the
-  reticle or being deselected. Not run: a lock with computer 800 or 805. `converge`: Rules of the game.
-- **Several `weaponShot` lines make a burst**; `fireTime` is the delay after the trigger. Retail weapons use 1, 2 or 3
-  lines [S]. The game keeps at most 3: a fourth line prints an error [E, retail 1.000]. The Shadow Army Mod's
+  reticle or being deselected. A lock forms with every computer, the lightest (800, 805) included. `converge`: Rules of the game.
+- **Several `weaponShot` lines make a burst**; `fireTime` is the delay after the trigger. Two stock weapons fire a burst:
+  103, the Compression Laser (CLAS, 3 lines: 0, 0.2, 0.4 s), and 104, the Twin Laser (TLAS, 2 lines: 0, 0.3 s); every
+  other stock weapon has 1 line [S]. Their recharge starts at the first shot of the burst. Their description texts
+  give `Reload/Lock Time` 1.9 and 1.8, the reload of 1.5 plus the last line's `fireTime` (`IDSPEC_WEA_CLAS`,
+  `IDSPEC_WEA_TLAS`, stock `Sim.Strings.cs`) [S]. The game keeps at most 3: a fourth line prints an error [E, retail 1.000]. The Shadow Army Mod's
   `datWeapon.cs` gives weapons 158 (`IDWEA_HRNT`) and 159 (`IDWEA_LILP`) 5 lines each with `roundsPerVolley` 5 [C];
   what the game fires for them: not run. Not known: which axis each `FireOffset` column is (the game's store of them
-  was not found [E]); whether the reload time counts from the first or the last shot of a burst.
+  was not found [E]).
 - **`roundsPerVolley` is the rounds one firing spends** [E, retail 1.000] (Rules of the game, held trigger), not the
   number of `weaponShot` lines: the stock Autocannon 116 has one line and `weaponAmmo(16, 9000, 9000, 31)` [S].
 - **An energy weapon fires when its charge is at least a quarter of `chargeLimit`, and spends all of it**; charge is
@@ -345,7 +352,8 @@ of mass. `armorInfoSpecial(projectileId, shrug, effective)` gives an armor a spe
 Their tags are in `sim.strings.cs`, in Dynamix's groups [S]: names by kind (components 301,000–301,099, reactors
 302,000–302,099, sensors 302,100–302,199, shields 302,200–302,299, engines 302,300–302,399, internal mounts such as
 `IDMNT_CMP_HUM1` 302,400–302,599); the description tags (`IDCSPEC_...`, and the weapons' `IDSPEC_WEA_...`) in the
-"Internal Component Specification group", 303,000–303,500. A mod's own tags: Adding a new weapon, step 3.
+"Internal Component Specification group", 303,000–303,500. A mod's own tags: Adding a new weapon, step 3. Adding a
+component: Adding a new component.
 
 ### Computers (`newComputer`, `datintmounts.cs`)
 
@@ -370,8 +378,9 @@ mass:
 
 - **800 and 805 have no closest-enemy selection (T)** (`IDACTION_TARGET_CLOSEST_ENEMY`, stock
   `keyMaps\_defKeyboard.cs`; their `targetClosest` is f): a posted closest-enemy action from a vehicle with 805
-  selected nothing [R, 1.000 server, 1.003r client]. **Every computer still selects the target under the aim reticle**
-  (`IDACTION_TARGET_SELECTED`, "Target Under Aim Reticle" in stock `action.strings.cs`): only T needs 801/806 or
+  selected nothing [R, 1.000 server, 1.003r client]. **Nor the next enemy (Y)** (`IDACTION_TARGET_ADJ_ENEMY`, `y` and
+  shift-`y` in `_defKeyboard.cs`). **Every computer still selects the target under the aim reticle**
+  (`IDACTION_TARGET_SELECTED`, "Target Under Aim Reticle" in stock `action.strings.cs`): T and Y need 801/806 or
   better. Stock `keyMaps\_newKeyMap.cs` binds it to the right mouse button, with no value, beside the left button's
   fire: `bindAction(mouse0, break, button1, TO, IDACTION_TARGET_SELECTED);`,
   `bindAction(mouse0, make, button0, TO, IDACTION_FIRE, 1.000000);` (the Pilot Guide: "The right mouse button targets
@@ -439,6 +448,43 @@ mass:
 The community guide's own worked example forgets to repoint `weaponEnergy` at its new projectile; check that link every
 time.
 
+## Adding a new component [C, checked against the stock files]
+
+Many mods add components: engines, reactors, shields, sensors, computers, ECMs, armors and the rest (43 files of the
+corpus define ids no stock file has). The steps:
+
+1. **The block.** Copy a stock block of the same kind, the `newX` line with its `xxxInfo1` and `xxxInfo2` (Components),
+   and give it an unused id. The mods put it in one of three places [C]:
+   - a loose copy of the whole stock file with the new blocks added (Krystal Mod's and the oceans mod's
+     `datIntMounts.cs`, `datArmor.cs`, `datReactor.cs`, `datShield.cs`);
+   - a file of the mod's own, named in a loose `datLoad.cs` in place of the stock one (the Dark Lord mod, DLBeta 1.02:
+     `datIntMountsDLord.cs`, `datShieldDLord.cs`, `datReactorDLord.cs`, `datArmorDLord.cs`);
+   - a file of the mod's own that its loose `datLoad.cs` execs before the stock files (ShatteredStar's Tarazedi mod:
+     `exec( "datGSE.cs" );` first, which execs `datComponentsTarazedi.cs`, armors, computers, ECMs, a battery, a
+     booster, a repair and two sensors in one file).
+
+   ```
+   // Tarazedi Basic Processor
+   newComputer( 941, Computer, 1, 800, t, f, t, t );
+   mountInfo1( IDMNT_CMP_TZD1, IDMNT_CMP_TZD1_L, "huShieldGen3_S.BMP", "huShieldGen3_SD.BMP", "tzd_com1.BMP", "tzd_com1d.BMP", IDCSPEC_CMP_TZD1 );
+   mountInfo2( 4, H, 400, 1.6, M, 800 );
+   ```
+   (`datComponentsTarazedi.cs`, ShatteredStar: a stock small bitmap, large bitmaps of its own.) The mods take ids next
+   to the stock ones in Dynamix's ranges (the oceans mod's computers 803 and 804, Krystal Mod's shield 308) and
+   outside them (Tarazedi's computers 941 and 942, the oceans mod's engines from 700) [C].
+2. **Type and size decide where it fits.** The type word (`Computer`, `ECM`, `Battery`, ...) and `MountpointSize` in
+   `xxxInfo2` are checked against each mount point's size and `AllowedType` list when the component is mounted (A
+   vehicle file).
+3. **Tags**, as for a weapon (Adding a new weapon, step 3): a loose copy of the whole `sim.strings.cs`, or a strings
+   file of the mod's own run before the data files (Tarazedi's `gsIM.Strings.cs` from `datGSE.cs`; the Dark Lord mod's
+   `darklord.strings.cs` from its loose `console.cs`).
+4. **Use it:** put its id in a vehicle's `defaultMountables`, or let players pick it in the vehicle lab. A server whose
+   `setAllowedItems()` allows all components (`allowComponent(all, TRUE);`) has nothing more to do; one that allows
+   ids one by one adds `allowComponent(<id>, TRUE);` (`starsiege-cs-scripting`: where the `allow` calls go, in its
+   server configs).
+5. **Every client gets the same files** (Server and clients). Run `dat_lint.py` over all the files together, your
+   strings file included.
+
 ## Adding or changing a vehicle [C]
 
 1. Copy a similar `datHerc_*.cs` (or tank/flyer) file and edit it; `vehiclePilotable(true)` makes it playable.
@@ -502,6 +548,6 @@ time.
 2. Ids unique; projectile ids used by weapons exist; component ids in `defaultMountables` exist and fit the mount
    point's size and type list; one default weapon per hard point at most.
 3. Damage parents and `newConfiguration` names are components of the same file; fractions per containee still total 1.
-4. Tags used (`IDVEH_…`, `IDWEA_…`, `IDCOM_…`) are defined in a `*.strings.cs` file.
+4. Tags used (`IDVEH_…`, `IDWEA_…`, a component's `IDMNT_…` and `IDCSPEC_…`) are defined in a `*.strings.cs` file.
 5. `dat_lint.py` is clean on all edited files together, or each finding is explained.
 6. Say which parts of the change no run has shown (How to work, 5).

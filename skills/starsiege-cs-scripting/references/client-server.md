@@ -260,7 +260,7 @@ Target in `herc`.
 | Part | Accepted words |
 |---|---|
 | device | `keyboard`, `mouse`, `joystick`, `device`, optionally numbered (`keyboard0`, `joystick1`); no number = 0 |
-| event | `make` (press), `break` (release); **axes take no event**: `bindAction(joystick, xaxis, TO, …)` |
+| event | `make` (press), `break` (release): Dynamix's `Docs\Input.txt`, “use the "make" to initiate the action, and "break" to turn it off” [S]. Stock selects the target under the reticle on the mouse button's release (`break`): a target is meant to stay selected, and nobody can hold a button to keep it, so it counts as selected on release and the fingers are free for the other keys. **Axes take no event**: `bindAction(joystick, xaxis, TO, …)` |
 | modifiers | `shift`, `control`, `alt` (either side) or `l_shift`, `r_shift`, `l_control`, `r_control`, `l_alt`, `r_alt` |
 | key | a quoted character (`"a"`, `"0x0d"`) or a name from `keyboardSetup.cs`: `escape backspace tab enter space capslock up down left right home end prior next insert delete f1`–`f15 numpad0`–`numpad9 numpad+ numpad- numpad* numpad/ numpadenter numpadequals numlock scroll lshift rshift lcontrol rcontrol lalt ralt comma period quote sysreq win app` |
 | button / axis | `button0`…, `xaxis yaxis zaxis rxaxis ryaxis rzaxis slider`, POV hats `pov xpov ypov upov dpov lpov rpov` (a trailing number is allowed: `xaxis0`) |
@@ -430,7 +430,7 @@ script; say so when a script depends on it. When checking such a script, pass
   trick.  It returns the vehicleID of whoever I have targeted.  The other 'correct' function-call only works on the
   server I guess."; TargetInfo.cs, VirtualHud.cs) [C]. Its name on the client:
   `GetVehicleHudName(GetTargetID(GetNextObject(Squad,0)))!="Unknown"` (TargetInfoGL.cs), `gethudname(%close)`
-  (RavensQchats' quickchat.cs) [C]. Not known: whether `getVehicleName()` answers on a pure client.
+  (RavensQchats' quickchat.cs) [C]. `getVehicleName()` answers on a pure client too, with the vehicle type's name (`Emancipator`, `Paladin`).
 - **A vehicle's id on the client is not its id on the server** (the same vehicle was 8241 on the server and 8247 on
   the client) [R, 1.000 server, 1.003r client]. On the client, `getPosition(<the client's id>, rot)` reads the
   vehicle's heading, within 0.0001 of the server's once a turn has stopped [R, retail 1.000 server and client]. A

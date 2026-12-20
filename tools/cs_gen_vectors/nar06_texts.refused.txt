@@ -1,0 +1,4 @@
+series: "winston cup" must be written "Winston Cup" (the case matters)
+track_name: must hold a character other than a space (every player reads it in the game info and the welcome)
+mission_creator: must not be empty
+download_message: must not hold " or \ (it is written inside "..." in the script)

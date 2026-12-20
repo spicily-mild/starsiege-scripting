@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "hunter_map",
+ "mission_name": "hunt_Peak_Pads",
+ "music": [
+  "Purge",
+  "Newtech",
+  "Cyberntx"
+ ],
+ "pads": {
+  "ammo_rate": 3,
+  "heal_rate": 100.0,
+  "pad_wait_time": 45,
+  "zen_wait_time": 90.0
+ },
+ "planet_sound": "temperate"
+}

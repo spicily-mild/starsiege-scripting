@@ -1,0 +1,1 @@
+mission_creator: is required when author holds " or \ (without it the author is written as $missionCreator, inside "...")

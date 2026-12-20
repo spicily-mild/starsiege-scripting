@@ -1,0 +1,33 @@
+{
+ "author": "cs_gen vectors",
+ "checkpoint1": {
+  "rot": "90",
+  "x": "-310.241",
+  "y": "-2130.62",
+  "z": "703"
+ },
+ "checkpoint2": {
+  "rot": "193.84",
+  "x": "64.5988",
+  "y": "287.575",
+  "z": "230.064"
+ },
+ "download_message": "Ask the track maker for this map.",
+ "exe": "1000",
+ "file_name": "RACE_BSH_Ridge_Loop",
+ "kind": "nasherc_map",
+ "line_end": "lf",
+ "mission_creator": "Track Maker",
+ "music": [
+  "CloudBurst",
+  "Terror",
+  "NewTech",
+  "Mechsoul"
+ ],
+ "series": "Busch",
+ "sounds": [
+  "temperate",
+  "storm"
+ ],
+ "track_name": "Ridge Loop Raceway"
+}

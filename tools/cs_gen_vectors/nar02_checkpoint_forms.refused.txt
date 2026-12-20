@@ -1,0 +1,5 @@
+checkpoint1: must be an object with the keys x, y, z, rot
+checkpoint2.x: must be a decimal number: an optional -, digits, and an optional . followed by digits (e.g. "-191.844", "76")
+checkpoint2.y: must be a decimal number: an optional -, digits, and an optional . followed by digits (e.g. "-191.844", "76")
+checkpoint2.z: must be a decimal number: an optional -, digits, and an optional . followed by digits (e.g. "-191.844", "76")
+checkpoint2.rot: must be a decimal number: an optional -, digits, and an optional . followed by digits (e.g. "-191.844", "76")

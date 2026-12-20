@@ -126,7 +126,7 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   is enough; from 20 m up a Herc took one `vehicle::onAttacked` with itself as attacker [R, 1.003r]. Its position
   reads 0,0,0 until a tick after it is placed (`servers-and-lifecycle.md`, section 5).
 - **No command sets a live vehicle's loadout;** the corpus makes a custom one from a file [C]:
-  `%v = loadObject(name, "x.veh");`, then `addToSet("MissionGroup", %v);` (Com. Sentinal, Desolation, Gen. Raven's
+  `%v = loadObject(name, "x.veh");`, then `addToSet("MissionGroup", %v);` (Com. Sentinal; {HM} Sabre's Desolation; Gen. Raven's
   C&D), then team, pilot and place. A stock `.fvh` (`"Olympian.fvh"` or `"vehicles\\Olympian.fvh"`) or a `.veh`
   written by `storeObject` works; the vehicle is whatever the file holds, whatever its name; `vehicle::onAdd` runs
   inside `loadObject`; it starts at 0,0,0 [R, 1.003r and 1.000].

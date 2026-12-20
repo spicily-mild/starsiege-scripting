@@ -1,0 +1,27 @@
+{
+ "author": "cs_gen vectors",
+ "checkpoint1": {
+  "rot": "0",
+  "x": "968.682",
+  "y": "142.599",
+  "z": "96.2706"
+ },
+ "checkpoint2": {
+  "rot": "-114.6",
+  "x": "-1153.12",
+  "y": "1989.74",
+  "z": "102.711"
+ },
+ "download_message": "  ",
+ "file_name": "RACE_WC_A",
+ "kind": "nasherc_map",
+ "music": [
+  "Gnash",
+  "gnash"
+ ],
+ "sounds": [
+  "mars",
+  "ice"
+ ],
+ "track_name": "   "
+}

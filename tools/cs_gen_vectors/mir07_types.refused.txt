@@ -1,0 +1,5 @@
+map_name: must be text
+lobby: must be text
+min_distance: must be a whole number from 1 to 999999 (MI_SandD_StdLib.cs: with 0, the loop in Mercs::moveMarker never runs and the enemies get no place; onMissionLoad() takes "" as unset)
+max_distance: must be a whole number from 1 to 999999 (MI_SandD_StdLib.cs: with 0, the loop in Mercs::moveMarker never runs and the enemies get no place; onMissionLoad() takes "" as unset)
+planet_sound: "rain" is not one of: desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus

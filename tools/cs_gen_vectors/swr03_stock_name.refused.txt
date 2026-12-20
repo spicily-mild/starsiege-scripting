@@ -1,0 +1,2 @@
+game_type: is not a key of this kind (see the manual for the keys)
+mission_name: "dm_impact" is a stock map: a loose dm_impact.cs would replace the stock map's script. Give the new map a name of its own

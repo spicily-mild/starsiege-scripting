@@ -1,0 +1,1 @@
+file_name: this tool names a NASHERC map RACE_SK_<track> for the series Seeker (the M.I.B. Map Pack readme: "The series is designated on the maps by a secondary prefix after "RACE"")

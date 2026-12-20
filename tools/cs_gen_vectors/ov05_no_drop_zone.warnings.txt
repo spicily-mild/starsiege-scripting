@@ -1,0 +1,1 @@
+drop_zones: all eight are 0: OVStdLib.cs then turns every direction back on ("No drop zones? Reactivating all drop zones.")

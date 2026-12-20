@@ -1,0 +1,1 @@
+min_distance: must not be more than max_distance: MI_SandD_StdLib.cs (Mercs::moveMarker) then looks for a place for the enemies without end, and the server hangs

@@ -1,0 +1,13 @@
+{
+ "ai_to_human_ratio": 0,
+ "author": "cs_gen vectors",
+ "kind": "overrun_convoy_map",
+ "mission_name": "OCV_Fog",
+ "music": [
+  "Purge",
+  "Watching",
+  "Mechsoul"
+ ],
+ "planet_sound": "temperate",
+ "rocks": []
+}

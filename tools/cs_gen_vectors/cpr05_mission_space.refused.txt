@@ -1,0 +1,3 @@
+encyclopedia: must not start or end with \ (a folder of the game's folder: "campaign\Post-Prometheus\DatPilot_pp.cs")
+cur_mission: must be letters, digits and _ only (a mission file name in the campaign's own folder, as stock "ha0" and "CA0")
+pilot_file: must end with .cs (the script exec() runs: stock exec("DatPilot_hu.cs");)

@@ -1,0 +1,22 @@
+{
+ "ai_to_human_ratio": 3,
+ "attacker_tech": 2,
+ "author": "cs_gen vectors",
+ "convoy_tech": 1,
+ "exe": "1004",
+ "extra_ai": 0,
+ "kind": "overrun_convoy_map",
+ "line_end": "lf",
+ "mission_name": "OVC_Snow_Pass",
+ "music": [
+  "Gnash",
+  "Cloudburst",
+  "Cyberntx"
+ ],
+ "planet_sound": "ice",
+ "rocks": [
+  "xSnowRock1.dts",
+  "xSnowRock2.dts",
+  "xSnowRock3.dts"
+ ]
+}

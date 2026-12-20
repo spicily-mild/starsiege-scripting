@@ -208,6 +208,12 @@ Precedence, loosest first: assignment; `||`; `&&`; `|`; `^`; `&`; `== !=`; `< <=
 `<< >>`; `+ -`; `* / %`; unary `! ~ -` and `*` (tag text); `.` (field) [E].
 
 - `@` joins strings: `"Kills: " @ %n` (`$+` is a synonym). `strcat(a, b, ...)` does the same [E].
+- **`&&` and `||` join conditions in one `if`** (the M.I.B. tutorial, chapter 4): the body runs only when every `&&`
+  part holds. Write the checks in one `if`; there is no need to split them. Scripts put the `isObject()` guard first in
+  the same `if`: `if(isObject($hudObject[target]) && getGroup($hudObject[target]) == 651)` (Starsiege Nova,
+  `Nova_OpenGL.cs`) [C]. `&&` stops at a false left side and `||` at a true one: the right side is not run, so with
+  `isObject()` first `getGroup()` is never called on a missing object. Single `&` and `|` are bitwise and run both
+  sides [E, retail 1.000 and 1.004; not run].
 - `!x` is "not" in stock (`if(!$ME::Loaded)`, `if(!$playerNum.killed)`) [S]: the opposite of `if` for every value,
   text included. As a value `!1` is 0, so `%t = !%t;` toggles; it binds tighter than `==` (`!5 == 1` is `(!5) == 1`)
   [R, all three exes].
@@ -441,6 +447,8 @@ for (%i = 0; %i < %count; %i++)
   handlers at the top of a file, before the vehicles are made [R, 1.004, 1.000 and 1.003r]. The checker warns.
 - **A class comes only from the `.mis`**; script copies (`cloneVehicle()`, `storeObject()`/`loadObject()`) keep it. A
   group's name is not a class [S; R, the same three].
+- **A `.mis` trigger is for a small area** (a doorway, a gate, a heal pad); a base or other wide area is checked with
+  `getDistance()` from an object the base already has (its HQ building), not with a large trigger (`references/patterns.md`, section 2).
 - **A trigger made by `newObject(name, SimTrigger)`** gets only the plain `trigger::` handlers, and is small [R, 1.004
   and 1.000].
 - The 13 vehicle events: `onAdd`, `onAttacked`, `onEnabled`, `onDisabled`, `onDestroyed`, `onArrived`, `onScan`,
@@ -460,7 +468,7 @@ What each callback is told, case by case: `references/handlers.md`.
 | `player::onAdd(%player)` / `player::onRemove(%player)` | player ID | player joins / leaves; inside `onRemove` the player is still counted and its data still readable [R, 1.003r] (a rejoin: `references/dot-operator-variables.md`) |
 | `vehicle::onAdd(%veh)` | vehicle ID | a vehicle (player or AI) enters the world: each drop-in, the first and every one after a death [C]; for a script-made vehicle inside `newObject` / `loadObject`, before the call returns [R, 1.004, 1.003r and 1.000] |
 | `vehicle::onDestroyed(%destroyed, %destroyer)` | ids | `%destroyer` is whoever last damaged the vehicle, or the vehicle itself when nobody did: test `%destroyer == %destroyed` before crediting a kill [S; R, 1.000 server]. `getTeam(%destroyed)` still gives the wreck's team (stock `CTFstdLib.cs`) [S] |
-| `vehicle::onAttacked(%attacked, %attacker)` | ids | each hit is one call, before its damage lands; the destroying hit too, then `vehicle::onDestroyed()` in the same tick [R, 1.003r and retail 1.000]. A heal here keeps a vehicle alive (`references/patterns.md`, section 13) |
+| `vehicle::onAttacked(%attacked, %attacker)` | ids | each hit is one call, before its damage lands; the destroying hit too, then `vehicle::onDestroyed()` in the same tick [R, 1.003r and retail 1.000]. A collision calls it too, as it does damage, so a team mate's bump counts as an attack; no argument tells it from weapons fire [E, 1.004] (`references/handlers.md`). A heal here keeps a vehicle alive (`references/patterns.md`, section 13) |
 | `vehicle::onScan(%scanned, %scanner, %string)` | ids | scan completes |
 | `vehicle::onTargeted(%targeted, %targeter)` | ids | an AI pilot takes a vehicle as its target, even when it does not attack [R, 1.003r]; an `Attack` order does not always call it (`starsiege-ai-pilots`, section 4). An order given inside it is in stock (`training4.cs`, once, under a guard) [S]; not run |
 | `vehicle::onSpot(%spotter, %target)` | ids | the artillery spotter's event: the three stock definitions hand `%target` to the campaign's guns [S]; not a general "AI saw something" |
@@ -566,7 +574,9 @@ check: `starsiege-ai-pilots`, "When AI misbehave".
 
 **The `Pilot` block** (the M.I.B. tutorial's pilot function) in the map script holds `id`, `name` (shown when
 targeted), `skill`, `accuracy`, `aggressiveness`, `activateDist`, `deactivateBuff`, `targetFreq`, `trackFreq`,
-`fireFreq`, `LOSFreq`, `orderFreq` [S]. `setPilotId(vehicleId, pilotId)` assigns it: only a vehicle takes a pilot, one
+`fireFreq`, `LOSFreq`, `orderFreq` [S]. **Set all ten numbers:** a field left out is filled with nothing, and the AI
+uses whatever value its memory held there [E, retail 1.000 and 1.004]; read from script it reads empty
+(`references/script-kinds.md`, section 8). `cs_lint.py` warns of a block that leaves one out (`pilot-fields`). `orderFreq` is the one most often left out (`starsiege-ai-pilots`, section 1). `setPilotId(vehicleId, pilotId)` assigns it: only a vehicle takes a pilot, one
 pilot may fly many; it returns nothing to test (the console prints `False`). **Pilot ids:** 0 and 16-24 are Dynamix's
 default pilots, usable with no block of your own [S]; a block of your own takes 28 or more [C]. **Ids 1 to 15 read
 only the campaign's squad roster**, which the campaign screen, training, a loaded game or `CampaignLoad()` fill and

@@ -1,0 +1,412 @@
+class,reg_obj,id,id_hex,fourcc,files_using,example_files,read_func,identified_by
+BayesNet,0x742480,1413828162,0x54454e42,BNET,9,gameobjects/flyermaneuver.ai;gameobjects/hercfire.ai;gameobjects/hercmaneuver.ai;gameobjects/hercretreat.ai,0x6c4418,tag
+CDAudioCommandEvent,0x6db918,1137,0x471,,0,,0x576950,numeric id
+CameraLockFocusEvent,0x6de304,1141,0x475,,0,,0x576950,numeric id
+ChanceNode,0x7423e8,1146048066,0x444f4e42,BNOD,9,gameobjects/flyermaneuver.ai;gameobjects/hercfire.ai;gameobjects/hercmaneuver.ai;gameobjects/hercretreat.ai,0x6c5190,tag
+ChannelEvent,0x70d4b8,1132,0x46c,,0,,0x576950,numeric id
+ChatDispatcher,0x70d550,646,0x286,,0,,0x591adc,numeric id
+ChatEvent,0x70d420,1104,0x450,,0,,0x576950,numeric id
+ChatScheduler,0x70d5e8,647,0x287,,0,,0x591adc,numeric id
+DropPod,0x6ece68,275,0x113,,0,,0x59defc,numeric id
+DropPodParamEvent,0x6ecf00,1136,0x470,,0,,0x576950,numeric id
+DustManager,0x6e715c,654,0x28e,,0,,0x59defc,numeric id
+ESCSDelegate,0x74740c,1397900624,0x53524550,PERS,0,,0x591adc,name
+ESDestroyEvent,0x6ea1c4,1107,0x453,,0,,0x576950,numeric id
+ESDropPointGroup,0x6ea608,1346655045,0x50445345,ESDP,0,,0x48f3a8,tag
+ESNavMarker,0x6ea760,1296978757,0x4d4e5345,ESNM,0,,0x49046c,tag
+ESNavMarkerEvent,0x6ea7f8,1131,0x46b,,0,,0x576950,numeric id
+ESPalette,0x6f07ac,1953518405,0x74705345,ESpt,0,,0x590c84,tag
+ESRegenEvent,0x6ea25c,1126,0x466,,0,,0x576950,numeric id
+FadeEvent,0x6de26c,1114,0x45a,,0,,0x576950,numeric id
+Flyer,0x6dcdb4,1381583942,0x52594c46,FLYR,0,,0x444904,tag
+GFXFont,0x736588,1313818192,0x4e4f4650,PFON,159,darkstar/darkfont.pft;darkstar/mefont.pft;darkstar/mefonthl.pft;shell/console.pft,0x66a1fc,tag
+GFXObsoleteFont,0x736624,1414415952,0x544e4650,PFNT,0,,0x66a6f8,tag
+GameInfoEvent,0x6db880,1135,0x46f,,0,,0x576950,numeric id
+GameStatusEvent,0x6dae68,1117,0x45d,,0,,0x576950,numeric id
+GridBlock,0x725070,1263288903,0x4b4c4247,GBLK,0,,0x5eb2d4,tag
+GridFile,0x725228,1279870535,0x4c494647,GFIL,0,,0x5f3434,tag
+Herc,0x6eb668,1129465160,0x43524548,HERC,1,shell/host.gui,0x4a81ec,tag
+HostilitiesChangedEvent,0x6db750,1128,0x468,,0,,0x576950,numeric id
+Hud::HudLayout,0x700ba8,1818776389,0x6c685345,EShl,0,,0x50d5e4,tag
+HudMapViewOffsetEvent,0x6db7e8,1134,0x46e,,0,,0x576950,numeric id
+IRCClient,0x878e04,1397900624,0x53524550,PERS,0,,0x591adc,name
+ITRLighting,0x78ab54,1397900624,0x53524550,PERS,706,gameobjects/cbeacon-000.dil;gameobjects/cbeacon-010.dil;gameobjects/cbeacon-020.dil;gameobjects/cbeacon-030.dil,0x61a88c,name
+ITRMissionLighting,0x78abec,1397900624,0x53524550,PERS,0,,0x61b1e4,name
+ITRShape,0x728124,1934775369,0x73525449,ITRs,141,gameobjects/cbeacon.dis;gameobjects/cbig1.dis;gameobjects/cbridge.dis;gameobjects/clandpad.dis,0x6208a4,tag
+MEButton,0x70e0d4,1415734605,0x5462654d,MebT,2,editor/editor.gui;editor/newmission.gui,0x5d35e4,tag
+MECheck,0x70dd44,1264805197,0x4b63654d,MecK,1,editor/editor.gui,0x5e0538,tag
+MEInspectTagList,0x70df0c,1414096205,0x5449654d,MeIT,1,editor/editor.gui,0x5cbda0,tag
+MEObjectList,0x70dfa4,1280271693,0x4c4f654d,MeOL,1,editor/editor.gui,0x5cf6a4,tag
+MEPopup,0x70e16c,1282434381,0x4c70654d,MepL,2,editor/editor.gui;editor/newmission.gui,0x5d35e4,tag
+MEPopupButton,0x70dcac,1651533133,0x6270654d,Mepb,1,editor/editor.gui,0x5d35e4,tag
+MERadio,0x70dddc,1651664205,0x6272654d,Merb,1,editor/editor.gui,0x5d0d40,tag
+METextEdit,0x70de74,1700029773,0x6554654d,MeTe,2,editor/editor.gui;editor/newmission.gui,0x5d24d0,tag
+METextList,0x70e03c,1282696525,0x4c74654d,MetL,1,editor/editor.gui,0x5ddf2c,tag
+MissionEndNotifyEvent,0x6db030,1118,0x45e,,0,,0x576950,numeric id
+MissionInfoEvent,0x6db290,1115,0x45b,,0,,0x576950,numeric id
+Net::CSDelegate,0x8794a0,1397900624,0x53524550,PERS,0,,0x591adc,name
+Net::RemoteCreateEvent,0x73ca84,1057,0x421,,0,,0x576950,numeric id
+OneShotScoper,0x6de00c,273,0x111,,0,,0x59defc,numeric id
+PlayerAddEvent,0x6db3c0,1101,0x44d,,0,,0x576950,numeric id
+PlayerInfoEvent,0x6db328,1112,0x458,,0,,0x576950,numeric id
+PlayerReadyEvent,0x6db4f0,1110,0x456,,0,,0x576950,numeric id
+PlayerRemoveEvent,0x6db458,1102,0x44e,,0,,0x576950,numeric id
+PlayerResumeEvent,0x6daf00,1122,0x462,,0,,0x576950,numeric id
+PlayerSelectVehicleEvent,0x6db1f8,1111,0x457,,0,,0x576950,numeric id
+PlayerSuicideEvent,0x6db160,1123,0x463,,0,,0x576950,numeric id
+PreLoadEvent,0x6db9b0,1138,0x472,,0,,0x576950,numeric id
+SSIRCClient,0x70d950,648,0x288,,0,,0x591adc,numeric id
+ScoreColumnInfoEvent,0x6db588,1119,0x45f,,0,,0x576950,numeric id
+ScoreInfoRequestEvent,0x6db6b8,1121,0x461,,0,,0x576950,numeric id
+ScoreRowInfoEvent,0x6db620,1120,0x460,,0,,0x576950,numeric id
+ServerPriorityMessageEvent,0x6daf98,1125,0x465,,0,,0x576950,numeric id
+Sfx::SoundEvent,0x71cf60,1039,0x40f,,0,,0x576950,numeric id
+ShapeGroupRep,0x6dd758,1163020115,0x45524753,SGRE,0,,0x4522e0,tag
+SimActionEvent,0x7144b8,1447379777,0x56454341,ACEV,0,,0x59c6f4,tag
+SimActionMap,0x714558,1095582529,0x414d4341,ACMA,0,,0x59c7ec,tag
+SimCameraEasyEvent,0x6d8754,1095,0x447,,0,,0x576950,numeric id
+SimCameraEdit,0x7458f8,1397900624,0x53524550,PERS,0,,0x59defc,name
+SimCameraOrbitEvent,0x6d8378,1093,0x445,,0,,0x576950,numeric id
+SimCameraOrbitKilledByEvent,0x6d8410,1140,0x474,,0,,0x576950,numeric id
+SimCameraPathGroup,0x6ead44,1196442451,0x47504353,SCPG,0,,0x592770,tag
+SimCameraPathRep,0x6eac14,1380991827,0x52504353,SCPR,0,,0x495908,tag
+SimCameraWaypoint,0x6eacac,1464877907,0x57504353,SCPW,0,,0x494f98,tag
+SimConsoleEvent,0x716168,1032,0x408,,0,,0x576950,numeric id
+SimConsoleScheduler,0x780220,1397900624,0x53524550,PERS,0,,0x591adc,name
+SimDamageEvent,0x87d570,1397900624,0x53524550,PERS,0,,0x693fd0,name
+SimDebris,0x73ea10,12,0xc,,0,,0x59defc,numeric id
+SimDebrisCloud,0x73eaa8,13,0xd,,0,,0x59defc,numeric id
+SimDebrisTable,0x87f08c,1397900624,0x53524550,PERS,0,,0x591adc,name
+SimDropPoint,0x73de78,1414418500,0x544e5044,DPNT,0,,0x6965a0,tag
+SimExplosionCloud,0x73e6b4,10,0xa,,0,,0x59defc,numeric id
+SimExplosionTable,0x87eff4,1397900624,0x53524550,PERS,0,,0x591adc,name
+SimFire,0x73f0bc,11,0xb,,0,,0x59defc,numeric id
+SimFireTable,0x87e5f8,1397900624,0x53524550,PERS,0,,0x591adc,name
+SimGroup,0x7137d0,1196247379,0x474d4953,SIMG,0,,0x592770,tag
+SimGui::ActiveCtrl,0x71f654,1667319635,0x63614753,SGac,3,shell/intro.gui;shell/options.gui;shell/smkcin.gui,0x5cf6a4,tag
+SimGui::AnimateBMA,0x720104,1650542419,0x62614753,SGab,0,,0x5c52cc,tag
+SimGui::ArrayCtrl,0x71f3f4,1665222483,0x63414753,SGAc,0,,0x5cf6a4,tag
+SimGui::BitmapBox,0x71fb14,1650607955,0x62624753,SGbb,0,,0x5dac8c,tag
+SimGui::BitmapCtrl,0x71f524,1835157331,0x6d624753,SGbm,26,shell/addrbook.gui;shell/debrief.gui;shell/dedicated.gui;shell/host.gui,0x5d2c20,tag
+SimGui::BulletSimpleText,0x6f4f64,1933723475,0x73424753,SGBs,0,,0x5d35e4,tag
+SimGui::Canvas,0x7806bc,1397900624,0x53524550,PERS,0,,0x5c5814,name
+SimGui::ComboBox,0x71fe0c,1650673491,0x62634753,SGcb,0,,0x5d35e4,tag
+SimGui::Control,0x71f35c,1952663379,0x74634753,SGct,52,editor/editor.gui;editor/newmission.gui;shell/addredit.dlg;shell/broadcast.dlg,0x5cbda0,tag
+SimGui::DebriefDelegate,0x7056d0,1650739012,0x62644744,DGdb,0,,0x591adc,tag
+SimGui::DedicatedDelegate,0x704fb0,1684293444,0x64644744,DGdd,0,,0x591adc,tag
+SimGui::EditControl,0x780754,1397900624,0x53524550,PERS,0,,0x5cbda0,name
+SimGui::Gui2ndCDButton,0x6f5ed4,1651730259,0x62736753,Sgsb,3,shell/eithercdrequest.dlg;shell/firstcdrequest.dlg;shell/seccdrequest.dlg,0x4dd7f0,tag
+SimGui::GuiActionList,0x6f4d04,1818325831,0x6c617347,Gsal,0,,0x4fe2fc,tag
+SimGui::GuiActionScrollList,0x6f4d9c,1935766343,0x73617347,Gsas,1,shell/inputconfig.gui,0x4feca4,tag
+SimGui::GuiActiveArray,0x6f4254,1633773895,0x61616947,Giaa,3,shell/host.gui;shell/spmain.gui;shell/waitroom.gui,0x4fb29c,tag
+SimGui::GuiActiveList,0x6f42ec,1818323271,0x6c616947,Gial,3,shell/scramble.gui;shell/spmain.gui;shell/tutorial.gui,0x4fbc14,tag
+SimGui::GuiActiveTextEdit,0x6f571c,1952532307,0x74614753,SGat,1,shell/ircjoin.dlg,0x5d24d0,tag
+SimGui::GuiAddrList,0x6f31b4,1818317637,0x6c615345,ESal,1,shell/addrbook.gui,0x4e786c,tag
+SimGui::GuiAdminController,0x6f538c,1667522899,0x63646153,Sadc,1,shell/waitroom.gui,0x5cbda0,tag
+SimGui::GuiAdminPlayerList,0x6f5424,1819304275,0x6c706153,Sapl,1,shell/waitroom.gui,0x4e786c,tag
+SimGui::GuiBitmapCtrl,0x6f4ecc,1668112967,0x636d6247,Gbmc,4,shell/scramble.gui;shell/spmain.gui;shell/theteam.gui;shell/training.gui,0x4c284c,tag
+SimGui::GuiBmaAnimate,0x6f4124,1097679431,0x416d4247,GBmA,4,shell/loading.gui;shell/vehdepot.gui;shell/vehlab.gui;shell/waitroom.gui,0x4f95b0,tag
+SimGui::GuiBmpList,0x6f3674,1818379079,0x6c624347,GCbl,0,,0x4ec338,tag
+SimGui::GuiButton,0x6f29fc,1952600901,0x74625345,ESbt,51,shell/addrbook.gui;shell/addredit.dlg;shell/broadcast.dlg;shell/confirm.dlg,0x4dd7f0,tag
+SimGui::GuiCanvas,0x6f5d0c,1667712851,0x63674753,SGgc,0,,0x4c2e30,tag
+SimGui::GuiCellList,0x6f35dc,1768702791,0x696c4347,GCli,0,,0x4ebd40,tag
+SimGui::GuiChatController,0x6f3a9c,1667449671,0x63634347,GCcc,1,shell/waitroom.gui,0x5cbda0,tag
+SimGui::GuiChatRecieve,0x6f41bc,1919112007,0x72635347,GScr,0,,0x5d35e4,tag
+SimGui::GuiComboBox,0x6f2bc4,2019775301,0x78635345,EScx,8,shell/addrbook.gui;shell/host.gui;shell/inputconfig.gui;shell/ircoptions.dlg,0x5d35e4,tag
+SimGui::GuiCompList,0x6f370c,1818444615,0x6c634347,GCcl,3,shell/vehdepot.gui;shell/vehlab.gui;shell/waitroom.gui,0x4edffc,tag
+SimGui::GuiEncyEntry,0x6f467c,1701012807,0x65636547,Gece,0,,0x5057bc,tag
+SimGui::GuiEncyList,0x6f6004,1818453331,0x6c636553,Secl,1,shell/omniweb.gui,0x50d068,tag
+SimGui::GuiEnterTextEdit,0x6f5e3c,1702126931,0x65746553,Sete,1,shell/saveload.gui,0x5d24d0,tag
+SimGui::GuiFancyList,0x6f4384,1768711751,0x696c6647,Gfli,0,,0x4fe2fc,tag
+SimGui::GuiFancyScrollList,0x6f441c,1819502151,0x6c736647,Gfsl,0,,0x4feca4,tag
+SimGui::GuiFireChainController,0x6f3c64,1667450439,0x63634647,GFcc,3,shell/vehdepot.gui;shell/vehlab.gui;shell/waitroom.gui,0x5012d0,tag
+SimGui::GuiHeadAnimate,0x6f4844,1851877447,0x6e616847,Ghan,2,shell/recruit.gui;shell/spmain.gui,0x5072d8,tag
+SimGui::GuiHiddenButton,0x6f2b2c,1651009349,0x62686745,Eghb,1,shell/mainmenu.gui,0x504bd0,tag
+SimGui::GuiIRCActiveTextFormat,0x6f57b4,1718175571,0x66694753,SGif,0,,0x504990,tag
+SimGui::GuiIRCAwayControl,0x6f5684,1634888019,0x61726953,Sira,1,shell/ircaway.dlg,0x5cbda0,tag
+SimGui::GuiIRCBanControl,0x6f5aac,1667393875,0x63626953,Sibc,1,shell/ircban.dlg,0x5cbda0,tag
+SimGui::GuiIRCChannelFancyList,0x6f54bc,1818650963,0x6c666953,Sifl,0,,0x4fe2fc,tag
+SimGui::GuiIRCChannelListBox,0x6f597c,1818454355,0x6c636953,Sicl,1,shell/irc.gui,0x4e786c,tag
+SimGui::GuiIRCChannelPropsControl,0x6f5b44,1885563219,0x70636953,Sicp,1,shell/ircchannelprops.dlg,0x5cbda0,tag
+SimGui::GuiIRCChannelScrollList,0x6f5554,1819502931,0x6c736953,Sisl,1,shell/ircjoin.dlg,0x4feca4,tag
+SimGui::GuiIRCConnectControl,0x6f52f4,1667843923,0x63694753,SGic,1,shell/ircoptions.dlg,0x5cbda0,tag
+SimGui::GuiIRCHelpCtrl,0x6f584c,1667787091,0x63686953,Sihc,0,,0x5cbda0,tag
+SimGui::GuiIRCJoinControl,0x6f55ec,1785882963,0x6a726953,Sirj,1,shell/ircjoin.dlg,0x5cbda0,tag
+SimGui::GuiIRCListBox,0x6f512c,1818838867,0x6c694753,SGil,0,,0x4e786c,tag
+SimGui::GuiIRCPeopleListBox,0x6f5a14,1819306323,0x6c706953,Sipl,1,shell/irc.gui,0x4e786c,tag
+SimGui::GuiIRCServerFancyList,0x6f5bdc,1818653523,0x6c667353,Ssfl,0,,0x4fe2fc,tag
+SimGui::GuiIRCServerScrollList,0x6f5c74,1819505491,0x6c737353,Sssl,1,shell/options.gui,0x4feca4,tag
+SimGui::GuiIRCTextEdit,0x6f5094,1953056595,0x74694753,SGit,1,shell/irc.gui,0x4c8254,tag
+SimGui::GuiIRCView,0x6f525c,1919502163,0x72694753,SGir,1,shell/irc.gui,0x5cf6a4,tag
+SimGui::GuiListLabel,0x6f2f54,1819038533,0x6c6c5345,ESll,0,,0x5d35e4,tag
+SimGui::GuiLoadDisplay,0x6f408c,2034519111,0x79444c47,GLDy,1,shell/waitroom.gui,0x5d35e4,tag
+SimGui::GuiMisBriefController,0x6f3e2c,1651327815,0x626d4347,GCmb,2,shell/scramble.gui;shell/spmain.gui,0x5027a0,tag
+SimGui::GuiPaletteCtrl,0x6f2ebc,1668305733,0x63705345,ESpc,22,shell/addrbook.gui;shell/debrief.gui;shell/dedicated.gui;shell/host.gui,0x5d2e90,tag
+SimGui::GuiPauseCtrl,0x6f5da4,1969320019,0x75617053,Spau,3,shell/inputconfig.gui;shell/pause.dlg;shell/prefs.dlg,0x5cbda0,tag
+SimGui::GuiPhoneList,0x6f34ac,1819496519,0x6c735047,GPsl,0,,0x4fe2fc,tag
+SimGui::GuiPhoneScrollList,0x6f3544,1936937031,0x73735047,GPss,0,,0x4feca4,tag
+SimGui::GuiPilotSummaryCtrl,0x6f4a0c,1668509767,0x63737047,Gpsc,2,shell/recruit.gui;shell/spmain.gui,0x5cbda0,tag
+SimGui::GuiPlayerInfoController,0x6f38d4,1768964935,0x69704347,GCpi,1,shell/waitroom.gui,0x5cbda0,tag
+SimGui::GuiPlayerList,0x6f324c,1819300677,0x6c705345,ESpl,0,,0x4fe2fc,tag
+SimGui::GuiPlayerScrollList,0x6f32e4,1886606149,0x70735345,ESsp,0,,0x4feca4,tag
+SimGui::GuiPlayerSummaryCtrl,0x6f4b3c,1936486471,0x736c7047,Gpls,1,shell/spmain.gui,0x5cbda0,tag
+SimGui::GuiPopUpMenu,0x6f58e4,1836074835,0x6d704753,SGpm,0,,0x5cbda0,tag
+SimGui::GuiPreviewWin,0x6f2e24,2003850053,0x77705345,ESpw,0,,0x5d35e4,tag
+SimGui::GuiPriorityDlgCtrl,0x6f45e4,1667526727,0x63647047,Gpdc,2,shell/prioritymesg.dlg;shell/prioritymesghud.dlg,0x5cbda0,tag
+SimGui::GuiProfilePack,0x6f4974,1802530887,0x6b707047,Gppk,1,shell/profile.Gui,0x4db1e8,tag
+SimGui::GuiSPHelpCtrl,0x6f4c6c,1752200007,0x68707347,Gsph,0,,0x5cbda0,tag
+SimGui::GuiScanXList,0x6f5f6c,1819833171,0x6c787353,Ssxl,1,shell/omniweb.gui,0x50c3f4,tag
+SimGui::GuiScanxEntry,0x6f47ac,1702392647,0x65787347,Gsxe,0,,0x5063f4,tag
+SimGui::GuiScoreBoardController,0x6f3d94,1667388231,0x63625347,GSbc,1,shell/waitroom.gui,0x503d88,tag
+SimGui::GuiScoreList,0x6f3cfc,1953256263,0x746c5347,GSlt,0,,0x4fe2fc,tag
+SimGui::GuiScrollCtrl,0x6f2cf4,1668499539,0x63734853,SHsc,21,shell/addrbook.gui;shell/debrief.gui;shell/host.gui;shell/inputwizard.dlg,0x5dd338,tag
+SimGui::GuiServerInfoController,0x6f3b34,1769161543,0x69734347,GCsi,1,shell/waitroom.gui,0x5cbda0,tag
+SimGui::GuiServerInfoList,0x6f3bcc,1819493191,0x6c734347,GCsl,0,,0x4fe2fc,tag
+SimGui::GuiServerList,0x6f337c,1819497285,0x6c735345,ESsl,0,,0x4fe2fc,tag
+SimGui::GuiServerScrollList,0x6f3414,1819497287,0x6c735347,GSsl,0,,0x4feca4,tag
+SimGui::GuiShapeView,0x6f37a4,1987265351,0x76734347,GCsv,0,,0x4f1df0,tag
+SimGui::GuiShutDownNotifyController,0x6f51c4,1936410451,0x736b4753,SGks,1,shell/broadcast.dlg,0x5cbda0,tag
+SimGui::GuiSlider,0x6f2c5c,1819494483,0x6c734853,SHsl,1,shell/options.gui,0x4e2df0,tag
+SimGui::GuiSquadController,0x6f3a04,1836270407,0x6d734347,GCsm,1,shell/spmain.gui,0x5cbda0,tag
+SimGui::GuiSquadMissionHistoryCtrl,0x6f4e34,1752003399,0x686d7347,Gsmh,1,shell/spmain.gui,0x5cbda0,tag
+SimGui::GuiSquadSummaryCtrl,0x6f4bd4,1936814919,0x73717347,Gsqs,1,shell/spmain.gui,0x5cbda0,tag
+SimGui::GuiStatusDisp,0x6f3ec4,1768182599,0x69645347,GSdi,3,shell/vehdepot.gui;shell/vehlab.gui;shell/waitroom.gui,0x4f73e8,tag
+SimGui::GuiTabCtrl,0x6f3f5c,1818448967,0x6c635447,GTcl,5,shell/host.gui;shell/options.gui;shell/vehdepot.gui;shell/vehlab.gui,0x4f8398,tag
+SimGui::GuiTabList,0x6f3ff4,1819563079,0x6c745447,GTtl,5,shell/host.gui;shell/options.gui;shell/vehdepot.gui;shell/vehlab.gui,0x5d35e4,tag
+SimGui::GuiTextEdit,0x6f3084,1702122309,0x65745345,ESte,22,shell/addredit.dlg;shell/broadcast.dlg;shell/host.gui;shell/inputwizard.dlg,0x5d24d0,tag
+SimGui::GuiTextFormat,0x6f454c,1718904391,0x66746647,Gftf,8,shell/mapview.gui;shell/omniweb.gui;shell/recruit.gui;shell/scramble.gui,0x504990,tag
+SimGui::GuiTextList,0x6f311c,1819562821,0x6c745345,EStl,11,shell/host.gui;shell/inputwizard.dlg;shell/ircban.dlg;shell/keymapsave.dlg,0x4e786c,tag
+SimGui::GuiTextWrap,0x6f44b4,2004117063,0x77746647,Gftw,12,shell/broadcast.dlg;shell/controlconfirm.dlg;shell/inputwizard.dlg;shell/kickban.dlg,0x5044b0,tag
+SimGui::GuiTickerControl,0x6f4714,1802073159,0x6b697447,Gtik,1,shell/spmain.gui,0x4e3dd4,tag
+SimGui::GuiTitleWin,0x6f2d8c,2004112197,0x77745345,EStw,45,shell/addrbook.gui;shell/addredit.dlg;shell/broadcast.dlg;shell/confirm.dlg,0x4e4ab8,tag
+SimGui::GuiVehCustController,0x6f396c,1668694855,0x63764347,GCvc,3,shell/vehdepot.gui;shell/vehlab.gui;shell/waitroom.gui,0x4f6bc8,tag
+SimGui::GuiVehIcon,0x6f48dc,1852405319,0x6e697647,Gvin,1,shell/spmain.gui,0x507ce0,tag
+SimGui::GuiVehicleSummaryCtrl,0x6f4aa4,1668511303,0x63737647,Gvsc,1,shell/spmain.gui,0x5cbda0,tag
+SimGui::GuiVehicleView,0x6f383c,1987461959,0x76764347,GCvv,4,shell/spmain.gui;shell/vehdepot.gui;shell/vehlab.gui;shell/waitroom.gui,0x4f1df0,tag
+SimGui::GuiYNButton,0x6f2a94,1853444933,0x6e795345,ESyn,2,shell/host.gui;shell/options.gui,0x4e04a0,tag
+SimGui::HelpCtrl,0x72019c,1667778387,0x63684753,SGhc,0,,0x5cbda0,tag
+SimGui::HostDelegate,0x704c20,1869104964,0x6f684744,DGho,0,,0x591adc,tag
+SimGui::HudBaseCtrl,0x6f655c,1648645448,0x62445548,HUDb,0,,0x510f8c,tag
+SimGui::HudBitmapCtrl,0x6f6264,1667393605,0x63626845,Ehbc,0,,0x50ff70,tag
+SimGui::HudButton,0x6f609c,1651331909,0x626d5345,ESmb,3,shell/exit.dlg;shell/pause.dlg;shell/prioritymesghud.dlg,0x50f288,tag
+SimGui::HudCloseBox,0x6f62fc,1650676549,0x62635345,EScb,0,,0x511520,tag
+SimGui::HudComboBox,0x6f6724,2019775816,0x78635548,HUcx,0,,0x5d35e4,tag
+SimGui::HudDlgChat,0x6f6edc,1751345221,0x68636845,Ehch,1,shell/chat.dlg,0x50fa28,tag
+SimGui::HudDlgObjectives,0x6f70a4,1868851269,0x6f646845,Ehdo,1,shell/hudobjectives.dlg,0x50fa28,tag
+SimGui::HudDlgPrefPopUp,0x6f700c,1886414917,0x70706845,Ehpp,1,shell/prefs.dlg,0x50fa28,tag
+SimGui::HudDlgScoreBoard,0x6f6f74,1651730501,0x62736845,Ehsb,1,shell/scoreboard.dlg,0x50fa28,tag
+SimGui::HudForceExitButton,0x6f6134,1701204805,0x65665345,ESfe,2,shell/forceexit.dlg;shell/forceexitfail.dlg,0x50f424,tag
+SimGui::HudManager,0x6f6394,1835553605,0x6d685345,EShm,1,shell/play.gui,0x5d9cc8,tag
+SimGui::HudMapView,0x6f668c,1986876744,0x766d5548,HUmv,1,shell/mapview.gui,0x51716c,tag
+SimGui::HudMeterCheckBox,0x6f642c,1668109125,0x636d5345,ESmc,0,,0x511520,tag
+SimGui::HudMtrAimReticle,0x6f6984,1634227013,0x61685345,ESha,0,,0x518dc4,tag
+SimGui::HudMtrChatRecieve,0x6f6be4,1919117381,0x72636845,Ehcr,0,,0x518dc4,tag
+SimGui::HudMtrCommand,0x6f6e44,1868785733,0x6f636845,Ehco,0,,0x518dc4,tag
+SimGui::HudMtrCtrl,0x6f67bc,1651004229,0x62685345,EShb,0,,0x518dc4,tag
+SimGui::HudMtrDamage,0x6f6ab4,1633964869,0x61645345,ESda,0,,0x518dc4,tag
+SimGui::HudMtrIntDamage,0x6f6d14,1684624197,0x64695345,ESid,0,,0x518dc4,tag
+SimGui::HudMtrRadar,0x6f6854,1919439685,0x72685345,EShr,0,,0x518dc4,tag
+SimGui::HudMtrSelectPopUp,0x6f6c7c,1969771333,0x75685345,EShu,0,,0x518dc4,tag
+SimGui::HudMtrShields,0x6f68ec,1752388421,0x68735345,ESsh,0,,0x518dc4,tag
+SimGui::HudMtrTarget,0x6f6b4c,1952731973,0x74645345,ESdt,0,,0x518dc4,tag
+SimGui::HudMtrTimer,0x6f6dac,1836340037,0x6d745345,EStm,0,,0x518dc4,tag
+SimGui::HudMtrWeapDisplay,0x6f6a1c,1684558661,0x64685345,EShd,0,,0x518dc4,tag
+SimGui::HudPalModCtrl,0x6f64c4,1885885253,0x70685345,EShp,0,,0x511520,tag
+SimGui::HudSimpleText,0x6f65f4,1953715528,0x74735548,HUst,0,,0x511520,tag
+SimGui::HudTitleWin,0x6f61cc,1953715013,0x74735345,ESst,5,shell/exit.dlg;shell/forceexit.dlg;shell/forceexitfail.dlg;shell/pause.dlg,0x50fa28,tag
+SimGui::IRCDelegate,0x7059c8,1919502148,0x72694744,DGir,0,,0x591adc,tag
+SimGui::InputConfigDelegate,0x705898,1667843908,0x63694744,DGic,0,,0x591adc,tag
+SimGui::IntroDelegate,0x705210,1852393284,0x6e694744,DGin,0,,0x591adc,tag
+SimGui::JoinDelegate,0x704cb8,1869236036,0x6f6a4744,DGjo,0,,0x591adc,tag
+SimGui::LoadingDelegate,0x7052a8,1684817732,0x646c4744,DGld,0,,0x591adc,tag
+SimGui::MainMenuDelegate,0x704e80,1835878212,0x6d6d4744,DGmm,0,,0x591adc,tag
+SimGui::MapViewDelegate,0x705800,1986873156,0x766d4744,DGmv,0,,0x591adc,tag
+SimGui::MatrixCtrl,0x71ffd4,1668106067,0x636d4753,SGmc,0,,0x5dd924,tag
+SimGui::OmniwebDelegate,0x705470,2003781444,0x776f4744,DGow,0,,0x591adc,tag
+SimGui::OptionsDelegate,0x704de8,1886340932,0x706f4744,DGop,0,,0x591adc,tag
+SimGui::PaletteCtrl,0x71f5bc,1819297619,0x6c704753,SGpl,4,shell/intro.gui;shell/mapview.gui;shell/recruit.gui;shell/smkcin.gui,0x5d2e90,tag
+SimGui::PlayDelegate,0x704f18,2037401412,0x79704744,DGpy,0,,0x591adc,tag
+SimGui::ProfileDelegate,0x705508,1718634308,0x66704744,DGpf,0,,0x591adc,tag
+SimGui::ProgressCtrl,0x72006c,1668302675,0x63704753,SGpc,0,,0x5d766c,tag
+SimGui::RecPlayerDelegate,0x7050e0,1886537540,0x70724744,DGrp,0,,0x591adc,tag
+SimGui::RecordingController,0x6f4ffc,1668433747,0x63724753,SGrc,2,shell/mprecord.dlg;shell/sprecord.dlg,0x5cbda0,tag
+SimGui::RecruitDelegate,0x705638,1668433732,0x63724744,DGrc,0,,0x591adc,tag
+SimGui::SPMainDelegate,0x705178,1936934724,0x73734744,DGss,0,,0x591adc,tag
+SimGui::SaveLoadDelegate,0x7055a0,1819494212,0x6c734744,DGsl,0,,0x591adc,tag
+SimGui::ScrambleDelegate,0x705a60,1651722052,0x62734744,DGsb,0,,0x591adc,tag
+SimGui::ScrollContentCtrl,0x71ff3c,1131628371,0x43734753,SGsC,22,editor/editor.gui;shell/addrbook.gui;shell/debrief.gui;shell/host.gui,0x5cbda0,tag
+SimGui::ScrollCtrl,0x71fea4,1668499283,0x63734753,SGsc,2,editor/editor.gui;shell/irc.gui,0x5dd338,tag
+SimGui::SimpleText,0x71f6ec,1953711955,0x74734753,SGst,30,editor/editor.gui;editor/newmission.gui;shell/addrbook.gui;shell/addredit.dlg,0x5d35e4,tag
+SimGui::Slider,0x71fd74,1819494227,0x6c734753,SGsl,0,,0x5dfa2c,tag
+SimGui::SmackerCtrl,0x6f2fec,1836274501,0x6d735345,ESsm,9,shell/intro.gui;shell/mainmenu.gui;shell/omniweb.gui;shell/recplayer.gui,0x4e68ac,tag
+SimGui::SmkCinDelegate,0x705768,1668499268,0x63734744,DGsc,0,,0x591adc,tag
+SimGui::SplashDelegate,0x704d50,1886603076,0x70734744,DGsp,0,,0x591adc,tag
+SimGui::TSControl,0x71f94c,1937000275,0x73744753,SGts,1,editor/editor.gui,0x5d9cc8,tag
+SimGui::TestButton,0x71f784,1651787603,0x62744753,SGtb,0,,0x5d35e4,tag
+SimGui::TestCheck,0x71f8b4,1802782547,0x6b744753,SGtk,0,,0x5e0538,tag
+SimGui::TestControl,0x71f48c,1668564819,0x63744753,SGtc,0,,0x5cbda0,tag
+SimGui::TestRadial,0x71f81c,1920223059,0x72744753,SGtr,0,,0x5d0d40,tag
+SimGui::TextEdit,0x71f9e4,1702119251,0x65744753,SGte,0,,0x5d24d0,tag
+SimGui::TextFormat,0x71fcdc,1718896467,0x66744753,SGtf,0,,0x5cb69c,tag
+SimGui::TextList,0x71fbac,1819559763,0x6c744753,SGtl,0,,0x5ddf2c,tag
+SimGui::TextWrap,0x71fc44,2004109139,0x77744753,SGtw,26,shell/confirm.dlg;shell/eithercdrequest.dlg;shell/error.dlg;shell/exit.dlg,0x5df2d8,tag
+SimGui::TheTeamDelegate,0x705af8,1953777476,0x74744744,DGtt,0,,0x591adc,tag
+SimGui::TimerCtrl,0x71fa7c,1836336979,0x6d744753,SGtm,2,shell/join.gui;shell/splash.gui,0x5da390,tag
+SimGui::TrainingDelegate,0x705930,1853114180,0x6e744744,DGtn,0,,0x591adc,tag
+SimGui::TutorialDelegate,0x705b90,1970554692,0x75744744,DGtu,0,,0x591adc,tag
+SimGui::VehDepotDelegate,0x7053d8,1886799684,0x70764744,DGvp,0,,0x591adc,tag
+SimGui::VehLabDelegate,0x705340,1819690820,0x6c764744,DGvl,0,,0x591adc,tag
+SimGui::WaitRoomDelegate,0x705048,1920419652,0x72774744,DGwr,0,,0x591adc,tag
+SimInputEvent,0x715804,1447381331,0x56454953,SIEV,0,,0x5a1560,tag
+SimInterior,0x73f570,4,0x4,,0,,0x6b77e0,numeric id
+SimInteriorGrouping,0x742170,14,0xe,,0,,0x592770,numeric id
+SimInteriorShape,0x73dfa8,16,0x10,,0,,0x69b758,numeric id
+SimLight,0x71d4c0,1953066067,0x74696c53,Slit,0,,0x5bc4d0,tag
+SimMagnet,0x73df10,133,0x85,,0,,0x696a6c,numeric id
+SimMarker,0x73dd48,1802658157,0x6b72616d,mark,0,,0x6965a0,tag
+SimMessageEvent,0x713c68,1025,0x401,,0,,0x576950,numeric id
+SimMovingInterior,0x7420d8,1414090067,0x54494d53,SMIT,0,,0x6b9c58,tag
+SimPalette,0x714b04,1819308115,0x6c707053,Sppl,0,,0x590c84,tag
+SimPath,0x71d428,1213485139,0x48545053,SPTH,0,,0x5bad68,tag
+SimPathEvent,0x71c9f4,1061,0x425,,0,,0x576950,numeric id
+SimPlanet,0x741fa8,1280330579,0x4c504b53,SKPL,0,,0x6b5d24,tag
+SimSet,0x713738,1397573971,0x534d4953,SIMS,0,,0x5921c4,tag
+SimShapeGroup,0x73e0d8,1885827923,0x70677353,Ssgp,0,,0x592770,tag
+SimShapeGroupRep,0x73e040,17,0x11,,0,,0x698688,numeric id
+SimSky,0x741f10,1415138131,0x54594b53,SKYT,0,,0x5850ec,tag
+SimSoundCockpit,0x70be14,261,0x105,,0,,0x554590,numeric id
+SimSoundSequenceEvent,0x71d2c8,1059,0x423,,0,,0x576950,numeric id
+SimSoundSource,0x73dde0,1935961715,0x73646e73,snds,0,,0x696834,tag
+SimStarField,0x742040,1179863891,0x46534b53,SKSF,0,,0x6b1e68,tag
+SimTerrain,0x711f00,1380275283,0x52455453,STER,0,,0x5839e0,tag
+SimTrigger,0x73dcb0,1919382132,0x72677274,trgr,0,,0x695688,tag
+SimVolume,0x7142c8,1819235923,0x6c6f5653,SVol,0,,0x59c070,tag
+SimVolumetric,0x73bafc,1920232822,0x72746d76,vmtr,0,,0x683090,tag
+Snowfall,0x70b94c,1464815187,0x574f4e53,SNOW,0,,0x55105c,tag
+SplineUpdateEvent,0x6e85bc,1139,0x473,,0,,0x576950,numeric id
+StaticInterior,0x6dddc8,268,0x10c,,0,,0x45a63c,numeric id
+StaticShape,0x6dd8ec,256,0x100,,0,,0x458b90,numeric id
+TS::CelAnimMesh,0x78c778,1397900624,0x53524550,PERS,657,editor/arrow25.dts;editor/arrow50.dts;editor/arrow5_b.dts;editor/arrow5_g.dts,0x628518,name
+TS::MaterialList,0x78c84c,1397900624,0x53524550,PERS,799,editor/arrow25.dts;editor/arrow50.dts;editor/arrow5_b.dts;editor/arrow5_g.dts,0x62af84,name
+TS::Shape,0x78cb88,1397900624,0x53524550,PERS,657,editor/arrow25.dts;editor/arrow50.dts;editor/arrow5_b.dts;editor/arrow5_g.dts,0x6364b8,name
+Tank,0x6dca6c,1263419732,0x4b4e4154,TANK,1,shell/host.gui,0x439234,tag
+Turret,0x6dcef8,1414681172,0x54525254,TRRT,0,,0x446518,tag
+Vehicle,0x6ea060,1229473110,0x49484556,VEHI,0,,0x484b58,tag
+VehicleCreateRequestEvent,0x6db0c8,1100,0x44c,,0,,0x576950,numeric id
+WeaponArrayMountEvent,0x6eb250,1162690903,0x454d4157,WAME,0,,0x49d9f0,tag
+Car,,559038787,0x21524143,CAR!,,,,Tribes source tribes/program/code/car.cpp:27
+Door,,1380929348,0x524f4f44,DOOR,,,,Tribes source tribes/program/code/Door.cpp:19
+Elevator,,1447382085,0x56454c45,ELEV,,,,Tribes source tribes/program/code/Elevator.cpp:18
+CenterPrint,,1383088966,0x52704346,FCpR,,,,Tribes source tribes/program/code/FearGuiCenterPrint.cpp:32
+TSCommander,,1665353542,0x63434746,FGCc,,,,Tribes source tribes/program/code/FearGuiTSCommander.cpp:145
+FearGuiAbortDlg,,1684096838,0x64614746,FGad,,,,Tribes source tribes/program/code/FearGuiAbort.cpp:157
+FGBitmapCtrl,,1667385158,0x63624746,FGbc,,,,Tribes source tribes/program/code/FearGuiBitmapCtrl.cpp:80
+FGHBuySell,,1935820614,0x73624746,FGbs,,,,Tribes source tribes/program/code/FearHudInvList.cpp:261
+FearGui::FearGuiBox,,2019706694,0x78624746,FGbx,,,,Tribes source tribes/program/code/FearGuiBox.cpp:108
+CommandItemCtrl,,1231243078,0x49634746,FGcI,,,,Tribes source tribes/program/code/FearGuiCommandItemList.cpp:21
+CommandTeamCtrl,,1415792454,0x54634746,FGcT,,,,Tribes source tribes/program/code/FearGuiCommandTeamList.cpp:18
+FearGuiChatDisplay,,1684227910,0x64634746,FGcd,,,,Tribes source tribes/program/code/FearGuiChatDisplay.cpp:35
+FearGui::CFGButton,,1717782342,0x66634746,FGcf,,,,Tribes source tribes/program/code/FearGuiCFGButton.cpp:839
+Crosshair,,1751336774,0x68634746,FGch,,,,Tribes source tribes/program/code/fearGuiCrosshair.cpp:67
+ColumnListCtrl,,1818445638,0x6c634746,FGcl,,,,Tribes source tribes/program/code/FearGuiColumns.cpp:60
+FearGui::FGChatMenu,,1835222854,0x6d634746,FGcm,,,,Tribes source tribes/program/code/FearGuiChatMenu.cpp:192
+FGHCommandObjectivePage,,1868777286,0x6f634746,FGco,,,,Tribes source tribes/program/code/FearHudCmdObj.cpp:131
+FearGui::FGCommandPanel,,1885554502,0x70634746,FGcp,,,,Tribes source tribes/program/code/FearGuiCmdPanel.cpp:237
+FGCommandRadio,,1919108934,0x72634746,FGcr,,,,Tribes source tribes/program/code/FearGuiCmdRadio.cpp:244
+FearGuiChat,,1952663366,0x74634746,FGct,,,,Tribes source tribes/program/code/FearGuiChat.cpp:72
+FearGui::FGCommandView,,1986217798,0x76634746,FGcv,,,,Tribes source tribes/program/code/FearGuiCmdView.cpp:188
+FearGui::FGCommandBox,,2019772230,0x78634746,FGcx,,,,Tribes source tribes/program/code/FearGuiCmdPanel.cpp:265
+FGCurrentCommand,,2053326662,0x7a634746,FGcz,,,,Tribes source tribes/program/code/FearGuiCurCmd.cpp:37
+FearGuiDialog,,1734625094,0x67644746,FGdg,,,,Tribes source tribes/program/code/FearGuiDialog.cpp:133
+FearGui::FGDlgBox,,2019837766,0x78644746,FGdx,,,,Tribes source tribes/program/code/FearGuiDlgBox.cpp:178
+FGFilterCBListCtrl,,1650870086,0x62664746,FGfb,,,,Tribes source tribes/program/code/FearGuiFilterCBList.cpp:19
+FGFilterComboBox,,1667647302,0x63664746,FGfc,,,,Tribes source tribes/program/code/FearGuiFilterCombo.cpp:172
+FilterListCtrl,,1818642246,0x6c664746,FGfl,,,,Tribes source tribes/program/code/FearGuiFilters.cpp:46
+FilterCtrl,,1952859974,0x74664746,FGft,,,,Tribes source tribes/program/code/FearGuiFilters.cpp:306
+FilterVarCtrl,,1986414406,0x76664746,FGfv,,,,Tribes source tribes/program/code/FearGuiFilterCombo.cpp:202
+FGGenericComboBox,,1667712838,0x63674746,FGgc,,,,Tribes source tribes/program/code/FearGuiGenericCB.cpp:163
+FGGenderComboBox,,1684490054,0x64674746,FGgd,,,,Tribes source tribes/program/code/FearGuiGenderCombo.cpp:93
+GenericListCtrl,,1801930566,0x6b674746,FGgk,,,,Tribes source tribes/program/code/FearGuiGenericCB.cpp:165
+GenderListCtrl,,1818707782,0x6c674746,FGgl,,,,Tribes source tribes/program/code/FearGuiGenderCombo.cpp:95
+HudCtrl,,1667778374,0x63684746,FGhc,,,,Tribes source tribes/program/code/fearGuiHudCtrl.cpp:193
+HudListCtrl,,1818773318,0x6c684746,FGhl,,,,Tribes source tribes/program/code/FearGuiHudList.cpp:52
+FearGui::FGHelpCtrl,,2020099910,0x78684746,FGhx,,,,Tribes source tribes/program/code/FearGuiHelpCtrl.cpp:198
+FGIRCBanControl,,1651066694,0x62694746,FGib,,,,Tribes source tribes/program/code/FearGuiIRCServersCB.cpp:202 (also FGIRCServersComboBox)
+IRCClient,,1667843910,0x63694746,FGic,,,,Tribes source tribes/program/code/fearGuiIRCClient.cpp:776
+FGIRCChannelCtrl,,1751729990,0x68694746,FGih,,,,Tribes source tribes/program/code/FearGuiIRCChanCtrl.cpp:19
+FGIRCScrollChannel,,1802061638,0x6b694746,FGik,,,,Tribes source tribes/program/code/FearGuiIRCScroll.cpp:193
+InventoryListCtrl,,1818838854,0x6c694746,FGil,,,,Tribes source tribes/program/code/FearGuiInvList.cpp:16
+FGIRCNicknames,,1852393286,0x6e694746,FGin,,,,Tribes source tribes/program/code/FearGuiIRCNicks.cpp:35
+IRCServersVarCtrl,,1902724934,0x71694746,FGiq,,,,Tribes source tribes/program/code/FearGuiIRCServersCB.cpp:438
+FearGui::FGIRCTextEdit,,1953056582,0x74694746,FGit,,,,Tribes source tribes/program/code/FearGuiIRCTextEdit.cpp:19
+FGHInventory,,1986611014,0x76694746,FGiv,,,,Tribes source tribes/program/code/FearHudInvList.cpp:24
+FGIRCView,,2020165446,0x78694746,FGix,,,,Tribes source tribes/program/code/FearGuiIRCView.cpp:471
+FearGui::FGControl,,1953187654,0x746b4746,FGkt,,,,Tribes source tribes/program/code/fearGuiControl.cpp:35
+FGLagIndicator,,1735149382,0x676c4746,FGlg,,,,Tribes source tribes/program/code/fearGuiLag.cpp:72
+FGLobbyList,,1819035462,0x6c6c4746,FGll,,,,Tribes source tribes/program/code/FearGuiLobbyList.cpp:90
+FGMissionComboBox,,1668106054,0x636d4746,FGmc,,,,Tribes source tribes/program/code/FearGuiMissionCombo.cpp:134
+FGMenuItem,,1768769350,0x696d4746,FGmi,,,,Tribes source tribes/program/code/FearGuiMenuCtrl.cpp:359
+MissionListCtrl,,1819100998,0x6c6d4746,FGml,,,,Tribes source tribes/program/code/FearGuiMissionList.cpp:14
+MasterServerList,,1936541510,0x736d4746,FGms,,,,Tribes source tribes/program/code/fearGuiMasterList.cpp:42
+FearGuiMenu,,1970095942,0x756d4746,FGmu,,,,Tribes source tribes/program/code/FearGuiMenu.cpp:175
+FearGui::FGHudMatrix,,2020427590,0x786d4746,FGmx,,,,Tribes source tribes/program/code/FearHudMatrixCtrl.cpp:69
+FGMenuCtrl,,2053982022,0x7a6d4746,FGmz,,,,Tribes source tribes/program/code/FearGuiMenuCtrl.cpp:86
+CMDObserve,,1936672582,0x736f4746,FGos,,,,Tribes source tribes/program/code/fearGuiCMDObserve.cpp:323
+FGPaletteCtrl,,1634748230,0x61704746,FGpa,,,,Tribes source tribes/program/code/FearGuiPaletteCtrl.cpp:38
+FGPlayerComboBox,,1668302662,0x63704746,FGpc,,,,Tribes source tribes/program/code/FearGuiPlayerCombo.cpp:121
+FearGuiPage,,1735411526,0x67704746,FGpg,,,,Tribes source tribes/program/code/FearGuiPage.cpp:56
+PlayerListCtrl,,1819297606,0x6c704746,FGpl,,,,Tribes source tribes/program/code/FearGuiPlayerList.cpp:13
+FGPopUpMenu,,1836074822,0x6d704746,FGpm,,,,Tribes source tribes/program/code/fearGuiPopUpMenu.cpp:250
+FGHPaletteTable,,1953515334,0x74704746,FGpt,,,,Tribes source tribes/program/code/FearGuiShellPal.cpp:32
+FGControlsComboBox,,1668368198,0x63714746,FGqc,,,,Tribes source tribes/program/code/FearGuiControlsCombo.cpp:132
+ControlsListCtrl,,1819363142,0x6c714746,FGql,,,,Tribes source tribes/program/code/FearGuiControlsCombo.cpp:136
+FearGuiRadio,,1651656518,0x62724746,FGrb,,,,Tribes source tribes/program/code/FearGuiRadio.cpp:144
+FGRecordingComboBox,,1668433734,0x63724746,FGrc,,,,Tribes source tribes/program/code/FearGuiRecordings.cpp:258 (also FGRecordingListCtrl)
+FGRecordingList,,1819428678,0x6c724746,FGrl,,,,Tribes source tribes/program/code/FearGuiRecordings.cpp:16
+ServerListCtrl,,1282623302,0x4c734746,FGsL,,,,Tribes source tribes/program/code/fearGuiServerList.cpp:441
+FearGui::FGShellBorder,,1651722054,0x62734746,FGsb,,,,Tribes source tribes/program/code/FearGuiShellBorder.cpp:227
+ScoreListCtrl,,1668499270,0x63734746,FGsc,,,,Tribes source tribes/program/code/FearGuiScoreList.cpp:51
+ServerDetailCtrl,,1685276486,0x64734746,FGsd,,,,Tribes source tribes/program/code/FearGuiServerDetail.cpp:98
+ServerInfoCtrl,,1769162566,0x69734746,FGsi,,,,Tribes source tribes/program/code/FearGuiServerInfo.cpp:14
+FGStandardComboBox,,1785939782,0x6a734746,FGsj,,,,Tribes source tribes/program/code/FearGuiStandardCombo.cpp:212
+FearGui::FGSlider,,1802716998,0x6b734746,FGsk,,,,Tribes source tribes/program/code/fearGuiSlider.cpp:31
+FearGuiScrollCtrl,,1819494214,0x6c734746,FGsl,,,,Tribes source tribes/program/code/FearGuiScrollCtrl.cpp:253
+SmackerCtrl,,1836271430,0x6d734746,FGsm,,,,Tribes source tribes/program/code/fearGuiSmacker.cpp:442
+FGSimpleText,,1953711942,0x74734746,FGst,,,,Tribes source tribes/program/code/FearGuiSimpleText.cpp:12
+ShapeView,,1987266374,0x76734746,FGsv,,,,Tribes source tribes/program/code/fearGuiShapeView.cpp:370
+FearGuiSwitch,,2004043590,0x77734746,FGsw,,,,Tribes source tribes/program/code/FearGuiSwitch.cpp:140
+FGServerFilterComboBox,,2020820806,0x78734746,FGsx,,,,Tribes source tribes/program/code/FearGuiServerFilterCB.cpp:199
+StandardListCtrl,,2037598022,0x79734746,FGsy,,,,Tribes source tribes/program/code/FearGuiStandardCombo.cpp:216
+CommandTurretCtrl,,1232357190,0x49744746,FGtI,,,,Tribes source tribes/program/code/FearGuiCmdTurretList.cpp:21
+FGTab,,1651787590,0x62744746,FGtb,,,,Tribes source tribes/program/code/FearGuiTabMenu.cpp:420
+FGIRCTopicCtrl,,1668564806,0x63744746,FGtc,,,,Tribes source tribes/program/code/FearGuiIRCTopic.cpp:13
+FearGui::TestEdit,,1702119238,0x65744746,FGte,,,,Tribes source tribes/program/code/FearGuiTestEdit.cpp:29
+FGTextFormat,,1718896454,0x66744746,FGtf,,,,Tribes source tribes/program/code/fearGuiTextFormat.cpp:54
+FGTextList,,1819559750,0x6c744746,FGtl,,,,Tribes source tribes/program/code/fearGuiTextList.cpp:145
+FGTabMenu,,1836336966,0x6d744746,FGtm,,,,Tribes source tribes/program/code/FearGuiTabMenu.cpp:288
+FGUniversalButton,,1651853126,0x62754746,FGub,,,,Tribes source tribes/program/code/FearGuiUnivButton.cpp:487
+FGBuddyComboBox,,2021148486,0x78784746,FGxx,,,,Tribes source tribes/program/code/FearGuiBuddyCombo.cpp:57
+FearGuiInventory,,1682532166,0x64496746,FgId,,,,Tribes source tribes/program/code/fearGuiInventory.cpp:146
+FearGuiPurchase,,1682990918,0x64506746,FgPd,,,,Tribes source tribes/program/code/fearGuiInventory.cpp:147
+FGIRCActiveTextEdit,,1700882758,0x65616946,Fiae,,,,Tribes source tribes/program/code/fearGuiIRCActiveTextEdit.cpp:43
+FGIRCChannelList,,1818454342,0x6c636946,Ficl,,,,Tribes source tribes/program/code/fearGuiIRCChannelList.cpp:388
+FGIRCChannelPropertiesControl,,1885563206,0x70636946,Ficp,,,,Tribes source tribes/program/code/fearGuiIRCChannelPropsCtrl.cpp:444
+FGIRCJoinControl,,1667918150,0x636a6946,Fijc,,,,Tribes source tribes/program/code/fearGuiIRCJoinControl.cpp:231
+SkinView,,1986753350,0x766b7346,Fskv,,,,Tribes source tribes/program/code/fearGuiSkinView.cpp:547
+Item,,1296389193,0x4d455449,ITEM,,,,Tribes source tribes/program/code/item.cpp:35
+LSStampInstance,,1230197580,0x4953534c,LSSI,,,,Tribes source tribes/darkstar/Landscape/code/LSStampInst.cpp:213
+LSTerrainStamp,,1398035276,0x5354534c,LSTS,,,,Tribes source tribes/darkstar/Landscape/code/LSTerrainStamp.cpp:14
+Mine,,1162758477,0x454e494d,MINE,,,,Tribes source tribes/program/code/Mine.cpp:23
+FearGui::MMShellBorder,,1651723597,0x62734d4d,MMsb,,,,Tribes source tribes/program/code/FearGuiShellBorder.cpp:228
+Marker,,1380667981,0x524b524d,MRKR,,,,Tribes source tribes/program/code/marker.cpp:25
+PaletteMap,,1346456912,0x50414d50,PMAP,,,,Tribes source tribes/darkstar/Dgfx/code/palMap.cpp:14
+Sensor,,1380204882,0x52444152,RADR,,,,Tribes source tribes/program/code/sensor.cpp:238
+SimCamera,,1296122707,0x4d414353,SCAM,,,,Tribes source tribes/darkstar/Sim/code/simCamera.cpp:157
+SimCameraNetEvent,,1162756947,0x454e4353,SCNE,,,,Tribes source tribes/darkstar/Sim/code/simCamera.cpp:185
+StaticShape,,1346917203,0x50485353,SSHP,,,,Tribes source tribes/program/code/staticBase.cpp:684
+Planet,,1095520340,0x414c5054,TPLA,,,,Tribes source tribes/program/code/Planet.cpp:38
+Trigger,,1380405844,0x52475254,TRGR,,,,Tribes source tribes/program/code/trigger.cpp:454
+Sky,,1498108756,0x594b5354,TSKY,,,,Tribes source tribes/program/code/Sky.cpp:40
+PolygonCtrl,,1668310899,0x63706773,sgpc,,,,Tribes source tribes/darkstar/Main/gfxtest/polygonCtrl.cpp:23
+RerenderCtrl,,1668441971,0x63726773,sgrc,,,,Tribes source tribes/darkstar/Main/gfxtest/rerenderCtrl.cpp:25
+SimGui::TestCtrl,,1668573043,0x63746773,sgtc,,,,Tribes source tribes/darkstar/Main/gfxtest/testCtrl.cpp:18

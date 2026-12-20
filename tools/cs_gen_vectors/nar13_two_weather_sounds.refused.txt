@@ -1,0 +1,1 @@
+sounds: two weather sounds: a pair is one planet sound (desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus) and one weather sound (avalanche, earthquake, meteor, storm, wind)

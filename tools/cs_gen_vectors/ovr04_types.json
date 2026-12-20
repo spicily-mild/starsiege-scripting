@@ -1,0 +1,9 @@
+{
+ "attacker_tech": "1",
+ "author": "cs_gen vectors",
+ "drop_zones": "all",
+ "game_type": "dm",
+ "kind": "overrun_map",
+ "mission_name": 5,
+ "music": "Gnash"
+}

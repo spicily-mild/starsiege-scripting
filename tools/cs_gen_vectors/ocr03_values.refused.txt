@@ -1,0 +1,4 @@
+mission_name: must not be empty or only spaces (it opens the rules text: OVConMissionLoad() in ovcStdlib.cs)
+attacker_tech: must be a whole number from 1 to 3 (the maps' comment: "1 = Cybrid, 2 = Human, 3 = mixed")
+convoy_tech: must be a whole number from 1 to 3 (the maps' comment: "1 = Cybrid, 2 = Human, 3 = mixed")
+music: must be a list of at least one track name

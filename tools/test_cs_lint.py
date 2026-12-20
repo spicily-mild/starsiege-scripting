@@ -734,6 +734,12 @@ class GameRuns(unittest.TestCase):
         self.assertTrue(has(lint('exec("DMstdLib.cs"); ' + pilot % 5), 'Pilot block with id 5'))
         self.assertFalse(has(lint('exec("DMstdLib.cs"); ' + pilot % 28), 'Pilot block with id'))
         self.assertFalse(has(lint(pilot % 5, name='datpilot_x.cs'), 'Pilot block with id'))                # campaign data
+        ten = ('Pilot Reaper { id = 28; name = "R"; skill = 1; accuracy = 1; aggressiveness = 1; activateDist = 900; '
+               'deactivateBuff = 100; targetFreq = 1; trackFreq = 0.1; fireFreq = 0.5; LOSFreq = 0.3;%s };')
+        self.assertTrue(has(lint(ten % ''), 'Pilot block Reaper leaves out orderFreq: a field left out holds whatever was in memory'))
+        self.assertFalse(has(lint(ten % ' orderFreq = 1;'), 'leaves out'))
+        self.assertFalse(has(lint((ten % ' ORDERFREQ = 1;').replace('LOSFreq', 'losfreq')), 'leaves out'))   # not case-sensitive
+        self.assertTrue(has(lint(pilot % 28), 'leaves out skill, accuracy, aggressiveness, activateDist'))
         w = 'fileWrite("my_x.cs", overwrite, "$a = 1;"); '
         self.assertTrue(has(r(w + 'exec("my_x.cs");'), 'which this script writes'))
         self.assertFalse(has(r(w + 'appendSearchPath(); exec("my_x.cs");'), 'which this script writes'))

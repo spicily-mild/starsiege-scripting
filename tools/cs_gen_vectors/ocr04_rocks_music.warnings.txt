@@ -1,0 +1,1 @@
+music: item 2, "Nope", is not a track name of the stock 1.004 cdAudioTracks.cs (Yougot, Newtech, CloudBurst, SS4, Purge, Mechsoul, SS3, Watching, Terror, Gnash, Cyberntx, SS1): it plays only on a server whose cdAudioTracks.cs registers it (the community release nightfall_v1.1's registers "SS2", "SS5", "Impact", "Teaser" and "March")

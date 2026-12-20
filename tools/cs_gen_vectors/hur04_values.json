@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "greed_enabled": "yes",
+ "hoard_enabled": 1,
+ "kind": "hunter_map",
+ "mission_name": "HUNT_V",
+ "music": [
+  "gnash",
+  "Nope"
+ ],
+ "planet_sound": "Pluto",
+ "teams": [
+  "red"
+ ]
+}

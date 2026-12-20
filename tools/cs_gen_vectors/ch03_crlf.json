@@ -1,0 +1,35 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  {
+   "name": "Alpha Base",
+   "spoils": [
+    "MissionGroup\\B1\\T1",
+    "MissionGroup\\B1\\nav"
+   ],
+   "trigger": "MissionGroup\\B1\\trigger"
+  },
+  {
+   "name": "Bravo Base",
+   "spoils": [
+    "MissionGroup\\B2\\T1",
+    "MissionGroup\\B2\\nav"
+   ],
+   "trigger": "MissionGroup\\B2\\trigger"
+  }
+ ],
+ "exe": "1000",
+ "kind": "cnh_map",
+ "line_end": "crlf",
+ "mission_name": "CnH_Two_Sides",
+ "music": [
+  "Purge",
+  "Mechsoul",
+  "SS3"
+ ],
+ "planet_sound": "mars",
+ "teams": [
+  "red",
+  "blue"
+ ]
+}

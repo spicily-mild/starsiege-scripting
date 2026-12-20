@@ -1,0 +1,2 @@
+mission_name: is required
+music: is required: a list of at least one track name (every Overrun Convoy map has one)

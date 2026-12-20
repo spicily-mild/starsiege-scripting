@@ -1,0 +1,1 @@
+mission_name: this tool names a paintball map PB_... (the prefix of the PB maps)

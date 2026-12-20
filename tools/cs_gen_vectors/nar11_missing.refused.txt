@@ -1,0 +1,6 @@
+lap_count: is not a key of this kind (see the manual for the keys)
+file_name: is required
+track_name: is required
+checkpoint1: is required: {"x": "...", "y": "...", "z": "...", "rot": "..."}, the checkpoint trigger's position and rotation in degrees, as text (NASHERCstdLib.cs: "Be sure to fill these out if you're making a custom track")
+checkpoint2: is required: {"x": "...", "y": "...", "z": "...", "rot": "..."}, the checkpoint trigger's position and rotation in degrees, as text (NASHERCstdLib.cs: "Be sure to fill these out if you're making a custom track")
+sounds: must be a list of one or two sound names, as the maps call one or two: avalanche, desert, earthquake, europa, ice, mars, mercury, meteor, moon, pluto, storm, temperate, titan, venus, wind

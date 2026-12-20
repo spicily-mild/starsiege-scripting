@@ -1,0 +1,13 @@
+{
+ "attacker_tech": 3,
+ "author": "cs_gen vectors",
+ "kind": "overrun_map",
+ "line_end": "crlf",
+ "mission_name": "Venus, the last stand",
+ "music": [
+  "Watching",
+  "Cyberntx",
+  "Cloudburst"
+ ],
+ "planet_sound": "venus"
+}

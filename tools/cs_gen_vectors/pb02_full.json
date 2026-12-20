@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "download_info": "You can download this and other missions at example.org",
+ "exe": "1004",
+ "form": "full",
+ "game_info": true,
+ "kind": "paintball_map",
+ "line_end": "lf",
+ "mission_creator": "Some Mapper",
+ "mission_name": "PB_Two_Towers",
+ "mission_title": "Two Towers",
+ "music": [
+  "NewTech",
+  "Terror"
+ ],
+ "team_play": true
+}

@@ -1,0 +1,3 @@
+mission_name: is required
+planet_sound: is required: each Hunter map calls one in onMissionLoad(): desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+music: is required: each Hunter map names its tracks in onMissionLoad()

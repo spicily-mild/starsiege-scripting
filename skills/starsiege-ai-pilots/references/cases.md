@@ -26,10 +26,14 @@ scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]
 
   The inputs blend these. "Armed" is a sum over the AI's mounts: a loaded four-weapon Herc reads 4 (the same in retail
   1.000). So a stock AI retreats only when its weapons together hold less than about one weapon's worth.
+  At `aggressiveness` 1.0 an AI retreats only below about a third of its health, and only when every mount is empty,
+  charge included. Like every retreat this needs a target, and an artillery vehicle never retreats [E, 1.004; not
+  run].
 - **`aggressiveness` in the maneuver choice** [E, 1.004; not run]: of the maneuvers (section 5 of `SKILL.md`) only
   Snipe and Ram read it. Snipe: a rookie first attacker weighs it 0.8 when cautious against 0.2 when aggressive; a
   veteran second attacker 1.0 aggressive against 0.8. Ram: the cautious pilot gets the higher weight (veteran 0.7-0.8
-  against 0.4-0.6).
+  against 0.4-0.6), but the ram weight does not simply fall as `aggressiveness` rises: it neither rises nor falls
+  steadily between the two ends.
 - **The maneuver an AI flies at its target** [E, drafts of retail 1.000's code; not run]. Each pass weighs circle,
   flank, snipe, ram and straffe. The inputs: whether it is under fire, its pilot's `skill` and `aggressiveness`, its own
   ammunition and charge, the target's arms, damage and facing, and who targets it. The highest wins;

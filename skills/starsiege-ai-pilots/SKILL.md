@@ -94,34 +94,38 @@ never overrules the others). "Believed" marks what experienced scripters expect 
 
 ## 1. The `Pilot` block: what each field makes the AI do
 
-| field | what it does | stock values [S] | commonest in the 1,759 blocks that are not stock |
+| field | what it does | stock values [S] | commonest in the 2,560 blocks that are not stock |
 |---|---|---|---|
-| `name` | shown when the AI is targeted: on the HUD and the overhead map when the AI has been scanned or is on the viewer's team; an enemy AI not scanned shows its vehicle's name instead (Orogogus's tutorial, part 3) [C; R, retail 1.000 server and client]. Left out in about one block in four | none in the default pilots | |
-| `skill` | "float; 0.0 - 1.0 high" [S]; which part of the enemy it aims at (below) | 0.1 to 1.0 (one block has 2) | 1.0, 0.5, 0.4 |
-| `accuracy` | "float; 0.0 - 1.0 high" [S]; how well it leads a moving target (below) | 0 to 1.0, never above | 1.0, 0.4, 0.5 |
-| `aggressiveness` | "float; 0.0 - 1.0 high" [S]; read only when the AI decides to retreat and which maneuver to fly (below) [E, 1.004]; the default pilots named "Aggressive" have 0.8, the "Cautious" 0.2 | 0.1 to 2 | 1.0, 0.5, 0.9 |
-| `activateDist` | "float; distance in meters" [S]: "the distance at which the AI will sense an enemy and begin to attack. Basically, it is radar range" [C]. An AI with no target takes a first one only inside it [R, 1.003r] | median 500 | 500, 450, 850 |
-| `deactivateBuff` | "float; distance in meters" [S]: how far beyond `activateDist` the target the AI already has still counts when it weighs a nearer one (section 5) [E, 1.000; R, 1.003r]. It does not end the chase of a live enemy [R, 1.003r]: the tutorial's "the distance beyond the activation distance that the AI will stop attacking" [C] did not hold in runs | median 200, all stock values hundreds | 200, 300, 100 |
-| `targetFreq` | "float; seconds between target selection evaluations" [S]; "how often the AI checks to see if there is an enemy nearby" [C]. How a target is chosen: section 5 | median 2 | 2.0, 3.0, 4.0 |
+| `name` | shown when the AI is targeted: on the HUD and the overhead map when the AI has been scanned or is on the viewer's team; an enemy AI not scanned shows its vehicle's name instead (Orogogus's tutorial, part 3) [C; R, retail 1.000 server and client]. Left out in about one block in four (608 of 2,696) | none in the default pilots | |
+| `skill` | "float; 0.0 - 1.0 high" [S]; which part of the enemy it aims at (below) | 0.1 to 1.0 (one block has 2) | 0.5, 1.0, 0.1 |
+| `accuracy` | "float; 0.0 - 1.0 high" [S]; how well it leads a moving target (below) | 0 to 1.0, never above | 0.4, 0.5, 1.0 |
+| `aggressiveness` | "float; 0.0 - 1.0 high" [S]; read only when the AI decides to retreat and which maneuver to fly (below) [E, 1.004]; the default pilots named "Aggressive" have 0.8, the "Cautious" 0.2 | 0.1 to 2 | 0.5, 1.0, 0.2 |
+| `activateDist` | "float; distance in meters" [S]: "the distance at which the AI will sense an enemy and begin to attack. Basically, it is radar range" [C]. An AI with no target takes a first one only inside it [R, 1.003r] | median 500 | 500, 450, 300 |
+| `deactivateBuff` | "float; distance in meters" [S]: how far beyond `activateDist` the target the AI already has still counts when it weighs a nearer one (section 5) [E, 1.000; R, 1.003r]. It does not end the chase of a live enemy [R, 1.003r]: the tutorial's "the distance beyond the activation distance that the AI will stop attacking" [C] did not hold in runs | median 200, all stock values hundreds | 200, then 100 and 300 |
+| `targetFreq` | "float; seconds between target selection evaluations" [S]; "how often the AI checks to see if there is an enemy nearby" [C]. How a target is chosen: section 5 | median 2 | 2.0, 4.0, 3.0 |
 | `trackFreq` | "float; seconds between target track evaulations" [S] | median 0.2 (0 twice in 136) | 0.1, 0.2; the M.I.B. tutorial advises 0.0 [C] |
-| `fireFreq` | "float; seconds between firing evaluations" [S] | median 0.5 | 0.1, 0.2, 0.7 |
+| `fireFreq` | "float; seconds between firing evaluations" [S] | median 0.5 | 0.2, 0.1, 0.7 |
 | `LOSFreq` | "float; seconds between collision detections" [S]; "how often the AI will try to shoot through solid objects" (Orogogus's tutorial, part 3) [C] | median 0.33 | 0.1, 0.2, 0.33 |
-| `orderFreq` | "float; seconds between order evaulations" [S]: a new order takes effect at the pilot's next order check, not when `order()` is called; with `targetFreq` it also helps set how often the AI looks for targets (section 4, "An order is taken up"). Missing in about 30% of community blocks | median 1.5 | 1.0, 2.0, 4.0 |
+| `orderFreq` | "float; seconds between order evaulations" [S]: a new order takes effect at the pilot's next order check, not when `order()` is called; with `targetFreq` it also helps set how often the AI looks for targets (section 4, "An order is taken up"). The field most often left out (about one block in five: 496 of 2,696, 224 of the 1,278 different blocks; every stock block sets it); a field left out holds whatever was in memory [E, retail 1.000 and 1.004; not run]: set all ten (`starsiege-cs-scripting`, section 8) | median 1.5 | 1.0, then 1.5 and 2.0 |
 
 The meanings quoted with [S] are Dynamix's own: the comment block that opens the stock pilot files `datPilot_hu.cs`
 and `datPilot_cy.cs` lists every field of a `Pilot` block with its type and unit (spelt as there). Those quoted with
 [C] are the M.I.B. Scripting Tutorial's, chapter 8 (Com. Sentinal), unless another is named (Orogogus's *Starsiege
-Scripting Tutorial: AIs*, 2000). The counts are of the 1,895 `Pilot` blocks of the script collection (136 stock).
+Scripting Tutorial: AIs*, 2000). The counts are of the 2,696 `Pilot` blocks of the script collection (1,278 different texts; 136 blocks stock); the
+stock values and medians are of the 136 stock blocks.
 
 - **`accuracy`** is how well the AI leads a moving target: it hits the part it aimed at while the target keeps its
-  speed and heading. 1.0 is perfect aim, and each 0.1 less is drastically worse.
+  speed and heading. 1.0 is perfect aim, and each 0.1 less is drastically worse. At exactly 1.0 the weapons' aim
+  jitter is switched off [E, 1.004]. Above 1.0 the jitter comes back: its size is how far `accuracy` lies from 1.0 on
+  either side, so 2.0 aims like 0.0 [E, 1.004; not run].
 - **`skill`** decides which part it aims at: 1.0 the enemy's weapons first, 0.9 the legs first; lower values choose
   parts less and less well.
 - **`aggressiveness` is read only by the retreat choice and the maneuver choice** [E, 1.004 code and the shipped `.ai`
   tables; not run]: not by target choice, aim or the target part, and campaign experience never changes it. A stock
-  AI retreats, with a radio message, only when its weapons together hold less than about one weapon's worth; never an
-  artillery vehicle. Of the maneuvers only Snipe and Ram read it. The retreat table, the maneuver weights, and Rock's
-  pilots at 0.1 ("won't take such wide swings when it turns") [C]: `references/cases.md`, section 1.
+  AI retreats, with a radio message, only while it has a target and only when its weapons together hold less than
+  about one weapon's worth; never an artillery vehicle. Of the maneuvers only Snipe and Ram read it. The retreat
+  table, the maneuver weights, and Rock's pilots at 0.1 ("won't take such wide swings when it turns") [C]:
+  `references/cases.md`, section 1.
 - **Every `…Freq` value is the time between two polls**: 0.1 polls ten times as often as 1.0, so lower is faster, and
   costs more (section 6). Two community uses do not fit that rule and are not explained: Rock set `targetFreq` and
   `trackFreq` to 0 meaning "off" (section 5, team play) [C], and Killer Klones gives `targetFreq = 1200.0` to AI it
@@ -129,9 +133,11 @@ Scripting Tutorial: AIs*, 2000). The counts are of the 1,895 `Pilot` blocks of t
   zeros also took out the sensor (section 5).
 - **Ranges:** Dynamix gives `skill`, `accuracy` and `aggressiveness` 0.0 to 1.0, 1.0 the high end, and never goes
   above 1.0 in `accuracy` [S]; the M.I.B. tutorial gives all three "a number between 0.1 and 2.0" [C], and community
-  blocks go up to 3 [C]. Above 1.0 nothing clamps `skill` or `aggressiveness` where the target-part and maneuver
-  choices read them: the two states of the input read 2 and -1 [E, retail 1.000, 1.003 and 1.004]. Not run: what a
-  value above 1.0 in any of the three does in play.
+  blocks go up to 3 [C]. Nothing clamps `skill`, `accuracy` or `aggressiveness`: the AI reads each as written
+  [E, retail 1.000 and 1.004, `skill` and `aggressiveness` also 1.003; not run]. Where it weighs a value against 1 minus it (the noise in its target
+  choice, the target part, the maneuver, the retreat), a value above 1.0 makes that other side negative: 2 reads as 2
+  and -1. `accuracy` above 1.0 brings the aim jitter back (above). Only the campaign's experience caps `skill` and
+  `accuracy`, at 1.0 (below). Not run: what a value above 1.0 in any of the three does in play.
 - **A multiplayer block keeps the values the script gives it.** The campaign's saved pilots change with experience
   [E, retail 1.000; not run]: rank points per drop and kill raise `skill` and `accuracy` and lower the `…Freq` values
   (the steps and floors: `references/cases.md`, section 1).
@@ -171,9 +177,11 @@ default pilots -- very important!". None has a `name`. Use one by its id, with n
 ## 3. A vehicle with no pilot
 
 - **A vehicle never given `setPilotId()` still fights:** after the first drop-in, Hercs made with no `setPilotId()`
-  and no order closed in on a player's vehicle and hit it, and hit each other [R, 1.003r]. They have a pilot record
-  from somewhere: a vehicle with no record never picks a target [E, retail 1.000]. Not known: which pilot that is
-  (stock calls pilot 0 "the original default" [S]; that it is pilot 0 is not shown).
+  and no order closed in on a player's vehicle and hit it, and hit each other [R, 1.003r]. Read in the exe, a vehicle
+  with no pilot record is not weighed at all: no target choice, no maneuver, no retreat, and no default values stand
+  in [E, retail 1.000 and 1.004; not run]. Both hold if those Hercs had a pilot record from somewhere. Not known:
+  what record a vehicle given no `setPilotId()` holds (stock calls pilot 0 "the original default" [S]; that it is
+  pilot 0 is not shown); the run shows that it fights.
 - **To keep a vehicle still, hold it with an order** (section 4), not by leaving the pilot out.
 - **A vehicle whose only pilot id names no `Pilot` block drives and obeys its orders but never looks for a target
   and never fires** [E, 1.004; seen in a modified 1.004 build, on AI whose pilot id 28 named a block in a file that

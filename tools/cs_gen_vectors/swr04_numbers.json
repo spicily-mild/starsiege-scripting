@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "drop_radius": 0,
+ "hud_map_offset_x": 161.497,
+ "hud_map_offset_y": 1000000,
+ "kind": "swarm_map",
+ "library": "SwarmStdLib.cs",
+ "mission_name": "SWARM_N",
+ "warning_buffer": -1,
+ "warning_distance": 0,
+ "win_score": 0
+}

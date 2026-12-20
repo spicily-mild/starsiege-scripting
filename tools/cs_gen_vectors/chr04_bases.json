@@ -1,0 +1,46 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  5,
+  {
+   "name": "",
+   "owner": "YELLOW",
+   "points": -1,
+   "seconds_to_hold": 0,
+   "spoils": "MissionGroup\\B1\\T1"
+  },
+  {
+   "name": "say \"hi\"",
+   "trigger": 5
+  },
+  {
+   "name": "B",
+   "seconds_to_hold": 2.5,
+   "trigger": "MissionGroup/B1/trigger"
+  },
+  {
+   "trigger": "Bases\\B1\\trigger"
+  },
+  {
+   "name": "C",
+   "spoils": [
+    "MissionGroup\\B1\\",
+    "MissionGroup\\B1\\T1",
+    "MissionGroup\\b1\\t1",
+    7,
+    "MissionGroup\\B1\\\"T2\""
+   ],
+   "trigger": "MissionGroup\\\\B1\\trigger"
+  },
+  {
+   "name": "D",
+   "trigger": "MissionGroup\\B6\\trigger"
+  },
+  {
+   "name": "E",
+   "trigger": "missiongroup\\b6\\TRIGGER"
+  }
+ ],
+ "kind": "cnh_map",
+ "mission_name": "CnH_Bad_Bases"
+}

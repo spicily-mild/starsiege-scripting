@@ -1,0 +1,18 @@
+bases item 1: must be an object with the keys name, points, seconds_to_hold, spoils, trigger
+bases item 2.owner: is not a key of this kind (see the manual for the keys)
+bases item 2.trigger: is required: the path of the base's trigger, such as MissionGroup\B1\trigger
+bases item 2.name: must not be empty or only spaces (the library says it: "... seizes NAME for ...")
+bases item 2.points: must be a whole number from 0 to 999999
+bases item 2.seconds_to_hold: must be a whole number from 1 to 999999 (CnHStdLib.cs counts the seconds held by 1 and scores when the count equals it)
+bases item 2.spoils: must be a list of paths of the objects the base gives to the team that seizes it
+bases item 3.trigger: must be a path of the mission's objects, such as MissionGroup\B1\trigger
+bases item 3.name: must be plain text without " or \ (it is written inside "..." in the script)
+bases item 4.trigger: is written with \ between the names, as the Capture and Hold maps write it (CnH_Mercury.cs: "MissionGroup\\B1\\trigger"): write \ in place of /
+bases item 4.seconds_to_hold: must be a whole number from 1 to 999999 (CnHStdLib.cs counts the seconds held by 1 and scores when the count equals it)
+bases item 5.trigger: "Bases\B1\trigger" must start with MissionGroup\ (CnHStdLib.cs: getObjectId("MissionGroup\\Bases\\OmegaTrigger"))
+bases item 5.name: is required: the base's name, which the library says when a team seizes it
+bases item 6.trigger: "MissionGroup\\B1\trigger" has an empty name in it: write one \ between two names (in a JSON file "\\")
+bases item 6.spoils item 1: "MissionGroup\B1\" has an empty name in it: write one \ between two names (in a JSON file "\\")
+bases item 6.spoils item 4: must be a path of the mission's objects, such as MissionGroup\B1\trigger
+bases item 6.spoils item 5: must be plain text without ": the names of the mission's groups and objects with one \ between them, such as MissionGroup\B1\trigger
+bases item 8.trigger: "missiongroup\b6\TRIGGER" is the trigger of an earlier base

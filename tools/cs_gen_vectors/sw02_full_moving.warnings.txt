@@ -1,0 +1,1 @@
+warning_distance: movingSwarmStdLib.cs tells every player who drops "Mission boundary is 800m from the beam" (vehicle::onAdd), fixed text, whatever warning_distance and warning_buffer are

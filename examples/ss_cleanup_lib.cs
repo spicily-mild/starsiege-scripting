@@ -3,7 +3,10 @@
 // outside survives every mission change and keeps its memory. Object ids are used again after the change, so an id
 // kept from one mission may name another object in the next.
 // [R, 1.000 server]: with these functions nothing a script made was left after ten mission changes and memory stayed
-// level; without them every vehicle stayed and memory rose. Not run: 1.004. It has no client part.
+// level; without them every vehicle stayed and memory rose. Not run: stock 1.004. It has no client part.
+// The same one-second wreck delete in another server's script (a schedule() one second later, then deleteObject())
+// ran 40,773 times in one mission of about 5.5 hours, and isObject() read False after every one [R, an improved
+// build based on 1.004, not stock 1.004: dedicated server, 192 AI, a player joined].
 //
 // In no stock or community script as one file; its parts are theirs:
 // - Without a clean-up every script-made vehicle survives every mission change, and memory rises about 5.4 MB per

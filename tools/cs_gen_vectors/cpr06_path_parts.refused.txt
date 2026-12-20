@@ -1,0 +1,5 @@
+scan_x: must not start or end with a space
+encyclopedia: must not have an empty name or a space at either end of a name between \
+cinematic_rec: must have a file name before .rec
+pilot_file: must not name the folder above (..): paths are folders of the game's folder, as every campaign.cs of the corpus writes them
+inventory_file: must have a file name before .cs

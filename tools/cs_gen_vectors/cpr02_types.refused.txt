@@ -1,0 +1,10 @@
+nextMission: is not a key of this kind (see the manual for the keys)
+name: must be text
+use_planet_inv: must be true or false
+scan_x: must be text
+cur_mission: must not be empty: it names the mission the campaign starts on
+cur_date: must be a whole number from 0 to 99999999 (a date of 8 digits, as stock Human 28281002, or 7, as stock Cybrid 3583860)
+player_team: "Yellow" must be written "yellow" (the case matters)
+player_race: "ghost" is not one of: human_imperial, human_rebel, cybrid
+tech_level: must be a whole number from 1 to 10 (the stock campaigns start at 3; missionStdLib.cs raises it to 10)
+cinematic_rec: must be plain text: printable ASCII characters only, on one line

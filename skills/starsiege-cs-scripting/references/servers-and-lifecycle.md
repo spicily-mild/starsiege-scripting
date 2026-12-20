@@ -61,7 +61,9 @@ which explains but never overrules the others. The checker (`cs_lint.py`) warns 
 - **Without a clean-up the memory never comes back:** with 50 Hercs and 50 wrecks made per mission and left in no
   group, every one stays through every change and private memory climbs about 5.4 MB per mission. With the clean-up,
   freed ids are used again and a change with 100 vehicles takes under a second [R, 1.003r and 1.000, nobody joined].
-  **(checked)**
+  **(checked)** Ids are used again during play too, not only at a change: in one mission of about 5.5 hours with a
+  player joined, 39,289 of 40,780 `cloneVehicle()` respawns took an id that a deleted wreck had held [R, an improved
+  build based on 1.004, not stock 1.004: dedicated server, 192 AI].
 - **Two ways that work on every build:**
   - the stock way: move the vehicle into MissionGroup (or a group inside it), `addToSet("MissionGroup", %clone);`
     (`WAR_Martian_Standoff.cs`) [S]. MissionGroup's members are deleted at every change, a member's wreck too [R,

@@ -88,6 +88,8 @@ What it reports per file (E = error, W = warning):
      which multiplayer never fills: no pilot on 1.004 [E], the server ends on 1.000 [R]);
      the value of setPilotId() or order() used (they have none); getTeam() of a path string (reads Neutral);
      exec of a file the script writes itself with no appendSearchPath()
+  W  a Pilot block that leaves out one of its ten fields (read in the exe, retail 1.000 and 1.004: the
+     field holds whatever was in memory; every stock block sets all ten)
   W  the stock and community way of redefining a callback (copy the chain's last definition, then
      append): a multiplayer map's callback that calls none of what the earlier definition on its chain
      calls, directly or through the map's own functions, while the map calls those nowhere else (the
@@ -756,6 +758,25 @@ def pilot_id(s):
                                                        "name, not the block's [R, 1.004 and 1.003r]), on retail 1.000 it ends the server "
                                                        "[R, 1.000]. Use an id of 28 or more, as the community does (blocks with ids "
                                                        "16-24 do not name the pilot [R])" % m.group(1))
+
+
+PILOT_FIELDS = ('skill', 'accuracy', 'aggressiveness', 'activateDist', 'deactivateBuff',
+                'targetFreq', 'trackFreq', 'fireFreq', 'LOSFreq', 'orderFreq')
+
+
+@rule('pilot-fields', 'W', "a Pilot block that leaves out one of its ten fields (it holds whatever was in memory)", parse=True)
+def pilot_fields(s):
+    """A Pilot block names ten values; the game sets none that the block leaves out, so a left-out field holds whatever
+    was in memory [E, retail 1.000 and 1.004]. Every stock block sets all ten [S]. Field names are not case-sensitive."""
+    for m in re.finditer(r'\bPilot\s+[A-Za-z_]\w*\s*\{([^{}]*)\}', s.masked_cr, re.I):
+        have = {f.lower() for f in re.findall(r'\b([A-Za-z_]\w*)\s*=', m.group(1))}
+        missing = [f for f in PILOT_FIELDS if f.lower() not in have]
+        if missing:
+            yield line_at(s.text_cr, m.start()), ("Pilot block %s leaves out %s: a field left out holds whatever was in memory "
+                                                  "[E, retail 1.000 and 1.004]; set all ten (skill, accuracy, aggressiveness, "
+                                                  "activateDist, deactivateBuff, targetFreq, trackFreq, fireFreq, LOSFreq, "
+                                                  "orderFreq), as every stock block does [S]"
+                                                  % (m.group(0).split('{')[0].split()[-1], ', '.join(missing)))
 
 
 def new_objects(s):

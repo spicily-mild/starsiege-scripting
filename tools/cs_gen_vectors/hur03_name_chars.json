@@ -1,0 +1,9 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "hunter_map",
+ "mission_name": "HUNT My Map",
+ "music": [
+  "SS1"
+ ],
+ "planet_sound": "ice"
+}

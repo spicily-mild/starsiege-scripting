@@ -1,0 +1,21 @@
+{
+ "allow_deathmatch": "yes",
+ "author": "cs_gen vectors",
+ "bases": [],
+ "kind": "cnh_map",
+ "mission_name": "DM_Not_CnH",
+ "music": [
+  "Nope"
+ ],
+ "planet_sound": "Mars",
+ "teams": [
+  "yellow"
+ ],
+ "weather_sounds": [
+  "Wind",
+  "rain",
+  "storm",
+  "storm",
+  5
+ ]
+}

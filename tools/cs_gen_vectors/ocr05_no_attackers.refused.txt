@@ -1,0 +1,1 @@
+extra_ai: with "ai_to_human_ratio" 0 too, checkAICount() in ovcStdlib.cs never drops an attacker

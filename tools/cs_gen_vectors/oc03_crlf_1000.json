@@ -1,0 +1,17 @@
+{
+ "attacker_tech": 3,
+ "author": "cs_gen vectors",
+ "convoy_tech": 3,
+ "exe": "1000",
+ "extra_ai": 5,
+ "kind": "overrun_convoy_map",
+ "line_end": "crlf",
+ "mission_name": "Cybrid Setback",
+ "music": [
+  "SS3"
+ ],
+ "planet_sound": "titan",
+ "rocks": [
+  "xMarsrock1.DTS"
+ ]
+}

@@ -1,0 +1,2 @@
+music: is written only with "form": "full" (the minimal form is PB Readme.txt's: $missionName and the three exec() lines, the rest is PBstdLib.cs's)
+team_play: is written only with "form": "full" (the minimal form is PB Readme.txt's: $missionName and the three exec() lines, the rest is PBstdLib.cs's)

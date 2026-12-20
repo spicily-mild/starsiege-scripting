@@ -1,0 +1,7 @@
+name: must not hold " or \ (it is written inside "..." in the script)
+scan_x: must not start or end with \ (a folder of the game's folder: "campaign\Post-Prometheus\DatPilot_pp.cs")
+cur_mission: must not hold " or \ (it is written inside "..." in the script)
+cinematic_smk: must be a file name alone: letters, digits and _ . - only (as "cinHA.rec", "human_finale.smk")
+campaign_end_smk: must end with .smk (stock campaignEndSmk = "human_finale.smk";), or be empty
+pilot_file: must be letters, digits, spaces and _ . - ( ) only, with \ between folders (as the campaign.cs files of the corpus write them; no / and no ")
+inventory_file: must have one \ between folders: the tool writes it as \\ inside "..." itself

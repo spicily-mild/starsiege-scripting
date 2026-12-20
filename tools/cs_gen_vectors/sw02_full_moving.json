@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "drop_radius": 450,
+ "exe": "1000",
+ "hud_map_offset_x": -2576,
+ "hud_map_offset_y": 2111,
+ "kind": "swarm_map",
+ "library": "movingSwarmStdLib.cs",
+ "line_end": "lf",
+ "mission_name": "SWARM_Rolling",
+ "moving_sphere_speed": 0,
+ "warning_buffer": 0,
+ "warning_distance": 800,
+ "win_score": 100
+}

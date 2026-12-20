@@ -1,0 +1,21 @@
+{
+ "attacker_tech": 0,
+ "author": "cs_gen vectors",
+ "drop_zones": [
+  1,
+  -1,
+  2.5,
+  true,
+  100000,
+  "1",
+  1,
+  1
+ ],
+ "kind": "overrun_map",
+ "mission_name": "",
+ "music": [
+  "SS2",
+  "NewTech",
+  3
+ ]
+}

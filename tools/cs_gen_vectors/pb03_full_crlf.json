@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "form": "full",
+ "kind": "paintball_map",
+ "line_end": "crlf",
+ "mission_name": "PB_Indoor_Court",
+ "music": [
+  "Purge",
+  "Terror",
+  "Watching"
+ ]
+}

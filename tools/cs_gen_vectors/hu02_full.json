@@ -1,0 +1,26 @@
+{
+ "author": "cs_gen vectors",
+ "exe": "1000",
+ "greed_enabled": true,
+ "hoard_enabled": true,
+ "kind": "hunter_map",
+ "line_end": "lf",
+ "mission_name": "HUNT_Two_Sides",
+ "music": [
+  "Cyberntx",
+  "Terror",
+  "Mechsoul",
+  "NewTech"
+ ],
+ "pads": {
+  "ammo_rate": 3,
+  "heal_rate": 100,
+  "pad_wait_time": 45,
+  "zen_wait_time": 90
+ },
+ "planet_sound": "temperate",
+ "teams": [
+  "red",
+  "blue"
+ ]
+}

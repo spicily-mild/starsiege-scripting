@@ -1,0 +1,4 @@
+greed_enabled: must be true or false
+hoard_enabled: must be true or false
+teams: needs at least 2 teams (every Hunter map may be played as Team Hunter; DM_Template.cs: "All TDM's must include at least 2 teams")
+planet_sound: "Pluto" must be written "pluto" (the case matters)
