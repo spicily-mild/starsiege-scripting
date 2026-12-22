@@ -1,6 +1,6 @@
 # cs_lint.py: a checker for Starsiege `.cs` scripts
 
-Version 1.3. Free to use and share; not to be sold. Compiled by mkhcybrids.
+Version 1.4. Free to use and share; not to be sold. Compiled by mkhcybrids.
 
 Starsiege (Dynamix, 1999) loads a script without checking it. A missing `;` near the top of a map script makes the
 game print one line on the console and drop **the rest of the file**; a misspelt command, a callback with a wrong
@@ -27,6 +27,7 @@ commands of the exe, the functions of the stock libraries (`stdlib.cs`, `mission
 | `mis_tree.py` | the object paths of a `.mis` (`python mis_tree.py mymap.mis`), with each object's position, rotation, script class, shape or interior file, and a trigger's box or sphere where its record holds them (`--plain`: paths and classes only) |
 | `log_errors.py` | the error lines of a `console.log` after a run in the game |
 | `cs_command_reference.csv`, `stock_functions.csv`, `cs_tags.txt` | the tables: the engine's commands, the stock libraries' functions (names only), the stock tags |
+| `improved_names.csv` | the commands, callbacks and variables that Starsiege Improved adds to 1.004, each with how sure it is; for `--exe improved` |
 | `cs_lint_demo.cs` | a script with a dozen mistakes in it, to try the checker on |
 | `test_cs_lint.py` | the checker's own tests, to run after any change to `cs_lint.py`: `python test_cs_lint.py` must end with `OK` |
 
@@ -111,6 +112,33 @@ with the 1.003 patch [E]). It accepts the
 eight commands only 1.000 has: `LSCreate`, `LSRules`, `LSTextures`, `LSScript`, `LSApplyTextures`,
 `LSApplyLandScape` and `LSEditor` (1.003 renamed each to `LS::Create`, `LS::Rules` ...) and `MissionEditor` (dropped
 in 1.003). Without `--exe 1000` a call to one of those eight is reported, with its 1.003 name where it has one.
+
+**A script for Starsiege Improved (SlopSiege).** Starsiege Improved is a newer build made from 1.004, which will probably be
+released as SlopSiege (`--exe slopsiege` means the same). It adds commands
+(`String::Replace`, `getWord`, `round`, `Loadout::load` ...). Say so:
+
+    python cs_lint.py mymap.cs --exe improved
+
+The rules for 1.004 still hold (where Improved mended a fault, the finding says so), the added commands are known, and the number of their arguments is checked where it is
+known. A function of your own with the name of one of them (many maps have a `round()`) is reported by
+`shadows-command`, as for any command. Without the option a call to one of them is reported as an unknown command, and the finding says that only
+Starsiege Improved has it. The names are in `improved_names.csv`; without that file `--exe improved` says so and stops.
+
+A script for both games asks first whether the command is there. The checker sees that the call is never reached on
+the stock game, and passes it without the option too:
+
+    if (isFunction("String::Replace"))
+       %name = String::Replace(%name, "_", " ");
+
+It knows these forms, and only these: the test itself, or a variable that the file sets by nothing but such a test
+(`$improved = isFunction("String::Replace");`), as the condition of an `if` or `while` or a part of it (`!`, `&&`, `||`,
+`== true`, `== false`, brackets), the `else` of the opposite test, and everything after
+`if (!isFunction("String::Replace")) return;` in that block. A function that you define for the stock game only, inside
+`if (!isFunction("round")) { ... }`, is not reported by `shadows-command`. The name asked for has to be one of the
+added commands; which one does not matter to the checker. It does not look from one function into another: a
+function that is only ever called behind the test is still reported (put the test into it, or end the line with
+`// cs_lint: ok`). On the stock game `isFunction` itself is unknown: the console shows one line,
+`isFunction: Unknown command.`, for each time it is asked, and the answer is False.
 
 **More.** `--strict` adds three style-level rules (`mission-log`, `extra-args`, `file-locals`). `--json` prints
 everything the checker read (functions, calls, findings) for another program.
@@ -208,6 +236,9 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 
 ## Versions
 
+- **1.4** `--exe improved` (or `--exe slopsiege`) for scripts written for Starsiege Improved, with its table `improved_names.csv`. For the
+  other builds a call to one of its commands is reported with a word that only Improved has it, and not at all behind the
+  test `if (isFunction("NAME"))`.
 - **1.3** `ondestroyed-steps` follows the map's chain as `cs_read.py` reads it and
   judges only the `vehicle::onDestroyed` in effect: one in a library exec'd after `DMstdLib.cs` is reported at the
   library's line, and a definition of the map that a later library replaces is no longer reported. A library that is

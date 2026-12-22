@@ -533,8 +533,9 @@ All were read in the code or the `.mis` files. None is stated by an author, and 
 
 ### For a player
 
-- ION, EXP, SPYDER: **not known who gets the kill when somebody shot the victim before the blast.** It may be the one
-  who shot, not the one who set off the blast.
+- ION, EXP, SPYDER: **if you shoot somebody and a blast then destroys him, you get no kill.** The game forgets who hit
+  him before the blast. ION gives the points to the one who fired the cannon, SPYDER to the one who laid the mine
+  he drove onto, EXP to nobody.
 - ION: the one who is hit does not hear the hit sound.
 - ION: if you hit a player once, a later death of theirs with no player behind it can give you 3 points.
 - CTF_SPYDER: captured flags and carriers killed do not count in a player's own score.
@@ -563,10 +564,11 @@ All were read in the code or the `.mis` files. None is stated by an author, and 
   `%player.leftgame = false;` to the loop that is there.
 - **`EXP_Stadium_2000`.** Only `DeleteItAll()` sets `.laidbomb` back. A dedicated server cancels scheduled calls at a
   map change [S], and this map has no `onMissionEnd()` to do it.
-- **Who gets the kill.** The three scripts expect a blast to have no player as its destroyer. A vehicle destroyed by
-  `damageObject()` names its last attacker [R, retail 1.000]. After a `damageArea()` blast the destroyer is -1, nobody:
-  Gen. Raven's Command & Destroy maps test for it [C], and the game's code says the same [E, 1.004; not run]. SPYDER
-  names the mine's owner for the vehicle that stepped on the mine, whatever the game says.
+- **Who gets the kill.** All three make their blasts with `damageArea()`. The destroyer is then -1, nobody: Gen. Raven's
+  Command & Destroy maps test for it [C]. An earlier attacker is forgotten [E, 1.004; not run]. So `%player` is 0 in
+  `vehicle::onDestroyed()`: ION adds its 3 points to `%player2.killer2`, EXP says "got blown up!" and adds nothing.
+  SPYDER looks at `.hitamine` first and names the mine's owner, whatever the game says.
+- **`damageObject()` is different:** it names the last attacker [R, retail 1.000]. ION uses it on a scanned structure.
 - **ION, the sound.** The scheduled text contains `%player2`, which is empty when the text runs [R, 1.003r].
 - **ION, the credit.** `%player2.killer2` is never cleared.
 - **CTF_SPYDER.** The script keeps the DM form of `getPlayerScore()` below the `exec`, so the stock CTF one is lost.

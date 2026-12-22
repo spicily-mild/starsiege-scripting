@@ -545,6 +545,11 @@ server, 1.003r client].
   stock `action.strings.cs`) [S]. So one post of 1 gives the narrowest focus from any setting; the PgUp key's 0.2 is a
   fifth of that (`client-server.md` 4). It needs a Shield Modulator. To AI, Rock posts 1 once and Drake six times in
   half a second; Drake does not say why [C].
+- **Shield tracking:** `IDACTION_SHIELD_TRACK` is an on/off switch ("Shield Tracking on/off", stock
+  `action.strings.cs`) [S]. Each post turns it over, whatever the value: a 1 does not mean "on". It needs a Shield
+  Modulator [E, retail 1.000 and 1.004; not run]. Post it to a player's vehicle from that player's client script: his
+  game sends the server its own setting again and again, so a post by the server does not last [E, 1.004; not run]. To
+  an AI it is posted on a loop: `starsiege-ai-pilots`, section 8.
 - **From the server:** a server's own script that posted `IDACTION_SPEED` 1 or `IDACTION_STOP` 1 to a Herc it made,
   with nobody joined, ended the retail 1.000 server (0xC0000005); `IDACTION_FIRE` 1 moved nothing and hit nothing
   [R, 1.000; 1.004 and a joined player not run]. Servers do post shield actions to their AI (Drake's

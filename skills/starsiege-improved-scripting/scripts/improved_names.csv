@@ -1,0 +1,287 @@
+name,kind,min_args,max_args,usage,side,certainty
+String::findSubStr,command,2,2,"String::findSubStr(text, find)",both,built
+String::getSubStr,command,3,3,"String::getSubStr(text, start, count)",both,built
+String::Compare,command,2,2,"String::Compare(a, b)",both,built
+String::NCompare,command,3,3,"String::NCompare(a, b, count)",both,built
+String::ICompare,command,2,2,"String::ICompare(a, b)",both,built
+String::empty,command,1,1,String::empty(text),both,built
+String::convertSpaces,command,1,1,String::convertSpaces(text),both,built
+String::left,command,2,2,"String::left(text, count)",both,built
+String::right,command,2,2,"String::right(text, count)",both,built
+String::starts,command,2,2,"String::starts(text, start)",both,built
+String::ends,command,2,2,"String::ends(text, end)",both,built
+String::insert,command,3,3,"String::insert(text, add, place)",both,built
+String::len,command,1,1,String::len(text),both,built
+String::length,command,1,1,String::length(text),both,built
+String::rpad,command,2,3,"String::rpad(text, width[, fill])",both,built
+String::lpad,command,2,3,"String::lpad(text, width[, fill])",both,built
+String::cpad,command,2,3,"String::cpad(text, width[, fill])",both,built
+String::trim,command,1,1,String::trim(text),both,built
+String::toupper,command,1,1,String::toupper(text),both,built
+String::tolower,command,1,1,String::tolower(text),both,built
+String::char,command,2,2,"String::char(text, place)",both,built
+String::Replace,command,3,3,"String::Replace(text, find, put)",both,built
+String::Escape,command,1,1,String::Escape(text),both,built
+String::Dup,command,2,2,"String::Dup(text, times)",both,built
+String::explode,command,3,3,"String::explode(text, separator, arrayName)",both,built
+getWord,command,2,2,"getWord(text, n)",both,built
+chr,command,1,1,chr(code),both,built
+ord,command,1,1,ord(letter),both,built
+sprintf,command,1,,"sprintf(format[, a, b ...])",both,built
+escapeString,command,1,1,escapeString(text),both,built
+cos,command,1,1,cos(radians),both,built
+sin,command,1,1,sin(radians),both,built
+tan,command,1,1,tan(radians),both,built
+round,command,1,1,round(number),both,built
+fmod,command,2,2,"fmod(a, b)",both,built
+trunc,command,1,1,trunc(number),both,built
+pow,command,2,2,"pow(base, exponent)",both,built
+isFunction,command,1,1,isFunction(name),both,run
+isNumeric,command,1,1,isNumeric(text),both,built
+int2hex,command,1,2,"int2hex(number[, 1])",both,built
+flt2hex,command,1,2,"flt2hex(number[, 1])",both,built
+SSX::version,command,0,0,"SSX::version(): the version of the plugin interface, not of the game",both,built
+SSX::listPlugins,command,0,0,"SSX::listPlugins(): prints the plugins, gives their number",both,built
+Loadout::new,command,2,2,"Loadout::new(name, chassis)",server,run
+Loadout::set,command,3,3,"Loadout::set(name, field, value)",server,played
+Loadout::get,command,2,2,"Loadout::get(name, field)",server,run
+Loadout::check,command,1,1,Loadout::check(name),server,run
+Loadout::spawn,command,5,6,"Loadout::spawn(name, objectName, x, y, z[, rotation])",server,played
+Loadout::fromVehicle,command,2,2,"Loadout::fromVehicle(name, vehicle)",server,run
+Loadout::load,command,2,2,"Loadout::load(name, file)",server,played
+Loadout::save,command,2,2,"Loadout::save(name, file)",server,run
+Loadout::replace,command,2,2,"Loadout::replace(name, vehicle)",server,run
+Loadout::delete,command,1,1,Loadout::delete(name),server,run
+Spawn::vehicle,command,5,9,"Spawn::vehicle(chassis, objectName, x, y, z, rotation, team, class, pilot)",server,run
+Spawn::object,command,7,,"Spawn::object(objectName, className, x, y, z, rotation, team, ...)",server,run
+Spawn::setSkin,command,2,2,"Spawn::setSkin(vehicle, skin)",server,built
+Spawn::setClass,command,2,2,"Spawn::setClass(vehicle, class)",server,built
+Spawn::isSharedChassis,command,1,1,Spawn::isSharedChassis(chassis),server,built
+listBans,command,0,0,listBans(),server,run
+unban,command,1,1,unban(address),server,run
+getPlayerAddress,command,1,1,getPlayerAddress(playerId),server,built
+playerListEx,command,0,0,playerListEx(),server,built
+dbgPrint,command,2,3,"dbgPrint(file, line[, expression])",both,run
+dbgPrintCall,command,1,1,dbgPrintCall(functionName),both,run
+dbgWatch,command,1,1,"dbgWatch(""$name"")",both,run
+dbgList,command,0,0,dbgList(),both,run
+dbgClear,command,1,1,dbgClear(number or all),both,run
+dbgBreak,command,1,2,"dbgBreak(file, line) or dbgBreak(off)",both,run
+dbgStep,command,0,0,dbgStep(): at a stop,both,run
+dbgNext,command,0,0,dbgNext(): at a stop,both,run
+dbgGo,command,0,0,dbgGo(): at a stop,both,run
+dbgLocals,command,0,0,dbgLocals(): at a stop,both,run
+dbgWhere,command,0,0,dbgWhere(): at a stop,both,run
+AIMAP,command,0,0,AIMAP(): writes the AI's map to two files,server,run
+editAINet,command,1,1,editAINet(file),client,run
+Memstar::addReplacement,command,2,2,"Memstar::addReplacement(key, file)",client,built
+server::onChat,callback,3,3,"server::onChat(%sender, %recipient, %text)",server,built
+onAIStuck,callback,1,1,onAIStuck(%vehicleId),server,run
+vehicle::onAttacked,callback,2,3,"vehicle::onAttacked(%this, %attacker, %type): the third value is new; turret:: and structure:: too",server,run
+$Console::errorLocation,variable,,,default true; false = the stock text,both,run
+$Console::traceOnError,variable,,,default false = as stock; true lists the calls that led to an error,both,run
+$Game::randomSeed,variable,,,default 0 = as stock; back to 0 at each map load,server,run
+$Server::startWithoutPlayers,variable,,,seconds; default 0 = as stock; needs $server::DropInProgress,server,run
+$Console::stdout,variable,,,default true; false = as stock; -s only,server,run
+$Console::logTimestamps,variable,,,default false = as stock,both,run
+$Console::logBufferLimit,variable,,,"default 10000 lines; 0 = all, as stock",both,built
+$pref::Crash::ToWER,variable,,,"default false on a dedicated server, true elsewhere; false = as stock",both,built
+$pref::Mem::Stats,variable,,,default 0; 1 = a line a minute in memstat.log: measuring only,both,played
+$SSX::spawnRuntimeChassis,variable,,,not set = off; true allows a chassis defined after the mission began,both,built
+$Server::loopWaitMs,variable,,,default 1; 32 = as stock,server,played
+$Server::emptyLoopWaitMs,variable,,,default 32 = as stock; 0 = off,server,run
+$Net::maxPacketRate,variable,,,"default 60, 1 to 100; 30 = as stock",server,played
+$Net::maxPacketSize,variable,,,"default 1023, 100 to 1023; 450 = as stock",server,played
+$pref::Net::fullRate,variable,,,"default true; false = $pref::PacketRate and PacketSize count again, under the two caps",server,played
+$Net::ghostStats,variable,,,default 0; 1 = a line for each player every 5 seconds: measuring only,server,run
+$Server::vehicleScopeDistance,variable,,,default 3000; 1200 = as stock,server,run
+$Server::collisionRetries,variable,,,default 3 = as stock; 1 to 16,server,built
+$Server::remoteEvalLimit,variable,,,default 100 calls a second from one client; 0 = as stock,server,built
+$Server::remoteEvalKick,variable,,,default 300 in one second end the connection; 0 = as stock,server,built
+$Server::infoQueryLimit,variable,,,default 10 questions a second from one address with port; 0 = as stock,server,run
+$Server::infoQueryLimitIP,variable,,,default 100 from one address without port; 0 = as stock,server,built
+$Server::chatTrueSender,variable,,,default true; false = as stock,server,built
+$Server::chatFloodLimit,variable,,,default false = as stock; true = the server mutes chat floods,server,built
+$Server::banByPort,variable,,,default false; true = as stock,server,built
+$Server::banPersist,variable,,,default true; false = as stock,server,run
+$Telnet::allowEmptyPassword,variable,,,default false; true = as stock,server,run
+$Telnet::maxFailedLogins,variable,,,default 8; 0 = as stock,server,run
+$Telnet::lockoutSeconds,variable,,,default 60,server,run
+$Telnet::maxConnections,variable,,,"default 8; 0 = no limit, as stock",server,run
+$server::ExtraVehicles,variable,,,default false = as stock,server,run
+$server::ExtraParts,variable,,,default false = as stock,server,run
+$server::ExtraPartsLog,variable,,,true prints each call and landing of weapon 146: measuring only,server,run
+$server::AllowFlyers,variable,,,default false = as stock,server,run
+$server::playerFlight,variable,,,"default 0; for tests, use $server::AllowFlyers",server,run
+$server::MapDownload,variable,,,in work; default false = as stock,server,run
+$server::MapDownloadMaxKB,variable,,,"default 4096, at most 8192",server,built
+$server::MapDownloadRate,variable,,,default 256 KB a second for all,server,built
+$server::MapDownloadClientRate,variable,,,default 64 KB a second for one player,server,built
+$server::MapDownloadTimeout,variable,,,default 600 seconds,server,built
+$server::MapDownloadTries,variable,,,default 10 for one address in ten minutes,server,built
+$server::CampaignPilots,variable,,,"not set = as stock; ""Human"" or ""Cybrid""",server,built
+$Server::AIScoreboard,variable,,,default false = as stock; true = rows for AI,server,run
+$AI::System,variable,,,default 1 = the new AI; 0 = the networks of 1999,server,played
+$AI::CurveFile,variable,,,"default ""aiutility.txt""",server,run
+$AI::Tree,variable,,,default 1; 0 = no rules,server,run
+$AI::TreeFile,variable,,,"default ""aitree.txt""",server,run
+$AI::regroupOwn,variable,,,default 1; 0 = the rule regroup acts on squads of a script too,server,built
+$AI::disarmedAmmo,variable,,,default 1; 0 = off,server,built
+$AI::treeRotate,variable,,,default 1; 0 = off,server,built
+$AI::retreatToPad,variable,,,default 1; 0 = as stock,server,run
+$AI::padSettle,variable,,,default 1; 0 = off,server,run
+$AI::padDwell,variable,,,default 1; 0 = off,server,run
+$AI::padApproach,variable,,,default 1; 0 = off,server,run
+$AI::padKeepsOrder,variable,,,default 1; 0 = a guard or formation order ends the pad trip,server,built
+$AI::padArea,variable,,,default 0; 1 = stop anywhere on a pad; needs $AI::Path 1,server,run
+$AI::padDrive,variable,,,default 1; 0 = a pad is an obstacle,server,played
+$AI::accessAreas,variable,,,default 1; 0 = AIAccess triggers are not read,server,built
+$AI::ownArrive,variable,,,default 1; 0 = onArrived is called for the AI's own pad trips too,server,run
+$AI::contactRule,variable,,,default 1; 0 = off,server,built
+$AI::formationModeFix,variable,,,default 1; 0 = as stock,server,played
+$AI::Squad,variable,,,default 1; 0 = off,server,run
+$AI::fireLOS,variable,,,default 2; 0 = as stock; 1 = from the weapons only,server,run
+$AI::fireLOSWhy,variable,,,default 0: measuring only,server,run
+$AI::Influence,variable,,,default 1; 0 = no danger map,server,run
+$AI::Cover,variable,,,default 1; 0 = retreat as stock,server,run
+$AI::coverHold,variable,,,default 1; 0 = an unarmed AI runs on,server,run
+$AI::spotL1,variable,,,default 0; 1 = checked places; needs $AI::Path 1,server,run
+$AI::targetCrowdCap,variable,,,default 7; 0 = as stock,server,run
+$AI::pickBound,variable,,,default 1; 0 = as stock,server,run
+$AI::losCacheMs,variable,,,default 0 = as stock; an experiment,server,run
+$AI::Move,variable,,,"default 1; 0 = the feelers of 1.004; 2 = the route driver, needs $AI::Path 1",server,played
+$AI::collisionNotAttack,variable,,,default 1; 0 = as stock,server,built
+$AI::bumpVehicles,variable,,,default 1; 0 = as stock,server,run
+$AI::unstick,variable,,,default 1; 0 = as stock,server,run
+$AI::Map,variable,,,default 1; 0 = no shared map,server,played
+$AI::geoL1,variable,,,default 0; 1 = real building shapes,server,run
+$AI::mapMaxBlock,variable,,,default 1000 metres,server,run
+$AI::mapDumpAt,variable,,,default 0 = never; seconds: measuring only,server,run
+$AI::Path,variable,,,default 0; 1 = the second planner,server,run
+$AI::routePlan,variable,,,default 1; 0 = as stock,server,run
+$AI::pathCtg,variable,,,default 0; 1 = ways to nav markers prepared,server,run
+$AI::pathCorridor,variable,,,default 2,server,run
+$AI::pathMargin,variable,,,default 2 metres,server,run
+$AI::routeMinDist,variable,,,default 150 metres,server,run
+$AI::routeBlockCost,variable,,,default 250,server,run
+$AI::routeThreatCost,variable,,,default 6,server,run
+$AI::routeLog,variable,,,default 0: measuring only,server,run
+$AI::turretClosingFix,variable,,,default 1; 0 = as stock,server,run
+$AI::flyerProbeFix,variable,,,default 0 = as stock,server,run
+$AI::Why,variable,,,"default 0; 1 = AIWHY, AITREE, AIPAD, AICOVER lines: measuring only",server,run
+$AI::stats,variable,,,"default 0; 1 = aiStats, AISTUCK, AIROUTEDRV lines: measuring only",server,played
+$AI::orderStats,variable,,,default 0; the seconds between two reports: measuring only,server,played
+$AI::UtilStats,variable,,,1 in the logs; the AIMAP line every 10 seconds: measuring only,server,run
+$pref::AI::Why,variable,,,default false; true = lines on drones and campaign pilots: measuring only,server,played
+$pref::AI::EvidenceFix,variable,,,"default 63, a sum; 0 = as stock",server,played
+$pref::Display::Borderless,variable,,,default true; false = as stock,client,played
+$pref::Display::WindowedWidth,variable,,,default 0 = three quarters of the monitor,client,built
+$pref::Display::WindowedHeight,variable,,,default 0 = three quarters of the monitor,client,built
+$pref::Display::HoldFullscreen,variable,,,default true; false = as stock,client,built
+$pref::Display::NoSoftwareSwap,variable,,,default true; false = as stock,client,built
+$pref::Display::KeepOnDeactivate,variable,,,default true; false = as stock,client,built
+$pref::Display::ModeCache,variable,,,default true; false = as stock,client,built
+$pref::Display::Log,variable,,,default true: measuring only,client,built
+$pref::Software::SpanGuard,variable,,,default true; false = as stock,client,built
+$pref::View::WideScreen,variable,,,default 1; 0 = as stock,client,played
+$pref::Hud::Scale,variable,,,"default 1 = as stock; 1 to 4, 0 = automatic",client,built
+$pref::OpenGL::applyVSync,variable,,,default true; false = as stock,client,played
+$pref::maxFrameRate,variable,,,"default 0 = no limit, as stock; at least 30",client,built
+$pref::Menu::EnumCache,variable,,,default true; false = as stock,client,run
+$pref::Menu::Time,variable,,,default true: measuring only,client,run
+$pref::Log::HitchMs,variable,,,default 0 = off: measuring only,client,run
+$pref::Client::Preload,variable,,,default false = as stock,client,built
+$pref::OpenGL::gridTerrain,variable,,,default true; false = as stock,client,played
+$pref::terrainSoftwareGrid,variable,,,default true,client,played
+$pref::Terrain::FullResDist,variable,,,default 500 metres; 0 = as stock,client,played
+$pref::Terrain::SplitNearest,variable,,,default true; false = as stock,client,played
+$pref::Terrain::NoMorph,variable,,,default false = as stock,client,built
+$pref::Terrain::FullResShareTex,variable,,,default true,client,played
+$pref::Terrain::FullResMaxSquares,variable,,,default 0 = no limit,client,built
+$pref::Terrain::FullRes,variable,,,default 0 = as stock,client,built
+$pref::terrainDetail,variable,,,default 0 = the value of the map,client,played
+$pref::orthoTerrainDetail,variable,,,default 32; 0 = as stock,client,built
+$pref::OpenGL::TrueColor,variable,,,default true; false = as stock,client,played
+$pref::OpenGL::FastConvert,variable,,,default true; false = as stock,client,played
+$pref::OpenGL::Replace,variable,,,default true,client,built
+$pref::OpenGL::ReplaceMaxSize,variable,,,default 2048,client,built
+$pref::OpenGL::ReplaceRescanOnGui,variable,,,default false,client,built
+$pref::OpenGL::ReplaceLog,variable,,,default false: measuring only,client,built
+$pref::OpenGL::TexCacheClassic,variable,,,default false; true = as stock,client,played
+$pref::OpenGL::TexCacheMB,variable,,,"default 512, 16 to 2048",client,played
+$pref::OpenGL::LightmapRecycle,variable,,,default true; false = as stock,client,played
+$pref::OpenGL::HandleCache,variable,,,default 16384; 2048 = as stock,client,played
+$pref::OpenGL::EdgeClampAny,variable,,,default true; false = as stock,client,run
+$pref::OpenGL::NoMultitexture,variable,,,default false = as stock; leave it,client,run
+$pref::OpenGL::NoBatch,variable,,,default false; true = as stock,client,run
+$pref::OpenGL::NoSort,variable,,,default false; true = as stock,client,run
+$pref::OpenGL::NoFinish,variable,,,default true; false = as stock,client,run
+$pref::OpenGL::TexLog,variable,,,default true: measuring only,client,run
+$pref::Render::CpuStats,variable,,,default true: measuring only,client,run
+$pref::Visibility::Scale,variable,,,default 1.5; 1 = as stock,client,run
+$pref::Visibility::FogScale,variable,,,default 1 = as stock,client,run
+$pref::vehicleDrawDistance,variable,,,default 3000; 0 = as stock,client,run
+$pref::Interior::DetailScale,variable,,,default 4; 1 = as stock,client,built
+$pref::Shape::DetailScale,variable,,,default 4; 1 = as stock,client,run
+$pref::Shape::DetailByResolution,variable,,,default true; false = as stock,client,run
+$pref::Vehicle::AnimateDrawnDetail,variable,,,default true; false = as stock,client,run
+$pref::shadowClassic,variable,,,default false; true = most stock rules,client,played
+$pref::shadowRes,variable,,,default 256; 64 = as stock,client,played
+$pref::shadowBudget,variable,,,default 3 milliseconds a picture; 0 = as stock,client,played
+$pref::shadowBudgetMaxAge,variable,,,default 0.25,client,built
+$pref::shadowBigVehicles,variable,,,default true; false = as stock,client,played
+$pref::shadowMinSize,variable,,,default 1; 4 = as stock,client,built
+$pref::shadowFadeSize,variable,,,default 16; 0 = as stock,client,built
+$pref::shadowHeightFade,variable,,,default 0.25; 0 = as stock,client,built
+$pref::shadowCull,variable,,,default true; false = as stock,client,built
+$pref::shadowGroundDot,variable,,,default 0.05; 0.2 = as stock,client,built
+$pref::shadowReach,variable,,,default 400; 100 = as stock,client,built
+$pref::shadowDetailLevel,variable,,,default 0; -1 = as stock,client,built
+$pref::shadowMinRes,variable,,,default 64; 16 = as stock,client,built
+$pref::shadowOversample,variable,,,default true; false = as stock,client,built
+$pref::shadowBlurStride,variable,,,default true; leave it on,client,built
+$pref::shadowLift,variable,,,default 0.15; -1 = as stock,client,built
+$pref::shadowLiftDist,variable,,,default 0.3,client,built
+$pref::shadowCache,variable,,,default true; false = as stock,client,built
+$pref::shadowCacheAge,variable,,,default 2 seconds,client,built
+$pref::shadowCacheChildren,variable,,,default true,client,built
+$pref::shadowCacheTable,variable,,,default true; set before the mission,client,built
+$pref::shadowMaxStale,variable,,,default 0; 0.1 = as stock,client,built
+$pref::shadowStat,variable,,,default true: measuring only,client,run
+$pref::shadowLog,variable,,,default false: measuring only,client,run
+$pref::Render::TranslucentSort,variable,,,default true; false = as stock,client,run
+$pref::OpenGL::NoHazeBeforeAlpha,variable,,,default false; true = as stock,client,run
+$pref::skySegments,variable,,,default 8; 1 = as stock,client,run
+$pref::lensFlareAspect,variable,,,default true; false = as stock,client,run
+$pref::lensFlare,variable,,,default true = as stock; false = no rings of light,client,built
+$pref::Weather::GroundStop,variable,,,default true; false = as stock,client,run
+$pref::Weather::SoftFlakes,variable,,,default true; false = as stock,client,run
+$Weather::RayBudget,variable,,,default 128,client,run
+$Weather::Stats,variable,,,true = a line every 10 seconds: measuring only,client,run
+$pref::Fx::DebrisScale,variable,,,default 1 = as stock; 0 to 10,client,built
+$pref::Fx::DebrisLifeScale,variable,,,default 1 = as stock; 0.1 to 10,client,built
+$pref::Fx::DustPoolMax,variable,,,default 50 = as stock; up to 250,client,built
+$pref::Fx::DustDistance,variable,,,default 1500 = as stock; 100 to 10000,client,built
+$pref::Music::FromFiles,variable,,,default true; false = as stock,client,run
+$pref::Sound::maxBuffers,variable,,,"default 64, up to 128; 16 = as stock",client,run
+$pref::Input::XInput,variable,,,default true; false = as stock,client,built
+$pref::Input::XInputTriggerButtons,variable,,,default true; false = triggers are axes only,client,built
+$pref::PauseOnFocusLoss,variable,,,default true; false = as stock; campaign only,client,built
+$pref::Options::CheckOnFocusLost,variable,,,default true; false = as stock,client,built
+$pref::NightVision::gain,variable,,,default 1.5; 1 to 8,client,run
+$pref::autoTarget,variable,,,default true = as stock,client,run
+$pref::flyerAutoLevel,variable,,,default 1; 0 = the tilt stays,client,run
+$pref::flyerTiltLimit,variable,,,default 45 degrees; 0 = no limit,client,run
+$pref::flyerKeys,variable,,,default 1,client,run
+$pref::flyerMouseFlies,variable,,,default 0; 1 or 2,client,built
+$pref::Browser::fastRefresh,variable,,,default true; false = as stock,client,built
+$pref::Browser::maxPings,variable,,,default 64,client,built
+$pref::Browser::maxRequests,variable,,,default 32,client,built
+$pref::Net::MapDownload,variable,,,in work; default false = as stock,client,run
+$pref::Net::MapDownloadMaxKB,variable,,,default 4096,client,built
+$pref::Net::MapDownloadDiskMB,variable,,,default 500,client,built
+$Campaign::pilotFiles,variable,,,default true; false = as stock,client,run
+$Campaign::pilotFilesLog,variable,,,true = lines on a pilot page: measuring only,client,run
+$playRecordingVersion,variable,,,default 0; 4 for a file stock 1.004 recorded on a 1.004 server,client,built
+$Campaign::addons,variable,,,default true; false = the stock missions,both,run
+$ME::UndoSteps,variable,,,"0 to 32, default 32; 0 = the single undo of stock",both,built

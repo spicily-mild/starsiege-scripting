@@ -14,6 +14,7 @@ import cs_lint
 
 ROOT = os.path.dirname(HERE)
 CMDS = cs_lint.find_default(['cs_command_reference.csv'])     # beside the checker, or in ../docs
+IMPROVED = cs_lint.find_default(['improved_names.csv'])       # the names Starsiege Improved adds
 MANUAL = next((p for p in (os.path.join(ROOT, 'docs', 'CS_LINT.md'), os.path.join(HERE, 'README.md')) if os.path.isfile(p)), None)
 N_RETAIL_WITH_FINDINGS = 33   # files of game_scripts/retail with a finding, hand-checked (test_retail_totals: 1 E, 69 W)
 
@@ -1104,6 +1105,124 @@ class Version12(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
             cs_lint.main(['--no-such-option', 'x.cs'])
         self.assertEqual(e.exception.code, 2)
+
+
+@unittest.skipUnless(CMDS and IMPROVED, 'the command table or improved_names.csv is not here')
+class Improved(unittest.TestCase):
+    """--exe improved: 1.004 and the commands of improved_names.csv."""
+    ONLY = 'only Starsiege Improved has it'
+
+    def clean(self, text, *opts): self.assertEqual(lint(text, *opts), [], text)
+    def found(self, text, *names):
+        """With the default target exactly these commands are reported as Improved's."""
+        lines = lint(text)
+        self.assertEqual(sorted(l.split("'")[1] for l in lines if self.ONLY in l), sorted(names), '%s\n%s' % (text, lines))
+        self.assertEqual(len(lines), len(names), lines)
+
+    def test_table(self):
+        rows, _ = cs_lint.load_names(IMPROVED, 'name')
+        stock = {r['name'].lower() for r in cs_lint.load_names(CMDS, 'name')[0]} | {b.lower() for b in cs_lint.BUILTINS}
+        names = [r['name'].lower() for r in rows]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual([r['name'] for r in rows if r['kind'] == 'command' and r['name'].lower() in stock], [])   # nothing the stock game has
+        for r in rows:
+            self.assertIn(r['kind'], ('command', 'callback', 'variable'), r)
+            self.assertIn(r['certainty'], ('played', 'run', 'built'), r)
+            self.assertIn(r['side'], ('server', 'client', 'both', ''), r)
+            self.assertEqual(r['name'][0] == '$', r['kind'] == 'variable', r)
+            self.assertTrue(r['source_note'], r)
+            if r['max_args']: self.assertLessEqual(int(r['min_args']), int(r['max_args']), r)
+
+    def test_known_with_the_option(self):
+        text = 'function f(%a) { echo(String::Replace(%a, "a", "b"), getWord(%a, 0)); %v = Loadout::spawn("p", "ai", 0, 0, 5); echo(%v); }'
+        self.clean(text, '--exe', 'improved')
+        self.found(text, 'String::Replace', 'getWord', 'Loadout::spawn')
+        self.assertTrue(has(lint(text), "--exe improved for a script meant for that build"))
+        self.assertTrue(has(lint(text, '--exe', '1000'), self.ONLY))
+
+    def test_rules_of_1004_hold(self):
+        text = 'function f(%v) { ehco(1); getHUDName(); LSCreate(1); order(%v, Atack, 1); }'
+        self.assertEqual(lint(text, '--exe', 'improved'), lint(text))
+        self.assertEqual(len(lint(text)), 4)
+        self.assertTrue(has(lint('function f(%a) { echo(String::Replce(%a, "a", "b")); }', '--exe', 'improved'), "did you mean 'String::Replace'"))
+        self.assertFalse(has(lint('function f(%a) { echo(String::Replce(%a, "a", "b")); }'), 'Improved'))
+
+    def test_argument_counts(self):
+        run = lambda t: lint(t, '--exe', 'improved')
+        self.assertTrue(has(run('function f(%a) { echo(String::left(%a)); }'), "'String::left' is called with 1 argument(s); it takes 2 (a command of "
+                            "Starsiege Improved, counted in that build's notes and test script: String::left(text, count))"))
+        self.assertTrue(has(run('function f() { echo(sprintf()); }'), 'it takes 1 or more'))
+        self.assertEqual(run('function f(%a) { echo(sprintf("%1 %2 %3", %a, 2, 3), String::rpad(%a, 4), String::rpad(%a, 4, "."), escapeString(%a)); }'), [])
+
+    def test_stock_commands_that_differ(self):
+        text = 'function f() { nightVision(); Control::performClick("a", 5, 5); }'
+        self.clean(text, '--exe', 'improved')
+        self.clean(text, '--exe', 'slopsiege')                    # the same build by its other name
+        self.assertEqual(len(lint(text)), 2)
+        self.assertTrue(has(lint('function f() { Control::performClick(); }', '--exe', 'improved'), 'it takes 1 to 3'))
+
+    def test_findings_that_name_the_difference(self):
+        for text, note in (('function f(%v) { setPilotId(%v, 5); }', '$server::CampaignPilots'),
+                           ('Pilot a { id = 28; skill = 0.5; };', 'gets a fixed default'),
+                           ('function f(%v) { setPilotId(%v, 28); schedule("f(" @ %v @ ");", 5); }', 'this leak is mended')):
+            stock, imp = lint(text), lint(text, '--exe', 'improved')
+            self.assertEqual((len(stock), len(imp)), (1, 1), (stock, imp))
+            self.assertTrue(has(imp, note) and not has(stock, note), (stock, imp))
+
+    def test_guarded_calls_pass(self):
+        for text in (
+                'function f(%a) { if (isFunction("String::len")) echo(String::len(%a)); }',
+                'function f(%a) { if (isfunction("string::len") == true) { echo(getWord(%a, 0)); } else echo("no"); }',
+                'function f(%a) { if (!isFunction("String::len")) return; echo(String::len(%a)); }',
+                'function f(%a) { if (isFunction("String::len") == "False") { echo("no"); return 0; } return String::len(%a); }',
+                'function f(%a) { if (!(isFunction("String::len"))) echo("no"); else echo(String::len(%a)); }',
+                'function f(%a) { if (isFunction("String::len") && String::len(%a) > 3) echo(getWord(%a, 0)); }',
+                'function f(%a) { if (%a != "" && isFunction("String::len")) echo(String::len(%a)); }',
+                'function f(%a) { if (!isFunction("String::len") || String::len(%a) == 0) return; echo(getWord(%a, 0)); }',
+                'function f() { if (isFunction("chr")) schedule("echo(chr(65));", 1); }',
+                '$improved = isFunction("chr");\nfunction f() { if ($improved) { echo(chr(65)); } if (!$improved) return; echo(chr(66)); }',
+                'if (isFunction("chr"))\n{\n   function letter(%n) { return chr(%n); }\n}'):
+            self.clean(text); self.clean(text, '--exe', 'improved')
+
+    def test_calls_outside_the_guard_are_found(self):
+        self.found('function f(%a) { if (isFunction("chr")) echo(chr(1)); echo(chr(2)); }', 'chr')
+        self.found('function f(%a) { if (isFunction("chr")) echo(1); else echo(chr(2)); }', 'chr')
+        self.found('function f(%a) { if (isFunction("chr") || %a) echo(chr(2)); }', 'chr')
+        self.found('function f(%a) { if (!isFunction("chr") && %a) return; echo(chr(2)); }', 'chr')
+        self.found('function f(%a) { if (!isFunction("chr")) echo("no"); echo(chr(2)); }', 'chr')            # no return
+        self.found('function f(%a) { if (%a) { if (!isFunction("chr")) return; } echo(chr(2)); }', 'chr')
+        self.found('function f(%a) { if (isFunction(%a)) echo(chr(2)); }', 'isFunction', 'chr')              # which name is not seen
+        self.found('function f() { if (isFunction("echo")) echo(chr(2)); }', 'isFunction', 'chr')
+        self.found('function f() { echo(isFunction("chr")); }', 'isFunction')
+        self.found('$i = isFunction("chr");\n$i = 1;\nfunction f() { if ($i) echo(chr(2)); }', 'isFunction', 'chr')
+        self.found('function f(%i) { if (%i == "") %i = isFunction("chr"); if (%i) echo(chr(2)); }', 'isFunction', 'chr')   # the caller may set it
+        self.found('function f() { schedule("echo(chr(65));", 1); }', 'chr')
+        lines = lint('function f()\n{\n   if (isFunction("chr")) echo(chr(1));\n   echo(chr(2));\n}\n')      # the line of the first unguarded call
+        self.assertEqual(len(lines), 1)
+        own = 'function isFunction(%n) { return true; }\nfunction f() { if (isFunction("chr")) echo(chr(2)); }'     # a function of the script: no test
+        self.found(own, 'chr')
+
+    def test_stand_in_function(self):
+        own = 'function round(%x) { return floor(%x + 0.5); }\nfunction f() { echo(round(2.5)); }'
+        self.clean(own)
+        self.assertTrue(has(lint(own, '--exe', 'improved'), "'round' has the same name as an engine command"))
+        text = 'if (!isFunction("round"))\n{\n   function round(%x) { return floor(%x + 0.5); }\n}\nfunction f() { echo(round(2.5)); }'
+        self.clean(text); self.clean(text, '--exe', 'improved')
+
+    def test_without_the_table(self):
+        text = 'function f() { echo(chr(65)); }'
+        keep = cs_lint.find_default
+        try:
+            cs_lint.find_default = lambda names, want_dir=False: None if names[:1] == ['improved_names.csv'] else keep(names, want_dir)
+            lines = lint(text)                                   # the default target goes on as before the table
+            self.assertTrue(has(lines, "call to 'chr'") and not has(lines, 'Improved'), lines)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cs_lint.main(['--exe', 'improved', __file__]), 2)
+            self.assertIn('improved_names.csv was not found', err.getvalue())
+            self.clean(text, '--exe', 'improved', '--commands', IMPROVED)      # named by hand; the stock table is still found
+        finally:
+            cs_lint.find_default = keep
 
 
 if __name__ == '__main__':

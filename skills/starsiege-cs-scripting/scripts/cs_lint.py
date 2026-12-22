@@ -23,7 +23,7 @@ usage:
                    are checked against its object tree (needs mis_tree.py next to this file)
   --mis-dir DIR    folder searched (recursively) for <script name>.mis; a .mis with the script's
                    name in the script's own folder is always tried first
-  --exe 1000|1004   the build the script is for (default 1004, the latest release). With 1000, each call
+  --exe 1000|1004|improved   the build the script is for (default 1004, the latest release). With 1000, each call
                    to one of the 79 commands retail 1.000 does not have is reported (column
                    'retail_1000' of the commands CSV: every ME::, LS:: and Popup:: command among them;
                    the 1.000 exe answered "Unknown command" for each one called, all but the nine Ted::
@@ -31,7 +31,11 @@ usage:
                    with the 1.003 patch [E]). It accepts the eight commands only 1.000
                    has: LSCreate, LSRules, LSTextures, LSScript, LSApplyTextures, LSApplyLandScape and
                    LSEditor (1.003 renamed each to LS::Create, LS::Rules ...) and MissionEditor
-                   (dropped in 1.003). With 1004 a call to one of those eight is reported
+                   (dropped in 1.003). With 1004 a call to one of those eight is reported.
+                   improved: Starsiege Improved, a build made from 1.004: every rule for 1004 holds, and the commands
+                   it adds (improved_names.csv) are known, with their argument counts where those are known. For the
+                   other two a call to one of them is reported as an unknown command, with a word that Improved has
+                   it, unless it runs only behind the test  if (isFunction("NAME"))  for such a name
   --strict         also report style-level findings: calls that pass more arguments than a script
                    function declares, % variables used at file scope, and a map's callback that
                    leaves out only the library's mission-log call
@@ -50,7 +54,8 @@ usage:
 Defaults. When an option is not given, these are used if they exist, looked for next to this file
 and in ../docs, ../data, ../out and ../references beside it: cs_command_reference.csv
 (--commands), tags.csv or cs_tags.txt (--tags), ../game_scripts/stock1004 or stock_functions.csv
-(--lib), ../game_missions (--mis-dir). A script that the checked file exec()s is read as a
+(--lib), ../game_missions (--mis-dir), improved_names.csv (the names Starsiege Improved adds; a table
+in another place is named with --commands). A script that the checked file exec()s is read as a
 library when it sits in the same folder.
 
 What it reports per file (E = error, W = warning):
@@ -111,7 +116,7 @@ import sys, os, re, csv, json, argparse, difflib, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)                                           # for mis_tree and cs_read
 
-VERSION = '1.3'
+VERSION = '1.4'
 
 # ======================================================================================================================
 # HOW THIS FILE IS LAID OUT
@@ -414,6 +419,7 @@ def shadows_command(s):
     if not k.commands: return
     for f in s.functions:
         low = f['name'].lower()
+        if low in k.improved and (f['name'], f['line']) in improved_guards(s)['stock_functions']: continue   # a stand-in for the stock game
         if low in k.commands and low not in MAY_BE_REDEFINED:
             yield f['line'], ("function '%s' has the same name as an engine command and replaces it for every script "
                               "loaded afterwards, in every later map too; make sure it is intended, or give the function a name "
@@ -423,12 +429,14 @@ def shadows_command(s):
 def unknown_names(s):
     """The first call of every name that nobody defines, in the order of the file: [(call, 'dot' or 'plain')]. 'dot' is
     %x.f(...), which calls dot_op_f(%x, ...) [R, DotOp, 1.003r and 1.000]. A name is known when it is an engine
-    command, a function of the files and libraries given, or allowed with --allow."""
+    command, a function of the files and libraries given, or allowed with --allow. A call that runs only on Starsiege
+    Improved (improved_guards) is passed over: the next call of the name counts."""
     def look():
         k = s.known; out, seen = [], set()
         for c in s.calls_and_columns:
             n = ('dot_op_' if c.get('method') else '') + c['name'].lower()
             if n in k.commands or n in k.functions or n in seen or n in k.allow or n.startswith(k.allow_prefix or ('\0',)): continue
+            if n in k.improved and only_on_improved(s, c): continue
             seen.add(n); out.append((c, 'dot' if c.get('method') else 'plain'))
         return out
     return s.memo('unknown_names', look)
@@ -467,6 +475,10 @@ def unknown_call(s):
             yield c['line'], ("call to '%s', a command of retail 1.000 only: the 1.003 patch %s, so 1.003 and 1.004 print "
                               "'%s: Unknown command.' (--exe 1000 for a script meant for 1.000)" % (
                                   c['name'], "renamed it '%s'" % old[1] if old[1] else 'dropped it', c['name']))
+            continue
+        if c['name'].lower() in k.improved:                          # with --exe improved it is a known command
+            yield c['line'], ("call to '%s', which is not an engine command or a function defined in the files given: of the "
+                              "game's builds only Starsiege Improved has it (--exe improved for a script meant for that build)" % c['name'])
             continue
         near = close_name(c['name'].lower(), k.suggest_pool)
         hint = " (did you mean '%s'?)" % k.suggest_pool[near] if near else ''
@@ -534,9 +546,10 @@ def arg_count(s):
         if c['argc'] < lo or (hi is not None and c['argc'] > hi):
             want = str(lo) if hi == lo else ('%d or more' % lo if hi is None else '%d to %d' % (lo, hi))
             src = {'traced': 'read in the exe [E]', 'usage': "the exe's usage text [E]",
-                   'sweep': 'the usage line the game prints for it [R, 1.000]'}.get(basis, basis)
+                   'sweep': 'the usage line the game prints for it [R, 1.000]',
+                   'improved': "a command of Starsiege Improved, counted in that build's notes and test script"}.get(basis, basis)
             yield c['line'], "'%s' is called with %d argument(s); it takes %s (%s%s)" % (
-                c['name'], c['argc'], want, src, ': ' + usage if usage and basis == 'usage' else '')
+                c['name'], c['argc'], want, src, ': ' + usage if usage and basis in ('usage', 'improved') else '')
 
 
 @rule('not-in-1000', 'W', "with --exe 1000: a command that retail 1.000 does not have")
@@ -1670,6 +1683,147 @@ def branches(toks):
     return at
 
 
+TRUE_WORDS, FALSE_WORDS = ('true', '1'), ('false', '0')
+
+
+def improved_guards(s):
+    """Which code of the script runs only on Starsiege Improved, and which only on the stock game, by the test for a missing
+    command: isFunction("NAME") with a name of improved_names.csv. The stock game has no isFunction(): the call prints
+    'isFunction: Unknown command.' and gives False. Known for sure, and nothing else: the test, or a variable that the
+    file sets only by such a test, as the condition of an if or a while or a part of it (!, &&, ||, == true, == false,
+    brackets); and what follows  if (!isFunction("NAME")) return;  to the end of that block.
+    -> dict(improved=[(start, end) in s.raw], tests=the places of the isFunction calls that are such tests,
+            stock_functions={(name, line)} of the functions defined for the stock game only)"""
+    def look():
+        out = dict(improved=[], tests=set(), stock_functions=set())
+        names = s.known.improved
+        if not names or 'isfunction' in s.known.functions or not re.search(r'\bisFunction\b', s.raw, re.I): return out
+        toks = lex(s.raw); offs, n = toks.offs, len(toks)
+        def op(i, *v): return i < n and toks[i][0] == 'op' and toks[i][1] in v
+        def test_at(a, b):                                    # the tokens a to b are one call isFunction("NAME")
+            return (b - a == 4 and toks[a][0] == 'id' and toks[a][1].lower() == 'isfunction' and op(a + 1, '(')
+                    and toks[a + 2][0] == 'str' and toks[a + 2][1].lower() in names and op(a + 3, ')'))
+        # variables that hold the answer: every value the file gives them is such a test
+        good, bad = {}, set()
+        for i in range(n):
+            if toks[i][0] == 'str':                             # set inside script text: not followed
+                bad.update(v.lower() for v in re.findall(r'([$%][A-Za-z_][\w:]*)\s*(?:=(?!=)|\+\+|--|[-+*/%&|^]=)', toks[i][1]))
+            if toks[i][0] != 'var': continue
+            v = toks[i][1].lower()
+            if op(i + 1, '='):
+                if test_at(i + 2, i + 6) and op(i + 6, ';'): good.setdefault(v, []).append(i + 2)
+                else: bad.add(v)
+            elif op(i + 1, '++', '--', '[', '.') or op(i + 1, *ASSIGN_OPS): bad.add(v)
+        bad.update(p.lower() for f in s.functions for p in f['params'])
+        flags = {v: at for v, at in good.items() if v not in bad}
+        for at in flags.values(): out['tests'].update(offs[i] for i in at)
+
+        def parts(a, b, *seps):                               # the pieces of a to b between operators outside brackets
+            cut, depth, start = [], 0, a
+            for i in range(a, b):
+                if op(i, '(', '[', '{'): depth += 1
+                elif op(i, ')', ']', '}'): depth -= 1
+                elif depth == 0 and op(i, *seps): cut.append((start, i)); start = i + 1
+            return cut + [(start, b)]
+        def literal(a, b):
+            w = toks[a][1].lower() if b - a == 1 and toks[a][0] in ('id', 'str', 'int') else ''
+            return 1 if w in TRUE_WORDS else -1 if w in FALSE_WORDS else 0
+        def means(a, b):
+            """What the condition from a to b says: (when true, when false), 1 for Improved, -1 for the stock game, 0 nothing."""
+            if a >= b: return 0, 0
+            ors, ands = parts(a, b, '||'), parts(a, b, '&&')
+            if len(ors) > 1 and len(ands) > 1: return 0, 0      # both without brackets: not judged
+            if len(ors) > 1 or len(ands) > 1:
+                each = [means(x, y) for x, y in (ors if len(ors) > 1 else ands)]
+                def one(k): return next((m[k] for m in each if m[k]), 0)               # one part is enough
+                def every(k): return each[0][k] if len({m[k] for m in each}) == 1 else 0
+                return (every(0), one(1)) if len(ors) > 1 else (one(0), every(1))
+            for sign in ('==', '!='):
+                p = parts(a, b, sign)
+                if len(p) != 2: continue
+                x, y = p if literal(*p[1]) else p[::-1]
+                m, value = means(*x), literal(*y) * (1 if sign == '==' else -1)
+                return m if value > 0 else m[::-1] if value < 0 else (0, 0)
+            if op(a, '!') and (b - a == 2 or op(b - 1, ')') and close_of(toks, a + 1 if op(a + 1, '(') else a + 2) == b - 1):
+                return means(a + 1, b)[::-1]
+            if op(a, '(') and close_of(toks, a) == b - 1: return means(a + 1, b - 1)
+            if test_at(a, b): out['tests'].add(offs[a]); return 1, -1
+            if b - a == 1 and toks[a][0] == 'var' and toks[a][1].lower() in flags: return 1, -1
+            return 0, 0
+        def both(side, more): return 1 if 1 in (side, more) else side or more        # code inside two conditions
+        def mark(a, b, side):
+            if side > 0 and a < b: out['improved'].append((offs[a], offs[min(b, n) - 1] + 1))
+        def condition(a, b, side):
+            """Marks a condition; what stands after a && is reached only when the part before it was true (|| : false)."""
+            mark(a, b, side)
+            for sep, k in (('&&', 0), ('||', 1)):
+                p = parts(a, b, sep)
+                if len(p) < 2 or len(parts(a, b, '||' if sep == '&&' else '&&')) > 1: continue
+                for i, (x, y) in enumerate(p[:-1]):
+                    if means(x, y)[k] > 0: mark(p[i + 1][0], b, 1); break
+        def leaves(a, b):                                     # the body from a to b ends in a return of its own
+            if op(a, '{'):
+                a, b = a + 1, b - 1
+                last = [x for x, y in parts(a, b, ';') if x < y]
+                return bool(last) and toks[last[-1]][:2] == ('kw', 'return')
+            return a < n and toks[a][:2] == ('kw', 'return')
+        def stmt(i, side, inside):
+            """One statement from i. -> (the place after it, what the code after it in this block is: 0 when nothing new)"""
+            if op(i, '{'):
+                i += 1
+                while i < n and not op(i, '}'):
+                    i, then = stmt(i, side, inside)
+                    side = both(side, then)
+                return i + 1, 0
+            word = toks[i][1] if toks[i][0] == 'kw' else ''
+            if word in ('if', 'while', 'for') and op(i + 1, '('):
+                end = close_of(toks, i + 1)
+                if end is None: return n, 0
+                if word == 'for': mark(i, end + 1, side); return stmt(end + 1, side, inside)[0], 0
+                yes, no = means(i + 2, end)
+                condition(i + 2, end, side)
+                j = stmt(end + 1, both(side, yes), inside)[0]
+                if word == 'while': return j, 0
+                gone = inside and leaves(end + 1, j)
+                if j < n and toks[j][:2] == ('kw', 'else'): return stmt(j + 1, both(side, no), inside)[0], no if gone else 0
+                return j, no if gone else 0
+            if word == 'function' and i + 2 < n and op(i + 2, '('):
+                if side < 0: out['stock_functions'].add((toks[i + 1][1], toks[i + 1][2]))
+                end = close_of(toks, i + 2)
+                return (n, 0) if end is None else (stmt(end + 1, side, True)[0], 0)
+            j, depth = i, 0
+            while j < n and not (depth == 0 and op(j, ';')):
+                if op(j, '(', '[', '{'): depth += 1
+                elif op(j, ')', ']', '}'):
+                    if depth == 0: break
+                    depth -= 1
+                j += 1
+            mark(i, j, side)
+            return max(j + (not op(j, '}')), i + 1), 0
+        i = 0
+        try:
+            while i < n: i = stmt(i, 0, False)[0]
+        except RecursionError: return dict(improved=[], tests=set(), stock_functions=set())
+        return out
+    return s.memo('improved_guards', look)
+
+
+def only_on_improved(s, c):
+    """The call c is not reached on the stock game (improved_guards), or is the test itself. A call inside schedule() or
+    eval() text goes by the call that holds the text, found by its line."""
+    g = improved_guards(s)
+    if not g['improved'] and not g['tests']: return False
+    def covered(x):
+        if not x.get('span'): return False
+        at = x['span'][0]
+        return any(a <= at <= b for a, b in g['improved'])
+    if c.get('span'):
+        if covered(c): return True
+        return c['name'].lower() == 'isfunction' and s.raw.rfind(c['name'], 0, c['span'][0]) in g['tests']
+    holders = [x for x in s.typed_calls if x.get('span') and x['line'] == c['line'] and x['name'].lower() in CODE_ARG]
+    return bool(holders) and all(covered(x) for x in holders)
+
+
 def once_only(toks, at, i):
     """The code at toks[i] stands in an if body that sets a variable its own condition tests, as in
     if(!$done) { $done = true; ... }: it is not run again at the next pass. at: branches(toks)."""
@@ -2339,6 +2493,8 @@ class Known:
       arg_ranges    lower-case command -> (fewest arguments, most or None, where the range is from, the usage text)
       client_only   commands that only work on a client, as registered
       not_in_1000   commands retail 1.000 lacks
+      improved      the commands only Starsiege Improved has (improved_names.csv), whatever --exe says; with --exe improved
+                    they are in commands and arg_ranges too
       tags          the known IDxxx tags, or None when no tag table was given
       functions     every function of the libraries and of the files checked: lower-case name -> as written
       params        lower-case function name -> how many parameters it declares
@@ -2350,6 +2506,7 @@ class Known:
     """
     def __init__(self):
         self.commands, self.arg_ranges, self.client_only, self.not_in_1000, self.has_1000_col = {}, {}, set(), set(), False
+        self.improved = {}
         self.tags = None
         self.functions, self.params = {}, {}
         self.gated, self.ungated, self.stock_files = {}, set(), set(GATED_LIBS)
@@ -2377,6 +2534,18 @@ class Known:
             if not plain and r.get('min_args', '') != '':
                 self.arg_ranges[low] = (int(r['min_args']), int(r['max_args']) if r.get('max_args', '') != '' else None,
                                         r.get('args_basis', ''), r.get('usage_text_in_exe', ''))
+
+    def read_improved(self, path):
+        """improved_names.csv: the names only Starsiege Improved has. Its callbacks and variables are for the reader."""
+        if self.exe == 'improved': self.arg_ranges['control::performclick'] = (1, 3, 'improved', 'Control::performClick(name[, x, y])')   # the stock command, mended there
+        for r in load_names(path, 'name')[0]:
+            low = r['name'].lower()
+            if r['kind'] != 'command' or low in self.commands: continue
+            self.improved[low] = r['name']
+            if self.exe != 'improved': continue
+            self.commands[low] = r['name']
+            if r['min_args'] != '':
+                self.arg_ranges[low] = (int(r['min_args']), int(r['max_args']) if r['max_args'] != '' else None, 'improved', r['usage'])
 
     def learn(self, funcs, origin=None):
         """Functions that count as defined; origin: the file they are from, when it is a library given by name."""
@@ -2512,6 +2681,13 @@ def load_names(path, column):
     return [{column: l.strip()} for l in lines if l.strip() and not l.startswith('#')], True
 
 
+def is_improved_table(path):
+    """improved_names.csv, under any name: a CSV with the columns name and kind."""
+    try:
+        with open(path, encoding='latin-1') as f: return f.readline().strip().lower().startswith('name,kind,min_args')
+    except OSError: return False
+
+
 def _blank_comments(text):
     """The text with every // and # comment replaced by spaces (same length). A // or # inside a string starts none."""
     out, i, n, q = list(text), 0, len(text), None
@@ -2643,9 +2819,10 @@ def build_parser():
     ap.add_argument('--allow', action='append', default=[], metavar='NAME',
                     help="accept this name as a command; NAME* accepts a whole prefix (--allow 'gl*' for an add-on's "
                          'commands). May be repeated')
-    ap.add_argument('--exe', choices=['1000', '1004'], default='1004',
+    ap.add_argument('--exe', choices=['1000', '1004', 'improved', 'slopsiege'], default='1004',
                     help='the build the script is for (default 1004): with 1000, calls to the 79 commands retail 1.000 '
-                         'lacks are reported, and the eight commands only 1.000 has are accepted')
+                         'lacks are reported, and the eight commands only 1.000 has are accepted; improved: Starsiege Improved, '
+                         'which is 1.004 and the commands of improved_names.csv')
     ap.add_argument('--strict', action='store_true', help='also report style-level findings (%s)' % ', '.join(sorted(STRICT_RULES)))
     ap.add_argument('--disable', action='append', default=[], metavar='RULE',
                     help='do not report this rule (a name from --rules); several with commas or by repeating the option')
@@ -2686,9 +2863,11 @@ def list_functions(files):
 def read_tables(opt):
     """The tables and options as a Known: the commands, the tags, the libraries named with --lib (the stock ones first)."""
     k = Known()
+    k.exe = opt.exe
     for path in opt.commands: k.read_commands(path)
     if k.commands:
         for b in BUILTINS: k.commands.setdefault(b.lower(), b)
+        for path in opt.improved: k.read_improved(path)
     if opt.exe == '1000' and not k.has_1000_col:
         print("cs_lint.py: --exe 1000: no commands CSV with a 'retail_1000' column was given, so no call is checked "
               "against retail 1.000", file=sys.stderr)
@@ -2728,6 +2907,20 @@ def read_scripts(files, k):
     return scripts
 
 
+# what is different on Starsiege Improved, for findings that are true of the stock game: said with --exe improved only
+IMPROVED_NOTES = {
+    'pilot-id': "with $server::CampaignPilots set in the server file such an id gives the campaign's pilot of that number",
+    'pilot-fields': 'a field left out gets a fixed default, from build 36 on',
+    'pilot-timer': 'this leak is mended, from build 42 on'}
+
+
+def on_improved(m):
+    """The finding m as --exe improved gives it: with its note, or None where the stock game's fault is no fault there."""
+    if m.rule == 'no-effect' and m.lower().startswith('nightvision'): return None       # the command works there
+    note = IMPROVED_NOTES.get(m.rule)
+    return Msg(m.rule, '%s. That is the stock game; on Starsiege Improved %s' % (m, note), m.at) if note else m
+
+
 def check(s, strict):
     """Every finding of one script: {(line, severity, Msg)}. The rules of PARSE_RULES ran when the text was read
     (study); the others run here. A rule that fails is named on stderr and left out."""
@@ -2741,6 +2934,7 @@ def check(s, strict):
             where = traceback.extract_tb(e.__traceback__)[-1]
             print("cs_lint.py: the rule '%s' stopped at line %d of %s (%s: %s); its findings for %s are left out"
                   % (name, where.lineno, os.path.basename(where.filename), type(e).__name__, e, s.path), file=sys.stderr)
+    if s.known.exe == 'improved': found = {(line, sev, x) for line, sev, m in found for x in [on_improved(m)] if x is not None}
     return found
 
 
@@ -2772,7 +2966,12 @@ def main(argv):
 
     if opt.list_functions: list_functions(opt.files); return 0
 
+    opt.improved = [p for p in opt.commands if is_improved_table(p)]
+    opt.commands = [p for p in opt.commands if p not in opt.improved]
     if not opt.no_defaults:
+        if not opt.improved:
+            d = find_default(['improved_names.csv', os.path.join('..', 'starsiege-improved-scripting', 'scripts', 'improved_names.csv')])
+            opt.improved = [d] if d else []                 # the second place: the skill folders side by side, the table in the one for Improved
         if not opt.commands:
             d = find_default(['cs_command_reference.csv']); opt.commands = [d] if d else []
         if not opt.tags: opt.tags = find_default(['tags.csv', 'cs_tags.txt'])
@@ -2781,6 +2980,11 @@ def main(argv):
         if d and os.path.abspath(d) not in [os.path.abspath(p) for p in opt.lib]: opt.lib = [d] + opt.lib
         if not opt.mis_dir: opt.mis_dir = find_default([os.path.join('..', 'game_missions')], want_dir=True)
 
+    if opt.exe == 'slopsiege': opt.exe = 'improved'          # the same build under the name it will probably be released with
+    if opt.exe == 'improved' and not (opt.improved and opt.commands):
+        print("cs_lint.py: --exe improved: %s was not found (beside cs_lint.py, in ../docs, or in the skill folder starsiege-improved-scripting "
+              "beside this skill's), so the script cannot be checked for Starsiege Improved (--commands FILE names it)" % ('cs_command_reference.csv' if opt.improved else 'improved_names.csv'), file=sys.stderr)
+        return 2
     k = read_tables(opt)
     scripts = read_scripts(opt.files, k)
     results = {p: s.facts for p, s in scripts.items()}

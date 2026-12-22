@@ -38,24 +38,29 @@ never overrules the others). "Believed" marks what experienced scripters expect 
   map attack each other [R, 1.000 and 1.003r; E, 1.000 and 1.004]. `$server::TeamPlay = true;` in the server file
   makes the colours sides; it also makes the stock libraries play the map as a team game (`starsiege-cs-scripting`,
   section 2.2). Detail: section 5.
-- **AI do not use a shield modulator (SMOD) or a shield capacitor (SCAP) by themselves; a script posts them** with
-  `postAction()` [C]. For an AI one `IDACTION_SHIELD_TRACK` post turns the shield focus to its target once and does
-  not follow the target as a player's tracking does. So a script posts it again on a loop: each post aims the focus
-  anew. A SCAP posted too often fails (the "scap pop" of community death
-  messages, `deathmessages_rated_r.txt` [C]); AI servers set the SCAP's `selfDamage` to 0 on the server and post it
-  often (the data skill, rule 5). The community's forms of the loop: section 8. Most stock vehicles carry neither part
-  by default: `starsiege-data-scripts`, Rules of the game.
-- **What the program's code says about the same two parts** (read, in no run; the rule above is what AI servers found,
-  and it stands):
-  - Tracking is an on/off switch ("Shield Tracking on/off", `action.strings.cs` [S]): each post turns it over, whatever
-    its value. While it is on, the focus follows the vehicle's present target; it goes off when there is no target, and
-    it needs a SMOD [E, retail 1.000 and 1.004]. By this reading one post would be enough for an AI that has a target. A
-    loop would switch the tracking on and off in turn and leave the focus standing in between, which also looks like
-    one aim for each post.
-  - On a vehicle that a player drives, the player's own game sets the switch again with every message, so a server's
-    post to it does not last [E, 1.004].
-  - A computer Herc or tank with a SCAP, hit a short time ago and under 10 percent shield, draws on it by itself, with
-    no post and no message [E, 1.004]. Nothing of the kind was found for the SMOD.
+- **AI do not work a shield modulator (SMOD) or a shield capacitor (SCAP) as a good player does; a script does it for
+  them** with `postAction()` [C]. The focus is posted once. The tracking is posted again and again, from a loop:
+
+  ```
+  postAction(%ai, IDACTION_SHIELD_FOCUS_ADJ, 1);    // once for each AI: all of the shield on one side
+  postAction(%ai, IDACTION_SHIELD_TRACK, 1);        // for each AI, every 250 ms: turn that side to its target
+  ```
+
+  - **One tracking post is not enough for an AI.** AI servers found that the focus stayed where it was and had to be
+    aimed again by a loop. Rock's loop does the same (`RocksKlones.cs`) [C]. Why, and why not to post at each new
+    target instead: section 8, "Why the tracking is posted on a loop".
+  - **Post the focus too.** With an even shield (focus 0) the tracking changes nothing [E, retail 1.000 and 1.004; not
+    run].
+  - **A SCAP posted too often fails** (the "scap pop" of community death messages, `deathmessages_rated_r.txt` [C]). AI
+    servers set the SCAP's `selfDamage` to 0 on the server and post it often (the data skill, rule 5).
+  - The community's forms of the loop: section 8. Most stock vehicles carry neither part by default:
+    `starsiege-data-scripts`, Rules of the game.
+- **Four parts an AI does use by itself, with no script** [E, 1.004; not run]:
+  - the shield capacitor: when it was hit in the last 10 seconds and its shield is under 10 percent;
+  - the reactor capacitor: when it was hit in the last 10 seconds and an energy weapon is under 10 percent charged;
+  - the ECM jammer and the thermal diffuser: when a missile is fired at it.
+
+  So it takes the SCAP only when the shield is almost gone. More on that: section 8.
 - **A vehicle given no `setPilotId()` still moves and fires** [R, 1.003r]: it flies pilot 0, Dynamix's default
   [E, retail 1.000 and 1.004], so leaving the pilot out does not make a still target (section 3).
 - **A pilot is ten numbers and a name, attached by id.** Ids 0 and 16-24 are Dynamix's ten default pilots, ready to use
@@ -347,6 +352,10 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   second of the last uncloaking is refused the same way [E, 1.004; not run]. So scan the components first, as the
   community does (`patterns.md` 11), or read `isCloaked(%v)` afterwards. Not run: `isCloaked()` on a joined player's
   vehicle, read by the server.
+- **`UseActiveRadar`**: `order(%v, UseActiveRadar, true)` on a vehicle does not change what its own sensor sees. It only
+  marks the vehicle as using active radar, which makes it easier for others to see; `false` takes the mark off. On a
+  turret the order does change the sensor, active or passive [E, 1.004; not run]. Stock `CD4.cs` gives a hidden group
+  `false` and, 5 s after it comes out, `true` [S].
 - **`Formation`**: the slots come from `newFormation(name, x,y,z, …)`, and the group's leader assigns them;
   `MakeLeader` makes a vehicle its group's leader [E]. Stock sets a formation up in three calls: make the leader, set
   its speed, give the group the formation [S]. How the scripts keep and lead a squad: `starsiege-cs-scripting`,
@@ -631,14 +640,37 @@ section 7 there.
   numpad6 (right) [S], and a player's key with `..._ADJ` 0.125 turned the focus 45 degrees to the left [R, retail 1.000
   server, 1.003r client]. {GotLag?}'s `GLClient.cs` posts `..._ADJ` -0.2 once a second to its own player's vehicle [C].
   A posted 0.25 needs a sign, `"+0.25"`; without it the value arrives as whole turns, which is straight ahead [E, 1.004]
-  (`starsiege-cs-scripting`, `commands.md` 4, `postAction`). A direction set so holds only while tracking is off [E,
-  1.004]. Not run: a direction posted to an AI.
-- Not known: whether the focus of an AI given one single track post follows its target, as the code reads, or is aimed
-  once, as AI servers found (the rules to know first); how fast a stock SCAP may be posted before it fails (its depot
-  text: "Increasing risk of damage with each use.", `Sim.Strings.cs` [S]), though Rock's script posts it about once in
-  34 to 50 quick hits (17 with one shield) (`references/cases.md`, section 6); the SCAP rate the AI servers with the
-  no-scap-pop mod used; whether shield posts to AI are safe before a player has joined (Rock's AI are all made after a
-  player's vehicle is added).
+  (`starsiege-cs-scripting`, `commands.md` 4, `postAction`). While tracking is on and the vehicle has a target, the
+  tracking turns the shield back to the target; a posted direction does not switch the tracking off [E, 1.004]. Not run:
+  a direction posted to an AI.
+
+### Why the tracking is posted on a loop
+
+**Each `IDACTION_SHIELD_TRACK` post turns the tracking over: on, off, on.** The number posted is not looked at. And a
+new vehicle's tracking has no fixed start: it may be off or on. So one post switches it on for one AI and off for
+another. A loop works for both [E, retail 1.000 and 1.004; not run]. That fits what the AI servers and Rock found.
+
+- **While it is on,** the focus jumps to the vehicle's present target at once and follows it.
+- **While it is off,** the focus keeps its direction on the vehicle, and turns with it.
+- **With a loop of 250 ms** it is on for half of the time, so the direction is never more than about a quarter of a
+  second old.
+- **For an AI only another post changes it.** A target lost, destroyed or changed does not, nor does an order,
+  `ShutDown` or a cloak. The new vehicle after a death starts afresh.
+- **Do not post once at each `vehicle::onNewTarget` instead of the loop.** Every second target would switch the tracking
+  off.
+- **No command reads whether it is on,** nor which way the shield points.
+- A proposal, in no script of the corpus and not run: two posts about 0.1 s apart, repeated less often than Rock's loop.
+  Whichever way the tracking stood, it is on for one moment, and the direction is fresh.
+
+**The capacitor an AI uses by itself** (the rules to know first) has no pause: while the shield is under 10 percent the
+AI draws on it again and again. With stock's `selfDamage` of 0.1, one draw in ten fails, and a failure empties both the
+shield and the capacitor [E, 1.004; not run]. That may be one reason why AI servers set `selfDamage` to 0 (a guess).
+
+Not known: how fast a stock SCAP may be posted before it fails (its depot text: "Increasing risk of damage with each
+use.", `Sim.Strings.cs` [S]), though Rock's script posts it about once in 34 to 50 quick hits (17 with one shield)
+(`references/cases.md`, section 6); the SCAP rate the AI servers with the no-scap-pop mod used; whether shield posts to
+AI are safe before a player has joined (Rock's AI are all made after a player's vehicle is added); what the tracking
+does when the SMOD is shot away.
 
 ## Not known yet
 

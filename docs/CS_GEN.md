@@ -221,7 +221,7 @@ Defaults are those of the stock `Server_DM_ALL.cs`.
 | `password` | text | `""` | "Leave blank for none" (stock) |
 | `max_players` | 1-999999 | 16 | more than 16 is written, with a warning: stock "16 is highest recommended" (`Server_WAR.cs`: "12 is highest recommended for this game"). Dynamix's press kit: "Player limit is determined by available bandwidth, with no hard coded limit in the game"; community configs set 17, 20 and 64. No script or document gives an upper limit, so none is set beyond the tool's whole-number limit |
 | `frag_limit` | 0-999999 | 0 | kills by one player that end the mission; 0 = no limit (stock: "If zero, kills are never reset") |
-| `time_limit` | 0-1440 | 20 | minutes; 0 = no time limit (stock `Server_WAR.cs` writes 0 under the comment "Must be a positive integer"; the Pilot Guide: "Leave blank to indicate no time limit"). The game's own message caps it: "a positive number less then or equal to 1440 ... or leave it blank". It counts from the first drop-in, not from the load |
+| `time_limit` | 0-1440 | 20 | minutes for each map, counted from the first drop-in, not from the load. **0 is not "no limit": the map then lasts 1440 minutes, a whole day**, the longest the game allows. See below |
 | `mass_limit`, `combat_value_limit` | 0-999999 | 0 | per vehicle; 0 = no limit (stock) |
 | `team_mass_limit`, `team_combat_value_limit` | 0-999999 | 0 | per team, used only with team play; 0 = no limit (stock) |
 | `tech_level_limit` | 0-128 | 0 | stock: "less then or equal to 128 or zero for no limit" |
@@ -237,6 +237,12 @@ Defaults are those of the stock `Server_DM_ALL.cs`.
 | `start_stage` | 0 to the last stage | 0 | `$server::Mission = $MissionCycling::StageN;`, the stage the server starts on |
 | `items_form` | `"top_level"` or `"set_allowed_items"` | `"top_level"` | where the allow lists go: see below |
 | `vehicles`, `components`, `weapons` | `{"all": ..., "on": [ids], "off": [ids]}` | `{"all": true}` | see below |
+
+**The time limit.** `"time_limit": 30` ends each map 30 minutes after the first drop-in. With 0 or a blank limit the
+game uses 1440 minutes [E, 1.004; not run]. Other texts say it in other words. The Pilot Guide: "Leave blank to indicate
+no time limit", but no multiplayer game lasts longer than 1440 minutes. The game's own message: "a positive number less
+then or equal to 1440 ... or leave it blank". Stock `Server_WAR.cs` writes 0, under the comment "Must be a positive
+integer" [S].
 
 **The allow lists.** Each of `vehicles`, `components`, `weapons` is written as the stock configs write it: first the
 keyword line, `allowVehicle(all, TRUE);` or `allowVehicle(all, FALSE);` (from `"all": true` / `false`), then one line

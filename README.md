@@ -19,6 +19,7 @@ Free to use and share; not to be sold. Compiled by mkhcybrids.
 | use or learn from a community mod | [Community mods](docs/mods/README.md) |
 | check a script for mistakes | [The checker](tools/README.md) |
 | have a script written from a few settings | [The script generator](docs/CS_GEN.md) |
+| script for Starsiege Improved (SlopSiege) | [What is different there](skills/starsiege-improved-scripting/SKILL.md) |
 | look something up | [Full reference](docs/STARSIEGE_SCRIPTING.md), [command table](docs/cs_command_reference.csv) |
 
 ## Tools
@@ -28,6 +29,7 @@ All need Python 3 and nothing else. Run them from this folder:
 ```
 python3 tools/cs_lint.py mymap.cs                          check a script
 python3 tools/cs_lint.py mymap.cs --mis mymap.mis          check it against its mission file
+python3 tools/cs_lint.py mymap.cs --exe improved           check a script for Starsiege Improved
 python3 tools/dat_lint.py datHerc_mine.cs                  check a vehicle or weapon data file
 python3 tools/cs_gen.py build myspec.json DM_My_Map.cs     write a script from a settings file
 ```
@@ -53,8 +55,15 @@ Two downloads hold only the checker:
 ## Other folders
 
 - **`examples/`**: scripts that were run in the game, each with what the run showed.
-- **`skills/`**: the same knowledge packed for an AI assistant (Claude). There are three: scripting, AI pilots, and
-  vehicle and weapon data. You do not need them to use the guides.
+- **`skills/`**: the same knowledge packed for an AI assistant (Claude). There are four: scripting, AI pilots,
+  vehicle and weapon data, and Starsiege Improved. You do not need them to use the guides.
+
+## Starsiege Improved (SlopSiege)
+
+A newer build of the game, made from 1.004, which will probably be released as SlopSiege. It adds commands, settings and a
+new AI. All guides in `docs/` are about the original game; what is different on Improved stands in
+[one place](skills/starsiege-improved-scripting/SKILL.md), and it says of each thing whether it was played, only run in
+tests, or only built. For Claude, `skills/starsiege-improved-package.zip` holds all four skills in one download.
 
 ## What the tags mean
 
