@@ -116,7 +116,7 @@ import sys, os, re, csv, json, argparse, difflib, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)                                           # for mis_tree and cs_read
 
-VERSION = '1.4'
+VERSION = '1.5'
 
 # ======================================================================================================================
 # HOW THIS FILE IS LAID OUT
@@ -809,6 +809,81 @@ def timer_args(s):
                                "empty, and line %d uses it (stock cb3.cs and cd3.cs lose distCheck()'s %%params so [S]). Pass it on in the "
                                "text, inside escaped quotes when it may be empty or hold a space: ... @ \", \\\"\" @ %s @ \"\\\");\""
                                % (f['name'], len(args), len(f['params']), p, toks[uses[0]][2], p))
+
+
+@rule('timer-zero', 'W', "a function that schedules itself again with 0 seconds: the game hangs", parse=True)
+def timer_zero(s):
+    """The new text is due at once, so the frame never ends; a negative delay counts as 0 [E, 1.004]. Judged only for a
+    typed number. Not reported: a schedule() inside an if that tests an argument the text passes on changed (a countdown
+    that ends in the same moment)."""
+    for f, toks in function_tokens(s):
+        for i, args in self_schedules(f, toks):
+            a = next(a for k, a in calls_in(toks, 'schedule') if k == i)
+            words = [t[1] for t in a[1]] if len(a) > 1 else []
+            if not words or not re.fullmatch(r'-?\s*(\d+\.?\d*|\.\d+)', ''.join(words)): continue
+            wait = float(''.join(words).replace(' ', ''))
+            if wait > 0: continue
+            if any(t[0] == 'var' and t[1].lower() in [q.lower() for q in f['params']] for p in branches(toks)[i]
+                   for t in toks[(p if p >= 0 else ~p):close_of(toks, (p if p >= 0 else ~p) + 1)]): continue
+            yield toks[i][2], ("%s() schedules itself again with %s seconds: the text is due at once, then the next one, and the game "
+                               "hangs [E, 1.004; not run]. Use 0.1 or more" % (f['name'], ''.join(words)))
+
+
+@rule('text-too-long', 'W', "a schedule() text of 768 characters or more, or an echo() line of more than 500", parse=True)
+def text_too_long(s):
+    """The game writes both past the space it has [E, 1.004]; an echo() of 1,500 characters ended a dedicated server
+    [R, 1.004]. Only the typed pieces are counted, so the real text may be longer still."""
+    for c in s.typed_calls:
+        n, at = c['name'].lower(), c.get('argtoks') or []
+        if n not in ('schedule', 'echo', 'dbecho') or c.get('method') or not at: continue
+        toks = at[0] if n == 'schedule' else [t for a in at[n == 'dbecho':] for t in a]
+        size = sum(len(unescape(t[1])) for t in toks if t[0] == 'str')
+        if n == 'schedule' and size >= 768:
+            yield c['line'], ("the text for schedule() has %d characters or more: the game has room for 767, and a longer one can crash it "
+                              "[E, 1.004; not run]. Put the work into a function and schedule only its call" % size)
+        elif n != 'schedule' and size > 500:
+            yield c['line'], ("%s() prints a line of %d characters or more: keep it under about 500 (a line of 1,500 ended a dedicated server "
+                              "[R, 1.004]). Print it in several lines" % (c['name'], size))
+
+
+@rule('unset-flag', 'W', "$Client::InMapView or $Client::InCommandMenu compared with false: not true while it is unset", parse=True)
+def unset_flag(s):
+    """An unset value is false for if and !, but not == false [R, 1.000 and 1.003r]; these two are unset until the player
+    has opened the view once."""
+    for line, m in find(s.code, r'\$Client::(InMapView|InCommandMenu)\s*==\s*false\b'):
+        yield line, ("$Client::%s is unset until the player has opened that view once, and an unset value is not == false "
+                     "[R, 1.003r and 1.000]. Write !$Client::%s" % (m.group(1), m.group(1)))
+
+
+@rule('master-address', 'W', "a $Inet::Master address without IP: in front, or a gap in the numbers", parse=True)
+def master_address(s):
+    """master.cs: a line without the word in front is passed over with no message, and the server stops at the first
+    number that is empty [E, 1.004; not run]."""
+    seen = {}
+    for line, m in find(s.code_cr, r'\$Inet::Master(\d+)\s*=\s*"([^"\r\n]*)"'):
+        n, value = int(m.group(1)), m.group(2).strip()
+        seen[n] = (line, value)
+        if value and not re.match(r'(?i)IPX?:', value):
+            yield line, ('$Inet::Master%d = "%s": the address needs IP: in front ("IP:%s"); without it the game passes over the line with '
+                         'no message [E, 1.004]' % (n, value, value))
+    filled = sorted(n for n, v in seen.items() if v[1])
+    for n in filled:
+        if 1 in filled and n > 1 and n - 1 not in filled:
+            yield seen[n][0], ("$Inet::Master%d is set but $Inet::Master%d is not: a server reports only to the addresses before the "
+                               "first empty number [E, 1.004]. Number them from 1 with no gap" % (n, n - 1))
+            break
+
+
+@rule('kick-in-onremove', 'W', "kick() or ban() directly inside player::onRemove: it can crash the server", parse=True)
+def kick_in_onremove(s):
+    """The server calls it before it has finished with the leaving player [E, 1.004; not run]. In a schedule() text it is
+    another moment and not reported."""
+    for f, toks in function_tokens(s):
+        if f['name'].lower() != 'player::onremove': continue
+        for i, a in calls_in(toks, 'kick', 'ban', 'net::kick'):
+            yield toks[i][2], ("%s() directly inside player::onRemove: for the leaving player it can crash the server, for another one it "
+                               "can remove the wrong player's vehicle [E, 1.004; not run]. Kick another player a moment later: "
+                               'schedule("kick(" @ %%other @ ");", 1);' % toks[i][1])
 
 
 def tested_alone(toks, k):

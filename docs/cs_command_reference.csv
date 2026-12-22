@@ -736,7 +736,7 @@ TextList::AddLine,SimGui::Plugin,,2,1,2:2,2,2,sweep,,yes
 TextList::Clear,SimGui::Plugin,,3,1,1:3,1,2,sweep,,yes
 toggleFPS,ESBasePlugin,,0,0,,,,,,yes
 towerCamera,HercPlugin,,0,0,,,,,client,yes
-trace,,,0,0,,1,1,sweep,,yes
+trace,,,0,0,,0,,traced,,yes
 translucentCockpit,DatPlugin,,2,2,0:2,,,,,yes
 TRForceToDebrief,ESBasePlugin,TRForceToDebrief: must be called from a single player training,1,1,1:1,1,1,traced,,yes
 TRMissionObjStatus,ESBasePlugin,"TRMissionObjStatus() returns ""ALL_COMPLETED"", ""ONE_OR_MORE_FAILED"", ""IN_PROGRESS""",0,0,,0,0,usage,,yes

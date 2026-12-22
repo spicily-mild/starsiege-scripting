@@ -175,8 +175,9 @@ completes an objective at 0 [S].
   however long ago, one the shield took whole included. A hit by a vehicle of the player's own side gives the player's
   own vehicle as `%destroyer`, and hides an enemy's earlier hit. Nothing in the arguments tells a real kill from a
   vehicle given up after a hit.
-- **Do not `kick()` or `ban()` the leaving player from `player::onRemove`:** on a dropped connection it runs before
-  the disconnect is finished, and that can crash the server [E, stock 1.004 source] (`patterns.md` 8).
+- **Do not `kick()` or `ban()` anybody directly inside `player::onRemove`:** for the leaving player it can crash the
+  server, for another player it can remove the wrong one's vehicle; kick another one a second later, by `schedule()`
+  [E, 1.004; not run] (`patterns.md` 8).
 
 ## What `vehicle::onAttacked(%attacked, %attacker)` is told
 
@@ -319,6 +320,9 @@ The engine calls it on the vehicle a message is for; `%message` is a word. Stock
 
 - **It runs for every vehicle that reaches a guard point or path marker,** a player's too, once per arrival: stock
   `HA5.cs` tests `%who == $playerId` in it [S]. A handler meant for one AI names it.
+- **A retreating AI calls it too,** after each 100 m or so, also when it chose the retreat by itself [E, 1.004; not run]
+  (`starsiege-ai-pilots`, section 4, `Retreat`). So a handler that sends an AI to its next marker tests which marker
+  `%where` is, and does nothing for anything else. Not known: what `%where` holds then.
 - After `Guard` to a path or a group, `%where` is the point reached (a drop point of a patrolled group), sometimes the
   vehicle itself [R, 1.003r]. After `Guard` to a single nav marker (made by `newObject(..., ESNavMarker)`), `%where`
   was the marker, for a Herc and for a flyer [R, retail 1.000 server].

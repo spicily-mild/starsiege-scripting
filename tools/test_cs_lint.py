@@ -503,6 +503,46 @@ class RulesAndOptions(unittest.TestCase):
                 'function loopidy()\n{\n    setPilotId("MissionGroup/RedHercs",52);\n    schedule( "loopidy();" , 15 );\n}'):
             self.assertFalse(t(text), text)
 
+    def test_timer_with_no_wait(self):
+        def t(text): return has(lint(text, '--no-defaults'), '[timer-zero]')
+        for text in ('function f(%a) { echo(%a); schedule("f(1);", 0); }', 'function f() { if($on) schedule("f();", -1); }',
+                     'function f(%v) { schedule("f(" @ %v @ ");", 0.0); }'):
+            self.assertTrue(t(text), text)
+        for text in ('function f() { schedule("f();", 0.1); }', 'function f() { schedule("g();", 0); }',        # stock missionStdLib.cs
+                     'function f() { schedule("f();", $wait); }',
+                     'function f(%n) { if(%n > 0) schedule("f(" @ %n - 1 @ ");", 0); }'):                       # a countdown
+            self.assertFalse(t(text), text)
+
+    def test_text_past_its_space(self):
+        def t(text): return has(lint(text, '--no-defaults'), '[text-too-long]')
+        for text, bad in (('schedule("%s", 1);' % ('echo(1);' * 96), True), ('schedule("%s", 1);' % ('echo(1);' * 95), False),
+                          ('echo("%s", $a, "%s");' % ('a' * 300, 'b' * 201), True), ('echo("%s");' % ('a' * 500), False),
+                          ('dbecho(3, "%s");' % ('a' * 501), True), ('say(0, 1, "%s");' % ('a' * 501), False)):
+            self.assertEqual(t('function f() { ' + text + ' }'), bad, text[:30])
+
+    def test_flag_that_is_unset(self):
+        def t(text): return has(lint(text, '--no-defaults'), '[unset-flag]')
+        self.assertTrue(t('function f() { if($Client::InMapView == false) disconnect(); }'))
+        self.assertTrue(t('function f() { if($client::inmapview==False) disconnect(); }'))
+        self.assertFalse(t('function f() { if(!$Client::InMapView) disconnect(); }'))
+        self.assertFalse(t('function f() { if($Client::InMapView == true) return; }'))
+
+    def test_master_addresses(self):
+        def n(text): return sum('[master-address]' in l for l in lint(text, '--no-defaults'))
+        self.assertEqual(n('$Inet::Master1 = "IP:a.org:29000";\n$Inet::Master2 = "b.org:29000";\n'), 1)       # a community copy of 2021
+        self.assertEqual(n('$Inet::Master1 = "IP:a.org:29000";\n$Inet::Master2 = "";\n$Inet::Master3 = "IP:b.org:29000";\n'), 1)
+        self.assertEqual(n('$Inet::Master1 = "IP:a.org:29000";\n$Inet::Master2 = "IP:b.org:29000";\n$Inet::Master3 = "";\n'), 0)
+
+    def test_kick_from_onremove(self):
+        def t(text): return has(lint(text, '--no-defaults'), '[kick-in-onremove]')
+        self.assertTrue(t('function player::onRemove(%p) { kick(%p); }'))
+        self.assertTrue(t('function player::onRemove(%p) { if(%p.bad) ban($other, 5); }'))
+        self.assertFalse(t('function player::onRemove(%p) { schedule("kick(" @ $other @ ");", 1); }'))
+        self.assertFalse(t('function player::onAdd(%p) { kick(%p); }'))
+
+    def test_trace_takes_nothing(self):                      # its output "TRACE: xSweep" had been read as a usage line
+        self.assertFalse(has(lint('function f() { trace(); }'), 'arg-count'))
+
     def test_timer_that_loses_an_argument(self):
         def t(text): return has(lint(text, '--no-defaults'), '[timer-args]')
         # stock cb3.cs and cd3.cs
@@ -1130,7 +1170,7 @@ class Improved(unittest.TestCase):
             self.assertIn(r['certainty'], ('played', 'run', 'built'), r)
             self.assertIn(r['side'], ('server', 'client', 'both', ''), r)
             self.assertEqual(r['name'][0] == '$', r['kind'] == 'variable', r)
-            self.assertTrue(r['source_note'], r)
+            if 'source_note' in r: self.assertTrue(r['source_note'], r)     # the copy given out has no such column
             if r['max_args']: self.assertLessEqual(int(r['min_args']), int(r['max_args']), r)
 
     def test_known_with_the_option(self):

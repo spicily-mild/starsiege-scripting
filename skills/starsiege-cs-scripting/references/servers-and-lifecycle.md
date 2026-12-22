@@ -94,6 +94,8 @@ The game's own script `stdlib.cs` does this at server start and at every mission
 - The load order is read from `loadMission()` in stock `stdlib.cs` [S]. In step 1 the pilots are cleared by
   `flushPilots()`. Step 3 is `resetSimTimer()` and `flushConsoleScheduler()`. Step 6 is `serverResetScores()` and
   `initScoreBoard()`.
+- **Do not call `flushPilots()` while AI are on the map.** It deletes every `Pilot` block and does not ask which vehicle
+  still flies one [E, 1.004; not run]. Stock calls it only in `loadMission()`, where the old mission is cleared [S].
 - Every load runs the map's top level again, hosted or dedicated: `loadMission()` runs the map's `.cs` [S].
 - `MissionCleanup` is made by the script, `newObject("MissionCleanup", "SimSet")`. It is not in the `.mis` [S].
 - Step 2 also deletes callbacks with a script class in front (`*::vehicle::*`) [S].
@@ -329,6 +331,9 @@ The server reads the number once, when it starts. A map that sets it later chang
   the uptime. From the player's drop the clock ran second for second [R, retail 1.000 server, 1.003r client].
 - Stock `DM_Impact.cs` starts its meteor timer in `onMissionStart()` too [S]. Not run: the ten-minute example above.
 - A server hosted from a client does not reset the clock at a load [S; R, retail 1.000 hosted].
+- The jump takes time: 0.85 s on an empty server that had been up for ten minutes [R, 1.003]. By the code it grows with
+  the uptime, and by arithmetic the clock's smallest step after about three days is as long as one step of a vehicle
+  (1/30 s) [E, 1.004; not run]. A daily restart avoids both (`basics.md`, "Servers").
 
 **The time limit**
 
@@ -597,6 +602,9 @@ client. The cure is to comment out the line `regOk(...)` in `console.cs`: put `/
 
 - **The team switches.** The game reads them once, when the server starts. A map cannot change them later.
 - **`$pref::` settings,** the packet settings among them.
+- **`$Console::logBufferEnabled = false;`,** for a server that prints a lot. The game keeps every console line in
+  memory until `cls();` empties it, so that you can scroll back. This line should stop that, and `console.log` should
+  still be written (not run). Not for a player's game: his console would show nothing old.
 
 These are the team switches of Dynamix's own `Server_WAR.cs`, for a game of Red against Yellow:
 
@@ -616,6 +624,9 @@ $server::AllowTeamPurple = FALSE;
 - Why `$pref::` values go there: stock `console.cs` runs `master.cs`, sets `$pref::PacketRate = 10;`, runs `datLoad.cs`
   (which runs `autoexec.cs`, which runs `defaultPrefs.cs`), and runs the server file last [S, 1.004].
 - A dedicated server never writes `defaultPrefs.cs` [E, 1.004]. When a client writes it: `script-kinds.md`, section 4.
+- The console's memory: 120,000 lines took a server from 40 to 55 MB [R, 1.004, under Wine]. That the switch stops it,
+  and that `console.log` goes on: [E, 1.004; not run]. Stock `Starsiege_Football.cs` calls `cls();` in its
+  `onMissionStart()` [S].
 
 </details>
 
@@ -629,17 +640,21 @@ $Server::HostPublicGame = false;
 $ServerHeartBeat = false;
 ```
 
-**With both left true, a stock 1.004 server stands still for about 30 seconds,** 2 minutes and again 4 minutes after its
-start, and joined players freeze. It is looking for Dynamix's old list servers, which are gone.
+**With both left true, a stock 1.004 server stands still for about 30 seconds every 2 minutes,** and joined players
+freeze. It is looking for Dynamix's old list servers, which are gone.
+
+**For a public server** leave both true, but put list servers that exist into `master.cs` and take the dead names out.
+How to write the addresses: `script-kinds.md`, section 4.
 
 <details>
 <summary>Evidence and details</summary>
 
 - Both are true by default, no stock `Server_*.cs` sets them, and the game sends its heartbeats (the messages to the
   lists) only while both are true [S; E, 1.004].
-- The stalls come at 2:00 and 4:00 after the start, while the server looks up the old master servers (stock `master.cs`)
-  on its main thread [R, 1.004; E, 1.004]. How long each lookup takes depends on how the machine's name lookup answers
-  for those dead names.
+- The stalls were seen at 2:00 and 4:00 after the start [R, 1.004]. By the code they come every 2 minutes as long as the
+  server runs, while it looks up the old master servers (stock `master.cs`) on its main thread [E, 1.004]. The first
+  look-up holds up the start: the first console line came after 32 s [R, 1.004]. How long each lookup takes depends on
+  how the machine's name lookup answers for those dead names.
 - Commenting out the master lines of `Scripts\master.cs` as well keeps the server off the lists for certain.
 
 </details>
@@ -647,8 +662,17 @@ start, and joined players freeze. It is looking for Dynamix's old list servers, 
 ### When a player cannot join
 
 **The player's copy of the map's `.ted.vol` must be exactly the server's copy.** One different byte is enough to keep
-them out. They see an ERROR box, `Could not verify Terrain: <map>.ted.dtf`, and are back in the menus. Give them the
-server's file.
+them out. They see an ERROR box and are back in the menus:
+
+| What the box says on 1.004 | What is wrong |
+|---|---|
+| `Could not load Volume: <map>.ted.vol` | the player does not have the file |
+| `The server has a different version of the map. ...` | the player's file differs from the server's |
+| `You don't have the custom map the server is running. ...` | the file is there, but a part of the terrain is missing |
+
+Give them the server's file. The last two boxes tell the player to look in the Server Info for a download site, so put
+the address of your map there. **If you change a terrain, give the file a new name.** Versions 1.000 and 1.003 say
+`Could not verify Terrain: <map>.ted.dtf` in both of these cases.
 
 On a terrain that comes with the game, players do not need your map's `.mis` and `.cs`. Only the server needs them.
 
@@ -660,6 +684,12 @@ On a terrain that comes with the game, players do not need your map's `.mis` and
   1.003r client].
 - Only the host has the `.mis` and `.cs`: "only the server admin will need the map...all others may join with no
   problem", the starsparkle2 and IRONAISingle readmes, maps built on City on the Edge [C].
+- What is compared: the heights and the list of ground textures in the `.ted.vol`, byte for byte [E, 1.004]. So do not
+  open and save a terrain in the editor on the server alone, not even unchanged.
+- Of 461 custom maps in one collection, 34 need a ground file that is not in the stock game; for the others a player
+  needs nothing [C, counted].
+- If the game of a single player ends while it loads, compare the sizes of his `.vol` files with yours: a damaged file
+  can end the game [E, 1.004; not run].
 
 </details>
 
@@ -717,6 +747,15 @@ InfiniteSpawn.exe Starsiege -s Server_X.cs
 **A timer with `quit();` does not work in the server file itself.** Start it in the map script, for example in
 `onMissionLoad()`. Section 4 says when a timer started there runs early.
 
+**A crash leaves no message.** The game just closes: no error box, nothing about it in `console.log`. Two faults do not
+close the server but hold it behind a small Windows box until somebody clicks OK, and a restart program does not see
+that:
+
+| The box says | Why | After OK |
+|---|---|---|
+| `sqrt: DOMAIN error` | a script gave `sqrt()` a negative number: `commands.md`, section 7 | the server goes on |
+| `Error allocating virtual memory` | too many pieces of memory, with very many AI: `starsiege-ai-pilots`, section 6 | the server ends |
+
 <details>
 <summary>Evidence and details</summary>
 
@@ -729,6 +768,7 @@ InfiniteSpawn.exe Starsiege -s Server_X.cs
 - `schedule("quit();", 30)` made in the server file itself never runs; made in `onMissionLoad()` it does [R, 1.004]. The
   first `loadMission()` runs after the server file and flushes the scheduler on a command-line server [S].
 - `$version` reads empty while the server file runs and `V 001.004r` in `onMissionLoad()` [R, 1.004].
+- No message at a crash, and the two boxes: [E, 1.004]. Not run: `InfiniteSpawn.exe` after a crash.
 
 **How it was done at the time** [C]
 

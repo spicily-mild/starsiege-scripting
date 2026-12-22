@@ -305,16 +305,25 @@ kill in a dot-operator variable, `%player.numKills`:
 
 | Fault | What to do |
 |---|---|
+| The game or server stands still, with no crash. | It may wait behind a small Windows box: press Alt+Tab, or look at the server's screen. What the boxes mean: [The game stands still](#the-game-stands-still). |
+| The server ends while a map loads, with no message. | Look at the map's moving shapes: an animation duration of 0 does it ([`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 9). |
 | The game hangs in a loop. | Make sure the loop's counter moves: `while(%i<%C)` needs a `%i++;` inside it. |
+| The game hangs, and a function calls itself again with `schedule()`. | Give it 0.1 seconds or more. With 0 the next call is due at once, without end. |
 | The throttle keys do not work while a `messageBox()` is open. | Give instructions during play with `say()`. |
 | AI react more and more slowly on a server that has run long. | Restart the server; servers are reset about hourly. Your `Pilot` block is not at fault. |
 | A new map was made by copying a terrain volume. | A map is a `.mis` and a `.cs` of its own name. Never change or copy a `.ted.vol`. |
+| The server's console shows `BAD_PACKET_RECEIVED:` with a player's number and address. | Your script is not at fault. The server closed a connection whose data it could not read. If one address does it again and again, block it in the firewall. |
 | The checker warns that a file uses an older console form. | Nothing: that form is not an error. |
 
 <details>
 <summary>Evidence and details</summary>
 
 - **The loop:** Console Stuff v1.6, "Ban Inviso Predators", has `while(%i<%C)` without `%i++` [C].
+- **`schedule()` with 0 seconds:** [E, 1.004; not run]. A single one that does not repeat is fine: stock
+  `missionStdLib.cs` has them [S].
+- **The boxes, and a server that ends at a map's load:** [`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 7, and [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md),
+  section 9. The crash that could not end: [E, 1.004], seen on a modified 1.003 build with nGlide. `BAD_PACKET_RECEIVED`:
+  [E, 1.004; not run].
 - **`messageBox()`:** while the box was open, the player's throttle keys did not reach the vehicle. Before it, and after
   Enter closed it, they did [R, 1.003r and 1.004].
   - Not run: a box opened at the join (`player::onAdd`), while the player is in the wait room.
@@ -325,6 +334,13 @@ kill in a dot-operator variable, `%player.numKills`:
 - **The old console form:** command words with space-separated arguments, and no brackets. `ted.vol` has 38 such files [S].
 
 </details>
+
+### The game stands still
+
+- A box with `sqrt: DOMAIN error`: a script gave `sqrt()` a negative number ([`commands.md`](../skills/starsiege-cs-scripting/references/commands.md), section 7).
+- A box with `Error allocating virtual memory`: too many AI for too long ([`starsiege-ai-pilots`](AI_PILOTS.md), section 6).
+- No box, and one processor core fully busy: a loop without end (the table above), or a crash that could not end.
+  nGlide's `glide2x.dll` in the game folder can cause such a crash.
 
 ### Even the shipped scripts have mistakes
 
@@ -405,8 +421,10 @@ Try the first two before the others:
 | the value of many `$globals` at once | `export("$pattern*", "file.cs");` writes all that match, as script |
 | a time on each line | `getCurrentTime()`, `getTime()` or `getSimTime()` in the echoed text |
 | a vehicle's damage, part by part | `dumpDamage(%vehicle);` |
+| who called this function | `trace();` inside it |
 | which objects exist | walk a group with `getNextObject()`, or try IDs with `getObjectName(%i)` |
-| Dynamix's own debug lines | raise `$Console::printLevel`. Which level shows them is not tested |
+| the server's talk with the list servers and players' join screens | `$Console::printLevel = 2;` prints `SimNET:` lines for heartbeats, pings and requests, 3 more of them. A heartbeat line does not prove that it was sent |
+| Dynamix's own debug lines (`dbecho()`) | raise `$Console::printLevel`. Which level shows them is not tested |
 | polygon counts on a client | `$Console::updateMetrics = true;` |
 
 ### Before you use them
@@ -426,8 +444,17 @@ fileWrite("my_notes.txt", append, getSimTime() @ " the bridge was destroyed");
 the server. If your script keeps its vehicles in an array (a numbered list of variables), go through that with
 `isObject()` instead.
 
-**Some commands are known by name only.** The game has commands such as `showMem` and `trace` that no script we have seen
-calls. What they do is unknown. The full list is below; try one at a time, `trace` and `debug` last.
+**Who called this function?** Put `trace();` inside it. The console then shows the chain of script functions that led
+there, the outermost first:
+
+```
+TRACE: outer->inner
+```
+
+**Never call `debug();`.** It hands the game to a programmer's debugger, and without one the program ends.
+
+**Some commands are known by name only.** The game has commands such as `showMem` that no script we have seen calls.
+What they do is unknown. The full list is below; try one at a time.
 
 <details>
 <summary>Evidence and details: the log, your own file, the libraries, <code>export()</code> and times</summary>
@@ -474,6 +501,7 @@ The methods are ordered by how sure each is.
 
 **Dynamix's debug lines**
 
+- The `SimNET:` lines at print level 2 and 3: [E, 1.004; not run].
 - They are `dbecho(level, ...)` calls: 233 of them, mostly in campaign missions (`dbecho($LEVEL, "onMissionStart(" ...`),
   and `checkDistance` in `missionStdLib.cs` at levels 3 and 5 [S].
 - Community `VirtualHud.cs` sets `$console::printlevel` to 0 and 1 [C].
@@ -486,8 +514,10 @@ The methods are ordered by how sure each is.
 **Commands known by name only**
 
 - The 1.004 exe registers these, and no script in the collection calls them: `showMem`, `netStats`, `logPacketStats`,
-  `listVolumes`, `inspectObject`, `listHostilities`, `exportFunctions`, `toggleFPS`, `trace`, `debug` [E, names only].
-  The same goes for the variable `Console::logBufferEnabled`.
+  `listVolumes`, `inspectObject`, `listHostilities`, `exportFunctions`, `toggleFPS` [E, names only].
+- Two more, in no script either, are known now: `trace()` printed `TRACE: <function>` [R, retail 1.000], the chain
+  `outer->inner` is read [E, 1.004]; `debug()` ended a dedicated server [R, retail 1.000].
+- The variable `$Console::logBufferEnabled`: [`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 7.
 - `listObjects()` is also called by no script. It lists the client's top-level objects [R, 1.003r].
 - `playerList()` is called in 3 community files.
 

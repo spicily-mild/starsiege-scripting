@@ -1,6 +1,6 @@
 # cs_lint.py: a checker for Starsiege `.cs` scripts
 
-Version 1.4. Free to use and share; not to be sold. Compiled by mkhcybrids.
+Version 1.5. Free to use and share; not to be sold. Compiled by mkhcybrids.
 
 Starsiege (Dynamix, 1999) loads a script without checking it. A missing `;` near the top of a map script makes the
 game print one line on the console and drop **the rest of the file**; a misspelt command, a callback with a wrong
@@ -236,6 +236,10 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 
 ## Versions
 
+- **1.5** Five new rules for faults the game gives no message for: `timer-zero` (a function that schedules itself with
+  0 seconds), `text-too-long` (a `schedule()` text or an `echo()` line longer than the game has room for), `unset-flag`,
+  `master-address` (for a `master.cs`) and `kick-in-onremove`. `trace();` is no longer reported. `dat_lint.py` reports a
+  vehicle id outside 1 to 255 and more than 12 mount points.
 - **1.4** `--exe improved` (or `--exe slopsiege`) for scripts written for Starsiege Improved, with its table `improved_names.csv`. For the
   other builds a call to one of its commands is reported with a word that only Improved has it, and not at all behind the
   test `if (isFunction("NAME"))`.
@@ -301,6 +305,11 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `team-in-text` | W | a team's name put into script text without quotes: it has a space in it |
 | `schedule-local` | W | a %local named inside schedule() text: it is empty when the text runs |
 | `timer-args` | W | a function that schedules itself again without one of its arguments: it is empty from then on |
+| `timer-zero` | W | a function that schedules itself again with 0 seconds: the game hangs |
+| `text-too-long` | W | a schedule() text of 768 characters or more, or an echo() line of more than 500 |
+| `unset-flag` | W | $Client::InMapView or $Client::InCommandMenu compared with false: not true while it is unset |
+| `master-address` | W | a $Inet::Master address without IP: in front, or a gap in the numbers |
+| `kick-in-onremove` | W | kick() or ban() directly inside player::onRemove: it can crash the server |
 | `no-return-value` | W | the value of setPilotId() or order() is used: they return nothing |
 | `pilot-timer` | W | setPilotId() again and again on the same vehicle by a function on a timer: each call leaks memory |
 | `no-effect` | W | a registered command that does nothing in the game (nightVision, playVoice, goto) |

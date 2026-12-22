@@ -140,10 +140,12 @@ vehicle data file. `newObject` with that id then makes the Herc, for a new id (4
   server refuses it: "CONNECTION REJECTED. CLIENT AND SERVER DISAGREE ON THE NUMBER OF VEHICLE CHASSES AVAIALABLE"
   (stock `gui.strings.cs`, `IDSTR_CN_ERR_BAD_NUM_VEHICLES`) [S; R, 1.000 server, 1.003r and 1.000 clients]. So a new
   vehicle id goes into every client's data files too. Beside it stand `..._BAD_NUM_WEAPONS` and
-  `..._BAD_NUM_COMPONENTS`, the same refusal for weapons and components [S]; not run. A 1.004 server compares all
-  three numbers too [E, 1.004; not run]. Every id, vehicle, weapon or component, is to match between server and
-  client: a new one goes into every client's files. What an existing vehicle or component does, the server may change,
-  and its clients get the change. A client may not add anything of its own: a server disallows that, as cheating.
+  `..._BAD_NUM_COMPONENTS`, the same refusal for weapons and components [S]; not run. A 1.004 server compares all three
+  numbers too [E, 1.004; not run]. Every id, vehicle, weapon or component, is to match between server and client: a new
+  one goes into every client's files. What an existing vehicle or component does, the server may change, and its clients
+  get the change. A client may not add anything of its own: a server disallows that, as cheating. **When you replace a
+  type by another, give every player the same files:** the join looks only at how many types there are, and a player with
+  the old files would see the server's list of allowed types fall on the wrong ones [E, 1.004; not run].
 - **A new id defined on both sides before the join works**: the client joined and drew the new Herc [R, retail 1.000
   server, 1.003r client]. There the server defined it at the top of the map's `.cs` (run at the map's load, before
   anyone joined) and the client ran the same two lines before `joinServer`. Defined on the server only, after a client
@@ -212,12 +214,21 @@ What the code does with these [E]:
   files, and any loadout a player fits it to); a projectile's `Damage` reaches every weapon and turret that fires it.
   The Apocalypse is five definitions (ids 1, 10, 40, 43, 50) with four different default engines (108, 109, 110, 113)
   [S]. To change one vehicle alone, change its own file (`hercPos`, its default loadout).
-- **Collision sphere.** `hercColl`, `tankColl` and `droneColl` store a centre offset and the radius (`sphereRad`).
-  **No data command sets a flyer's collision radius, and no script can:** `flyerColl` takes the same four columns but
-  stores the fourth as a settling distance. A flyer's radius keeps whatever was in memory when `datVehicle.cs` ran,
-  once per server process, and the drop-point placement adds it to the height. So a player's flyer on a server can end
-  the server at its first drop or be placed too high, depending on the process [E, retail 1.000 and 1.004 read alike,
-  and a crash dump of a retail 1.000 server] (the runs: `starsiege-cs-scripting`, `script-kinds.md` section 6).
+- **A flyer's speed reaches the players only up to 64 m/s in each direction.** Beyond it the sign turns over, and their
+  game moves the flyer the wrong way [E, 1.004; not run]. Stock's own `flyerPos` rows pass it (fall 100, flight 55 or
+  70) [S]; keep a new flyer's below 64. The columns are not a hard limit: a Banshee flown by the computer reached about
+  165 m/s with 55 in its row, why is not known [R, a 1.004-based build].
+- **Collision sphere.** `hercColl`, `tankColl` and `droneColl` store a centre offset and the radius (`sphereRad`). **No
+  data command sets a flyer's collision radius, and no script can:** `flyerColl` takes the same four columns but stores
+  the fourth as a settling distance. A flyer's radius keeps whatever was in memory when `datVehicle.cs` ran, once per
+  server process, and the drop-point placement adds it to the height. So a player's flyer on a server can end the server
+  at its first drop or be placed too high, depending on the process [E, retail 1.000 and 1.004 read alike, and a crash
+  dump of a retail 1.000 server] (the runs: `starsiege-cs-scripting`, `script-kinds.md` section 6). The centre is also
+  the point an AI's line of fire starts from and ends at, so moving it changes over which walls the AI shoots and is
+  shot at [E, 1.004; not run] (`starsiege-ai-pilots`, section 5).
+- **A tank's shape must have a part named `head0`,** the turning head, and the points its weapons sit on. With a `.dts`
+  that lacks one the game reads memory that is not its own and can crash [E, 1.004; not run]: look before you give a
+  tank a shape made for something else.
 - **Skins** come from the tag (the abbreviation, `hercBase`'s second argument, `"BASL"`; `tankBase`, `flyerBase`,
   `droneBase` alike). A vehicle file's skin (`skins\basl_xxx.bmp`) replaces every texture of the shape whose bitmap
   name starts with the first 4 letters of the tag and `_` (`basl_*`, any case); the vehicle lab lists
@@ -242,10 +253,12 @@ What the code does with these [E]:
   Super Predator. The Banshees and the Super Predator carry ordinary weapons by default on those same hard points (127
   and 113) [S].
 - **Mount points** list the component types they accept (`Engine, Reactor, Computer, Shield, Armor, Sensors, ECM,
-  ThermalDiffuser, LaserTargeting, NanoRepair, Battery, Cloak, FieldStabilizer, ammoPack, LifeSupport,
-  ShieldModulator, ShieldCapacitor, ShieldAmplifier, Capacitor, AgravGenerator, TurbineBoost, RocketBooster`); the game
-  checks size and type when a component is mounted. A vehicle needs at least an engine, a reactor and a computer to run
-  [C]. A Herc's or tank's armor mount point has damage parent `none`; a flyer's has `FlyerBody` [S].
+  ThermalDiffuser, LaserTargeting, NanoRepair, Battery, Cloak, FieldStabilizer, ammoPack, LifeSupport, ShieldModulator,
+  ShieldCapacitor, ShieldAmplifier, Capacitor, AgravGenerator, TurbineBoost, RocketBooster`); the game checks size and
+  type when a component is mounted. A component that does not fit is left out with no message; a weapon that does not
+  fit its hard point leaves a line in the console [E, 1.004; not run]. Give a vehicle 12 mount points at most: the game
+  has room for no more [E, 1.004; not run]; stock's most is 8 [S]. A vehicle needs at least an engine, a reactor and a
+  computer to run [C]. A Herc's or tank's armor mount point has damage parent `none`; a flyer's has `FlyerBody` [S].
 - **`newComponent` / `newConfiguration`** build the damage model. Internal systems (`Armor`, `LeftServos`,
   `RightServos`) have parent `none`; external parts (Pelvis, Head, legs, pods…) chain by parent.
   The servos work for Hercs and tanks only: a flyer's movement never reads them, its engine parts carry lift, pitch and
@@ -254,16 +267,26 @@ What the code does with these [E]:
   one containee should total 1. The stock comment `total internals = …` with `# 0.12`-style notes shows how external
   `max_dmg` values were set.
 - **`defaultWeapons` / `defaultMountables`** give one id per hard point / mount point, in id order.
-- **`hercAI`** names four Bayesian-network files: fire, target part, maneuver, retreat. Stock flyers pass an empty name,
-  `flyerAI ( "" );` [S], and no file names make a flyer fight: the files are loaded, but only a Herc's or tank's update
-  asks them whom to attack, when to fire and how to move [E, 1.004] (what a flyer then does: `starsiege-ai-pilots`,
-  section 5). **A `vehicleArtillery(...)` line marks an artillery vehicle whatever its argument** (the argument is never
-  read [E, retail 1.000]): leave the line out for a vehicle that is not artillery. Stock writes
-  `vehicleArtillery(true);` in `datTank_cy_artl.cs`, `datTank_rb_artl.cs` and `datTank_tr_nike.cs` [S]. What an
-  artillery vehicle's AI does: `starsiege-ai-pilots`.
+- **`hercAI`** names four Bayesian-network files: fire, target part, maneuver, retreat. **Leave the fourth name out and
+  the vehicle's AI never retreats by itself** [E, 1.004; not run]: of the stock Hercs and tanks only the Prometheus is
+  so (`datHerc_cy_prom.cs`, the name behind a `#`) [S]. Stock flyers pass an empty name, `flyerAI ( "" );` [S], and no
+  file names make a flyer fight: the files are loaded, but only a Herc's or tank's update asks them whom to attack, when
+  to fire and how to move [E, 1.004] (what a flyer then does: `starsiege-ai-pilots`, section 5). **A
+  `vehicleArtillery(...)` line marks an artillery vehicle whatever its argument** (the argument is never read [E, retail
+  1.000]): leave the line out for a vehicle that is not artillery. Stock writes `vehicleArtillery(true);` in
+  `datTank_cy_artl.cs`, `datTank_rb_artl.cs` and `datTank_tr_nike.cs` [S]. What an artillery vehicle's AI does:
+  `starsiege-ai-pilots`.
+- **The `.ai` files are no text files.** Dynamix's editor for them is still in the game, and stock has no command for
+  it; Starsiege Nova 0.5 has a button ("Bayesian Network Editor", once per session) [C]. Save into the game folder:
+  saving elsewhere, opening it a second time and its Debug button end the game [E, 1.004]. A changed file in the game
+  folder replaces the stock one after a restart, on the machine that runs the server; players need nothing [E, 1.004;
+  not run].
 - `TechLevel`, `CombatValue` and mass feed the server limits (`$server::TechLevelLimit`, …); the only enforcement
   found is in the vehicle customisation screen. `RCS` is the radar cross-section: higher is easier to detect. The
   armor's `RCS_MOD` adds to it (Rules of the game); of the six stock armors only 926 has one, -0.50 [S].
+- **`MaxMass` is what the finished vehicle may weigh,** parts and weapons included. The vehicle lab refuses a heavier
+  one (it rounds to one decimal, so 50.04 t passes a limit of 50), and the server asks again when the player drops in. A
+  vehicle a script makes is not weighed [E, 1.004; not run].
 
 ## Weapons and projectiles [S]
 
@@ -334,11 +357,20 @@ weaponAmmo(projectileId, maxAmmo, startAmmo, roundsPerVolley);     // ammunition
   lines of `datProjectile.cs` [S]. A player's Banshee can fire them: the count falls and no bomb is drawn, yet the
   drop hits the vehicle below [R, 1.000 server, 1.003r client; the runs: `starsiege-cs-scripting`, `script-kinds.md`
   section 6].
-- **Both stock Banshees, 9 (`datFlyer_tr_bans.cs`) and 110 (`datFlyer_kn_bans.cs`), have no default computer** [S]:
-  two `M` wing hard points, 0 with `hardPointSpecial( 10 )` and 1 with `hardPointSpecial( 11 )`;
+- **Weapon 146, the "FOG" (Finger of God), is commented out in stock `datWeapon.cs`.** Dynamix's note there says that
+  its beam "will originate from the sky" [S], but nothing in the game does that: with the lines switched on it is an
+  ordinary beam from the vehicle, with no weapon to be seen on it [E, 1.004; not run].
+- **Both stock Banshees, 9 (`datFlyer_tr_bans.cs`) and 110 (`datFlyer_kn_bans.cs`), have no default computer** [S]: two
+  `M` wing hard points, 0 with `hardPointSpecial( 10 )` and 1 with `hardPointSpecial( 11 )`;
   `defaultWeapons( 127, 127 )` (Sparrow Missile Pack 10 on both); `defaultMountables( 100, 200, 0, 926 )` (9: engine,
   reactor, no computer, armor, mounts 4 and 5 empty) and `( 101, 200, 0, 926, 811 )` (110). So both are refused as
-  unpilotable until a vehicle file gives them a computer (Adding or changing a vehicle, step 4).
+  unpilotable until a vehicle file gives them a computer (Adding or changing a vehicle, step 4). The Advocate (91,
+  `datFlyer_cy_advo.cs`) has no computer either, `defaultMountables( 102, 200, 0, 926, 0 )`, and no hard point: it
+  cannot carry a weapon [S].
+- **Give a Herc or tank you define a computer, one for AI too.** The computer's spoken warnings (low energy, a critical
+  shield, a lost weapon, a destroyed reactor) look up its data, and by the code a vehicle without one can end the game
+  there [E, 1.004; not run; memstar's list of repairs names it, C]. Stock's flyers and drones all come without one [S],
+  so for simple traffic it is no must.
 - **Mods:** Com. Sentinal's SentMod (v14, `datWeapon.cs`) redefines weapon 11 as a second LGB ("second LGB for mod
   purposes, replaces Hades": shape, sound and tags of 10, projectile 22) and gives both `weaponAmmo(22, 15, 15, 1)`
   [C]. The Shadow Army Mod's `datWeapon.cs` adds weapon 5 (the Seismic Probe, commented out in stock) and 151–159,
@@ -367,6 +399,10 @@ only); `NewBeam` with range and beam length. All carry `Damage`, the blast radiu
 - **Mines and bombs are "potentially tracking"** (`datProjectile.cs`) [S]: the Arachnitron 31 ("Mines Seek Target",
   `Sim.Strings.cs`) has `Turn Rate` 2.00 and the LGB 22 0.25, the Proximity 32 and the Hades 23 0.00 [S]. So 0 reads
   as "does not track" (a reading of the rows; not run).
+- **`newMine`'s ninth value, `Proximity`,** is by its name how near a target must come to set the mine off: 10 for the
+  Proximity 32, 0 for the Arachnitron 31 [S]. The program measures such lengths up to 6 percent too long, so a 10 goes
+  off somewhere between 9.4 and 10 m; sensor distances and impact speeds carry the same small error [E, 1.004; not
+  run].
 - Projectiles 42 and 43 have effects of their own (Rules of the game).
 
 ## Components [S] with effects from the code [E]
@@ -486,7 +522,8 @@ mass:
   **ammoPack:** doubles every weapon's ammunition capacity. **LTADS:** lets the Spot action designate the current
   target for artillery out to 1500 m × its health.
 - **Boosters** (turbine and rocket) force full throttle while engaged.
-- Not known: what `newReactor`'s `Meltdown` does in play (it is read as a whole number [E]).
+- `newReactor`'s `Meltdown` is read as a whole number: stock's 386.25 counts as 386 [E, 1.004]. Not known: what it does
+  in play.
 
 ## Adding a new weapon [C, checked against the stock files]
 
@@ -506,6 +543,9 @@ mass:
    A tag is defined once (Other data files).
 4. Put the weapon on a vehicle (`defaultWeapons`) or allow it on the server, then run `dat_lint.py` over all the files
    together (your strings file included), so cross-file ids and tags are checked.
+
+**When you take a weapon mod out, take its vehicle files out of `Vehicles\` too:** a file that names a weapon your data
+files do not define crashes the game that loads it [E, 1.004; not run].
 
 The community guide's own worked example forgets to repoint `weaponEnergy` at its new projectile; check that link every
 time.
@@ -550,11 +590,13 @@ corpus define ids no stock file has). The steps:
 ## Adding or changing a vehicle [C]
 
 1. Copy a similar `datHerc_*.cs` (or tank/flyer) file and edit it; `vehiclePilotable(true)` makes it playable.
-2. Register it in `datVehicle.cs` with an unused id (the stock ids: `starsiege-cs-scripting`, `script-kinds.md`
-   section 6): `buildHerc(id, techBase, "datHerc_new.cs");`. Define the `hercBase` identity tag (`IDVEH_...`) in a
-   `*.strings.cs` file (Checklist 4). The new id goes into every client's data files too: a client with one vehicle
-   chassis more or fewer than the server is refused at the join (Server and clients) [S; R, 1.000 server, 1.003r and
-   1.000 clients].
+2. Register it in `datVehicle.cs` with an unused id (the stock ids: `starsiege-cs-scripting`, `script-kinds.md` section
+   6): `buildHerc(id, techBase, "datHerc_new.cs");`. **Take an id from 1 to 255:** a vehicle file keeps it in one byte.
+   A vehicle that a campaign hands out (`inventoryVehicleAdjust()`, `inventoryVehicleSet()`) needs an id below 64: the
+   campaign's table has 64 places, and a higher id writes over other memory [E, 1.004; not run]. Stock's highest there
+   is 52 [S]. Define the `hercBase` identity tag (`IDVEH_...`) in a `*.strings.cs` file (Checklist 4). The new id goes
+   into every client's data files too: a client with one vehicle chassis more or fewer than the server is refused at the
+   join (Server and clients) [S; R, 1.000 server, 1.003r and 1.000 clients].
 3. For the mission editor's object menu, add it to `registerObjects.cs`.
 4. Allow it with `allowVehicle(id, true)` in `defaultVehicles.cs` or the server config. A client cannot enable a
    vehicle the server disallows.
@@ -614,8 +656,8 @@ corpus define ids no stock file has). The steps:
 ## Checklist for an edit
 
 1. Same number of arguments as the stock line; column comment kept above it.
-2. Ids unique; projectile ids used by weapons exist; component ids in `defaultMountables` exist and fit the mount
-   point's size and type list; one default weapon per hard point at most.
+2. Ids unique; projectile ids used by weapons exist (a missing one can end the game [E, 1.004; not run]); component ids
+   in `defaultMountables` exist and fit the mount point's size and type list; one default weapon per hard point at most.
 3. Damage parents and `newConfiguration` names are components of the same file; fractions per containee still total 1.
 4. Tags used (`IDVEH_…`, `IDWEA_…`, a component's `IDMNT_…` and `IDCSPEC_…`) are defined in a `*.strings.cs` file.
 5. `dat_lint.py` is clean on all edited files together, or each finding is explained.

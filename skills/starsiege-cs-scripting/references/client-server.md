@@ -40,10 +40,25 @@ executable are marked [E].
   know the server's map (`$missionName` is its own) [R, 1.003r].
 - **A joined client has no server world.** It has no `MissionGroup` (the table above), and `getObjectId()` of a path
   under it froze the client (`patterns.md`, section 8): a client script tests `isObject(MissionGroup)` (or the path)
-  before it names one. `getObjectId`, `getObjectName`, `getDistance`, `isCloaked`, `isShutdown`, `getTeam` and some
-  other commands look only in the server's world and do not test that there is one [E, 1.004]. Starsiege Nova
-  replaces `getTeam()` with its own, "which actually works on the client side": `inspectObject(%id);` then `return
-  $inspector::objectTeam;` [C, `Nova_LibExt.cs`].
+  before it names one. **Fourteen commands look only in the server's world and do not test that there is one.** Do not
+  call them on a joined client: beside that freeze [R], the code says that the script breaks off at the call, with no
+  message, and the lines below it never run [E, 1.004; not run]. They are `getObjectId`, `getObjectName`, `getDistance`,
+  `getGroupDistance`, `getTeam` of a vehicle, `isShutdown`, `isCloaked`, `isGroupDestroyed`, `getCurrentTargetID`,
+  `getShieldDirStr`, `getVehicleNavMarkerId`, `getVehicleNavMarkerLocation`, `squawkEnabled`, `SquadVictoryYell`. What
+  client scripts use instead [C]: `getTeam(%player)` with a player ID (Raven's quick chat), `getTargetId()` (section 7),
+  and for a distance two `getPosition()` readings (Raven's `ravensFindDistance()`). Starsiege Nova replaces `getTeam()`
+  with its own, "which actually works on the client side": `inspectObject(%id);` then `return $inspector::objectTeam;`
+  [C, `Nova_LibExt.cs`].
+- **A player's machine knows only what is near him** [E, 1.004; not run]: in a network game the vehicles inside a square
+  around his own, 1,200 m along the map's x and y (up to 1,700 m across a corner), and the shots within about 1,000 m
+  that are in front of him or coming his way. From farther off he gets only what every player must have (nav points),
+  the nearest enemy player when no enemy is in reach, and what `forceScope()` holds (`commands.md` 2). An object that
+  gets too far away is deleted on his machine and made anew when it comes back. So a client script tests an id it has
+  kept with `isObject()`, and cannot find a vehicle that is far away. At most 1,024 objects are held for one player; one
+  more is not shown, with no message.
+- **A place read on a client is a little old.** While a vehicle drives, the server has it 1.5 to 6.9 m further along
+  than the player's own machine does; standing still, both agree [R, 1.004; R, retail 1.000 server, 1.003r client]. A
+  script that measures a distance or judges a race does it on the server.
 - **The quick-chat scripts find players from the client** with `playerManager::vehicleIdToPlayerNum()`, which does
   answer there: `qcx::pidVid()` loops `for(%vid=8000;%vid<11000;%vid++)` until it gives the player ID ("clientside
   playerNumToVehicleId doesn't work, loop instead", credited to Raven); a player who has left reads
@@ -59,8 +74,8 @@ executable are marked [E].
   sent, and the chat shows `You will be muted for 15 secs for flooding the chat system`; a press during the mute does
   not lengthen it. The three variables read `""` until a script sets them, and the defaults are the exe's own; no
   stock script sets them. A client that sets `$chat::numConsecutiveAllowed = 100;` before the join is not muted. A
-  script's `say()` does not pass through the guard (ten in one loop all reached the chat). Not known: what a server
-  does with chat that arrives fast.
+  script's `say()` does not pass through the guard (ten in one loop all reached the chat). A host answers a
+  flood with `kick()`.
 - Console commands typed on someone else's server affect only your own client; defining server
   callbacks there does nothing or crashes.
 
@@ -102,6 +117,8 @@ the same lines; in the wait room and after the drop alike]:
   server defines `remoteSay` [R, 1.003r and 1.004]. No script of the corpus defines that `remoteSay` [C].
 - There is no "all clients" target. Loop over players to broadcast.
 - Only the receiving side needs the function; the caller needs nothing installed.
+- **A call is not lost on the way, and calls arrive in the order they were sent** [E, 1.004; not run]: the game sends
+  one again until the other side has it. So a long text can be split over several calls.
 - **Security.** Any client can call any server function whose name starts with `remote`, with arguments of its
   choosing [R, 1.003r and 1.000]; the engine applies no name filter [E]. So in every server-side `remote…` function:
   1. check `%sender` is a real player (`%sender > 2048`) and, for anything privileged, that it
@@ -152,14 +169,16 @@ from a key bind. The password goes over the wire once, not with every command.
   version number (1.004), or put `console::enable(true);` in `autoexec.cs`. `~` toggles it.
 - **Ctrl+E and Ctrl+F (`IDACTION_EASY_CAMERA`, `IDACTION_FLY_CAMERA`) do nothing on a stock client,** with the console
   enabled by `Console::enable(true);` in `autoexec.cs` or never enabled [R, 1.003r client, 1.000 server]. Not run: the
-  console enabled by the main menu's mark. The engine writes three keyboard makes into `gameActions.sae`
-  itself, each replacing what a key map bound there: Esc `IDACTION_EXIT_SIM`, Ctrl+E and Ctrl+F. It does so when the
-  play screen changes, when the in-game preferences box runs a key map and when it closes, and when the map is pushed
-  (other maps, `herc.sae`, are not written). The two camera actions act only when the engine's own console flag is
-  set, which a hidden button of the GUI sets [E, retail 1.000 and 1.004]. Retail key maps bind neither (their camera
-  keys are Ctrl+C, Ctrl+O and Ctrl+V: `stock-key-maps.md`); the betas' `_gameActions.cs` and some community key maps
-  do [S, pre-release; C]. A key map binds its own actions in `gameActions` to other keys. Not run: a client with no
-  key map of its own.
+  console enabled by the main menu's mark. The engine writes three keyboard makes into `gameActions.sae` itself, each
+  replacing what a key map bound there: Esc `IDACTION_EXIT_SIM`, Ctrl+E and Ctrl+F. It does so when the play screen
+  changes, when the in-game preferences box runs a key map and when it closes, and when the map is pushed (other maps,
+  `herc.sae`, are not written). The two camera actions act only when the engine's own console flag is set, which a
+  hidden button of the GUI sets [E, retail 1.000 and 1.004]. Two stock keys marked "Debug only" ask the same flag:
+  Shift+F9 draws vehicles and objects in the rough shape (`coll0` in the `.dts` file) that shots and bumps are tested
+  against, Shift+F11 draws outlines [S, `_gameActions.cs`; E, 1.004; not run]. Retail key maps bind neither Ctrl+E nor
+  Ctrl+F (their camera keys are Ctrl+C, Ctrl+O and Ctrl+V: `stock-key-maps.md`); the betas' `_gameActions.cs` and some
+  community key maps do [S, pre-release; C]. A key map binds its own actions in `gameActions` to other keys. Not run: a
+  client with no key map of its own.
 - Input is one line: a whole `function name(%a) { … }` can be typed on one line and replaces the
   function at once. An empty body (`function vehicle::onAdd(%v) {}`) switches a handler off.
 - `%locals` typed at the console live for that line only.
@@ -238,6 +257,10 @@ its `bindAction`/`bindCommand` lines, and printed `False` (no return value) [R, 
   open "the keymap you use (found by pressing f11 in-game)" and add `exec("_PlayerAdmin.cs");` "to the bottom of the
   file". Dynamix's own key binds to script text are the nine `bind( keyboard, make, alt, ...)` camera lines of stock
   `autoexec.cs` (and, in 1.004, its alt-f5 `meModetoggle();` line), which runs before any key map (`script-kinds.md` 4).
+- **A player changes a `bindCommand` key in its file, never on the key page of the options.** Opening that page with
+  such a line in the key map can crash the game [R, 1.004]: it sorts its rows by the action's name, and a line of script
+  has none [E, 1.004]. Editing such a key there can end the game too [E, 1.004; memstar's list of repairs names it, C;
+  not run]. In play the key works. Tell players so in your readme.
 - Stock key maps write a letter in lower case (`control, "c"`); SSVote writes `"Y"`. Not known: whether the case of a
   letter matters.
 - Not known: which map a `bind` or `bindCommand` with no action map opened goes into, and whether a key map's
@@ -270,6 +293,15 @@ display in `gameActions` and Scan Target in `herc`.
 | key | a quoted character (`"a"`, `"0x0d"`) or a name from `keyboardSetup.cs`: `escape backspace tab enter space capslock up down left right home end prior next insert delete f1`–`f15 numpad0`–`numpad9 numpad+ numpad- numpad* numpad/ numpadenter numpadequals numlock scroll lshift rshift lcontrol rcontrol lalt ralt comma period quote sysreq win app` |
 | button / axis | `button0`…, `xaxis yaxis zaxis rxaxis ryaxis rzaxis slider`, POV hats `pov xpov ypov upov dpov lpov rpov` (a trailing number is allowed: `xaxis0`) |
 | after `TO` | the action tag (bare `IDACTION_…`, a number), then an optional number (the value sent), then any of `Flip`, `Center`, `Square`, `Cube`, `DeadZone <0–1>`, `Scale <0–1>`, `Value`, `None` (case does not matter; `DeadZone` and `Scale` are clamped to 0–1; default scale 1) |
+
+**A stick needs `Center`.** A stick's axis gives 0 to 1, and 0.5 when nobody touches it; `Center` turns that into -1 to
+1 with 0 at rest [E, 1.004]. Every stick line of the stock key maps has it: `bindAction( joystick, xaxis, TO,
+IDACTION_YAW, deadzone, 0.1, center, square );` (`Joystick.cs`) [S].
+
+**Plug a controller in before the start.** The game lists the devices once, as `mouse0`, `keyboard0`, `joystick0`,
+`joystick1`; `listInputDevices();` prints what it found [E, 1.004]. Windows shows it an Xbox pad as such a joystick,
+with both triggers on one axis, `zaxis`: one moves it one way, the other back (as commonly reported; not run). Stock
+`Joystick.cs` binds that axis to the zoom [S].
 
 A wrong device or event part prints "malformed 'Device section'"; a bad word after `TO` prints
 "malformed 'TO section'" and the binding is dropped. The action tags are listed in
@@ -330,6 +362,10 @@ Bound text runs on the client; community scripts reach the server with `remoteEv
   focus line and both numbers 45 degrees round the ring. Both act only with a Shield Modulator fitted; what the meter
   shows for each fit: `starsiege-data-scripts`, "The Shield Modulator (840)".
 - N (`IDACTION_NAVPOINT_NEXT`, line 81) labels nav markers: `commands.md`, the `setNavMarker` row.
+- Num Lock (`IDACTION_PAUSE`, line 45, under "Single Player only Controls") pauses a campaign mission, and so does
+  opening the F11 box there; a multiplayer game cannot be paused (Pilot Guide) [S]. The key does nothing while a
+  recording plays. Changing to another window is no pause: the player's vehicle stops, the enemies go on [E, 1.004; not
+  run].
 
 ## 5. GUI
 
@@ -344,30 +380,49 @@ Bound text runs on the client; community scripts reach the server with `remoteEv
 | `isGfxDriver(simCanvas, Glide)`, `setFullscreenDevice(simCanvas, Glide)`, `isFullscreenMode(simCanvas)` | The display devices are named `Software`, `Glide` and `OpenGL`, the values `$pref::GWC::SIM_FS_DEVICE` takes. **`isGfxDriver()` says whether the canvas has a device of that name, not which one is drawing:** on a client drawing with OpenGL, a Glide wrapper's `glide2x.dll` in the game folder, it read `True` for all three names [R, retail 1.000 client]. Starsiege Nova lists its "Detected Graphic Renderers" with it and picks the device to set (`if(isGfxDriver(simcanvas,OpenGL)) { $pref::GWC::SIM_FS_DEVICE = "OpenGL"; setFullscreenDevice( simCanvas, OpenGL ); } else if(isGfxDriver(simcanvas,Glide)) ...`, `Nova_start.cs`) [C]. **`setFullscreenDevice()` sets the device:** stock `console.cs` calls `setFullscreenDevice( simCanvas, Glide );` where it starts up the GUI, at every start that is not a command-line server [S]; the pref alone, set by a script at the main menu before a join, left the game drawing with the device it had (the `defaultPrefs.cs` row of `script-kinds.md`, section 4) [R, retail 1.000 client]. `isFullscreenMode(simCanvas)` read `TRUE` in play, the game shown in a window by the DxWnd wrapper [R, the same run] |
 | `loadObject(name, file)` then `addToSet(playGui, name)` | add a saved GUI piece to the play screen; remove with `deleteObject("playGui\\name")` |
 
-**How a `Control::` command finds its control** [E, retail 1.000]: the first argument is read as a number first; a
-non-zero number (`1234`, `"1234"`, also a name starting with digits such as `"2ndList"`, read as tag 2) is looked up
-as a **tag**, anything else as a **name**, not case-sensitive. The search covers every control of every loaded GUI on
-the client (also a dialog or screen not on show), as long as the control exists; with two of one name or tag the older
-one wins. Not found: nothing is printed and every one of these commands returns `""`. Found: each setter returns
-`True`, also when the control is of a class it cannot change; `getValue` gives `False` for a class with no value;
-`getText` gives `""` for a non-text control; `performClick` sends one mouse-down, no mouse-up. A getter given two
-arguments prints its usage line and returns `True` without changing anything [E]. Seen for `Control::getValue`
-[R, 1.003r client, 1.000 server]: with two arguments it printed `Control::getValue(control);`, then returned
-`True` for a control that exists (`PlayGui`, in play) and `""` for a name not found; with one, `PlayGui` gave `False`, a
-name not found `""` with no line. In play `PlayGui` is found; `WaitRoomGui` (found in the wait room) and `simCanvas` are
-not. The rest of this paragraph is not seen in a run.
+**The stock client on a Windows of today:**
+- **No mouse pointer, no keys:** since Windows Vista the way the game listens to its window is refused. The community's
+  packs repair it from outside, with DxWnd or Memstar's `mem.dll` [C; E, 1.004]. Keep one of the two.
+- **OpenGL draws only full screen.** The window is drawn by the device in `$pref::GWC::SIM_WINDOWED_DEVICE`, for most
+  players `Software`. So Alt+Enter, minimizing, or `setFullscreenMode(simCanvas, false);` changes the device too [E,
+  1.004], and the software one can end the game: a 1.003r client drawing with it ended twice in an AI fight [R, 1.003r].
+  Stay in full screen, or let DxWnd make the window. `listDevices();` prints the devices the game knows [E, 1.004].
+- **Screen sizes:** under OpenGL the Options screen offers only the driver's 16-bit modes from 640x480 to 1600x1200 [E,
+  1.004]. When Windows enlarges the desktop (125 %), it tells the game a smaller screen than there is. The cure named
+  for it: in the properties of the exe, Compatibility, "Change high DPI settings", let the application do the scaling
+  [C, the Nightfall 1.1 readme names the page; not run].
+- **A wide screen shows less, not more.** The view is 69 degrees wide on every screen, so its height shrinks: 54 degrees
+  on 4:3, 42 on 1920x1080, 32 on 3440x1440 [E, 1.004]. A filmed scene made on a 4:3 screen loses its top and bottom
+  there.
 
-Hooks the GUI calls [E]: when a button-type control is pressed
-the engine first evaluates the console command typed into the control in the GUI editor, then
-calls `<controlName>::onAction()` (no arguments) if the control has a name and the function
-exists, then passes the control's message id to its parent. A mission-editor pop-up calls
-`<popupName>::onSelect(%text, %id)`, with `("", -1)` when nothing is selected. GUI
-roots are named `simCanvas`, `playGui` and `spectateGui`. Stock forms [S]:
-`GuiLoadContentCtrl(simCanvas, "play.gui")` replaces the whole screen,
-`GuiPushDialog(simCanvas, "newmission.gui")` opens a dialog on top,
-`GuiSendRootMessage(simCanvas, 110004)` sends a message id to the root, `cursorOn(simCanvas)`.
-Control names may be bare or quoted (`Control::setVisible(AddVolume, true)`,
-`TextList::AddLine("NameList", text)`).
+**How a `Control::` command finds its control** [E, retail 1.000]: the first argument is read as a number first; a
+non-zero number (`1234`, `"1234"`, also a name starting with digits such as `"2ndList"`, read as tag 2) is looked up as
+a **tag**, anything else as a **name**, not case-sensitive. The search covers every control of every loaded GUI on the
+client (also a dialog or screen not on show), as long as the control exists; with two of one name or tag the older one
+wins. Not found: nothing is printed and every one of these commands returns `""`. Found: each setter returns `True`,
+also when the control is of a class it cannot change; `getValue` gives `False` for a class with no value; `getText`
+gives `""` for a non-text control; `performClick` sends one mouse-down, no mouse-up, so it does not press a button [E,
+1.004]: call from your script what the button would call ("Hooks the GUI calls", below). A getter given two arguments
+prints its usage line and returns `True` without changing anything [E]. Seen for `Control::getValue` [R, 1.003r client,
+1.000 server]: with two arguments it printed `Control::getValue(control);`, then returned `True` for a control that
+exists (`PlayGui`, in play) and `""` for a name not found; with one, `PlayGui` gave `False`, a name not found `""` with
+no line. In play `PlayGui` is found; `WaitRoomGui` (found in the wait room) and `simCanvas` are not. The rest of this
+paragraph is not seen in a run.
+
+Hooks the GUI calls [E]: when a button-type control is pressed the engine first evaluates the console command typed into
+the control in the GUI editor, then calls `<controlName>::onAction()` (no arguments) if the control has a name and the
+function exists, then passes the control's message id to its parent. A mission-editor pop-up calls
+`<popupName>::onSelect(%text, %id)`, with `("", -1)` when nothing is selected. When the menu screen changes, the client
+calls `<old screen>::onClose()` and `<new screen>::onOpen()` if a script defines them; a screen is called after its
+file, `MainMenuGui` for `MainMenu.gui` [E, 1.004; not run]. Keep them short: the new screen is drawn only when they have
+ended. No stock script has one; Starsiege Nova hangs functions of its own on the same moments
+(`mainmenuGUI::onOpen::modLoaderFunc()`) [C]. GUI roots are named `simCanvas`, `playGui` and `spectateGui`. Stock forms
+[S]: `GuiLoadContentCtrl(simCanvas, "play.gui")` replaces the whole screen, `GuiPushDialog(simCanvas, "newmission.gui")`
+opens a dialog on top, `GuiSendRootMessage(simCanvas, 110004)` sends a message id to the root, `cursorOn(simCanvas)`.
+Control names may be bare or quoted (`Control::setVisible(AddVolume, true)`, `TextList::AddLine("NameList", text)`).
+
+**When you change a stock `.gui` file, keep every control that has a tag number;** hide the ones you do not want. The
+game looks for them by number, often without a test, and can end when one is missing [E, 1.004; not run].
 
 **Values the game keeps for a client script.** Each is a `$` name the engine writes or reads; the game writes the
 `$Client::` values into `playerPrefs.cs` with the rest (`$Client::InMapView = "False";`). No event or callback for the
@@ -376,7 +431,7 @@ once a second.
 
 | Variable | What it holds or does | Source |
 |---|---|---|
-| `$Client::InMapView` | true while the map view is open. Compare it with `true` or `false`: `training2.cs`'s `checkForMapUp(%arg)` compares `$Client::InMapView == %arg`, called as `schedule("checkForMapUp(true);", 4);`, once a second (a `schedule` of itself), and after ten checks with no change calls `enterMap()` (or `exitMap()`) again, which repeats the instructor's prompt and schedules the check anew. The prompt goes through `training_fns.cs`'s `msay()`: `script-kinds.md`, section 1, "Training missions" | [S] |
+| `$Client::InMapView` | true while the map view is open. Test it plainly, `if ($Client::InMapView)` or `if (!$Client::InMapView)`: until the player has opened the map once it is unset, and an unset value is not `== false`. `training2.cs`'s `checkForMapUp(%arg)` compares `$Client::InMapView == %arg`, called as `schedule("checkForMapUp(true);", 4);`, once a second (a `schedule` of itself), and after ten checks with no change calls `enterMap()` (or `exitMap()`) again, which repeats the instructor's prompt and schedules the check anew. The prompt goes through `training_fns.cs`'s `msay()`: `script-kinds.md`, section 1, "Training missions" | [S] |
 | `$Client::InCommandMenu` | true while the command menu is open; `training4.cs`'s `checkForCommandMenu(%arg)` waits for it the same way | [S] |
 | `$Client::DropPointName` | the `name` text of the `DropPoint` block the player picked in the briefing, as the script wrote it (`script-kinds.md`, section 1, "The brief blocks"), set by the time `onSPClientInit()` runs: `CC1.cs` compares it there with `"MissionGroup\\DropPointGroup1\\001"`, then with `...\\002` and `...\\003` (backslashes, doubled inside the quotes), and lights the nav marker of that number (`setNavMarker($nav001, true, -1);`, `$nav001` from `getObjectId("MissionGroup\\NavPoints\\001")` through a wrapper) | [S; E, retail 1.000] |
 | `$Client::TrainingMissionStatus` | set by the training scripts (`training_fns.cs`: `"IN_PROGRESS"`, `"ALL_COMPLETED"`, `"ONE_OR_MORE_FAILED"`); no script reads it, the engine does | [S, E] |
@@ -430,6 +485,9 @@ which adds commands the stock game does not have:
   `glGetStringDimensions`, with `ScriptGL::playGui::onPreDraw()` / `onPostDraw()` hooks;
 - `memstar::dumpaddons()`, used as the "is Memstar present" test.
 
+The game loads a file named `mem.dll` in its folder by itself at every start [E, 1.004]. To test a script on the stock
+game, take that file out of the folder first.
+
 **A script written for Starsiege Nova** (PlagueDog; seen up to beta 0.6) names things the stock game does not have [C]:
 
 - the head lines `$mod::modName`, `$mod::version`, `$mod::description` and `$mod::author`, read by Nova's mod loader;
@@ -477,6 +535,14 @@ other names above.
   `newmission.cs`, `GuiLoadContentCtrl("simCanvas", "play.gui"); drop();`: the server makes the vehicle, but it never
   runs `onMissionStart` and the keys do not work. What counts as a drop-in is the wait room's JOIN GAME button,
   pressed by a player. No script of the corpus joins and drops from start-up.
+- **A client script that joins at the start-up adds the folder `multiplayer` first.** On a client only the Multiplayer
+  screen does it otherwise, and without it the join ends with `Could not load Volume: <map>.ted.vol` [R, a 1.004-based
+  build with that code unchanged]. The two lines are those of stock `console.cs` for a dedicated server [S]:
+
+  ```
+  $basePath = $basePath @ ";multiplayer";
+  $consoleWorld::defaultSearchPath = $basePath;
+  ```
 - **`$client::autoDrop` does not drop a player in** [R, retail 1.000 server, 1.003r client]. The game writes it as the
   first line of the client's `playerPrefs.cs` (`$client::autoDrop = "true";`). Set `true` (or `"true"`, `1`) or unset,
   before `joinServer`, a client that does not press JOIN GAME stays in the wait room, with no vehicle and no

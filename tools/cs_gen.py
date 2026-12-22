@@ -390,7 +390,7 @@ def check_server(c, spec, facts, exe):
         c.warn('max_players', 'more than 16: the stock configs say "16 is highest recommended" (Server_WAR.cs: '
                '"12 is highest recommended for this game")')
     check_whole(c, spec, 'frag_limit', 0, 0, BIG, ' (0 = no limit)')
-    check_whole(c, spec, 'time_limit', 20, 0, 1440, ' minutes (0 = no limit, as stock Server_WAR.cs; the game\'s '
+    check_whole(c, spec, 'time_limit', 20, 0, 1440, ' minutes (0 or blank = 1440, a whole day; the game\'s '
                 'own message: "a positive number less then or equal to 1440 ... or leave it blank")')
     for k in ['mass_limit', 'combat_value_limit', 'team_mass_limit', 'team_combat_value_limit']:
         check_whole(c, spec, k, 0, 0, BIG, ' (0 = no limit)')

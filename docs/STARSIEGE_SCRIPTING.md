@@ -314,9 +314,9 @@ Precedence, loosest first: assignment; `||`; `&&`; `|`; `^`; `&`; `== !=`; `< <=
   `12288.500000 0.250000 100.125000` [R, the same three].
 - An unset variable reads as the empty string [R, 1.003r and 1.000]. Missing call arguments are left unset; extra ones
   are ignored [E].
-- **Maths and text helpers are few**: `floor(x)`, `sqrt(x)`, `randomInt(min, max)`, `randomFloat(...)`,
-  `strlen(s)`, `strAlign(width, left|right, s)`. There is no rounding, abs, min, max, search or other substring
-  command: build them from arithmetic, or use the community's (below).
+- **Maths and text helpers are few**: `floor(x)`, `sqrt(x)` (never of a negative number: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 7),
+  `randomInt(min, max)`, `randomFloat(...)`, `strlen(s)`, `strAlign(width, left|right, s)`. There is no rounding, abs,
+  min, max, search or other substring command: build them from arithmetic, or use the community's (below).
   - `randomInt` includes both ends [R, 1.003r and 1.000]; with `max` below `min` it always gives `min` [R, 1.004,
     1.003r and 1.000].
   - `strAlign` also cuts `s` to its first `width` characters, for `right` as for `left`: it is the only substring
@@ -336,11 +336,11 @@ Precedence, loosest first: assignment; `||`; `&&`; `|`; `^`; `&`; `== !=`; `< <=
 - **Interpreter limits: keep recursion shallow, and `eval` text and variable names well under 4,000 characters** [R,
   1.003r and 1.000, the same on both]. A script function calling itself returned at depth 200 and ended the server at
   depth 300 (exit code 0xC00000FD; counted from `onMissionLoad`, so a function that starts deeper has less room). On
-  1.004 the stack is full before about 250 nested calls, functions that call each other counted too [E, 1.004, an
-  estimate from the code]: stay well under 200. `eval` text holding a string of 4,080 characters ran, and 4,096 ended
-  the server; so did a variable name of 4,096 characters (4,083 was read back). Not known: which of the two is the
-  limit of the text and which of the parser's line. A string of 16,777,216 characters still gives the right `strlen`,
-  and a function of 256 parameters runs.
+  1.004 a depth of 900 ended the server [R, 1.004]; the stack is full before about 250 nested calls, functions that call
+  each other counted too [E, 1.004, an estimate from the code]: stay well under 200. `eval` text holding a string of
+  4,080 characters ran, and 4,096 ended the server; so did a variable name of 4,096 characters (4,083 was read back).
+  Not known: which of the two is the limit of the text and which of the parser's line. A string of 16,777,216 characters
+  still gives the right `strlen`, and a function of 256 parameters runs.
 
 ### 1.5 Not in this language
 
@@ -377,10 +377,11 @@ missing `;` near the top of a mission script removes most of its behaviour, with
   `if (1) { else {...} }`; `exec` still returns `True` for these). Gen. Powio's PowiUps `ItemStdLib.cs` v1.7.1 line 88
   has the first `else` form [C].
 - In `eval` text the error prints `<the text> Line: 1 - SYNTAX ERROR.` and the caller goes on; in `schedule` text it
-  prints when the text runs. **In a text of about 950 characters or more a syntax error can crash the game:** that
-  line goes into a buffer of 1,024 bytes with no length check, and the whole text is printed in it [E, stock 1.004
-  source, read; not run]. The runs above (a short text with an error, a long one with none) [R, 1.003r and 1.000] agree with the reading.
-  Keep long generated `eval` and `schedule` texts free of syntax errors, or split them.
+  prints when the text runs. **In a text of about 950 characters or more a syntax error can crash the game:** that line
+  goes into a buffer of 1,024 bytes with no length check, and the whole text is printed in it [E, stock 1.004 source,
+  read; not run]. The runs above (a short text with an error, a long one with none) [R, 1.003r and 1.000] agree with the
+  reading. Keep long generated `eval` texts free of syntax errors, or split them. A `schedule` text stays under 768
+  characters, with or without an error: a longer one is written past its space [E, 1.004; not run].
 - `echo hello;` (no brackets) is no syntax error: it declares an object of class `echo` named `hello`, the console
   says `Unknown class echo`, no object is made, and the file goes on [R, 1.003r and 1.000].
 - The older console form that the editor's `ted.vol` scripts write, `set X y` and `alias a "b"`, is a syntax error in
@@ -683,6 +684,7 @@ A mission script declares its briefing data, then drives the mission from callba
 MissionBriefInfo missionData
 {
    title = *IDSTR_XX_TITLE;
+   planet = *IDSTR_PLANET_MARS;
    shortDesc = *IDSTR_XX_SHORTBRIEF;
    longDescRichText = *IDSTR_XX_LONGBRIEF;
    successDescRichText = *IDSTR_XX_DEBRIEF_SUCC;
@@ -721,6 +723,9 @@ function win()
 
 Other `MissionBriefInfo` fields seen in stock missions: `planet`, `campaign`, `dateOnMissionEnd`, `media`,
 `location`, `successWavFile`, `endCinematicSmk`, `soundvol` [S].
+- **Every campaign mission has a `MissionBriefInfo` block with its `planet`,** as all 34 playable stock missions do [S].
+  Without the block the campaign screens end the game [E, 1.004; not run]. Stock's nine planet tags: the skill's
+  [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 1.
 - **`nextMission` holds the next mission's file name without the `.cs`**: plain text (`nextMission = "ha2";`,
   `HA1.cs`) or a tag with that text (`IDSTR_HA0_NEXTMISSION = 00206621, "HA1";`, `mission.strings.cs`); the empty text
   for a campaign's last mission (`IDSTR_HE3_NEXTMISSION = 00202349, "";`) [S].
@@ -835,7 +840,8 @@ The brief's three commands, read in retail 1.000 [E]; stock calls only `MissionB
 - `MissionBriefLoad()` takes the first `MissionBriefInfo` block, sorts the `MissionBriefObjective` blocks by
   `isPrimary` and lists the `DropPoint` blocks; it refuses while a brief is loaded;
 - `MissionBriefFlush()` empties the lists and deletes the declared blocks of the three kinds;
-- `MissionBriefEcho()` prints the loaded brief; nothing with none loaded [R, 1.000].
+- `MissionBriefEcho()` prints the loaded brief; nothing with none loaded [R, 1.000]. Its `CinematicSmk` line shows
+  `endCinematicRec`, not the film [E, 1.004].
 
 The objectives dialog reloads when the count of declared objectives changes; the vehicle lab's inventory goes by the
 info's `planet` [E]. Not run: whether an objective declared in mid-mission shows (by that reading it should).
@@ -913,7 +919,8 @@ client [E, retail 1.000].
 **`$TelnetPort` and `$TelnetPassword` open a dedicated server's console to a telnet program.** Dynamix's lead
 programmer gave the two for `autoexec.cs` (`$telnetPort = 15000;`, `$telnetPassword = mypass;`, his `.plan` of 22 June
 1999), and stock 1.004's `console.cs` has them commented out, the port "greater than 10000 and less than 65000" [S];
-community configs set them in the server file [C]. Not run.
+community configs set them in the server file [C]. It works on 1.004 [R, 1.004]. Never set the port without a password,
+and set the password first (the skill's [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 3).
 
 **`$server::dynamix = true;` and `$server::wonnet = true;`** on the host each put a logo before the server's name in a
 client's JOIN GAME list: a red "Dynamix" logo, a red "WON" logo (the mark the public WON servers carry); with neither
@@ -948,7 +955,8 @@ allowed to use human components", reads the other way round.
   `$server::TeamDamage = true;` [E, 1.003 and 1.004]. The readmes: 1.003 turns team damage off with
   `$server::TeamDamage = false;`; 1.004 says "Team damage now defaults to off" [S]. Set it at the top of the
   `Server_*.cs` config (dedicated) or the map script (hosted), or in `autoexec.cs` for every mission. Retail 1.000 and
-  1.002 have no such variable [E]; no stock script sets it [S]; about 200 community scripts set it [C].
+  1.002 have no such variable [E]; no stock script sets it [S]; about 200 community scripts set it [C]. The cut is for
+  every pair that is not hostile, not only for team-mates; in single player it is to 10 percent [E, 1.004; not run].
 - **Since 1.003 `allowVehicle(all, false)` acts on every vehicle, cheat vehicles included**, so `allowVehicle(all,
   false); allowVehicle(30, true);` allows only Emancipators. Earlier it left the cheat vehicles allowed.
 - **The game does not run a `disallow.cs` by itself** [R, 1.004 and 1.003r]; a script that wants one `exec`s it, as
@@ -1107,7 +1115,8 @@ GUI button) is set [E, retail 1.000 and 1.004]; in play the two keys changed not
 `ss1m3`), `$inet::IPBroadcast1 = "IP:broadcast:29001";`, `$inet::IPXBroadcast1 = "IPX:broadcast:29001";`, and under
 `# times here are in ms` `$pref::maxConcurrentPings = 20;`, `pingTimeoutTime = 1500;`, `pingRetryCount = 2;`,
 `maxConcurrentRequests = 10;`, `requestTimeoutTime = 3000;`, `requestRetryCount = 2;` [S]. Artimae's 2013 community
-copy keeps them all, with new master addresses [C]. `motd.cs` holds the `$motd` text.
+copy keeps them all, with new master addresses [C]. Each address begins with `IP:`, and the numbers have no gap [E,
+1.004] (the skill's [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 4). `motd.cs` holds the `$motd` text.
 
 **`defaultPrefs.cs` holds the Options screen's settings, and the game writes it**: `$pref::*` then `$IRC::*`
 assignments in name order, each value in quotes as text (`"0.0"`, `"True"`, `"10"`; the stock presets write them so
@@ -1118,7 +1127,8 @@ too) [S].
   script calls it [S].
 - **`autoexec.cs` runs it at start-up**, on a dedicated server too (section 2.0) [S]. A client script sets a value in
   `autoexec.cs` below that `exec` (the later line wins); a dedicated server sets its own in its server file, which runs
-  after it (section 2.0) [S].
+  after it (section 2.0) [S]. The Options screen's CANCEL runs the file once more, so a pref that a script has changed
+  since the start goes back to its saved value [E, 1.004; not run].
 - **The names, matched to their Options labels by name only** (`gui.strings.cs`, the Pilot Guide's Options pages)
   [S]: `sceneryDetail`, `vehicleDetail`, `fxDetail`, `autoDetail` the Graphics sliders SCENERY DETAIL, VEHICLE DETAIL,
   SPECIAL EFFECTS DETAIL, AUTO DETAIL AGGRESSIVENESS (`"0.0"` to `"1.000000"`); `softwareTranslucency` object
@@ -1132,16 +1142,17 @@ too) [S].
   display settings. `OpenGL::*`, `mipcap`, `3DCardType` have no Options label.
 - **`$pref::packetRate` 4 on a client**, set by its script at the main menu before the join, about doubled the time to
   the server and back and the gap between where the client and the server had its moving vehicle, against the stock
-  10; the frame rate stayed the same [R, retail 1.000 server, 1.003r client, both on one PC].
+  10; the frame rate stayed the same [R, retail 1.000 server, 1.003r client, both on one PC]. Of the server's and the
+  player's packet settings the lower one counts [E, 1.004]: the skill's [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 4.1.
 - **SCENERY DETAIL is the detail of the terrain as well**, and the setting that moved a client's frame rate most
   (section 3, "A client's frame rate follows how far the ground in view reaches").
-- **`$pref::OpenGL::VisDistCap` does not last from `defaultPrefs.cs`.** Under OpenGL the ground is drawn to the least
-  of the mission's distance, the scenery slider's and this cap. At the splash screen the game looks
-  `$pref::3DCardType` up in `$Hardware::3D::Type1` ... `Type8` of `scripts\3DHardwareCard.cs` and runs the card's
-  function (`OptionsVideo::setUpGenericOpenGL()` for a type that matches none), which sets the cap again: 750 in
-  Dynamix's file, 4000 in community packs that edit it [E, read in 1.003's code and the script, not run; S]. So the far
-  view a player has comes from that file. Stock 1.004's file sets `Type1` to `Type5`, with 6 to 8 commented out;
-  retail 1.000's `Type1` and `Type2` [S].
+- **`$pref::OpenGL::VisDistCap` does nothing in 1.004:** the name is there and nothing reads it [E, 1.004]. In 1.003 it
+  is one more limit on how far the ground is drawn under OpenGL [E, 1.003]; on a retail 1.000 client 750 in place of
+  4000 did not change the frame rate [R, retail 1.000, one run]. On a 1.003 or 1.003r client the value comes from
+  `scripts\3DHardwareCard.cs`: at the splash screen the game runs the function that file names for
+  `$pref::3DCardType`, `OptionsVideo::setUpGenericOpenGL()` for an unknown card, and it sets 750; community packs
+  changed the file to 4000 [S, C; E, 1.003; not run]. How far a 1.004 player sees: the skill's [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md) 9,
+  "How far a player sees".
 - **The mipmapping defaults on a retail 1.000 client** (`$pref::OpenGL::DontBuildMipMaps` `True`,
   `$pref::OpenGL::NoMipmapping` `False`, both set by the exe) draw dark lines along the terrain squares; the 1.003r
   client draws none. `$pref::OpenGL::NoMipmapping = "True";` in `defaultPrefs.cs` took the lines off the hills;
@@ -1337,15 +1348,15 @@ Dynamix never made Flyers fully playable; the community has made them partly so 
   the client's frame rate it made no difference a run could measure, and 95 StaticInteriors in view took about 1 fps
   off [R, 1.000 server, 1.003r client, nothing moving]. Not measured: the server and the link. Not run: whether an AI
   sees or shoots through an interior with it off.
-- **A client's frame rate follows how far the ground in view reaches**, more than the buildings on it [R, 1.000
-  server, 1.003r client, one PC; not run: another graphics card]. The terrain in view is most of a frame's time [E,
-  retail 1.000 client, OpenGL]. How much ground is drawn is the player's own setting, `$pref::sceneryDetail` (0 to 1,
-  the Options screen's SCENERY DETAIL): at 0 the ground is a few very large squares and the hills at the horizon are
-  gone, at about 0.4 and above it is drawn in full [R, retail 1.000, OpenGL]. **A client script that sets
-  `$pref::sceneryDetail` in play changes it at once**, both ways, with no menu or call [R, retail 1.000 client; not
-  run: a hilly map, AI or buildings in view]. `$pref::autoDetail` (AUTO DETAIL AGGRESSIVENESS) at 0, 0.3 or 1 moved no
-  detail setting while the client stood still [R, retail 1.000 client; not run: moving, a lower frame rate]. The
-  counters to measure it with: the frame hook, below.
+- **A client's frame rate follows how far the ground in view reaches**, more than the buildings on it [R, 1.000 server,
+  1.003r client, one PC; not run: another graphics card]. The terrain in view is most of a frame's time [E, retail 1.000
+  client, OpenGL]. How much ground is drawn is the player's own setting, `$pref::sceneryDetail` (0 to 1, the Options
+  screen's SCENERY DETAIL): at 0 the ground is a few very large squares and the hills at the horizon are gone, at about
+  0.4 and above it is drawn in full (on that map, whose view is 4,000 m) [R, retail 1.000, OpenGL]. **A client script
+  that sets `$pref::sceneryDetail` in play changes it at once**, both ways, with no menu or call [R, retail 1.000
+  client; not run: a hilly map, AI or buildings in view]. `$pref::autoDetail` (AUTO DETAIL AGGRESSIVENESS) at 0, 0.3 or
+  1 moved no detail setting while the client stood still [R, retail 1.000 client; not run: moving, a lower frame rate].
+  The counters to measure it with: the frame hook, below.
 - **`damageObject()` on a `.mis` Zen generator destroys that one only, with no chain** [R, retail 1.000 server, 1.003r
   client; not run: weapon fire]. sshmaps' `CTF_Fortresses map info.txt` (/ {HM} Sabre -*-) says destroying the base's
   Zen power generators "may cause lag" and that damage to one "will set off a chain reaction" [C]. Destroying 30 of
@@ -1573,10 +1584,10 @@ for (%i = 0; %i < %count; %i++)
   1.000 client and server]. On a joined client `isObject("MissionGroup")` reads `False`, and
   `getObjectId("MissionGroup\\world\\terrain")` froze the client (no result, no later frame; the server dropped the
   player after its timeout). The community's client scripts test with `isObject()` first. Not run: other paths, other
-  commands. Read in 1.004's code [E, not run]: `getObjectId`, `getObjectName`, `getDistance`, `isCloaked`,
-  `isShutdown`, `getTeam` and some other commands look only in the server's world and do not test that there is one,
-  so on a client joined to someone else's server they are not safe to call (that the world is missing there is
-  inferred; the freeze fits it).
+  commands. Read in 1.004's code [E, not run]: fourteen commands, `getObjectId`, `getDistance`, `isShutdown` and
+  `getTeam` of a vehicle among them, look only in the server's world and do not test that there is one, so the script of
+  a joined client breaks off at the call. The list, and what client scripts use instead: the skill's [`client-server.md`](../skills/starsiege-cs-scripting/references/client-server.md),
+  section 1.
 - **The client's drop hook: on a joined client the engine calls `onCinematicStart()` at every drop, when the vehicle
   exists, and again each time the map view closes** [R, 1.003r]. Make such a hook one-shot.
   - Joining and dropping in are separate [R, 1.003r]. At a join, before any vehicle, the client runs
@@ -1654,10 +1665,12 @@ object; call the general function yourself if both should run [E; the class form
   player or the vehicle records that it has entered (cleared when it leaves); to act on it for as long as it is
   inside, act at every check that finds it there.
 - **A `.mis` trigger's size is set in its properties in the mission editor (F2)**: "a normal heal pad trigger" is
-  `40 40 40`, with "Is Sphere" unticked (Com. Sentinal, M.I.B. Scripting Tutorial, chapter 1) [C]. With "Is Sphere"
-  set, the trigger is a sphere whose radius is the box's smallest length, so a `-20..20` box (40 long) catches at
-  40 m, twice as far as the box would. The contact rate is the time between `onContact` calls, 0.25 s in the stock
-  pads [E, retail 1.000, the retail `.mis` files' trigger records read; not run].
+  `40 40 40`, with "Is Sphere" unticked (Com. Sentinal, M.I.B. Scripting Tutorial, chapter 1) [C]. A trigger ends at its
+  box, with "Is Sphere" set too: the sphere's radius is the box's whole shortest side, but only a vehicle that touches
+  the box is tested against it [E, 1.004]. A `40 40 40` sphere caught a Herc at 20 m and not at 50 m [R, 1.004 and
+  retail 1.000]; a long box with "Is Sphere" set works only around its middle ([`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 2). The contact rate is the
+  time between `onContact` calls, 0.25 s in the stock pads [E, retail 1.000, the retail `.mis` files' trigger records
+  read; not run].
 - **A pad captured by standing shut down on it, counted in one `$global` per pad, breaks with two vehicles.** Stock
   `CTF_Circular_Logic.cs` counts a shut-down vehicle's `onContact` calls and gives it the turrets at the fourth: two
   shut-down vehicles set the count back to 1 in turn, and from the fourth contact on the capture function runs at
@@ -1695,7 +1708,7 @@ Names and arguments: the exe's callback tables [E] and the stock libraries' defi
 
 | Callback | Arguments | When |
 |---|---|---|
-| `onMissionStart()` | — | "called when the first player enters the sim (from the wait room)" (stock `missionStdLib.cs` comment [S]); not when the server starts |
+| `onMissionStart(%player)` | the first player's ID, may be left out [S, `HC2.cs`; E, 1.004] | "called when the first player enters the sim (from the wait room)" (stock `missionStdLib.cs` comment [S]); not when the server starts |
 | `onMissionEnd()` | — | mission ends; in single player it was not called after `forceToDebrief()` [R, retail 1.000] (section 2.2) |
 | `onSPClientInit()` | — | single-player mission is ready, after `onMissionStart()` (section 2.2); stock missions set up actors here |
 | `onMissionPreLoad()`, `onMissionLoad()` | — | called by the script function `loadMission()` in `stdlib.cs`, in that order: `onMissionPreLoad()` right after the `.mis` objects are loaded, `onMissionLoad()` last, "just after the mission has loaded, before any players are added" [S] |
@@ -1748,15 +1761,15 @@ Notes to `vehicle::onDestroyed()`:
    attacker as `%destroyer`, or the vehicle itself when nothing had hit it [R, 1.003r and 1.000; retail 1.000 server,
    1.003r client]. Dynamix's DrAwkward on the tJY forum (1999), asked whether a player quitting counts as being killed:
    "yes quiting is a death" [C]. To leave him out of a count or a message, mark the player in
-   `player::onRemove(%player)` (`%player.late = true;`) and test the mark in `vehicle::onDestroyed()`:
-   `%player = playerManager::vehicleIdToPlayerNum(%destroyed); if (!%player.late)`. Com. Sentinal's `NASHERCstdLib.cs`
-   does so with `.late`, {HM} Sabre's `TDM_Bombardment.cs` with `.dead` [C]. A player who backs into the wait room by
-   Esc and enters the vehicle bay, as to change Hercs, has his vehicle reported destroyed the same way. `%destroyer`
-   is then "the last person to hit you" (the game's own warning, `Gui.Strings.cs`) [S], or the vehicle itself when nothing had
-   hit it or the last hit came from his own side; Esc alone destroys nothing [E, 1.004; not run]. **Do not `kick()` or
-   `ban()` the leaving player from `player::onRemove`:** on a dropped connection the server calls it before it has
-   finished the disconnect, and a kick or ban of that player from inside it leaves the server's code reading a
-   connection that is no longer there, which can crash it [E, stock 1.004 source, read; not run]. None of the 356
+   `player::onRemove(%player)` (`%player.late = true;`) and test the mark in `vehicle::onDestroyed()`: `%player =
+   playerManager::vehicleIdToPlayerNum(%destroyed); if (!%player.late)`. Com. Sentinal's `NASHERCstdLib.cs` does so with
+   `.late`, {HM} Sabre's `TDM_Bombardment.cs` with `.dead` [C]. A player who backs into the wait room by Esc and enters
+   the vehicle bay, as to change Hercs, has his vehicle reported destroyed the same way. `%destroyer` is then "the last
+   person to hit you" (the game's own warning, `Gui.Strings.cs`) [S], or the vehicle itself when nothing had hit it or
+   the last hit came from his own side; Esc alone destroys nothing [E, 1.004; not run]. **Do not `kick()` or `ban()`
+   anybody directly inside `player::onRemove`:** for the leaving player it leaves the server's code reading a connection
+   that is no longer there, which can crash it; for another player it can remove the wrong one's vehicle and record, so
+   he is kicked a moment later by `schedule()` [E, 1.004; not run] (the skill's [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 8). None of the 356
    definitions of `player::onRemove` in the corpus does it.
 4. **A ram into a structure makes the rammer his own last attacker** [R, retail 1.000 server, 1.003r client]: each
    ram calls `vehicle::onAttacked` three times with the rammer's own vehicle as attacker (no `structure::onAttacked`).
@@ -1782,7 +1795,7 @@ with no tag of its own rests on that usage text and the exe's handlers [E].
 | `fadeEvent(player, in\|out, seconds, r, g, b)` | fades the player's screen to a colour and back [S, every stock call]: `out` goes from the view to the colour over `seconds`, `in` from the colour back to the view. Stock pairs them, `out` then `in` of the same colour, the `in` scheduled once the `out` is done: `randomTransport()` in `multiplayerStdLib.cs`, white, `fadeEvent(%playerNum, out, 1.0, 1.0, 1.0, 1.0);` then `schedule(strcat("fadeEvent(", %playerNum, ",in, 1.0, 1.0, 1.0, 1.0);"), 1.2);`; black `out` before a camera change and `in` at the next path's `waypoint1` in the cinematics ([`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), campaign). `player`: `0` = every player (`CTFstdLib.cs` `winEvent()`), else a player number; `randomTransport()` tests `if(%playerNum != 0)` first, because `vehicleIdToPlayerNum()` of an AI vehicle is 0, which would fade every screen. The colour is red, green, blue, each 0–1: Dynamix's comment over `%orderFade = "fadeEvent(0, out, 5, 0,0,1 );";` is "Fade to Blue", over `1,0,0` "Fade to Red" (`Starsiege_Football.cs`); `CTFstdLib.cs` fades to the winner's colour at half strength (red `0.5, 0, 0`, yellow `0.5, 0.5, 0`, purple `0.345, 0.1254, 0.254`); `WAR_Martian_Standoff.cs` to red `1.0, 0, 0` or yellow `1.0, 1.0, 0` before `missionEndConditionMet()`. Stock seconds run from `0.0` to `5` (`HE1.cs` once `100.0`) [S]. Two of Dynamix's forms nothing explains: `HE2.cs` `getAwkward()`, `fadeEvent(0, out, 2, 250,250,250 );` then `schedule("fadeEvent(0, in, , 0,0,0 );",4);` (colours over 1, as the community's `3,3,3` in Gen. Raven [M.I.B.]'s `C&D Antipode.cs`, and an empty `seconds`): not run. The dunSiege site's cinematics tutorial writes the time last, `fadeEvent(%who, in\|out, %r, %g, %b, %time)`; every stock call, the exe's usage text (`fadeEvent id In/Out duration redF greenF blueF` [E]) and the same site's `dunStdLib` (`fadeEvent(0, "out", 10, 0.5, 0.5, 0);`) put the seconds third [S, C] |
 | `setGameInfo(text)` | rules text shown in the game-info screen |
 | `killChannel(channel)`, `flushChannel(channel)`, `setChannel(channel, sounds, waiting)` | `flushChannel` stops the sound and drops the waiting lines of a chat channel (0–65535); `killChannel` also closes the channel, text included, for every player who has had a line on it, until he leaves the server; `setChannel` sizes the queue (1-4 sounds at once, 1-8 lines waiting; in no script) [E, 1.004; not run] (the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 1) |
-| `echo(a, …)`, `dbecho(level, a, …)` | console output |
+| `echo(a, …)`, `dbecho(level, a, …)` | console output; keep a line under about 500 characters (the skill's [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 8) |
 | `setCursor(simCanvas, "file.bmp")` | the mouse cursor's picture, on the machine that calls it; stock `console.cs` sets `"cursor.bmp"` [S]; another of the game's `.bmp` files works the same [C] |
 
 Notes to `messageBox()` [R, 1.000 server, 1.003r client, unless tagged otherwise]:
@@ -1808,7 +1821,7 @@ Notes to `messageBox()` [R, 1.000 server, 1.003r client, unless tagged otherwise
 1.000; not run]. Each chat typed, or sent by a chat hot key, is checked against `$chat::numConsecutiveAllowed`
 (default 5), `$chat::consecutiveThreshold` (default 5 s) and `$chat::mutePenalty` (default 15 s): when that many
 chats fall within the threshold, the client mutes itself for the penalty and shows `IDSTR_MUTE_CHAT_FLOODING`; nothing
-is sent. No stock script sets the three. Not known: what a server does with chat that arrives fast.
+is sent. No stock script sets the three. A host answers a flood with `kick()`.
 
 **Objects and world**
 
@@ -1822,9 +1835,11 @@ is sent. No stock script sets the three. Not known: what a server does with chat
 | `damageArea(obj, x, y, z, radius, damage)` | a blast on the vehicles and structures around `obj`, the offsets relative to it [S, C]. It falls with the square of the distance; a structure takes 1 percent on a 1.004 server unless `$server::TeamDamage` is true [E, 1.004; not run]; `%destroyer` is -1 [C; E, 1.004]. The rest: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 2, `damageArea` |
 | `damage()` / `damageDetail()` | print, they damage nothing: one console line per part of the vehicle this game's own player controls (name, percent, current/full, armor; `damageDetail()`: what each part contains), so nothing on a dedicated server, which has no such vehicle [E, read in retail 1.000, not run in the game]. No command damages one component: `damageObject()` takes a whole object, `damageArea()` a place [E] |
 | `setShapeVisibility(obj, bool)` / `deleteObject(obj)` / `renameObject(obj, name)` | |
+| `forceScope(obj, seconds)` | on the server: keeps an object on every player's machine although it is far away. Without the seconds it lasts 2 s [E, 1.004; not run]; stock campaign missions write 9999 [S]. Details: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md), section 2 |
 | `playAnimSequence(shape, seq [, forward])`, `stopAnimSequence(shape, seq)`, `setAnimSequence(shape, seq, pos)` | animated static shapes |
 | `setStaticShapeShortName(shape, text)` / `setStaticShapeLongName(shape, text)` | the name a player reads for a building or a turret; a tag's name in quotes (`HA5.cs`: `setStaticShapeLongName( $SafeHouse, "IDSTR_HA5_SCN2" );`) [S] shows the tag's text; the shape is given by id, a path does nothing [E, 1.004; not run]. More: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 2 |
 | `snow(...)`, `setTerrainContainer(...)`, `activateObject(...)` / `deactivateObject(...)` | `snow()` called on the server reaches every player [C; E, 1.004] and lasts into the next map unless `snow(0)` stops it; `setTerrainContainer()` (gravity) reaches only players who join afterwards; `activateObject()` does nothing to a trigger, a turret, a vehicle or a `.dts` building [E, 1.004; not run]. The forms: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md), sections 2 and 3 |
+| `setTerrainVisibility(8, ...)`, `setTerrainDetail(8, ...)` | how far a player sees and how finely the ground is drawn; the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 2 and [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md) 9 |
 | `dataStore(obj, key, value)` / `dataRetrieve(obj, key)` | key/value storage on an object |
 | `newObject(name, Class, …)` | the mission editor's own calls show the forms: `Herc`, `Tank` or `Flyer` plus one vehicle id (the vehicle gets its stock loadout); drones are class `Tank` with a drone id (there is no `Drone` class); `Turret` plus a turret id; `StaticShape, "file.dts"`; `StaticInterior, "file.dis"`; also `SimGroup`, `SimSet`, `SimTrigger`, `ESNavMarker`, `SimMarker` [S]. Stars are a `SimStarField` (`RegisterObjects.cs`) [S]: the editor's New Mission makes none, as `newMission.cs` asks for `StarField` [S], a class the exe does not have [E, 1.004]; add Stars from the object menu. **A script-made turret** should keep the reach of 200 m every turret starts with (not run): only the mission editor's "Activation distance" sets another, not the 500 of `datTurret.cs` [E, 1.004]. **A wrong form ends the server with no message** [C; R, 1.003r and 1.000]: a Herc with id `"abc"`, 0, -1, 999 or 25 (a Tank's id); `Tank, 1`; `Flyer, 1`; `Turret, 999`; a `.dts` in a `StaticInterior`; a `.dis` in a `StaticShape`. `Drone` (any case, quoted or not; drone ids 60, 65, 71, 94, 134: console `newObject: persistent create failed`, on 1.004, 1.000 and 1.003r), an unknown class, a missing name or class and extra arguments (`Herc, 1, 5, 6`) return 0 and make nothing. A new vehicle is at 0,0,0 (under most maps) and reads `0,0,0` until a tick after it is placed: then `setTeam`, `setPilotId`, `addToSet` into a group in MissionGroup, place it above the ground (or `reDrop`), `order` [C; R]. **A new nav marker, or a moved one, reads its old place in the tick it is placed**: a `Guard` order given in that tick sends the guard to the map's origin, one given 1 s later to the marker [R, 1.003r]. **A Herc id can be defined mid-mission**, as `datVehicle.cs`'s `buildHerc` does: `newHerc(id, "H"); exec(file);` with a vehicle data file, then `newObject` with that id makes the vehicle, a new id (46) or a stock one (33) [R, retail 1.000]. A stock id defined again: a vehicle already in the game reads the new name but keeps its speed; only vehicles made afterwards take the new values [R, retail 1.000]. **A joined client that never defined the id stops responding** when the server makes such a vehicle, while the server goes on listing it as joined [R, a retail 1.000 server, 1.003r client]. |
 | `loadObject(name, "file")` / `storeObject(obj, "file")` | `storeObject` writes an object to a file (`.veh` for a vehicle); `loadObject` loads one and returns its id. A stock `.fvh` (bare name, found in `Vehicles\`, or `"vehicles\\Olympian.fvh"`), a `storeObject` `.veh` and a `.veh` built by a vehicle-file tool each give a vehicle with the file's loadout, at 0,0,0; then group, team, pilot, place, order as for `newObject`; it moved and fired after a player's drop-in [C; R, 1.003r and 1.000 for the load, 1.003r for the fight]. `.veh` and `.fvh` are the same format; the vehicle is whatever the file holds, its skin included: three Olympians from one `.veh`, two of them with only the file's skin field set (`skins\olyp_cow.bmp`, `skins\olyp_cs01.bmp`, bitmaps the client has in its `Skins\` folder), drew in three looks on a joined client, each still named `Olympian` by `getVehicleName` [R, 1.000 server, 1.003r client]; a skin bitmap the client lacks: not run |
@@ -1844,10 +1859,10 @@ is sent. No stock script sets the three. Not known: what a server does with chat
 | `redrop(veh)` | **re-drops the vehicle at the next drop point of its group, in turn; each group keeps one counter, shared by every vehicle that drops there**, so in play it looks random (the M.I.B. tutorial: "a random drop point") [R, 1.004 and 1.000, deathmatch map; E, 1.004: each group its own counter, so in team play each team's group is walked the same way]. Server only; returns `False`. The group follows `$server::TeamPlay` and the vehicle's team, and a taken point is skipped (section 3, "Drop points"), so a script sets the team before it calls `redrop`. A Herc placed in the `.mis` takes the next point too and does not go back to its `.mis` place [R, 1.000 server, deathmatch map]. Not run: a `.mis`-placed Herc on a team map. A `cloneVehicle` clone is placed with `redrop(%clone)`; it needs no `setPosition` **When to use it:** the vehicles of a standard DM, TDM or CTF map, respawns included; `setPosition` slightly above the terrain for a chosen spot, for the first load of more AI than drop points (redropped, they stack), and in novel game modes such as Overrun (the basics card, "Making AI"). |
 | `setVehicleRadarVisible(vehicle, bool)` | `false` takes a vehicle off everyone's radar; stock hides waiting Hercs so (`HA3.cs`: "not visible on radar") [S]. It goes off the next and previous target keys, the name tags and the map too, and off the sensors of AI and turrets; it stays in sight and can be targeted by pointing at it; called on the server, for every player [E, 1.004; not run]. More: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 4 |
 | `setVehicleSpecialIdentity(veh, on\|off [Yellow\|Blue\|Red\|Purple])` | glow marker (flag carrier) |
-| `setHostile(team, hostileTeam…)` | the teams `team` treats as enemies; in stock only campaign missions call it (section 2.2) [S]. One team alone makes it hostile to nobody (`setHostile(*IDSTR_TEAM_PURPLE);  // no purple hostilities`, `KOTHstdLib.cs` of Dynamix's January 1999 beta) [S, pre-release]. Community multiplayer maps call it too [C]. On a server it holds for the maps after it too: the sides are set back only when the server is created [E, 1.004; not run] |
+| `setHostile(team, hostileTeam…)` | makes the named teams the enemies of `team`, both ways, after forgetting its old ones, so name them all in one call [E, 1.004]; in stock only campaign missions call it (section 2.2) [S]. One team alone makes it hostile to nobody (`setHostile(*IDSTR_TEAM_PURPLE);  // no purple hostilities`, `KOTHstdLib.cs` of Dynamix's January 1999 beta) [S, pre-release]. Community multiplayer maps call it too [C]. On a server it holds for the maps after it too: the sides are set back only when the server is created [E, 1.004; not run]; how a map sets them back: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 4 |
 | `setNavMarker(marker, active [, player])` | `-1` as player is used for single player [S]. **In multiplayer, `setNavMarker(marker, true, %vehicle)` (the stock `ctfStdLib.cs` form) on a script-made marker shows the player nothing until he presses N** (`IDACTION_NAVPOINT_NEXT`), which labels it `nav point (148 m)` with or without the call; under 125 m a flat green mark is drawn on the ground at it [R, 1.000 server, 1.003r client]. **The label is the marker's string tag, and no script command sets it, so a named nav point is placed in the `.mis`**: a `.mis` marker holds a tag of `mission.strings.cs` and N labels it with that text (training1's `Nav Alpha (57 m)`, `ctf_stab_n_grab.mis`'s `Blue Base (57 m)`); the object name is not the text; a script-made marker reads `nav point` [R, 1.000 server, 1.003r and 1.000 clients, markers set Red with `setNavMarker`]. A `.mis` marker left as loaded (Neutral, no `setNavMarker`) showed no label after N [R, 1.000]; not known: whether the team or the call made the difference. |
 | `violate(veh)` | shuts the vehicle down and strips ammo |
-| `kick(player [, reason])`, `ban(player, minutes [, reason])` | a ban is forgotten when the server restarts [C]; read in 1.004's code [E, not run]: it is kept by address AND port, in memory only, so a player who comes back from another port is not recognised; a negative number of minutes does nothing |
+| `kick(player [, reason])`, `ban(player, minutes [, reason])` | a ban is forgotten when the server restarts [C], and is no lasting ban: for that, block the player's IP address in the server's firewall. A negative number of minutes does nothing [E, 1.004; not run] |
 | `getKills(player)`, `getDeaths(player)`, `getTeamKills(team)`, `getTeamDeaths(team)` | what the stock libraries read for the Kills and Deaths columns and the score. 45 map files define `getKills()` themselves, to return a count the map keeps in its own `vehicle::onDestroyed` (stock `WAR_Martian_Standoff.cs`: `%player.numKills`); that function is then `getKills()` for every caller [S, C]: read the map's tree before saying what a call returns ([`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 9, "How a map counts kills its own way"). On a stock deathmatch map no file of the chain defines them: the engine's commands answer [S; R, 1.004 and 1.000] ([`basics.md`](BASICS.md), "Scoreboard") |
 | `getPing(player)`, `getTeamAvgPing(team)` | read 0 (`0.0`) for a client on the server's PC, in the wait room and the field [R, 1.004 and 1.000]; Rock wrote it always returns 0 [C]; a client on another machine not run |
 
@@ -1863,13 +1878,13 @@ vehicle (`getNextObject("squad", 0)`, section 3) unless they say otherwise.
 | from a server's own script | **`IDACTION_SPEED` 1 or `IDACTION_STOP` 1 posted by a server's script to a Herc it made ended the server** (0xC0000005) [R, retail 1.000 server, nobody joined, the Herc with AI pilot 64 and given no `setPilotId()`]. `IDACTION_FIRE` 1 did not end it, but the Herc neither moved nor hit a Herc held in front of it. Not run: with a player joined (the AI started), on a player's vehicle, on 1.004. No corpus script posts `IDACTION_SPEED` or `IDACTION_STOP` from a server. |
 | shield actions, to an AI | AI do not work a shield modulator or capacitor as a good player does; a script posts the shield actions to them, the focus once and `IDACTION_SHIELD_TRACK` again on a loop [C]: Rock's Killer Klones v2.0 (`RocksKlones.cs`, 2002: "Added the AI Auto-Scapping") does it every 250 ms. Each track post turns the tracking over, on or off, and a new vehicle's tracking has no fixed start, so one post is a gamble and a loop works [E, retail 1.000 and 1.004; not run]. Why, the other scripts (Drake's `smodFocus()`, the fragment in mkhcybrids' `dm_avalanche.cs`), and the parts an AI uses by itself: [`AI_PILOTS.md`](AI_PILOTS.md), the rules to know first and section 8. |
 | `IDACTION_SPEED`, `IDACTION_STOP`, `IDACTION_REVERSE_THROTTLE` | **Each posted `IDACTION_SPEED` value sets the throttle, whatever came before: 1 and 0 full forward, -1 full backward; 0 is not a release. Only `IDACTION_STOP` 1 stops the vehicle**, which then holds its place after rolling a few metres [R, 1.000 server, 1.003r client]. A vehicle going full forward takes a few seconds to turn round after a -1, so a backward time counted from the -1 includes them. `IDACTION_REVERSE_THROTTLE` (posted with 1) inverts the throttle: after `IDACTION_SPEED` 1 it drives backward as -1 does, a second post forward again; from a stop it does nothing [R, the same]. The key maps bind it with no value (stock `keyMaps\_defKeyboard.cs:21`, `bindaction( keyboard, make,  numpad0, TO, IDACTION_REVERSE_THROTTLE );`; `Joystick.cs`'s `button4`) [S, C]. A Herc given `IDACTION_SPEED` 1.0 moves within a second [R, stock 1.004 client]. |
-| `IDACTION_YAW` | **Each posted value sets the turn's direction, whatever came before: 1 and 0 turn left (heading rising, the left arrow's way), -1 right**, as the right arrow's make does (`IDACTION_YAW, "-1.0"`, stock `keyMaps\_defKeyboard.cs:26`) [S]; -1 posted into a left turn reverses it at the same rate. **Only `IDACTION_STOP` 1 stops a turn**, holding the heading, so a script ends a turn it started with it. The rate is about 1.05 rad/s whatever the value. `IDACTION_YAW` 1 posted after `IDACTION_STOP` did nothing [R, 1.000 server, 1.003r client]. Not known: why a 0 or -1 posted mid-turn was once ignored. |
+| `IDACTION_YAW` | **Each posted value sets the turn's direction, whatever came before: 1 and 0 turn left (heading rising, the left arrow's way), -1 right**, as the right arrow's make does (`IDACTION_YAW, "-1.0"`, stock `keyMaps\_defKeyboard.cs:26`) [S]; -1 posted into a left turn reverses it at the same rate. **Only `IDACTION_STOP` 1 stops a turn**, holding the heading, so a script ends a turn it started with it. The rate is about 1.05 rad/s whatever the value. `IDACTION_YAW` 1 posted after `IDACTION_STOP` did nothing [R, 1.000 server, 1.003r client]. After a stop the vehicle ignores a value within 0.25 of the one before it [E, 1.004]; another value in between frees it. A -1 posted mid-turn was once ignored: `postAction` does not say what kind of device a value comes from, and taken for a mouse step it does almost nothing [E, 1.004]. |
 | `IDACTION_FIRE` | **A posted 1 fires at every reload until the ammunition is gone; a posted -1 stops it** [R, a 1.003r client on a 1.000 server]. One shot is 1, then -1 within the reload (1, then -1 0.2 s later, laid one mine of a Proximity 6 pack; 1 then 0 laid all six). 0, 0.5, 1 or 2, `IDACTION_STOP` 1 and `inputRelease()` do not stop it; a 1 after a -1 fires again; a -1 with nothing before it fires nothing. A real tap of the bound fire key fires one shot. Stock binds a `make` (1) and a `break` (0) for its fire keys (`keyMaps\_defKeyboard.cs:63-64`: `bindaction( keyboard, make,  space, TO, IDACTION_FIRE, 1 );`, the same with `break` and 0; `Keyboard_Mouse.cs:31-32`, the left mouse button) [S]. No corpus script posts `IDACTION_FIRE`. Which weapons it fires (the selected group, linked or in turn): the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 4, "Fire" |
 | `IDACTION_FIRE` -1 in a key map | -1 is a press value in stock: `keyMaps\WingmanLight.cs:29` binds `bindAction( mouse0, make, shift, button0, TO, IDACTION_FIRE, -1.0 );`, its `break` 0.0 (and the ATR2 pack's `Keyboard_Mouse.cs:29`) [S, C]; no script, comment or document of the corpus says what it is for. Bound so after `keyboard_mouse.cs`, neither a plain left press nor shift + left fired, and shift + left stopped a running posted fire; with the plain lines bound again after them, both fired [R, the same exes, real mouse input]. So the line bound last to `mouse0 button0` decides what the button does, shift or not (a reading, not tested). On the keyboard stock keeps the two apart: `keyMaps\_defKeyboard.cs:81` binds `n` to `IDACTION_NAVPOINT_NEXT`, line 82 `shift, n` to `IDACTION_NAVPOINT_PREV` [S]; for a mouse button not run. |
 | `IDACTION_TARGET_SELECTED` | `postAction(%vehicleId, IDACTION_TARGET_SELECTED, 0)` selects at once (`onTargeted` in the same tick); a following 1 gave no new event [R, 1.000 server, 1.003r client] |
 | `bindAction(device, make, [shift,] key, TO, IDACTION_..., value)` | `make` or `break`; binds a key or button to an action, as the stock key maps in `keyMaps\` do [S]; prints `False` (no return value) [R, 1.003r client] |
 | `inputRelease()` | returns `False` and releases no posted press; `inputRelease(keyboard0)` prints its usage [R, 1.003r client] |
-| `record(name)` | records the client's game to `recordings\<name>.rec`; call it after the main menu has opened, directly before `joinServer()` (once in the game it prints `you must start recording BEFORE you enter a game`) [R, a 1.003r client on a retail 1.000 server; R, 1.004]. Opening the main menu empties the name [E, 1.004]: `record()` in a start-up script followed by `+connect` printed `Recording file set to ...` and made no file [R, an improved 1.004 build, not stock]. The manual's way is the Recordings option, a prompt at the start of each mission [S, manual] |
+| `record(name)` | records the client's game to `recordings\<name>.rec`; call it after the main menu has opened, directly before `joinServer()` (once in the game it prints `you must start recording BEFORE you enter a game`) [R, a 1.003r client on a retail 1.000 server; R, 1.004]. Opening the main menu empties the name [E, 1.004]: `record()` in a start-up script followed by `+connect` printed `Recording file set to ...` and made no file [R, an improved 1.004 build, not stock]. The manual's way is the Recordings option, a prompt at the start of each mission [S, manual]. A game recorded on a 1.004 server does not play back on any stock version [C; E, 1.004]: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 8 |
 
 **Commands that ended or broke the game when typed bare** [C: one community command list, `SS function.doc`, which called each console command with no arguments; its exe version is not named]: crashed, `debug()`, `deleteClient()`, `loadSinglePlayMission()`, `preLoad()`, `Ted::attachToTerrain()`, `Ted::getMaxBrushDetail()`, `Ted::redo()`; a "Pure Virtual Function" error, `inputOpen()`, `world()`, and `stopPlayerVehicle()` ("crashes server"); "causes problems, eventually crashes", `newServer()`, `deleteServer()`, `disconnect()`, `ME::ReloadMission()`; `newClient()` closed the client; `inputClose()` "kills all input on the client" until the game is restarted; `createSSMutex()` and `quit()` closed the game. (`createSSMutex();` (stock `console.cs` calls it for every start that is not `-s`) makes a Windows mutex named `StarSiege`; when it exists already (another client is running) the game ends at once with exit code 1, before any window or further script line [E, retail 1.000]: one client per desktop. A dedicated server (`-s`) does not call it.) Seen in runs: `newClient()` on a 1.004 server returned `True` and made no player, and `deleteClient()` after it ended the server ([`SERVERS_AND_LIFECYCLE.md`](SERVERS_AND_LIFECYCLE.md)) [R, 1.004].
 
@@ -1877,10 +1892,10 @@ vehicle (`getNextObject("squad", 0)`, section 3) unless they say otherwise.
 
 | Command | Notes |
 |---|---|
-| `schedule(codeText, seconds [, object])` | runs the text later, in global scope; returns the fire time in whole seconds (`getCurrentTime()` clock) [S; R, 1.004, 1.003r, 1.000], or `False` if nothing was scheduled. **With an object as third argument the text does not run if the object is deleted first**; an object already gone at the call returns `False`; `0` acts as no object [R, 1.003r and 1.000]. No script of the corpus passes a third argument [S, C]. **A wreck is not deleted, so text tied to a vehicle still runs after the vehicle is destroyed** [R, 1.000 server, 1.003r client, tied to the client's own vehicle]: a text that must not run after a death tests the vehicle inside the text (`isGroupDestroyed()`; on a client not run). Not run: a vehicle deleted on the client before the time (a wreck cleared) |
+| `schedule(codeText, seconds [, object])` | runs the text later, in global scope; returns the fire time in whole seconds (`getCurrentTime()` clock) [S; R, 1.004, 1.003r, 1.000], or `False` if nothing was scheduled. **With an object as third argument the text does not run if the object is deleted first**; an object already gone at the call returns `False`; `0` acts as no object [R, 1.003r and 1.000]. No script of the corpus passes a third argument [S, C]. **A wreck is not deleted, so text tied to a vehicle still runs after the vehicle is destroyed** [R, 1.000 server, 1.003r client, tied to the client's own vehicle]: a text that must not run after a death tests the vehicle inside the text (`isGroupDestroyed()`, on the server only). Not run: a vehicle deleted on the client before the time (a wreck cleared). **A function never schedules itself again with 0 seconds:** the game hangs; use 0.1 or more. Keep the text under 768 characters [both E, 1.004; not run] (the skill's [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 6) |
 | `flushConsoleScheduler()` | cancels every pending `schedule`, the stock libraries' included (`CTFstdLib.cs` `carrierDeath()`, `multiplayerStdLib.cs` `Zen::recharged()`, `missionStdLib.cs` `checkDistance()`) [S]. Stock `stdlib.cs` calls it at each mission load on a command-line server only (`if ($CmdLineServer)`); Rock's admin package calls it in `onMissionEnd()` ("less crashes for schedule-intense implementations... like AIs and cloning"), Post-Prometheus `ab4.cs` "To prevent self-scheduling functions from ghosting over" [C] |
 | `eval(codeText)` / `exec(file)` | `exec` takes `.cs`, `.mis`, `.dsc`, `.mac` |
-| `getCurrentTime()` / `getSimTime()` | simulation time: `getCurrentTime()` in whole seconds (stock pads compare it with stored reset times), `getSimTime()` with fractions: in a scheduled call it reads the time the call was scheduled for, to 0.01 s (a 0.01 s chain read 5, 5.01, 5.02 ...; 1.004 prints 5.01999, its cut last digit) [R, 1.004, 1.003r and 1.000]; it runs on a joined client too (Nova's and Gen. Raven's ping, SQCGen's timers) [C]. A 0.01 s chain of 50 steps ran within one second of wall clock |
+| `getCurrentTime()` / `getSimTime()` | simulation time: `getCurrentTime()` in whole seconds (stock pads compare it with stored reset times), `getSimTime()` with fractions: in a scheduled call it reads the time the call was scheduled for, to 0.01 s (a 0.01 s chain read 5, 5.01, 5.02 ...; 1.004 prints 5.01999, its cut last digit) [R, 1.004, 1.003r and 1.000]; it runs on a joined client too (Nova's and Gen. Raven's ping, SQCGen's timers) [C]. A 0.01 s chain of 50 steps ran within one second of wall clock. `getSimTime()` shows six digits in all, so whole seconds only after 100,000 s (28 hours) [E, 1.004], and stands still while a function runs [R, 1.004 and 1.000] |
 | `randomInt(min, max)` / `randomFloat(min, max)` | `randomFloat` needs both arguments (its usage text says one). Both are seeded from the clock when the game starts (the AI's shared generator at each vehicle made); no command sets a seed, so a scene with AI never plays the same twice [E, 1.004; not run] |
 | `isGroupDestroyed(group [, more…])` | true when every listed object/group is dead; a wreck counts as destroyed, a group or list with one live vehicle does not [R, 1.003r and 1.000]. It works on structures: stock `CE2.cs` tests `isGroupDestroyed(myGetObjectId("MissionGroup/Metagens/Alpha"))` [S], and a structure destroyed by `damageObject()` reads True [R, retail 1.000]. A vehicle removed by `deleteObject()` reads `isObject` False and `isGroupDestroyed` False (`object not found` printed): test `isObject()` first [R, 1.000]. It stops at the first id that names nothing and returns `False`; later arguments are not looked at. With no argument it prints its usage and returns lowercase `"true"` [E, retail 1.000 and 1.004; not run] |
 | `isSafe(team, centreObject, radius [, true])` | `True` when no living Herc, tank or turret hostile to `team` (a team name, not Neutral) is inside the box reaching `radius` metres each way from the object; flyers and drones never count, and any fourth argument leaves the turrets out [E, 1.004; not run]. Stock `CA4.cs` passes `true` once the base has no power [S]. The rest: the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 5, `isSafe` |
@@ -2130,7 +2145,7 @@ Keywords and the values they take: the exe's order parser [E] and the stock miss
 | `Clear`, `Retreat` | none |
 | `Attack` | target id, or `Pick(...)`; `0` empties the AI's target at once, and does not end a fight by itself: what it then does (a guard goes home or takes the target again, an AI with no order takes one again) is in [`starsiege-ai-pilots`](AI_PILOTS.md), section 4 [R, 1.000 server, 1.003r client] |
 | `Guard` | object, path/group string, or `x, y, z`, its z as for every position (`getTerrainHeight`, section 5); Gen. Raven's C&D maps: `%z = getTerrainHeight(%x,%y);` with x and y read from the player's nav marker [C] |
-| `Formation` | formation name, from `newFormation(name, x,y,z, x,y,z, …)` |
+| `Formation` | formation name, from `newFormation(name, x,y,z, x,y,z, …)`; stock has `Delta`, `SingleFile`, `Pickup`, `Att0`…`Att8` [S]. A name that was never defined gives some other formation, by chance and with no message [E, 1.004; not run] |
 | `Speed` | `low`, `medium`, `high`; anything else means `low` |
 | `MakeLeader`, `HoldFire`, `HoldPosition`, `Cloak`, `ShutDown`, `ZigZag`, `UseActiveRadar` | bool |
 | `Acknowledge` | bool; only plays the acknowledging radio message [E, 1.004]. Stock `missionStdLib.cs` gives it to squad mates by `orderSquadMate()` [S] |
@@ -2188,11 +2203,12 @@ Standard Library" (Ryan R. Phay, 1999-04-23, on the retail 1.02 disc in `EXTRAS\
 library's `Zen::onEnter(%trigger, %obj, %message, %isReady, %countdown)`, `Zen::work(%trigger, %obj, %healRate,
 %ammoRate, %reset, %shutdown)` and `Zen::onLeave(%trigger, %obj)` do the rest. Twelve more pads come with a power
 generator: `<Color>Heal`, `<Color>Ammo`, `<Color>Zen` for `Yellow`, `Blue`, `Red`, `Purple`
-(`YellowHeal::trigger::onEnter` ... `PurpleZen::structure::onDestroyed`). Give the trigger that script class, and give
-a structure (the generator) the same class. When the generator is destroyed, `bigExplosion()` damages every player's
-vehicle within 200 m of it, and that colour's rates are divided: `$<color>HealRate` (200) by
-`$damagedHealDenominator` (2), `$<color>AmmoRate` (25) by `$damagedAmmoDenominator` (5), `$<color>ZenHealRate` (1000)
-and `$<color>ZenAmmoRate` (40) by the same two. Ammo pads wait `$padWaitTime` (40), Zen pads `$zenWaitTime` (70).
+(`YellowHeal::trigger::onEnter` ... `PurpleZen::structure::onDestroyed`). Give the trigger that script class, and give a
+structure (the generator) the same class. When the generator is destroyed, `bigExplosion()` damages every player's
+vehicle within 200 m of it, and that colour's rates are divided: `$<color>HealRate` (200) by `$damagedHealDenominator`
+(2), `$<color>AmmoRate` (25) by `$damagedAmmoDenominator` (5), `$<color>ZenHealRate` (1000) and `$<color>ZenAmmoRate`
+(40) by the same two. Ammo pads wait `$padWaitTime` (40), Zen pads `$zenWaitTime` (70); who is served meanwhile: the
+skill's [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md) 5, "The Zen, heal and ammo pads".
 
 - Of the twelve coloured pads only `YellowAmmo` has a `::trigger::onLeave`, so `Zen::onLeave` never runs for the other
   eleven [S].
@@ -2476,8 +2492,8 @@ McCrady's `TDM_TO_YOUR_KNEES.cs`, Mercs Inc.'s `MI_SandD_StdLib.cs` (squads made
 (`setPilotId("MissionGroup",28);`, "// Make all pilots Reapers"), as do three other maps, none stock [C]. Stock
 (`training4.cs` `BadAssHerc1::vehicle::onTargeted`) and Rock (`RocksTurkeys.cs`, `RocksTurkeyOnTargeted()`) re-order
 an AI from `vehicle::onTargeted` by who targets whom [S, C]. Not known: whether the engine names a new leader when the
-leader is destroyed, whether the members take the leader's target, whether a group path to `setPilotId()` reaches
-each member. The whole: the skill's [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 15.
+leader is destroyed, whether a group path to `setPilotId()` reaches each member. The members do not take the
+leader's target, each picks its own [E, 1.004; not run]. The whole: the skill's [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 15.
 
 **How server mods edited the stock libraries** [C] (edited copies of `DMstdLib.cs`, `CTFstdLib.cs` and `console.cs`
 compared with stock): **a mod ships its edited library as a loose copy, which replaces the stock one**; most change
@@ -2574,10 +2590,11 @@ copy of a retail `.mis` under a new name, with a new `.cs`, appears in the list 
   registerObject of type: SimVolume (terrainVol)` and `Failed to registerObject of type: SimTerrain (terrain)` after
   the map script [R, 1.003r, `Starsiege.exe -s`]. So a server folder needs the `.mis`, the `.cs`, the `.ted.vol` and
   the planet's `.Sim.vol`.
-- **A client whose copy of the map's `.ted.vol` differs from the server's, by even one byte, cannot join:** it is
-  shown an ERROR box, `Could not verify Terrain: <map>.ted.dtf`, and is back in the shell. The server logs
-  `player::onAdd` then `player::onRemove`, no `onMissionStart`; neither console carries the text, and a server that
-  has the changed file loads it and says nothing [R, retail 1.000 server, 1.003r client].
+- **A client whose copy of the map's `.ted.vol` differs from the server's, by even one byte, cannot join:** it is shown
+  an ERROR box, `Could not verify Terrain: <map>.ted.dtf` (1.004: `The server has a different version of the map. ...`
+  [E, 1.004]), and is back in the shell. The server logs `player::onAdd` then `player::onRemove`, no `onMissionStart`;
+  neither console carries the text, and a server that has the changed file loads it and says nothing [R, retail 1.000
+  server, 1.003r client].
 - **An object of the `.mis` is what its record says:** a stock building (a `StaticInterior`) whose record is edited to
   name another stock `.dis` loads at its place and is drawn as that `.dis` [R, 1.000 server, 1.003r client]. Its team
   edited from 0 to 1 changed nothing a deathmatch player saw (radar included), and `getTeam` read `Neutral` both
@@ -2586,7 +2603,9 @@ copy of a retail `.mis` under a new name, with a new `.cs`, appears in the list 
   record holds 0.0 in one float field ended retail 1.000 (0xC000008E, a division by zero), while nodes of the same
   shape with another value there (0.967, 1.0) loaded; set to 0.0, a loading node ended the server too. Seen with
   `Drive_IN.DTS` and `fx_shock_lgT.DTS` in two community maps; other shapes with 0.0 there (trees, walls, debris)
-  loaded. Not known: what the field is, and how the 0.0 got there (a tool that wrote it, or a damaged file).
+  loaded. The field is the duration of the shape's animation in seconds, by which the game divides [E, 1.004: the
+  same code; not run on 1.004]; the shapes that loaded with 0.0 had no animation switched on. Not known: how the 0.0 got
+  there.
 
 ### 8.4 Attract mode and recordings
 
@@ -2606,7 +2625,8 @@ default of its own. With no `.rec` in the folder nothing plays [R, 1.003r client
 - **`$playOldRecording` decides whether a recording made by another version plays.** The four shipped recordings say
   `V 000.305r`; stock `console.cs` sets `$playOldRecording` true at every start without `-s` [S]. With it false a 1.000
   client prints `obsolete recording (V 000.305r, current is V 001.000r)` and goes back to the menu, while a recording
-  made on 1.000 (`V 001.000r`) plays [R, retail 1.000 client].
+  made on 1.000 (`V 001.000r`) plays [R, retail 1.000 client]. One made on a 1.004 server plays on no stock version [C;
+  E, 1.004] (the skill's [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 8).
 - **Where a client sets these:** a line in `autoexec.cs` below its `exec("defaultPrefs.cs");`. `autoexec.cs` is run by
   `datLoad.cs` (line 11), after `console.cs`'s own settings, and no stock script sets either timeout or changes
   `$playOldRecording` later [S]. `$pref::RecPlayTimeOut` set from `autoexec.cs` or from a file run at the end of

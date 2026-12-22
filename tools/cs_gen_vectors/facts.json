@@ -5911,8 +5911,8 @@
    "usage": ""
   },
   "trace": {
-   "max_args": 1,
-   "min_args": 1,
+   "max_args": null,
+   "min_args": 0,
    "name": "trace",
    "retail_1000": true,
    "side": "",
@@ -6435,6 +6435,10 @@
     "W",
     "a Guard order on a nav marker made in the same function (the AI goes to 0,0)"
    ],
+   "kick-in-onremove": [
+    "W",
+    "kick() or ban() directly inside player::onRemove: it can crash the server"
+   ],
    "late-handler": [
     "W",
     "a <name>::vehicle::onX handler defined after the vehicle can exist"
@@ -6442,6 +6446,10 @@
    "library-not-loaded": [
     "W",
     "a call to a stock library function whose library this map does not exec"
+   ],
+   "master-address": [
+    "W",
+    "a $Inet::Master address without IP: in front, or a gap in the numbers"
    ],
    "mis-unreadable": [
     "W",
@@ -6575,9 +6583,17 @@
     "W",
     "a team tag the wrong way round: getTeam/setTeam take *IDSTR_TEAM_RED, say() the bare tag"
    ],
+   "text-too-long": [
+    "W",
+    "a schedule() text of 768 characters or more, or an echo() line of more than 500"
+   ],
    "timer-args": [
     "W",
     "a function that schedules itself again without one of its arguments: it is empty from then on"
+   ],
+   "timer-zero": [
+    "W",
+    "a function that schedules itself again with 0 seconds: the game hangs"
    ],
    "trailing-chars": [
     "W",
@@ -6598,6 +6614,10 @@
    "unknown-tag": [
     "W",
     "an IDxxx tag that no string table defines"
+   ],
+   "unset-flag": [
+    "W",
+    "$Client::InMapView or $Client::InCommandMenu compared with false: not true while it is unset"
    ],
    "unset-local": [
     "W",
@@ -6723,7 +6743,7 @@
     150
    ]
   },
-  "version": "1.4"
+  "version": "1.5"
  },
  "data": {
   "component": [
@@ -8781,8 +8801,8 @@
   "corpus/movingSwarmStdLib.cs": "becee525776e68b8bd23287c8f8a95e455bad42db20c6e2a19d44662d60747a0",
   "corpus/ovcStdlib.cs 1.0.1": "31b694bf5bdd22e476332bf32af6d16c40dcb6973c086cddd4a4ab4a68b00c1b",
   "corpus/swarmStdLib.cs": "7a3b2990e1661eeae65ee428a66188858f62e8ba64035f27e97c7494a456bc8b",
-  "tools/cs_command_reference.csv": "cfae725b643aac8329a4573d06efc1998fccd4ac23052ebd265b25e5cccd788b",
-  "tools/cs_lint.py (its tables)": "72d6e50aa3786b87a3e1429c7a82b351e3f2b2f0f0da56c40fa8c6db51026132",
+  "tools/cs_command_reference.csv": "7070d0720c8e436070fa482b96917b09b753524955ff2bb70c40d582df4a2fcf",
+  "tools/cs_lint.py (its tables)": "c6bfb6f2a990785e986dd87abae97e826aac51ec74f57ce4904a3b1c0123a44a",
   "tools/dat_lint.py --dump-facts (the data files of the 1.004 scripts.vol)": "ac039e3644abdac1b7d805ac26071067f31987f70f939a70173e0cbe38d1a28e"
  },
  "squad_pilots": {

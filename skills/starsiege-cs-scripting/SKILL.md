@@ -463,7 +463,7 @@ What each callback is told, case by case: `references/handlers.md`.
 
 | Callback | Arguments | When |
 |---|---|---|
-| `onMissionStart()` | — | the first player drops in from the wait room (not the server start, not a join, not a scripted `drop()`); it also starts the AI [S; R, 1.003r and 1.000]. It runs before that player's `vehicle::onAdd`, in the same tick [R, 1.003r] |
+| `onMissionStart(%player)` | the first player's ID, may be left out [S, `HC2.cs`: `(%playerNum)`; E, 1.004] | the first player drops in from the wait room (not the server start, not a join, not a scripted `drop()`); it also starts the AI [S; R, 1.003r and 1.000]. It runs before that player's `vehicle::onAdd`, in the same tick [R, 1.003r]. Dynamix's beta game of tag, `SWARM_Mai_Lay_Dan.cs`, makes that player IT by it [S, pre-release] |
 | `onMissionEnd()` | — | mission ends; in single player it was not called after `forceToDebrief()` [R, retail 1.000] (`references/script-kinds.md`, section 1) |
 | `onSPClientInit()` | — | single-player mission is ready; stock missions set up actors here |
 | `onMissionLoad()`, `onMissionPreLoad()`, `setAllowedItems()`, `initScoreBoard()` | — | called by stock `loadMission()` during a load (2.1), not by the engine (`setAllowedItems()` by 1.004's only) [S] |
@@ -525,8 +525,13 @@ Every command by purpose, with every note: `references/commands.md`, sections 1-
 - **Polling is the last resort** (Fundamental rule 4). A repeating check is a function that schedules itself again,
   with a stop condition: only a dedicated server clears pending schedules at a map change
   (`references/schedule-and-eval.md`).
-- A syntax error inside the text shows up only when the text runs; in a text of about 950 characters or more it can
-  crash the game [E, stock 1.004] (`references/patterns.md` 8).
+- **A function never schedules itself again with 0 seconds,** nor do two functions that schedule each other: the new
+  text is due at once, then the next one, and the game hangs [E, 1.004; not run]. Use 0.1 or more: a dedicated server goes
+  round its loop only 20 to 30 times a second, so much less gains nothing. A negative number counts as 0. A single
+  `schedule(..., 0)` is fine (stock `missionStdLib.cs`, `checkDistance()`) [S].
+- **Keep the text under 768 characters:** a longer one is written past the space the game has for it, which can crash
+  it [E, 1.004; not run]. Put the work into a function and schedule only its call, `schedule("my_endRound();", 30);`.
+- A syntax error inside the text shows up only when the text runs (`references/patterns.md` 8).
 - **`flushConsoleScheduler()` cancels every pending schedule,** those the stock libraries made included [S]; in
   `onMissionEnd()` that costs nothing [C] (`references/commands.md`, section 5).
 - **`schedule` returns the time it will fire, or `False`; there is no cancel by id** [E]. Stock `CTFstdLib.cs` cancels
@@ -556,7 +561,8 @@ function checks who is asking and never passes a player's text into `eval`, `sch
   [R, 1.000 server, 1.003r client] (`references/commands.md`, section 12).
 - **`postAction(vehicle, IDACTION_..., value)`** works only on a vehicle that exists, and a posted value stays until
   another is posted: end a posted move or turn with `IDACTION_STOP` 1 and a posted `IDACTION_FIRE` 1 with
-  `IDACTION_FIRE` -1; 0 is not a release [R, 1.000 server, 1.003r client]. By a reading of the exe, a posted 0 or
+  `IDACTION_FIRE` -1; 0 is not a release [R, 1.000 server, 1.003r client]. After the stop the same value posted again
+  does nothing: post another one in between, `"-0.1"` before a 1 [E, 1.004]. By a reading of the exe, a posted 0 or
   fraction arrives as written only as text with a sign, `"-0"`, `"+0.5"` [E, retail 1.000 and 1.004; not run]. Why, and
   every posted value: `references/commands.md`, section 4.
 - **It is a client's script on its own vehicle.** A server's script that posted `IDACTION_SPEED` 1 or
@@ -597,10 +603,10 @@ earlier pilot [E, retail 1.000 and 1.004; not run]; which vehicles have no pilot
 `starsiege-ai-pilots`, section 3. A full block, its bare name, two
 blocks on one id, a block across a mission change: `references/script-kinds.md`, section 8.
 
-**`order(obj, keyword [, value…])`:** `obj` may be a vehicle, a turret, a group (every member gets it) or a path
-string. Keywords are not case-sensitive; an unknown one prints `parseOrder: unknown order: <the first argument>`
-(a bare name: `unable to locate primary object`) [R, 1.003r and 1.000]. `order` returns `False` for every order:
-nothing to test [R, 1.003r and 1.000].
+**`order(obj, keyword [, value…])`:** `obj` may be a vehicle, a turret, a group (every member gets it; `Formation`:
+`references/patterns.md` 15) or a path string. Keywords are not case-sensitive; an unknown one prints
+`parseOrder: unknown order: <the first argument>` (a bare name: `unable to locate primary object`) [R, 1.003r and
+1.000]. `order` returns `False` for every order: nothing to test [R, 1.003r and 1.000].
 - **An order given in the tick `newObject` made the vehicle is often lost** [C]: give it from `schedule()` a second
   later (`references/commands.md`, section 3).
 - `order()` and `setPilotId()` also take a joined player's vehicle: an order steers it while the order lasts [E, 1.004;
@@ -615,7 +621,7 @@ each: `starsiege-ai-pilots`, section 4.
 | `Clear`, `Retreat` | none |
 | `Attack` | target id, or `Pick(...)`; `0` empties the AI's target at once; what it then does (a guard goes home or retakes, an AI with no order retakes): `starsiege-ai-pilots`, section 4 [R, 1.000] |
 | `Guard` | object, path/group string, or `x, y, z` (`order(%v, guard, %x, %y, %z);`; a Herc ignores the z, a flyer takes its height from it; scripts pass `getTerrainHeight(%x, %y)` [C]). A nav marker the script has just made reads `0 0` in that tick, and a Guard order to it then sends the AI to the map's origin: order it 1 s later (the checker warns) [R, 1.003r] |
-| `Formation` | formation name, from `newFormation(name, x,y,z, …)`; with no name, the squad's "Join On Me" order (stock `HA3.cs`: `order( "PlayerSquad/SquadMate1", Formation );`) [S] |
+| `Formation` | formation name, from `newFormation(name, x,y,z, …)`; stock has `Delta`, `SingleFile`, `Pickup`, `Att0`…`Att8` [S]. A name that was never defined gives some other formation, by chance and with no message [E, 1.004; not run]; with no name, the squad's "Join On Me" order (stock `HA3.cs`: `order( "PlayerSquad/SquadMate1", Formation );`) [S] |
 | `Speed` | `low`, `medium`, `high`; anything else means `low` |
 | `MakeLeader`, `HoldFire`, `HoldPosition`, `Cloak`, `ShutDown`, `ZigZag`, `UseActiveRadar`, `Acknowledge` | bool |
 | `Rotation` | a number or `true`: accepted [R, 1.003r and 1.000]; it gives the leader's group its formation slots anew [E, 1.004]; in no script of the corpus |

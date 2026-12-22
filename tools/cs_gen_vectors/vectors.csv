@@ -1,5 +1,5 @@
 file,sha256,note
-facts.json,3139aeba11edd9f56049da4ff1d70b3483e2a0e521be5a894db8e8a78d073d23,the facts every vector was built with
+facts.json,9940376314a9cf07b088813075fdd43e105f90b33d99925c92e0da16e0899180,the facts every vector was built with
 s01_minimal.json,0df8aac752496b88a81e9d584086074d9e3467eb4af797833832a254d681437a,"spec: server config, every default; one stage"
 s01_minimal.cs,9646060d6d7e214d7c329c750403556c9b8e8d8437cb9e72217f9e48b4655ff7,"server config, every default; one stage"
 s02_all_keys_tdm.json,fb79d9dc77b172fe735140bcef05d1ecde1750d09f583584c8573e7e742c9a4e,"spec: server config, most keys, team play, private, stock case variant of a map name, top-level item lists with names"
@@ -55,7 +55,7 @@ r05_hostname_22.refused.txt,af7a710da24068d2d9912d3381436328cac905019294813c0f5e
 r06_text_forms.json,d8c6e9da4666368fa3d58663f6f738412b7ca35396821df21c2702f9f8ba74b7,"spec: refused: author not on one line, "" and \ in quoted text, line_end case, exe as a number"
 r06_text_forms.refused.txt,30225832f5568e86d9fc919fae554e3dda1de0c663af925dda8c676aaeeb9ec5,"refused: author not on one line, "" and \ in quoted text, line_end case, exe as a number"
 r07_numbers.json,f6411dcbd8bf4f3ca4372d3cfc1abd48ba2841e3652ad93b2c2803254cf5e06d,"spec: refused: numbers out of range, a fraction, a bool for a number, text for a bool, a start stage past the list"
-r07_numbers.refused.txt,f66206238e1f045685acb9544e87a4b96ecdee8333cdea8d6fc0acb2975eb6a1,"refused: numbers out of range, a fraction, a bool for a number, text for a bool, a start stage past the list"
+r07_numbers.refused.txt,259c8795795bc64d3fe521883c4075f024ddcdf623ddb9bf0bda351572247d8f,"refused: numbers out of range, a fraction, a bool for a number, text for a bool, a start stage past the list"
 r08_missions.json,da2da317f7ceab32c633e2fcb0a2936c1a9099100525edbe49eaf965affdd985,"spec: refused: an unknown map without custom_maps_ok, a team map on a deathmatch server, an empty name, a name with .mis, a name with a quote, a name with a folder, a number"
 r08_missions.refused.txt,7621d9e4ef4574b0e789244bbd4a8cd0a483c9fe1fd9a40be989e499a2d192f4,"refused: an unknown map without custom_maps_ok, a team map on a deathmatch server, an empty name, a name with .mis, a name with a quote, a name with a folder, a number"
 r09_teams.json,bf294f1d4cd94946f54e458da2a82827a368323cf84d1f1c6f4e461736e8f2d7,"spec: refused: team case, an unknown team, a team twice"

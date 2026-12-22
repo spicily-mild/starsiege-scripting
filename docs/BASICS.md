@@ -50,8 +50,8 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   the mission editor (where objects such as triggers are placed); it points to the terrain and holds the default
   objects. Never copy or change a stock `.ted.vol` (the terrain). The planet's `Terrain\*.Sim.vol` holds textures and
   sky. A dedicated server needs all four files.
-- A client whose `.ted.vol` differs from the server's by one byte is refused at the join (`Could not verify Terrain`)
-  [R, 1.000 server, 1.003r client].
+- A client whose `.ted.vol` differs from the server's by one byte is refused at the join (`Could not verify Terrain`
+  [R, 1.000 server, 1.003r client]; 1.004: `The server has a different version of the map. ...` [E, 1.004]).
 - A file new to a running game needs `appendSearchPath();` (or Multiplayer from the main menu) before `exec`; an
   `exec` typed into a dedicated server's console failed the same way [R, a 1.004-based improved build, not stock]
   ([`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md) 9). Retail 1.000 has no such command: it returns

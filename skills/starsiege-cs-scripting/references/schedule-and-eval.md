@@ -25,7 +25,8 @@ argument (`commands.md`, section 5); counts of the forms in the corpus (`corpus-
 - **Never build text from a player's words:** text built from a value that holds a quote runs what follows the quote.
   The value `x"); $hack = 1; f("y` set `$hack` [R, 1.004, 1.000 and 1.003r].
 - **A syntax error in a text of about 950 characters or more can crash the game** [E, stock 1.004 source]: keep long
-  generated texts free of syntax errors, or split them (`patterns.md` 8).
+  generated texts free of syntax errors, or split them (`patterns.md` 8). A `schedule()` text stays under 768
+  characters in any case (`SKILL.md`, section 6).
 
 ## Repeating checks
 
@@ -43,11 +44,12 @@ argument (`commands.md`, section 5); counts of the forms in the corpus (`corpus-
   second check on the function it calls back gets nothing: `cb3.cs`'s `escapeConvoy(%id)` no id [S]. An argument that
   may be empty goes in inside escaped quotes, `@ ", \"" @ %params @ "\");"`, and arrives as `""`; joined in bare it
   makes the text end in `,)`, a syntax error (`language-details.md`, "Forms that lose the rest of a file").
-- **A text that names an object by its id can meet another object under that id:** ids of deleted objects are handed
-  out again, across a mission change too: the first vehicle made in the next mission took a deleted wreck's id [R,
-  1.004, 1.003r and 1.000] (`dot-operator-variables.md`, "How long it lasts"). The corpus guards a scheduled delete with `isObject()`
-  inside the text (`patterns.md` 1) [C]; `isObject()` is True for whatever object then holds the id. A generation
-  counter or a flush at the mission's end also stops such a text from running in the next mission.
+- **A text that names an object by its id can meet another object under that id:** ids of deleted objects are handed out
+  again, across a mission change too: the first vehicle made in the next mission took a deleted wreck's id [R, 1.004,
+  1.003r and 1.000] (`dot-operator-variables.md`, "How long it lasts"). The corpus guards a scheduled delete with
+  `isObject()` inside the text (`patterns.md` 1) [C]; `isObject()` is True for whatever object then holds the id (a mark
+  on the wreck tells them apart: the same section). A generation counter or a flush at the mission's end also stops such
+  a text from running in the next mission.
 - **A check made every few seconds sees a moving vehicle only where it is at that moment.** Make the radius larger
   than the distance covered between two checks, or let a small trigger at the point (across the road
   there: a trigger is for a small area, `patterns.md` 2) report the arrival (`trigger::onEnter`, no polling). Dolf Kooz's `checkConvoyArrive()` (`ovcStdlib.cs`, Over Run Convoy, 2000) schedules itself every

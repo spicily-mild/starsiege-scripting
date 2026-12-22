@@ -67,7 +67,7 @@ you copied.
   without them.
 - An unchanged copy of a stock `.mis` under a new name, with a new `.cs`, is listed as a new map [R, 1.004].
 - With a `.ted.vol` that differs, the player is shown `Could not verify Terrain` and is back in the menus
-  [R, 1.000 server, 1.003r client].
+  [R, 1.000 server, 1.003r client]. 1.004 says `The server has a different version of the map. ...` [E, 1.004].
 - Dynamix's Mission Editor readme copies the `.ted.vol` too, under a new name, but only for a map whose ground is to
   be changed [S]. That is not needed here.
 - The ground also uses a file of the planet, `Terrain\*.Sim.vol`, with textures and sky. It is in the game already.

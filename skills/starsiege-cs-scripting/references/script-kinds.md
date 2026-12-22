@@ -26,6 +26,7 @@ A mission script declares its briefing data, then drives the mission from callba
 MissionBriefInfo missionData
 {
    title = *IDSTR_XX_TITLE;
+   planet = *IDSTR_PLANET_MARS;
    shortDesc = *IDSTR_XX_SHORTBRIEF;
    longDescRichText = *IDSTR_XX_LONGBRIEF;
    successDescRichText = *IDSTR_XX_DEBRIEF_SUCC;
@@ -63,6 +64,10 @@ function win()
 ```
 
 **The brief blocks** [S, C]:
+- **Every campaign mission has a `MissionBriefInfo` block with its `planet`,** as all 34 playable stock missions do [S].
+  Without the block the campaign screens end the game [E, 1.004; not run]. The planet also decides which vehicles and
+  parts the player may choose from [E]. Stock's tags [S]: `*IDSTR_PLANET_MARS`, `_MERCURY`, `_VENUS`, `_MOON`, `_TITAN`,
+  `_PLUTO`, `_ICE`, `_DESERT` and `_TEMPERATE`.
 - Other `MissionBriefInfo` fields in stock missions: `planet`, `campaign`, `dateOnMissionEnd`, `media`, `location`,
   `successWavFile`, `endCinematicSmk`, `soundvol`.
 - **`nextMission` holds the next mission's file name without the `.cs`**: plain text (`nextMission = "ha2";`, `HA1.cs`)
@@ -219,7 +224,9 @@ function win()
   campaign as that mission began: the `$mission::` values as the previous debrief left them, not what the mission has
   set since. Its load starts that mission again [R, 1.003r]. A save made before the debrief therefore carries the
   previous mission's values.
-- The sim clock runs on from one mission to the next [R, retail 1.000].
+- The sim clock runs on from one mission to the next [R, retail 1.000]. In the campaign and in training the pause stops
+  it, and one frame (one drawn picture) moves it by 0.1 s at most: scheduled lines wait with it, and come late when the
+  computer is held up [E, 1.004; not run].
 - **The next mission is read from the `MissionBriefInfo` block as it stands at the debrief's accept,** not from a copy
   made at load. Its `nextMission` becomes the campaign's current mission (with `scrambleNextMission`,
   `endCinematicRec`, `endCinematicSmk` and `dateOnMissionEnd`), and the main screen then runs `exec(<that name>);`, so
@@ -251,12 +258,30 @@ function win()
   | `scanX.cs` | `ScanXEntry`: `shortTxt` (the ticker), `longTxt` (the news list), `date`, `type` (who sends it: `IDSTR_SCANX_NEWSNET` and others, listed at the head of stock's file) | `scanxWrite("campaign\\human\\ScanX.ddb");` |
   | `encyclopedia.cs` | `EncyclopediaEntry`: `timelineTxt` (the list), `eventRichTxt` (the event's text), `date` | `encyclopediaWrite("campaign\\human\\Encyclopedia.ddb");` |
 
-  Write both texts into every block: one left out ends the game at the write [E, 1.004; not run].
-- **At most one `scanXWrite()` and one `encyclopediaWrite()` in one session of the game** [E, 1.004; not run]. The first
-  write throws its blocks away but leaves them listed, so a second write of the same kind gives wrong entries or a
-  crash; `scanXFlush()` does not mend that. Give every block a name no other file uses (capitals make no difference): a
-  name used again changes the first block, and one already used by the other kind is refused. The stock Human files have
-  89 names in common [S, counted], so run those two in separate sessions.
+  Write both texts into every block: one left out ends the game at the write [E, 1.004; not run]. Keep the
+  one-line texts, `shortTxt` and `timelineTxt`, to 255 characters: the lists have no room for a longer line [E, 1.004;
+  not run]; stock's longest is 110 [S]. The other two may be longer: stock's go to 527 (`longTxt`) and 871 characters
+  (`eventRichTxt`), put together from several pieces with `@` [S]. A whole entry, from the Cybrid campaign's `scanX.cs`
+  [S] (the `type` is the bare tag, with no `*`; the entries are sorted by `date`, by Dynamix's note a number of 8
+  digits, shown with a point after the fourth):
+
+  ```
+  ScanXEntry aa1
+  {
+     shortTxt = "Cybrid brain found in accident victim skull.";
+     longTxt = "NEWS NET:\n  Cybrids walk among us! Although officials have clamped down on "
+             @ "further details, we do know that a hovercar accident in Mega-L.A. led to the discovery by "
+             @ "startled medics of a cybernetic brain in one of the victims. How many more Cybrid spies "
+             @ "are out there? ";
+     date = 3430000;
+     type = IDSTR_SCANX_NEWSNET;
+  };
+  ```
+- **At most one `scanXWrite()` and one `encyclopediaWrite()` in one session of the game:** the second of the same kind
+  ends it [E, 1.004; R, a 1.004-based build with that code unchanged]. The first write throws its blocks away but leaves
+  them listed; `scanXFlush()` does not mend that. Give every block a name no other file uses (capitals make no
+  difference): a name used again changes the first block, and one already used by the other kind is refused. The stock
+  Human files have 89 names in common [S, counted], so run those two in separate sessions.
 - **Which entries the player sees depends on two dates** [E, 1.004; not run]: the present one, which starts as the
   block's `curDate` and becomes the mission's `dateOnMissionEnd` at each debrief's accept, and the one before it (0 in a
   new campaign).
@@ -272,11 +297,13 @@ function win()
     358.3860).
 - **An empty `campaignEndSmk` leaves the old news loaded** [E, 1.004; not run]. After the last mission the game clears
   the news and the timeline only on the way through the end film; without one it goes to the main menu at once, and the
-  next campaign shows the old one's entries. The debrief's button to the main menu leaves them too, in any campaign.
-  A way out (a proposal, in no `campaign.cs` of the corpus, not run): `scanXFlush();` and `encyclopediaFlush();` above
-  the `Campaign` block; both do nothing when nothing is loaded [E, 1.004]. The SSPDEV pack's `Mods\German.cs` and
-  `Mods\French.cs` call both, each before it loads another file (lines 35 and 38) [C]. Loading a saved game does not run
-  `campaign.cs`.
+  next campaign shows the old one's entries. The debrief's button to the main menu leaves them too, in any campaign. In
+  a run, all 178 news and 237 timeline entries of the Human campaign were still there in the Cybrid one [R, a
+  1.004-based build with that code unchanged; the campaign left by a console command]. A player clears them at the main
+  menu's console with `scanXFlush();` and `encyclopediaFlush();`. A way out (a proposal, in no `campaign.cs` of the
+  corpus, not run): `scanXFlush();` and `encyclopediaFlush();` above the `Campaign` block; both do nothing when nothing
+  is loaded [E, 1.004]. The SSPDEV pack's `Mods\German.cs` and `Mods\French.cs` call both, each before it loads another
+  file (lines 35 and 38) [C]. Loading a saved game does not run `campaign.cs`.
 - **The brief block takes script values:** its fields take `$globals` a previous mission set (`title = $my_gcTitle;`,
   an objective's `shortTxt = $my_gcObj;`), and `missionObjective1.shortTxt = "Destroy " @ 4 @ " vehicles";` written in
   `onSPClientInit()` shows in the debriefing's objectives [R, retail 1.000].
@@ -373,17 +400,18 @@ function win()
   has landed: `schedule()` for that time; Rock's `RocksKlones.cs` drops from 3000 m (7.5 s) and gives the order 8 s
   later [C]. The game draws the falling pod as a fireball with a trail, not as a solid pod (the pictures of
   `fx_cyPod.dts`) [S].
-- **Campaign inventory.** A mission's `win()` calls the library's `updatePlanetInventory(key)`, the key a bare word,
-  the mission's name (`updatePlanetInventory(ha1);`). The function is one `if (%key == ha0) { … }` block per stock
-  mission, so a key with no block of its own grants nothing. A block grants rewards with
+- **Campaign inventory.** A mission's `win()` calls the library's `updatePlanetInventory(key)`, the key a bare word, the
+  mission's name (`updatePlanetInventory(ha1);`). The function is one `if (%key == ha0) { … }` block per stock mission,
+  so a key with no block of its own grants nothing. A block grants rewards with
   `inventoryVehicleAdjust(planet, vehicleId, n)`, `inventoryWeaponAdjust(-1, weaponId, n)` and
   `inventoryComponentAdjust(planet, componentId, n)` (`-1` means the player's own stash), and can set data-block fields
   (`campaignInfo.techlevel = 4;`). A campaign of your own makes the `...Adjust()` calls in the mission itself, as
-  Post-Prometheus does in a `doInventory()` called at the win (`ab1.cs`) [C]. These work only with a saved game
-  loaded. Planet start-up inventories (`cy_planet_init.cs`) use the `…Set` forms: `InventoryComponentSet`,
-  `InventoryWeaponSet`, `InventoryPilotSet(planet, pilotId, bool)`. To check a grant from the console,
-  `inventoryList(planet, id);` (`-1` for the stash) prints the component, weapon, vehicle and pilot entries of that
-  number [R, an improved 1.004 build]; it too needs a saved game loaded [R, retail 1.000].
+  Post-Prometheus does in a `doInventory()` called at the win (`ab1.cs`) [C]. These work only with a saved game loaded.
+  A vehicle id handed out so must be below 64 (`starsiege-data-scripts`, "Adding or changing a vehicle"). Planet
+  start-up inventories (`cy_planet_init.cs`) use the `…Set` forms: `InventoryComponentSet`, `InventoryWeaponSet`,
+  `InventoryPilotSet(planet, pilotId, bool)`. To check a grant from the console, `inventoryList(planet, id);` (`-1` for
+  the stash) prints the component, weapon, vehicle and pilot entries of that number [R, an improved 1.004 build]; it too
+  needs a saved game loaded [R, retail 1.000].
 - **Salvage** [S]: nothing is salvaged automatically. A mission calls the library's `vehicle::salvage(%vehicle)` from a
   destroy callback (`ambush::vehicle::onDestroyed(%this, %who) { vehicle::salvage(%this); }`, sometimes only on
   `randomInt(1, 4) == 1`). It does nothing in multiplayer. Otherwise every component and weapon of the wreck goes to
@@ -511,10 +539,13 @@ Not known: a way to refuse a drop that keeps the player joined other than destro
   `missionStdLib.cs` writes it to the mission log when it is set [S]; the engine sends it to each joining client
   [E, retail 1.000]. The manual's spawn limit is how often a player comes back after being killed (below). Not run:
   what a server does when a player reaches it.
-- **`$TelnetPort = 15000;` and `$TelnetPassword = "mypass";` open a dedicated server's console to a telnet program,**
-  for whoever gives the password. Stock 1.004 `console.cs` has both in a comment ("suggest greater than 10000 and less
-  than 65000"), and Dynamix's lead programmer gave the two lines for `autoexec.cs` (his .plan page, 22 June 1999) [S];
-  community guides put them in the server file, and say that without them telnet is off [C]. Not run.
+- **`$TelnetPassword = "a long password of your own";`, then `$TelnetPort = 15000;`, open a dedicated server's console
+  to a telnet program** [R, 1.004]. **Never set the port without a password,** and set the password first. It goes over
+  the net as plain text, so let your firewall admit only your own address. Without a port telnet is off [C; E, 1.004].
+  Give each server on one computer a port of its own: when the port is taken, telnet stays off with no message [E,
+  1.004]. Stock 1.004 `console.cs` has both lines in a comment (a port "greater than 10000 and less than 65000"), and
+  Dynamix's lead programmer gave them for `autoexec.cs` (his .plan page, 22 June 1999) [S]; community guides put them in
+  the server file [C].
 - Seen in community configs [C]: `$server::NoneDedicatedPlayerLimit`.
 - `$CmdLineServer` is true on a dedicated server; server mods test it before doing server-only work.
 - A function a config defines stays defined at every mission change (only callbacks are deleted: section 7), so a
@@ -552,9 +583,10 @@ enabled, Cybrid vehicles are not allowed to use human components", reads the oth
 - **`$server::TeamDamage = false;` turns off damage between team-mates.** 1.003 has team damage on by default, 1.004
   off. Set it at the top of the `Server_*.cs` config (dedicated) or the map script (hosted), or in `autoexec.cs` for
   every mission. In the 1.004 code "off" cuts friendly damage in multiplayer to 1 percent, not to none, unless
-  `$server::TeamDamage` is true, and it cuts what a script's `damageArea()` does to a structure in the same way [E,
-  1.004; not run] (`commands.md` 2). Retail 1.000 has no such variable [E]; no stock script sets it [S]; about
-  200 community scripts set it [C].
+  `$server::TeamDamage` is true; in single player the cut is to 10 percent. "Friendly" is every pair that is not
+  hostile: two red players of a deathmatch too, once the map has called `setHostile()` (`commands.md` 4). It also cuts
+  what a script's `damageArea()` does to a structure in the same way [E, 1.004; not run] (`commands.md` 2). Retail 1.000
+  has no such variable [E]; no stock script sets it [S]; about 200 community scripts set it [C].
 - **Since 1.003 `allowVehicle(all, false)` acts on every vehicle,** cheat vehicles included, so `allowVehicle(all,
   false); allowVehicle(30, true);` allows only Emancipators. Earlier it left the cheat vehicles allowed.
 - **`disallow.cs` is not run by the game in 1.003r or 1.004.** The 1.003 readme says it is "called on the server
@@ -686,6 +718,18 @@ enabled, Cybrid vehicles are not allowed to use human components", reads the oth
 scripts: a pack takes the addresses its community gives. Stock `console.cs` runs `exec( "master.cs" );` before
 `exec( "datLoad.cs" );` (section 7), so a value `defaultPrefs.cs` also holds replaces `master.cs`'s.
 
+**When you edit the addresses** [E, 1.004; not run]:
+- **Each begins with `IP:`,** as in `"IP:master.example.org:29000"`. A line without it is passed over with no message; a
+  community copy of 2021 has two such lines [C].
+- **Number them from 1 with no gap.** A public server reports to all of them up to the first number that is empty.
+- **Put one that is alive in `Master1`.** The join screen asks only the first filled one of `Master1` to `Master3`, and
+  goes on to the next only when that one does not answer. When its name no longer exists, the join screen stands still
+  while it is looked up, then nobody is asked and the list stays empty.
+- **Take dead names out:** each costs a public server a freeze (`servers-and-lifecycle.md`, section 7).
+- **Keep the ping settings small.** The join screen asks for the servers' details only when no ping is open any more, so
+  one game server that does not answer holds the whole list up for `pingTimeoutTime` times (`pingRetryCount` + 1): 4.5 s
+  with stock's values, 12 s with that copy's 3000 and 3.
+
 **`playerPrefs.cs`** [S, R]:
 - The player's `$client::*` values in name order, written by the game (the exe holds
   `export("$client::*","playerPrefs.cs");` [E]; no stock script writes it): `$client::Name`, `SquadName`, `Team`,
@@ -714,7 +758,8 @@ scripts: a pack takes the addresses its community gives. Stock `console.cs` runs
   export("$IRC::*", "defaultPrefs.cs", true);`; no script calls it [S].
 - **Who runs it:** `autoexec.cs`, at start-up, on a dedicated server too (section 7); on a client the engine also runs
   it once earlier, at the splash screen, before `master.cs` and `autoexec.cs` [R, 1.004, 1.003r and 1.000 clients]. A
-  client script sets a pref below `autoexec.cs`'s `exec` of it.
+  client script sets a pref below `autoexec.cs`'s `exec` of it. The Options screen's CANCEL runs the file once more, so
+  a pref that a script has changed since the start goes back to its saved value [E, 1.004; not run].
 - **Empty values take the engine's defaults:** a fresh stock folder's file sets `$pref::PacketRate = "";` and
   `$pref::PacketSize = "";` [R, retail 1.000 and 1.004], which the engine reads as 10 and 200 [E, 1.004].
 - **The detail presets:** on a start with no `defaultPrefs.cs` (the first start, or after the file was deleted) the exe
@@ -750,30 +795,57 @@ scripts: a pack takes the addresses its community gives. Stock `console.cs` runs
 
 **What some of them do, in runs and readings:**
 - **SCENERY DETAIL is the detail of the terrain as well, and the setting that moved a client's frame rate most:** at 0
-  the ground is a few very large squares, the hills at the horizon are gone, and the frame rate was many times that
-  at 1 (268 against 11 to 13 fps, facing the length of a flat map) [R, retail 1.000 client and server, OpenGL, one PC].
-  From about 0.4 up the ground is drawn in full: 0.398 and 1 drew the same terrain (12,016 polygons a frame on that
-  map). Below that the polygons fall steadily with the setting (0.3: 10,182; 0.2: 6,333; 0.1: 2,300; 0: 358) [R, same].
-  Set by a client script in play (`$pref::sceneryDetail = 0;`, later `= 1;`) it acted within a second, both ways, with
-  no menu or call [R, retail 1.000 client; not run: the slider moved in play, a hilly map, AI or buildings in view]. On
-  the client the ground in view costs more frame time than the buildings on it (section 9, "Sensorable"); the counters
-  behind these figures: `client-server.md`, section 5.
+  the ground is a few very large squares, the hills at the horizon are gone, and the frame rate was many times that at 1
+  (268 against 11 to 13 fps, facing the length of a flat map) [R, retail 1.000 client and server, OpenGL, one PC]. **The
+  slider limits how far the ground reaches:** 500 m at 0, 5,000 m at 0.5, 10,000 m at 1. A map whose own view is shorter
+  keeps its own [E, 1.004]. So on the map of these runs, with a view of 4,000 m, the ground is drawn in full from about
+  0.4 up: 0.398 and 1 drew the same terrain (12,016 polygons a frame). Below that the polygons fall steadily with the
+  setting (0.3: 10,182; 0.2: 6,333; 0.1: 2,300; 0: 358) [R, same]. Set by a client script in play
+  (`$pref::sceneryDetail = 0;`, later `= 1;`) it acted within a second, both ways, with no menu or call [R, retail 1.000
+  client; not run: the slider moved in play, a hilly map, AI or buildings in view]. On the client the ground in view
+  costs more frame time than the buildings on it (section 9, "Sensorable"); the counters behind these figures:
+  `client-server.md`, section 5.
+- **These frame rates are of a retail 1.000 client; 1.004 should do better under OpenGL.** 1.000 and 1.003 paint every
+  piece of ground twice, 1.004 once, with a routine of its own [E; not measured]. Its readme speaks of a considerable
+  gain on the TNT cards of the time [S].
 - **`$pref::autoDetail`** set to 0, 0.3 or 1 in `defaultPrefs.cs` moved no detail pref and no polygon count while the
   client stood still [R, retail 1.000 client; not run: moving, a lower frame rate].
 - **A lower `packetRate` makes a client lag more:** 4 against the stock 10, set by the client's script at the main menu
   before the join, doubled the time from the client to the server and back and the gap between where the client and
   the server had its moving vehicle; the frame rate stayed the same [R, retail 1.000 server, 1.003r client, one PC].
   A dedicated server sets `$pref::PacketRate` and `$pref::PacketSize` in its server file (section 7).
+- **Of the server's and the player's packet settings the lower one counts** [E, 1.004]. `$pref::PacketRate` is packets a
+  second (1 to 30, 10 when unset), `$pref::PacketSize` bytes in a packet (100 to 450, 200 when unset); a value outside
+  is moved to the nearest limit. So the most the game allows needs both lines, `$pref::PacketRate = 30;` and
+  `$pref::PacketSize = 450;`, in the server file **and** in each player's `autoexec.cs`, below its `exec` of
+  `defaultPrefs.cs`, before the join (the Options slider ends at 15). What it changes in a big fight:
+  `starsiege-ai-pilots`, section 6.
+- **A dedicated server sends a player about 20 packets a second at most,** one each time round its loop [E, 1.004]: the
+  loop runs about 21 times a second [R, retail 1.000], about 30 under Wine on Linux [R, 1.004]. With the two lines above
+  that is about 9 KB a second of upload for each player in a big fight [R, a modified 1.003 build at the stock limits].
+- **Do not leave the PACKET RATE box empty.** OK takes 4 to 15 only, but the empty box has stored 0 as soon as the
+  cursor leaves it, and the key map buttons lead away without a check. A game hosted then sends one packet a second
+  [E, 1.004; not run]. `echo($pref::packetRate);` shows the value.
 - **`GWC::SIM_FS_DEVICE`** written as `"Glide"` or `"Software"` into `defaultPrefs.cs` before the start changed the
   device the game drew with; set by a script at the main menu, before a join, it changed nothing [R, retail 1.000
   client]. Scripts that switch the device also call `setFullscreenDevice()` (`client-server.md`, section 5).
-- **`$pref::OpenGL::VisDistCap`** (under OpenGL the ground is drawn to the least of the mission's distance, the scenery
-  slider's and this cap): at the splash screen the game looks `$pref::3DCardType` up in `$Hardware::3D::Type1` ...
-  `Type8` of `scripts\3DHardwareCard.cs` (stock 1.004's file sets `Type1` to `Type5`, 6 to 8 commented out; retail
-  1.000's `Type1` and `Type2`) and runs the card's function, `OptionsVideo::setUpGenericOpenGL()` for a type that
-  matches none, which sets the cap (750 in Dynamix's file; community packs edit the file, 4000) [E, read in 1.003's
-  code and the script, not run; S]. Not known: whether a cap saved in `defaultPrefs.cs`, which runs again later
-  (from `autoexec.cs`), replaces the card function's value.
+- **`$pref::OpenGL::VisDistCap` does nothing in 1.004:** the name is there and nothing reads it [E, 1.004]. In 1.003 it
+  is one more limit on how far the ground is drawn under OpenGL [E, 1.003]; on a retail 1.000 client 750 in place of
+  4000 did not change the frame rate [R, retail 1.000, one run]. On a 1.003 or 1.003r client the value comes from
+  `scripts\3DHardwareCard.cs`: at the splash screen the game runs the function that file names for
+  `$pref::3DCardType`, `OptionsVideo::setUpGenericOpenGL()` for an unknown card, and it sets 750; community packs
+  changed the file to 4000 [S, C; E, 1.003; not run]. How far a 1.004 player sees: section 9, "How far a player sees".
+- **Colour steps in the sky or in smoke:** under OpenGL the game rounds its pictures to 32 steps of each colour, 16 in
+  see-through ones. `$pref::OpenGL::Use32BitTex = true;`, set before the start, is Dynamix's switch for all 256; it is
+  off by itself [E, 1.004; not run]. Leave `$pref::OpenGL::AlwaysRGBA` false on 1.004: with it on, the light and shade
+  on buildings come out in wrong colours [E, 1.004; not run].
+- **No shadows under the vehicles?** VEHICLE DETAIL (`$pref::vehicleDetail`) at 0.5 or lower gives none; between 0.5 and
+  1 the distant vehicles lose theirs first. `$pref::neverDrawShadows = true;` takes away every shadow. A flyer never
+  has one, nor has a vehicle whose model is more than 20 m in radius [E, 1.004; not run].
+- **SPECIAL EFFECTS DETAIL (`$pref::fxDetail`):** dust clouds are drawn only from about 0.92 up, and 1,500 m away at
+  most; debris gets no denser above 0.7 [E, 1.004; not run]. Lens flares (the light spots when you look at the sun):
+  stock `CA4.cs` takes 0.91 for their limit (below) [S], a reading of the program gives 0.7 [E, 1.004]. At 1 all three
+  are drawn.
 - Stock `console.cs` sets `$pref::canvasCursorTrapped=false;` on a command-line server (with the console on) [S].
 - **A stock mission changes one in play:** in its cinematic, when scenery detail is under 0.3 and effects detail 0.91
   or more, `CA4.cs` sets `$pref::fxDetail   = 0.8;` and puts the player's value back 20 s later (`$fxDetail =
@@ -885,7 +957,11 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
   generator (a structure) the same script class.
 - When the generator is destroyed `bigExplosion()` plays and that colour's rate is divided: `$<color>HealRate` (200) by
   `$damagedHealDenominator` (2), `$<color>AmmoRate` (25) by `$damagedAmmoDenominator` (5), `$<color>ZenHealRate` (1000)
-  and `$<color>ZenAmmoRate` (40) by the same two. Ammo pads wait `$padWaitTime` (40), Zen pads `$zenWaitTime` (70).
+  and `$<color>ZenAmmoRate` (40) by the same two. `<Color>Ammo` pads wait `$padWaitTime` (40), `<Color>Zen` pads
+  `$zenWaitTime` (70).
+- **Who is served** (`Zen::work()`): only a vehicle that is shut down. `ZenHeal`, `ZenAmmo`, `ZenAll` and the
+  `<Color>Heal` pads have no wait and serve everyone on them at once. A `<Color>Ammo` or `<Color>Zen` pad serves the
+  first vehicle alone, for a third of its wait (13 and 23 s), and nobody after that until the wait is over.
 - The colour is not a team's: any player can use any pad. Each colour's rate is one `$global`, shared by every trigger
   of that class.
 - **Dynamix's set-up** (`STDLIBIN.DOC`, "Multiplayer Standard Library", Ryan R. Phay, 1999-04-23, on the retail 1.02
@@ -987,6 +1063,11 @@ has worked at it with limited success.
   (`defaultMountables( 100, 200, 0, 926 )`, stock `datFlyer_tr_bans.cs`: the data skill, Weapons and projectiles,
   "Both stock Banshees") [S]. Stock `gui.strings.cs` has the same text for a missing reactor and a missing engine (`IDSTR_MISSING_REACTOR`, `_ENGINE`, `_COMPUTER`) [S]. Not run: computers
   other than 801.
+- **The lists of vehicle types in the wait room and on Create Game leave Flyers out,** allowed ones too [E, 1.004; not
+  run]: the player needs a vehicle file that holds one. Leave `$server::FactoryVehOnly` off on such a server: it
+  rebuilds every player's Herc or tank with standard parts, and a player who asks for a Flyer gets nothing to drop in
+  [E, 1.004; not run]. The variable `$server::AllowFlyers` of Dynamix's 1998 server files is read by no release [S,
+  pre-release; E].
 - **The vehicle lab's STANDARD list comes from the `.fvh` files in `Vehicles\`,** not from a script's `buildFlyer()`:
   a Flyer defined and allowed by a start-up script did not appear there [R, 1.000 client hosting] (the data skill,
   "Adding or changing a vehicle").
@@ -1076,7 +1157,10 @@ The stock `loadMission()` (in `stdlib.cs`) runs these steps in order, and a map 
    top-level code must not call `getObjectId` or touch `MissionGroup`; do that in `onMissionLoad`
    or `onMissionStart`.
 4. `loadObject("MissionGroup", <map>.mis)` loads the `.mis` (each object's `onAdd` callback fires now), then it calls
-   `onMissionPreLoad()`, resets scores, `initScoreBoard()`, and finally `onMissionLoad()`.
+   `onMissionPreLoad()`, resets scores, `initScoreBoard()`, and finally `onMissionLoad()`. It calls
+   `preLoadExplosionTables()` in between [S], so a map need not. That loads the explosions early for the player who
+   hosts; a joined player's game reads each explosion, shape and sound when it is first used, and a large new one may
+   stop his picture for a moment [E, 1.004; not run].
 5. A join runs `motd.cs` and `player::onAdd`; the engine calls `onMissionStart()` "when the first player enters
    the sim (from the wait room)" (stock `missionStdLib.cs` comment), and `vehicle::onAdd` for each vehicle that appears.
    With one client [R, 1.003r and 1.000]: `onMissionLoad`; `player::onAdd` at the join; `onMissionStart`
@@ -1149,13 +1233,15 @@ before a dot reaches the block's fields, to read and to write:
   block makes several pilots; his Wingman script names each player's clone `"Mecha-" @ getHudName(%vehicleId)`) [C],
   though as the name at the client's receipt, not at `setPilotId()`.
 - **The fields are those of Dynamix's list** (the comment that opens `datPilot_hu.cs`): the twelve a multiplayer block
-  sets, and the campaign's `callsign`, `headMedia`, `race`, `personality`, `soundVolName`, the voice lines `CR1` …
-  `DC1` and the rest [S]. In the stock blocks each voice line holds a `.wav` file name in the volume `soundVolName`
-  names (`CR1 = "sm_Jaguar_CR1.wav";`, `datpilot_hu.cs`) [S]. A campaign field can hold text a script uses: Orogogus's
-  wingman script (tJY forum, "Notes on AI profiles", 2000) sets `CR1 = "My honor is to obey";` in its `Pilot Spirit`
-  block and reads it back as `%wingmanName.CR1`, `%wingmanName` holding `getHudName(%wingman)` (so the block's bare
-  name and its `name` are the same word, `Spirit`) [C]. Not run: reading a campaign field back (the runs read `name`,
-  `id`, `skill` and `mine`), and whether the engine plays a voice-line field in multiplayer.
+  sets, and the campaign's `callsign`, `headMedia`, `race`, `personality`, `soundVolName`, the voice lines `CR1` … `DC1`
+  and the rest [S]. In the stock blocks each voice line holds a `.wav` file name in the volume `soundVolName` names
+  (`CR1 = "sm_Jaguar_CR1.wav";`, `datpilot_hu.cs`) [S]. A campaign field can hold text a script uses: Orogogus's wingman
+  script (tJY forum, "Notes on AI profiles", 2000) sets `CR1 = "My honor is to obey";` in its `Pilot Spirit` block and
+  reads it back as `%wingmanName.CR1`, `%wingmanName` holding `getHudName(%wingman)` (so the block's bare name and its
+  `name` are the same word, `Spirit`) [C]. Not run: reading a campaign field back (the runs read `name`, `id`, `skill`
+  and `mine`), and whether the engine plays a voice-line field in multiplayer. The campaign's pilot page never shows
+  `primaryRedactorConcern`, nor `planetOfBirth` and `occupation`, which the game reads but the list leaves out: put such
+  a text into the biography [E, 1.004].
 - **A name not on the list cannot be added:** `MyPilot.mine = 5;` stores nothing, and reading it gives `False` with the
   console line `object: "MyPilot" does not have a field: "mine"`. A float read back may show its rounding: 0.9 written
   reads `0.899998` on 1.004 and 1.003r (`0.9` on 1.000).
@@ -1199,7 +1285,8 @@ rammed) as attacked and the player's vehicle as attacker, and the rebound moved 
 `onMissionLoad` counts after the first drop-in. A vehicle with no `setPilotId` is not a still one
 (`starsiege-ai-pilots`, section 3).
 
-How a campaign's saved pilots change with experience: `starsiege-ai-pilots`, section 1. What a campaign
+A campaign keeps its pilots in the saved game: a changed pilot file counts only for a campaign started afterwards [E,
+1.004; not run]. How a campaign's saved pilots change with experience: `starsiege-ai-pilots`, section 1. What a campaign
 carries from one mission to the next: section 1.
 
 ## 9. Maps, menus and files
@@ -1209,14 +1296,19 @@ carries from one mission to the next: section 1.
   the planet's `Terrain\*.Sim.vol` holds textures and sky, and a dedicated server needs it too. The `.mis` is edited in
   the mission editor, or with a tool that writes its format.
 - **Do not change a stock `.ted.vol`:** a client whose copy differs from the server's by a single byte cannot join. It
-  is shown an ERROR box, `Could not verify Terrain: <map>.ted.dtf`, and is back in the shell; the server logs
-  `player::onAdd` then `player::onRemove`, no `onMissionStart`; neither console carries the text, and the server,
-  which alone loads the changed file, says nothing [R, retail 1.000 server, 1.003r client]. Dynamix's Mission Editor
-  readme warns the same; for new terrain it copies and renames both the `.mis` and the `.ted.vol`.
+  is shown an ERROR box, `Could not verify Terrain: <map>.ted.dtf` (1.004's text: `servers-and-lifecycle.md` 7), and is
+  back in the shell; the server logs `player::onAdd` then `player::onRemove`, no `onMissionStart`; neither console
+  carries the text, and the server, which alone loads the changed file, says nothing [R, retail 1.000 server, 1.003r
+  client]. Dynamix's Mission Editor readme warns the same; for new terrain it copies and renames both the `.mis` and the
+  `.ted.vol`.
 - **An object of the `.mis` is what its record says:** a stock building (a `StaticInterior`) whose record was edited to
   name another stock `.dis` was drawn as that `.dis`; its team edited from 0 to 1 changed nothing a deathmatch player
   saw (radar included), and `getTeam` read `Neutral` both times [R, 1.000 server, 1.003r client; team play and AI not
   run].
+- **Never leave the duration of a moving shape's animation at 0.** In the mission editor give it the seconds you want.
+  A `StaticShape` whose animation is on and whose duration is 0.0 ends the server while the map loads, with no message
+  [R, retail 1.000; E, 1.004: the same code, not run]. `Downtown.mis` and `IHI_HELL.mis` each hold one such shape [C]. A
+  shape whose animation is off may hold 0.
 - **The game reads only files in its resource index,** rebuilt at start-up, by the main menu's Multiplayer button, or by
   `appendSearchPath();` (1.003r; on retail 1.000 it returned False and a file written during the run stayed unfound
   [R, 1.000]). After adding a map file: back to the main menu, Multiplayer again, then pick it. Otherwise `exec: invalid
@@ -1230,13 +1322,13 @@ carries from one mission to the next: section 1.
     the same build].
 - **Picking a map in Create Game runs its `.cs` at once** (section 7, step 2). An unchanged copy of a stock `.mis` under
   a new name, with a new `.cs`, is listed as a new map [R, 1.004].
-- **Attract mode:** left untouched at the main menu, the game plays the `.rec` files of its `Recordings` folder
-  [R, 1.004]. No stock script sets the prefs below; a client sets them in `autoexec.cs` below its
-  `exec("defaultPrefs.cs");`, which comes after stock `console.cs` sets `$playOldRecording = true;` (`autoexec.cs` runs
-  later, after `datLoad.cs`), and no later stock line sets them [S]. `$pref::RecPlayTimeOut` set from `autoexec.cs` or
-  from a line at the end of `console.cs` worked [R, 1.003r and 1.000 clients]. `$pref::NextRecordingTimeOut` and
-  `$playOldRecording` set from a line at the end of `console.cs` worked [R, 1.003r client; R, retail 1.000 client].
-  Not run: either of the two set from `autoexec.cs`.
+- **Attract mode:** left untouched at the main menu, the game plays the `.rec` files of its `Recordings` folder [R,
+  1.004] (one made on a 1.004 server does not play: `commands.md` 8, `record`). No stock script sets the prefs below; a
+  client sets them in `autoexec.cs` below its `exec("defaultPrefs.cs");`, which comes after stock `console.cs` sets
+  `$playOldRecording = true;` (`autoexec.cs` runs later, after `datLoad.cs`), and no later stock line sets them [S].
+  `$pref::RecPlayTimeOut` set from `autoexec.cs` or from a line at the end of `console.cs` worked [R, 1.003r and 1.000
+  clients]. `$pref::NextRecordingTimeOut` and `$playOldRecording` set from a line at the end of `console.cs` worked [R,
+  1.003r client; R, retail 1.000 client]. Not run: either of the two set from `autoexec.cs`.
   - **`$pref::RecPlayTimeOut`** is the wait in seconds at the main menu before the first recording plays; unset, none
     had played after 50 s [R, 1.003r client]; not known: whether the exe has a default of its own. With no `.rec` in
     the folder nothing plays [R, retail 1.000 and 1.003r clients alone]. When a recording ends
@@ -1340,6 +1432,56 @@ line (`stdlib.cs`'s: `( 1 << 13 ); // from defs.h`), and it shows its window onl
 - The `ted.vol` menu scripts (`new.cs`, `open.cs`, `sethval.cs` ...) are in the older console form and use `$Ted::`
   names of their own (`Ted::bW`, `Ted::undoLim`): the checker does not check that form (`fixing-scripts.md`).
 
+**Saving in the mission editor** [E, 1.004; not run]:
+
+- **Before you save, make one stroke with the terrain brush.** Dynamix's readme says that a save writes both files, the
+  `.mis` and the `.ted.vol` [S]. 1.004 leaves the terrain out, without a message, when since the load it was changed
+  only by undo, redo, relighting, `LS::ApplyTextures()` or `LS::ApplyLandscape()`. One stroke is enough for the later
+  saves too.
+- **Copy both files before each save.** A crash or a full disk in the middle leaves half a file, and the old one is
+  gone.
+- Load the map again and look before you go on: the save can report success although the terrain was not written.
+- **Undo for objects takes back the last move and nothing else.** A deleted or cut object does not come back, and redo
+  does nothing (`ME::Undo()`, `ME::Redo()`). The terrain editor has an undo of its own, `Ted::undo()`.
+- **With OpenGL, save before you change a building's settings:** Apply can crash the game.
+- Do not change a player's vehicle, your own included, in the settings window: the values land in the wrong fields. AI
+  vehicles are safe.
+
+**How far a player sees.** The terrain object of the map holds it, in metres: in the mission editor the fields
+`Visible Distance:` and `Haze Distance:` [S, `editor.strings.cs`]. A script changes them with `setTerrainVisibility()`
+(`commands.md` 2).
+
+- **The haze starts nearer than its number:** at haze x haze / visible. With visible 2000 and haze 1000 it starts at
+  500 m, not at 1000, and at 2000 m it is complete [E, 1.004; not run]. For a start at F write the square root of
+  F x visible. It never starts beyond three quarters of the visible distance, and Dynamix advises a haze no larger than
+  the visible distance [S, Mission Editor readme]. The stock maps have 1000 to 5000 visible, 470 to 4000 haze [S].
+- Buildings, shapes and vehicles are drawn to 85 percent of the visible distance, the ground to all of it [E, 1.004].
+- **The player can only shorten this,** with SCENERY DETAIL (section 4.1).
+- **Another vehicle appears only at about 1,200 m, however far the map's view reaches.** A multiplayer server does not
+  tell a player's game of one that is farther off (how it measures, and the exceptions: `client-server.md` 1). In the
+  campaign it is 1,200 m all round, and 3,000 m for a flyer [E, 1.004]. In two runs a crowd of 200 Hercs was seen from
+  1,000 m and not from 2,400 m [R, retail 1.000 server, 1.003r client].
+- **`Screen Size:` is how large a square of ground may look before it is drawn as four smaller ones.** A smaller number
+  gives finer ground and fewer frames a second; 0 draws all the ground in view at its finest. Dynamix used 140 in
+  nearly every map, 110 to 160 in the rest [S]. It acts for players on Software and Glide; 1.004 under OpenGL does not
+  use it, nor, by the same reading, a pinned spot (one that the map maker marked to keep its exact shape) [E, 1.004].
+  Pin in Glide or Software, as the 1.004 readme advises [S].
+- **Place things by `getTerrainHeight(%x, %y)`, not by a distant picture.** Far ground is drawn coarser than it is, so a
+  building or a Herc on a hill can seem to float or to sink, and a shot can stop at a ridge that is not on the screen.
+  The height the command gives is the one vehicles stand on and shots hit [E, 1.004].
+- **Keep the ground of your map between 0 and 2047 m, in squares of 32 m** (the usual size). Under OpenGL 1.004 draws a
+  valley below 0 as if it were at 0, while the vehicles in it stand lower, and squares of any other size as 32 m ones
+  [E, 1.004; not run]. A terrain changed or loaded again in the mission editor can end the game under OpenGL [E, 1.004;
+  not run]: edit in Software or Glide.
+- **Give every map a terrain object, and send along every texture your own buildings and shapes name.** Under OpenGL the
+  game of a player ends without a message at the first picture of a map with no ground, and when a building or a shape
+  whose texture file he does not have comes into view [E, 1.004; not run]. A map that works for you alone: compare the
+  `.dml` lists of your buildings (the lists of texture names) with the files in your `.vol`.
+- **A distant building whose foot the ground cuts off is not wrongly placed.** Under OpenGL some graphics drivers
+  (AMD's, and Mesa on Linux) cannot tell two surfaces apart that lie close together far away: 0.4 m at 100 m, 1.5 m at
+  200 m, about 10 m at 500 m [E, 1.004; seen with a 1.003 client, R, 1.003]. Do not raise the building: it would float
+  from near by. A flat thing exactly level with the ground flickers on every card: lift it a little.
+
 **Editor numbers and drop points** [S, Mission Editor readme]:
 
 - **Editor numbers are not ids to keep.** The number the mission editor shows left of an object "is usually the same,
@@ -1347,8 +1489,9 @@ line (`stdlib.cs`'s: `( 1 << 13 ); // from defs.h`), and it shows its window onl
   script names the object by its full path (`damageObject("MissionGroup/RedBase/Command Center", 1000);`; a name may
   hold spaces).
 - **Drop points:** vehicles drop at the drop points of the group in turn (the first vehicle at the first, the second at
-  the second; after the last the first again), facing the way the point's arrow points. `mis_tree.py --find DropPoint
-  map.mis` lists a map's drop points with their groups (`--groups` lists the groups only).
+  the second; after the last the first again), facing the way the point's arrow points. A Herc or tank whose point lies
+  a little below the ground is lifted onto it [E, 1.004; not run]. `mis_tree.py --find DropPoint map.mis` lists a map's
+  drop points with their groups (`--groups` lists the groups only).
 - **Which group:** with team play on, a vehicle drops at its team's group: `DropPointGroup1` yellow, `DropPointGroup3`
   red (stock `WAR_Martian_Standoff`, which allows only red and yellow, holds only groups 1 and 3; the community writes
   `$redHercDropGroup = "MissionGroup/DropPointGroup3";`) [S; C], `DropPointGroup2` blue and `DropPointGroup4` purple

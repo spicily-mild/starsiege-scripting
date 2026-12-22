@@ -117,6 +117,9 @@ def check_file(path, facts, stock, all_ids, msgs):
         if n in PROJECTILES and len(a) > 1 and as_int(a[1]) is not None and not 1 <= as_int(a[1]) <= 63:
             msgs.append((c['line'], 'W', "%s: projectile id %d: use 1 to 63; the id is sent to the players in 6 bits [E, 1.004], and no "
                                          "data script in the collection goes beyond 63 [C]" % (c['name'], as_int(a[1]))))
+        if n in ('buildherc', 'buildtank', 'buildflyer', 'builddrone') and a and as_int(a[0]) is not None and not 1 <= as_int(a[0]) <= 255:
+            msgs.append((c['line'], 'W', "%s: vehicle id %d: use 1 to 255; a vehicle file keeps the id in one byte [E, 1.004; not run]"
+                                         % (c['name'], as_int(a[0]))))
         refs = []
         if n in ('weaponenergy', 'weaponammo', 'armorinfospecial') and a: refs = [('projectile', a[0])]
         elif n == 'defaultweapons': refs = [('weapon', x) for x in a]
@@ -159,6 +162,9 @@ def check_file(path, facts, stock, all_ids, msgs):
             except ValueError: pass
         elif n == 'defaultweapons': n_def_w = (c['argc'], c['line'])
         elif n == 'defaultmountables': n_def_m = (c['argc'], c['line'])
+    if len(mount) > 12:
+        msgs.append((max(mount.values()), 'W', "%d mount points: the game has room for 12 in one vehicle [E, 1.004; not run]; the most in a "
+                                               "stock file is 8 [S]" % len(mount)))
     for name, total, line in conf.values():
         if abs(total - 1.0) > 0.011:
             msgs.append((line, 'W', "newConfiguration fractions for '%s' add up to %.3f, not 1" % (name, total)))

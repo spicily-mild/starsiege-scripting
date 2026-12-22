@@ -1,6 +1,6 @@
 max_players: must be a whole number from 1 to 999999
 frag_limit: must be a whole number from 0 to 999999 (0 = no limit)
-time_limit: must be a whole number from 0 to 1440 minutes (0 = no limit, as stock Server_WAR.cs; the game's own message: "a positive number less then or equal to 1440 ... or leave it blank")
+time_limit: must be a whole number from 0 to 1440 minutes (0 or blank = 1440, a whole day; the game's own message: "a positive number less then or equal to 1440 ... or leave it blank")
 mass_limit: must be a whole number from 0 to 999999 (0 = no limit)
 combat_value_limit: must be a whole number from 0 to 999999 (0 = no limit)
 team_mass_limit: must be a whole number from 0 to 999999 (0 = no limit)

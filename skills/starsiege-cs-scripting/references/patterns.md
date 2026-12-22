@@ -75,6 +75,23 @@ function vehicle::onDestroyed(%destroyed, %destroyer)
 - **Some scripts test the object inside the text first,** `schedule("if (isObject(" @ %v @ ")) deleteObject(" @ %v @
   ");", 5);` (64 `schedule()` texts of the corpus, the Nova libraries among them) [C]. `isObject()` is True for any
   object that then holds the id (`schedule-and-eval.md`, "Repeating checks").
+- **To delete only this wreck, mark it** (a proposal, not run). The id that is freed last is given out first [E, 1.004],
+  so if something else has deleted the wreck meanwhile, a new vehicle may hold its id. It does not inherit the mark
+  (`dot-operator-variables.md`, "How long it lasts") [R, 1.004, 1.003r and 1.000]:
+
+  ```
+  %destroyed.my_wreck = 1;                                  // in vehicle::onDestroyed()
+  schedule("my_tidyWreck(" @ %destroyed @ ");", 10);
+
+  function my_tidyWreck(%v)
+  {
+     if (isObject(%v))
+     {
+        if (%v.my_wreck == 1)
+           deleteObject(%v);
+     }
+  }
+  ```
 - **Deleting a player's own wreck while the player is at the vehicle choice is safe.**
 - **`cloneVehicle` writes `temp\temp.veh`,** so the game's `Temp` folder must exist [R, 1.003r].
 - **A script-made vehicle that is neither in MissionGroup nor deleted survives every mission change** [R, 1.003r and
@@ -114,10 +131,16 @@ function gateWarn::trigger::onEnter(%trigger, %vehicle)
 - **A `.mis` trigger's size is set in its properties in the mission editor (F2);** "a normal heal pad trigger" is
   `40 40 40`. Untick "Is Sphere" there for every new trigger: "it may cause problems with your trigger, especially if
   you want to make it bigger than a normal heal pad" (Com. Sentinal, M.I.B. Scripting Tutorial, chapter 1) [C].
-- **With "Is Sphere" set, the trigger is a sphere whose radius is the box's smallest length,** so a `-20..20` box (40
-  long) catches at 40 m, twice as far as the box would [E, retail 1.000, the 170 trigger records of the retail
-  install's `.mis` files read; not run].
+- **A trigger ends at its box, with "Is Sphere" set too.** A `40 40 40` trigger catches a vehicle that touches the box,
+  so about 20 m from its middle plus the vehicle's own size [E, 1.004]; a stock heal pad of that size, a sphere, caught
+  a Herc at 20 m and not at 50 m [R, 1.004 and retail 1.000].
+  - The sphere's radius is the box's whole shortest side, 40 m there, so in a cube "Is Sphere" changes nothing.
+  - In a long box it cuts the ends off: `60 20 10` then works only within about 10 m of its middle (worked out from the
+    same reading, not run). That is a reason to untick it for a gate or a finish line.
 - **The contact rate property is the time between `onContact` calls,** 0.25 s in the stock pads [C; E, the same].
+- **The collision boxes of a trigger's editor page decide what it reacts to:** players, vehicles, projectiles. With all
+  of them unticked no `onEnter`, `onContact` or `onLeave` ever runs, only `onAdd` and `onEnabled`, once, when the map
+  loads [E, 1.004; not run]. Dynamix unticks projectiles for its pads (`script-kinds.md`, the pads) [S].
 - **Capturing a base by standing shut down on its pad** (stock `CTF_Circular_Logic.cs`, copied by about 15 community
   maps): the pad's `onContact` tests `isShutDown(%object)`, counts the contacts by the same vehicle, and from 4 on
   gives the turrets to its team (`setTeam()` on each, then `order(<group>, Shutdown, false);`) [S, C]. Two things to
@@ -702,28 +725,36 @@ not run.
   that code unchanged: 33,132 calls in 4.6 h left 85.8 MB]. So give a vehicle its pilot once, not again on a timer; to
   rename an AI write its block's `name`, which needs no new call (`script-kinds.md` 8).
 - **Keep recursion shallow and `eval` text and names well under 4,000 characters** [R, 1.003r and 1.000, the same on
-  both]. A script function calling itself returned at depth 200 and ended the server at depth 300 (exit code
-  0xC00000FD; the depth counts from `onMissionLoad`). On 1.004 the stack is full before about 250 nested calls, sooner
-  with nested statements between them, and functions that call each other count alike [E, 1.004, an estimate from the
-  code]: stay well under 200. `eval` text holding a 4,080-character string ran and a 4,096-character one ended the
-  server, as did a variable name of 4,096 characters. A 16,777,216-character string and a function of 256 parameters
-  worked [R, 1.003r and 1.000].
+  both]. A script function calling itself returned at depth 200 and ended the server at depth 300 (exit code 0xC00000FD;
+  the depth counts from `onMissionLoad`). On 1.004 a depth of 900 ended the server [R, 1.004]; the stack is full before
+  about 250 nested calls, sooner with nested statements between them, and functions that call each other count alike [E,
+  1.004, an estimate from the code]: stay well under 200. `eval` text holding a 4,080-character string ran and a
+  4,096-character one ended the server, as did a variable name of 4,096 characters. A 16,777,216-character string and a
+  function of 256 parameters worked [R, 1.003r and 1.000].
 - **A syntax error in a long `eval()` or `schedule()` text can crash the game** [E, stock 1.004 source, read; not run].
-  The error line names the whole text as its file (`<the text> Line: 1 - SYNTAX ERROR.`), and that line is printed
-  into a buffer of 1,024 bytes with no length check: a text of about 950 characters or more that holds a syntax error
-  writes past it. A short text with an error only prints, and a long one with no error runs (above) [R, 1.003r and 1.000]; both hold
-  with the reading. Keep long generated `eval` and `schedule` texts free of syntax errors, or split them into shorter
-  texts.
-- **Do not `kick()` or `ban()` the leaving player from `player::onRemove`** [E, stock 1.004 source, read; not run].
-  On a dropped connection the server calls `player::onRemove` before it has finished the disconnect; a `kick()` or
-  `ban()` of that same player from inside it leaves the server's own code reading a connection that is no longer
-  there, which can crash it. None of the 356 definitions of `player::onRemove` in the corpus calls `kick()` or
-  `ban()`.
+  The error line names the whole text as its file (`<the text> Line: 1 - SYNTAX ERROR.`), and that line is printed into
+  a buffer of 1,024 bytes with no length check: a text of about 950 characters or more that holds a syntax error writes
+  past it. A short text with an error only prints, and a long one with no error runs (above) [R, 1.003r and 1.000]; both
+  hold with the reading. Keep long generated `eval` texts free of syntax errors, or split them into shorter texts. A
+  `schedule` text stays under 768 characters, with or without an error (`SKILL.md` 6).
+- **Keep an `echo()` or `dbecho()` line under about 500 characters** and print a long list in several lines. A line of
+  1,500 characters ended a dedicated server, one of 1,000 did not [R, 1.004, under Wine]. By the code a console line has
+  room for 1,023 characters and the window of a dedicated server for 511; what is longer is written past that space
+  [E, 1.004]. Cut a text that may be long first: `strAlign(100, left, %text)`.
+- **Do not `kick()` or `ban()` anybody directly inside `player::onRemove`** [E, 1.004; not run]. None of the 356
+  definitions of it in the corpus does.
+  - **The leaving player:** the server calls `player::onRemove` before it has finished with him. A kick or ban of that
+    same player from inside it leaves the server's own code using a connection that is no longer there, which can crash
+    it.
+  - **Another player:** the server is still working on its list of players, and can then remove the wrong player's
+    vehicle and record. Kick him a moment later: `schedule("kick(" @ %other @ ");", 1);`.
 - **On a joined client, a `MissionGroup` path can freeze the game:** a joined client has no `MissionGroup`
   (`isObject("MissionGroup")` reads `False`), and `getObjectId("MissionGroup\\world\\terrain")` froze the client, with
   no result and no later frame, until the server dropped the player at its timeout [R, retail 1.000 client and
   server]. Not run: other paths, other commands given a path that is not there, other builds. The commands that look
   only in the server's world, read in 1.004's code: `client-server.md` 1.
+- **A map with no terrain object, or with a building or shape whose texture is missing, ends the game of a player on
+  OpenGL,** with no message: `script-kinds.md` 9, "How far a player sees".
 - **A copied game folder crashes 4 to 7 minutes after the start** (240 to 419 s), a client or a server [E, the code of
   retail 1.000, 1.003 and 1.004; R, 1.004]. Stock `console.cs` calls `regOk("/HKEY_LOCAL_MACHINE/Software/Dynamix/Starsiege",
   "PATH");`, which, when the registry entry an install writes is missing, still returns `"true"`, changes the second
@@ -744,11 +775,19 @@ not run.
   target it tracks and lose the engine's notice that the earlier target was deleted. When that enemy is deleted, the
   AI's task keeps a reference to it, and the next order that changes the task's target ends the server. Seen on a
   server with 200 AI, inside `order(%group, formation, ...)` called from `vehicle::onNewLeader` (a new squad leader
-  made while many AI fight and die). Any script that holds AI and then orders them in a large battle can meet it. Not
-  run: whether a script can avoid it (e.g. by not holding the squad).
+  made while many AI fight and die). Any script that holds AI and then orders them in a large battle can meet it. No
+  script can put it right, only make it rarer: let squads gather where no enemy is near, and keep the time on
+  `HoldPosition` short [E, 1.004; not run].
 - **A player's Flyer** (Banshee) can end the server at its first drop, or be placed too high: `flyerColl` sets no
   collision radius [E, retail 1.000 and 1.004, a crash dump]; no script can set it (`script-kinds.md`, the Flyer run;
   the data skill, `flyerColl`).
+- **Never place anything at a position worked out with a division by zero.** The result is `+INF` [R, 1.004], and an
+  object beyond every limit of the world ends the server [E, 1.004; not run with `setPosition()`]. Test the divisor
+  first: `if (%d != 0)`.
+- **In team play do not leave a player neutral:** give his vehicle one of the four teams again before he goes back to
+  the wait room. Its team box has no entry for a neutral player, and by the code his own game ends there; the others
+  play on [E, 1.004; not run]. Community deathmatch maps do make players' vehicles neutral (Com. Sentinal's
+  `DM_PIPE.cs`) [C].
 - **A player's vehicle in a `dropPod()`: one warning, two maps against it.** Com. Sentinal's Scripting Tutorial
   (chapter 6): "I highly recommend that you only use AI's with this command. Using a player's vehicle has a tendency to
   crash the game." He names no map, version or case [C]. Velax's `S&S Dark Night of the Soul.cs` (Terran
@@ -758,11 +797,11 @@ not run.
   fault [E, 1.004]. Not run: a player's vehicle.
 - A `getNextObject` walk over a group that never ended and hung a server: `commands.md`, the `getNextObject` row.
 - **A server that is not to be listed sets `$Server::HostPublicGame` and `$ServerHeartBeat` false.** A stock 1.004
-  server whose file leaves both unset (both true by default) stops for about 31 s at 2:00 and 4:00 after its start,
-  and joined clients freeze [R, 1.004]: the heartbeat looks up the master servers on the main thread [E, 1.004]
+  server whose file leaves both unset (both true by default) stops for about 31 s every 2 minutes (seen at 2:00 and
+  4:00), and joined clients freeze [R, 1.004]: the heartbeat looks up the master servers on the main thread [E, 1.004]
   (`servers-and-lifecycle.md` 7).
 - Long `if`/`else` chains slowed busy servers; variables do not limit a script: section 9, "The plain way".
-- `ban` does not survive a server restart (it is kept by address and port, in memory: `commands.md` 9).
+- `ban` does not survive a server restart (`commands.md` 9, with what holds longer).
 
 ## 9. The scoreboard by game type: what goes in the columns
 
@@ -1199,9 +1238,12 @@ lead it. Dynamix's campaign missions, in stock `campaign\Human\HC2.cs` (`initCyb
 - **`MakeLeader` moves the vehicle to the front of its group:** `getNextObject()` then gives the leader first and the
   others in their old order [R, 1.003r and 1.000]. So do not give it to one member after another in a loop that walks
   the same group: each call sends the walk back to the start (worked out from that order, not run).
+- **`MakeLeader` comes before `Formation`.** Every other order given to a group goes to each member; `Formation` goes to
+  the group's first vehicle alone, and only when that one is the leader does it hand a place to each of the others
+  [E, 1.004; not run].
 - **The fight:** the leader alone is ordered. `cybrid::vehicle::onAttacked()` answers a hit on any member with
-  `order($patrol1.lead, Attack, pick(playerSquad) );`. Whether the members in formation take the leader's target or
-  each choose their own: not run.
+  `order($patrol1.lead, Attack, pick(playerSquad) );`. The members do not take the leader's target,
+  each chooses its own [E, 1.004; not run]: to send them all, order the group.
 - **A new leader:** `vehicle::onNewLeader(%this)` takes the group from the new leader, keeps the leader, forms the group
   again and orders the leader:
   ```

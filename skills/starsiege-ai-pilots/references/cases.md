@@ -34,12 +34,13 @@ scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]
   veteran second attacker 1.0 aggressive against 0.8. Ram: the cautious pilot gets the higher weight (veteran 0.7-0.8
   against 0.4-0.6), but the ram weight does not simply fall as `aggressiveness` rises: it neither rises nor falls
   steadily between the two ends.
-- **The maneuver an AI flies at its target** [E, drafts of retail 1.000's code; not run]. Each pass weighs circle,
-  flank, snipe, ram and straffe. The inputs: whether it is under fire, its pilot's `skill` and `aggressiveness`, its own
-  ammunition and charge, the target's arms, damage and facing, and who targets it. The highest wins;
-  straight-and-stop wins when it beats them all. Then fixed rules: no ram when the target is not a vehicle; no snipe
-  beyond its weapons' greatest range; with no ammunition and no charge left it rams; an artillery vehicle always
-  snipes (`vehicleArtillery`, the data skill).
+- **The maneuver an AI flies at its target** [E, drafts of retail 1.000's code; not run]. About every 15 seconds, at a
+  new target and at a new `Attack` order it weighs circle, flank, snipe, ram and straffe. A target with two or more
+  weapon mounts counts as unarmed here, however many guns it has [E, retail 1.000 and 1.004; not run]. The inputs:
+  whether it is under fire, its pilot's `skill` and `aggressiveness`, its own ammunition and charge, the target's arms,
+  damage and facing, and who targets it. The highest wins; straight-and-stop wins when it beats them all. Then fixed
+  rules: no ram when the target is not a vehicle; no snipe beyond its weapons' greatest range; with no ammunition and no
+  charge left it rams; an artillery vehicle always snipes (`vehicleArtillery`, the data skill).
 - **Rock's low `aggressiveness`** [C]: Rock set every pilot's `aggressiveness` to 0.1 in Killer Klones 1.4: "This makes
   the pilot more like an actual pilot in that it won't take such wide swings when it turns" (its `version.txt`, 2001).
   His Four Horsemen's pilots have 0.1 too.
@@ -59,6 +60,22 @@ scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]
 
 Each item gives the values behind a rule of `SKILL.md`, section 4 or 5.
 
+- **What each part of the target choice is worth** (`SKILL.md`, section 5) [E, 1.004; not run]:
+
+  | part | points |
+  |---|---|
+  | distance | 2 beside the AI, 0 at `activateDist` |
+  | direction | 1 straight ahead or behind, 0 at about 20 degrees off, almost -2 straight to the side |
+  | the target drives north on the map | up to 2; standing or driving south 0 |
+  | others already on it | 1 with none, one less for every two |
+  | its weapons | 1 all in order, 0 some gone, -2 none left |
+  | it targets this AI | 1 |
+  | the line of fire | free: 3 more, then the sum times 1.5; blocked: -2 |
+  | chance | 0 to 2 at `skill` 0, none at `skill` 1 |
+  | it is the present target | 0.5 |
+
+  A free line of fire outweighs everything else (for an artillery vehicle it always counts as free [E, retail 1.000]),
+  and at `skill` 1.0 an AI's choice holds no chance.
 - **A guard holding a target, with a nearer enemy coming in** [R, 1.003r]: with its target put 450 m off and an enemy
   100 m off (inside `activateDist` 400), the guard switched where `activateDist` + `deactivateBuff` was 500 or 800,
   and kept the old target where it was 400 (400 + 0). The exe reading of the target choice (`SKILL.md`, section 5)
@@ -77,9 +94,17 @@ Each item gives the values behind a rule of `SKILL.md`, section 4 or 5.
 - **`Clear` on a chasing guard** [R, 1.003r]: it stopped within about 4 s, where it stood, and did not fire again;
   `Guard` given again sent it straight back to its marker. Not run: the enemy near when the order is given, or coming
   back after it.
-- **Many AI on one target** [R, retail 1.000 server]: when 30 held AI lost their one target and a new one was put
-  beyond it, about a third had no target 60 s later. The exe reading: a target's score falls for each other AI already
-  on it, and past about 18 an AI is left with no target [E, retail 1.000; not shown by a run].
+- **Many AI on one target** [R, retail 1.000 server]: when 30 held AI lost their one target and a new one was put beyond
+  it, about a third had no target 60 s later. Before the kill 18 to 21 of the 30 had the target. The exe reading [E,
+  retail 1.000 and 1.004]: every two vehicles on a target, players' included, take one point off its score, and an AI
+  that has no target accepts none that scores -1 or less.
+  - How many fit, worked out from the score: about 18 on a standing target ahead in plain view, about 8 on one behind
+    cover, fewer on one off to the side. A turret stops at about 12.
+  - A larger `activateDist`, or a `skill` a little under 1.0, lets a few more in.
+  - A conclusion from the same reading, not run: an `Attack` order puts an AI onto a full target too, and it keeps it
+    until another enemy scores better.
+  - Attackers line up by the stock formations `Att0` to `Att8` ("generic attack formations", `datFormation.cs` [S]).
+    From the ninth on they all head for the one place of `Att0`, so a large crowd bunches up [E, 1.004; not run].
 - **`order(%v, Attack, 0)`** [R, retail 1.000 server, 1.003r client]: an AI with no standing order took a target again
   within 1-2 s, in the runs its earlier target (an earlier `Attack` target, or the player's vehicle it had taken by
   itself) rather than a nearer vehicle. Not known: whether it went back because that was its earlier target or because
@@ -191,10 +216,13 @@ The stock campaign gives a new order rather than leave the end of a fight to the
 - **Each AI does less** [R, retail 1.000 server, 1.003r client]: their mean speed fell with the count, and the hits per
   AI per minute held at up to 24 AI and fell from about 200 to 150 between 25 and 199 AI. No run counted shots or
   heading changes.
-- **The "Error allocating virtual memory ... 120 MB free disk swapfile space" box** [E, 1.003; seen with about 200 AI
-  in a modified 1.003 build]: the engine keeps one 32-byte header for each live allocation, in a table made for
-  200,000 of them, and the box comes when the table is full. The retail builds have the same constant; no run on them.
-  Swap space, RAM and the 2 GB limit play no part; the same box with few players on a small mission has another cause.
+- **The "Error allocating virtual memory ... 120 MB free disk swapfile space" box** [E, 1.003; seen with about 200 AI in
+  a modified 1.003 build]: the engine keeps one 32-byte header for each live allocation, in a table made for 200,000 of
+  them, and the box comes when the table is full. 1.004 has the same number in its code; no run on it. With 200 AI the
+  table was full about 5 minutes after the start [R, a modified 1.003 build]. Each `setPilotId()` on a vehicle already
+  in the world adds about 70 entries, so somewhat under 3,000 such calls fill it by themselves [E, 1.004, a calculation;
+  not run]. Swap space, RAM and the 2 GB limit play no part; the same box with few players on a small mission has
+  another cause.
 - **Rock's report on his Turkey Shoot** (20 AI "turkeys" and one AI "Farmer", made by script) [C]: a 300 MHz Pentium II
   with 128 MB as a dedicated server used 40% of the processor and 93% of the memory with 8-10 players. AI get lost in
   cities and on the far side of steep hills, and AI dropped at a building site end up inside the building (he left the

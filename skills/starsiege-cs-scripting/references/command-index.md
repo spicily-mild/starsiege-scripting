@@ -271,7 +271,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `sqrt` |  |  | 2 |
 | `storeObject` |  | 2–3 (sweep) | 0 |
 | `strcat` |  | 1–any (traced) | 109 |
-| `trace` |  | 1 (sweep) | 0 |
+| `trace` |  | 0–any (traced) | 0 |
 | `unfocus` |  |  | 7 |
 
 ## HercPlugin: vehicles, AI orders, cameras
