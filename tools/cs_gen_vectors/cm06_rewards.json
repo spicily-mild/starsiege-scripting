@@ -1,0 +1,81 @@
+{
+ "author": "cs_gen vectors",
+ "end_date": 28300110,
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "short": "Clear the road"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "pluto",
+ "rewards": {
+  "components": [
+   {
+    "count": 1,
+    "id": 105,
+    "planet": "mercury"
+   },
+   {
+    "count": 1,
+    "id": 204,
+    "planet": "moon"
+   },
+   {
+    "count": 1,
+    "id": 912,
+    "planet": "venus"
+   }
+  ],
+  "pilots": [
+   {
+    "id": 15,
+    "planet": "pluto"
+   },
+   {
+    "id": 7,
+    "planet": "titan"
+   }
+  ],
+  "vehicles": [
+   {
+    "count": 1,
+    "id": 30,
+    "planet": "desert"
+   },
+   {
+    "count": 1,
+    "id": 60,
+    "planet": "stash"
+   }
+  ],
+  "weapons": [
+   {
+    "count": 2,
+    "id": 101,
+    "planet": "europa"
+   },
+   {
+    "count": 2,
+    "id": 102,
+    "planet": "ice"
+   },
+   {
+    "count": 1,
+    "id": 142,
+    "planet": "mars"
+   }
+  ]
+ },
+ "short_brief": "Clear the road.",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

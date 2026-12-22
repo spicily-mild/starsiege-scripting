@@ -1,0 +1,121 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "folder": "My Campaign",
+ "kind": "campaign_folder",
+ "missions": [
+  "mc1",
+  {},
+  {
+   "end_date": 28300110,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "mission_name": "x",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc3",
+   "next_mission": "mc4",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300110,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "MC3",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300111,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc5.cs",
+   "objectives": [
+    {
+     "short": 5
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300112,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "ha1",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300113,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "Ha1",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": [
+    "mars"
+   ],
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  }
+ ]
+}

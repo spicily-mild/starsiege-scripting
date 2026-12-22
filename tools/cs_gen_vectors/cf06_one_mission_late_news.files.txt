@@ -1,0 +1,4 @@
+campaign/My Campaign/campaign.cs
+campaign/My Campaign/mc1.cs
+campaign/My Campaign/scanX.cs
+campaign/My Campaign/readme.txt

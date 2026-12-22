@@ -1,0 +1,5 @@
+folder: "Human" is the folder of a campaign that comes with the game: its files would be overwritten
+campaign: must be an object with the keys campaign_end_smk, cinematic_rec, inventory_file, name, pilot_file, player_race, player_team, start_date, tech_level, use_planet_inv
+missions: must be a list of at least one mission, in the order they are played
+news: must be a list of at least one news item
+events item 1: must be an object with the keys date, text, title

@@ -1,0 +1,37 @@
+{
+ "author": "cs_gen vectors",
+ "events": [
+  [
+   "x"
+  ],
+  {},
+  {
+   "date": true,
+   "source": "news_net",
+   "text": "",
+   "title": " "
+  },
+  {
+   "date": 100000000,
+   "text": "a\rb",
+   "title": "two\nlines"
+  },
+  {
+   "date": 28290412.5,
+   "text": null,
+   "title": 7
+  },
+  {
+   "date": 28290412,
+   "text": "Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text i.",
+   "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+  },
+  {
+   "date": 28290413,
+   "text": "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+   "title": "The first ship lands on Mars"
+  }
+ ],
+ "folder": "My Campaign",
+ "kind": "campaign_timeline"
+}

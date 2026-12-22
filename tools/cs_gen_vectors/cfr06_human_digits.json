@@ -1,0 +1,53 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "player_race": "human_rebel",
+  "start_date": 2830010
+ },
+ "folder": "My Campaign",
+ "kind": "campaign_folder",
+ "missions": [
+  {
+   "end_date": 2830011,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc1",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 100000000,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc2",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  }
+ ]
+}

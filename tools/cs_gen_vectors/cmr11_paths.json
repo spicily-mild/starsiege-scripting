@@ -1,0 +1,42 @@
+{
+ "author": "cs_gen vectors",
+ "border": {
+  "center": "MissionGroup\\\\NavAlpha",
+  "lost_at": 9001,
+  "voice": "nexus",
+  "warn_at": 999,
+  "y": 2
+ },
+ "drop_points": [
+  5,
+  {
+   "desc": "",
+   "name": 5
+  },
+  {
+   "desc": "a",
+   "name": "NavPoints/NavAlpha",
+   "x": 1
+  }
+ ],
+ "end_date": 28300110,
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "short": "Clear the road"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "mars",
+ "short_brief": "Clear the road.",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

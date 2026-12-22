@@ -1,0 +1,39 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "cur_date": 28300101,
+  "cur_mission": "mc1",
+  "inventory_file": 5,
+  "name": "a \"b\"",
+  "pilot_file": "pilots",
+  "player_race": "human",
+  "start_date": -1,
+  "tech_level": 11,
+  "use_planet_inv": "no"
+ },
+ "folder": "My Campaign",
+ "kind": "campaign_folder",
+ "missions": [
+  {
+   "end_date": 28300110,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc1",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  }
+ ]
+}

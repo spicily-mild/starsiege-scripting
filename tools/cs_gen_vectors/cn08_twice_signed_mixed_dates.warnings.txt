@@ -1,0 +1,2 @@
+news item 1.text: starts with the line the tool writes before it, so the news has it twice: leave it out of the text, or write "signed": ""
+news: dates of 7 digits and of 8 in one list, the first of 7 in item 2: the game sorts by the whole number, so those of 7 come first; no known campaign has both (a digit may be missing)

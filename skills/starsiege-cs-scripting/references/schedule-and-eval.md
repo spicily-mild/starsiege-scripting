@@ -24,6 +24,8 @@ argument (`commands.md`, section 5); counts of the forms in the corpus (`corpus-
   (`eval("%v." @ %field @ " = 4;")`) [R, 1.004, 1.000 and 1.003r; no script of the corpus builds a `%local`'s name].
 - **Never build text from a player's words:** text built from a value that holds a quote runs what follows the quote.
   The value `x"); $hack = 1; f("y` set `$hack` [R, 1.004, 1.000 and 1.003r].
+- **A syntax error in a text of about 950 characters or more can crash the game** [E, stock 1.004 source]: keep long
+  generated texts free of syntax errors, or split them (`patterns.md` 8).
 
 ## Repeating checks
 
@@ -36,6 +38,11 @@ argument (`commands.md`, section 5); counts of the forms in the corpus (`corpus-
     `patterns.md` 3;
   - `flushConsoleScheduler()` in `onMissionEnd()`, which cancels every pending schedule, the stock libraries' too
     (about 50 community maps, `patterns.md` 3) [C].
+- **A function that schedules itself again must pass on every argument.** `distCheck(%id1, %id2, %maxDist, %callBack,
+  %time, %dir, %params)` in stock `cb3.cs` and `cd3.cs` leaves `%params` out of its own `schedule()` text, so from the
+  second check on the function it calls back gets nothing: `cb3.cs`'s `escapeConvoy(%id)` no id [S]. An argument that
+  may be empty goes in inside escaped quotes, `@ ", \"" @ %params @ "\");"`, and arrives as `""`; joined in bare it
+  makes the text end in `,)`, a syntax error (`language-details.md`, "Forms that lose the rest of a file").
 - **A text that names an object by its id can meet another object under that id:** ids of deleted objects are handed
   out again, across a mission change too: the first vehicle made in the next mission took a deleted wreck's id [R,
   1.004, 1.003r and 1.000] (`dot-operator-variables.md`, "How long it lasts"). The corpus guards a scheduled delete with `isObject()`

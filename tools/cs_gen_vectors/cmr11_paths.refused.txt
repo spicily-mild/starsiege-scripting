@@ -1,0 +1,10 @@
+drop_points item 1: must be an object with the keys desc, name
+drop_points item 2.name: must be the path of an object of the .mis, in plain text without ", such as MissionGroup/NavPoints/NavAlpha
+drop_points item 2.desc: must not be empty or only spaces: it is the text the player chooses by
+drop_points item 3.x: is not a key of this kind (see the manual for the keys)
+drop_points item 3.name: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+border.y: is not a key of this kind (see the manual for the keys)
+border.center: has an empty name in it, or a space at the end of a name: write one / or \ between two names (in the JSON, \ is written \\)
+border.warn_at: must be a whole number from 1000 to 8500 metres (this tool's own limits: the smallest and the largest that shipped)
+border.lost_at: must be a whole number from 2000 to 9000 metres (this tool's own limits: the smallest and the largest that shipped)
+border.voice: "nexus" is not one of: human, cybrid

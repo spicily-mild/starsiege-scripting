@@ -1,1 +1,2 @@
 mission_name: is the name of one of the six PB maps by :e: PyRo (PB pyros map.zip): a script saved under it replaces that map's own .cs in the multiplayer folder
+form: in the minimal form PBstdLib.cs writes the info screen: it names :e: PyRo as the mission's creator and shows the word $missionname in place of the map's name. For your own texts there, use "form": "full"

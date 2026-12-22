@@ -1,0 +1,2 @@
+name: "Campaign" is the name of another file of the campaign's folder
+next_mission: "ha1" is the name of a script that comes with the game: the game may run that one instead

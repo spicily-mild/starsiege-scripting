@@ -1,0 +1,1 @@
+missions[2].end_date: is the same date as missions[1].end_date: the player gets no new news between the two

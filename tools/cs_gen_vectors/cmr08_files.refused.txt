@@ -1,0 +1,7 @@
+media: must be a file name that ends with .bmp or .smk (Post-Prometheus: "aa3_brief.bmp"; the stock missions: "ha0_briefing.smk"), or "" for none
+sound_vol: must be a file name alone: letters, digits and _ . - only, with no folder (Post-Prometheus: "ab4.vol"), or "" for none
+success_wav: must be a file name that ends with .wav (stock "HA0_Debriefing.wav"), or "" for none
+end_cinematic_rec: must be a file name alone: letters, digits and _ . - only, with no folder (stock "cinHB.rec"), or "" for none
+end_cinematic_smk: must be a file name that ends with .smk (stock "cin_HB.smk"), or "" for none
+objectives: must be a list of 1 to 9 objectives (no known mission has none, or more than 9)
+music: must be a list of at least one track name

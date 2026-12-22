@@ -2,7 +2,7 @@
 
 Every script command registered by the Starsiege 1.004 executable (763 names), grouped by the plugin that registers it. Generated from the command table, `cs_command_reference.csv` (in the tools); do not edit by hand.
 
-- **Usage text** is the message the command prints when it is called wrongly, copied from the executable. Empty means the handler has none; it does not mean the command takes no arguments.
+- **Usage text** is the message the command prints when it is called wrongly, copied from the executable. Empty means none was found for it; it does not mean the command takes no arguments.
 - **Args** is the accepted number of arguments where known, with where it comes from: *traced* was read from the handler in the executable [E]; *usage* was parsed from the usage text and fits every stock call; *sweep* was parsed from the usage line retail 1.000 printed when the command was called with no arguments in a game run [R, 1.000]. *usage* and *sweep* ranges were kept only where every stock call fits them; *traced* ones were not checked so: stock `cd3.cs` calls `schedule()` with one argument, below its traced 2-3. Not known: what the engine does with such a call.
 - **Stock** is how many times the scripts shipped with the game call it. Community use, with examples: `corpus-usage.md`, `## name`; a command no script of either calls has no card there.
 

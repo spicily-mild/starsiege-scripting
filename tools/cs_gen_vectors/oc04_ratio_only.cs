@@ -1,5 +1,5 @@
 // Author: cs_gen vectors
-// Made with cs_gen.py 1.2 (Starsiege scripting tools)
+// Made with cs_gen.py 1.3 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 // Needs ovcStdlib.cs 1.0.1 (dolf),
@@ -11,6 +11,7 @@
 // A dedicated server keeps its config's TeamPlay and teams: set TeamPlay TRUE with Yellow and Blue there.
 // ovcStdlib.cs says:
 // create the drop group DropPointGroup2 near the pad and start nav
+// (This tool: the players are yellow, whose group is DropPointGroup1. Use that name, not DropPointGroup2.)
 // create a zen pad and trigger, name them:
 // trigger ->  $OVCtriggerText = "MissionGroup/Starter";
 // zenpad ->   $OVCzenPadText  = "MissionGroup/StarterPad";

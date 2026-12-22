@@ -6,12 +6,12 @@ servers. **Not here:** the rule a pattern rests on: each pattern names the file 
 Evidence tags as in SKILL.md. Where a stock or community script does the thing, it is quoted with its file (and its
 author's handle); a form that no script of the corpus has is marked as a proposal.
 
-Contents: 1 Respawning AI · 2 Trigger with a per-player message · 3 Per-player state and a cancellable timer ·
-4 Keeping the server topped up with AI · 5 Adding to a callback a library already defines · 6 Saving data between
-server restarts · 7 Building what the language lacks (rounding, text, lists) · 8 Engine limits and crash causes ·
-9 The scoreboard by game type · 10 Shapes a map makes · 11 An AI wingman for each player · 12 A new target for every
-AI whose target was destroyed · 13 A vehicle that does not die · 14 Acting when an AI reaches the end of a path ·
-15 A squad of AI.
+Contents: 1 Respawning AI · 2 Trigger with a per-player message · 3 Per-player state and a cancellable timer · 4
+Keeping the server topped up with AI · 5 Adding to a callback a library already defines · 6 Saving data between server
+restarts · 7 Building what the language lacks (rounding, text, lists, a place behind the player) · 8 Engine limits and
+crash causes · 9 The scoreboard by game type · 10 Shapes a map makes · 11 An AI wingman for each player · 12 A new
+target for every AI whose target was destroyed · 13 A vehicle that does not die · 14 Acting when an AI reaches the end
+of a path · 15 A squad of AI.
 
 ## 1. Respawning AI
 
@@ -23,7 +23,9 @@ tick: SKILL.md 8 (`Guard`) [R, 1.003r]; orders given in the same instant: `comma
 
 The respawn copies the destroyed vehicle as the scripts do: Com. Sentinal [M.I.B.]'s `respawnVehicle()`
 (`DM_Ship(2).cs`) makes `%clone = cloneVehicle(%destroyed);`, gives it `setTeam(%clone, getTeam(%destroyed));`, drops
-it with `dropPod(...)`, orders it to `guard` and deletes the wreck 5 s later [C]; stock `WAR_Martian_Standoff.cs`'s
+it with `dropPod(...)`, orders it to `guard` and deletes the wreck 5 s later [C]. As written it brings each vehicle
+back once: his handler tests `%destroyed == $herc1`, and no line puts the clone into `$herc1`; the example below does.
+Stock `WAR_Martian_Standoff.cs`'s
 `trevorsCloneVehicle()` clones, places the clone with `setPosition()`, puts it into MissionGroup with `addToSet()` and
 gives its `guard` order 1 s later [S]. The handler is DMstdLib.cs's, copied whole, with the respawn appended
 (section 5):
@@ -116,6 +118,12 @@ function gateWarn::trigger::onEnter(%trigger, %vehicle)
   long) catches at 40 m, twice as far as the box would [E, retail 1.000, the 170 trigger records of the retail
   install's `.mis` files read; not run].
 - **The contact rate property is the time between `onContact` calls,** 0.25 s in the stock pads [C; E, the same].
+- **Capturing a base by standing shut down on its pad** (stock `CTF_Circular_Logic.cs`, copied by about 15 community
+  maps): the pad's `onContact` tests `isShutDown(%object)`, counts the contacts by the same vehicle, and from 4 on
+  gives the turrets to its team (`setTeam()` on each, then `order(<group>, Shutdown, false);`) [S, C]. Two things to
+  change in a copy [S, read; not run]. The count and the last vehicle are one `$global` each per pad, so two vehicles
+  shut down on it set each other back to 1 and nobody captures. And the capture runs again at every contact after the
+  fourth, so a message or a score added there needs a test that the turrets change hands.
 - **A thin trigger catches a fast vehicle:** the vehicle's own size is tested against the box, not its centre point
   (a reading), so a gate 1 m deep caught a Predator at about 32 m/s on every pass [R, retail 1.000 server and client].
   Not run: a flyer, a sphere trigger, a smaller vehicle, a gate under 1 m.
@@ -170,13 +178,13 @@ function onMissionEnd()
 ## 4. Keeping the server topped up with AI [C]
 
 The Overrun library (`OVStdLib.cs` v3.51, by Orogogus, [OF] Pincushion and SDS Dolf Kooz) drops AI in waves [C]:
-`OVNextWave()` schedules itself again, and `OVSpawnAttacker()` stops at a cap, `$OVmaxAttackers` (3 times
-`$server::MaxPlayers` unless the map sets it). Each attacker is made with `NewObject(%name, %type, %vix)`, then
-`setTeam(%vid, *IDSTR_TEAM_RED);`, `setPilotId(%vid,28);` (its own `Pilot Reaper` block),
-`addToSet("MissionCleanup", %vid);` (a `SimGroup` it makes at mission load and deletes at the game's end) and a
-`dropPod(...)` a few seconds later. The attackers are kept in a list with each one's index on the vehicle,
-`$OVattackers[$OVnAttackers] = %vid; %vid.OVaix = $OVnAttackers;`; `vehicle::onDestroyed()` takes one out by moving
-the last into its place, and every 10 s `OVReviewAI()` destroys an attacker that has not moved for three checks
+`OVNextWave()` schedules itself again, and `OVSpawnAttacker()` stops at a cap, `$OVmaxAttackers`, never below 6 (3
+times `$server::MaxPlayers` when nothing has set it; its server file `Server_OV.cs` sets 2.5 times). Each attacker is
+made with `NewObject(%name, %type, %vix)`, then `setTeam(%vid, *IDSTR_TEAM_RED);`, `setPilotId(%vid,28);` (its own
+`Pilot Reaper` block), `addToSet("MissionCleanup", %vid);` (a `SimGroup` it makes at mission load and deletes at the
+game's end) and a `dropPod(...)` a few seconds later. The attackers are kept in a list with each one's index on the
+vehicle, `$OVattackers[$OVnAttackers] = %vid; %vid.OVaix = $OVnAttackers;`; `vehicle::onDestroyed()` takes one out by
+moving the last into its place, and every 10 s `OVReviewAI()` destroys an attacker that has not moved for three checks
 (`healObject(%vid, -50000);`) [C].
 
 - **Key a roster from a bounded set** (slots, player numbers): array names are never freed, about 90 bytes for each new
@@ -242,7 +250,9 @@ A library that maps and other mods build on leaves them a hook: its own callback
 function under the library's prefix, which a later file defines again [C]. `Harvest_StdLib.cs`'s
 `vehicle::onDestroyed()` ends with `HarvVehicleOnDestroyed(%destroyed, %destroyer);`, defined `{ }` in the library
 under the comment "To be overwritten if the player makes one -- if not, no reason to show the admin an error (Unknown
-Function)". `NASHERCstdLib.cs` does the same with `NashercVehicleOnDestroyed()`, which its race maps define
+Function)". Define such a hook after the `exec` of the library: `Harv_Desert_of_Ice.cs` defines this one above it, as a
+comment in `Harv_Desolate.cs` wrongly tells map makers to, and the library's empty one replaces it.
+`NASHERCstdLib.cs` does the same with `NashercVehicleOnDestroyed()`, which its race maps define
 (`RACE_BSH_Deep_Space.cs`). Rock's `RocksVehicleOnDestroyed()` ends with `EXTVehicleOnDestroyed()`, empty until an
 extension file defines it, and a map of his that has its own `vehicle::onDestroyed()` calls
 `RocksVehicleOnDestroyed()` from it (`CTF_Feedback.cs`). In these scripts one file defines the callback in effect and
@@ -255,7 +265,15 @@ functions only leaves the callback to the map, which calls them from its own cop
 each map load (SKILL.md 2.1). From the end of a stock library it overrides (`VehicleLimiter.cs` asks for its `exec` in
 `multiplayerStdLib.cs` [C]) it replaces the library's callbacks, but a map script that defines the same callback
 afterwards still wins: the definition executed later wins [R, 1.003r and 1.000]. To win over the map too, `exec` the
-mod as the map script's last line.
+mod as the map script's last line; for every map of a server, from the end of `loadMission()` (`script-kinds.md` 3)
+[C].
+
+**Where a library sets its `$globals` back:** at its top level, which runs again at every load when the map `exec`s it,
+as stock `DMstdLib.cs` sets `$killPoints = 3;` and calls `setRules();` there [S]. A library's own `onMissionLoad()` or
+`onMissionStart()` is lost when the map defines one. A count kept on the player ID stays from map to map
+(section 9, "Credits, resets and team columns"), so set it back at the top level too, outside any function: the "Loop
+over players" of SKILL.md section 3 with `%player.my_streak = 0;` in it. Orogogus's `SSVote.cs`, `exec`ed by the last
+line of its `DMStdLib.cs`, does so [C, read from the code; not run].
 
 ### How server mods edited the stock libraries [C]
 
@@ -305,6 +323,11 @@ then reads them back with `exec()` before each check [C]:
 `isFile()` reads `True` [R, 1.004 and 1.003r; retail 1.000 has no such command] (`commands.md`, the
 `appendSearchPath()` row): ship the file with the map, or call it before the `exec`.
 
+**Did the last run end properly?** Starsiege Nova (`Nova_start.cs`, `Nova_Lib.cs`) reads its saved file when the game
+(not a dedicated server) starts and tests a flag in it. If the flag is not `true`, it sets it,
+`$modloader::crashFail = true;`, and `export`s the file again; its `quit()` sets the flag `false` and `export`s once
+more. A flag still `true` at the next start means that the game crashed or was killed [C].
+
 For free-form records, the M.I.B. IP Logger/Banner (Gen. Raven [M.I.B.] and Com. Sentinal [M.I.B.], `motd.cs`) appends
 a line for each player who joins [C]:
 `fileWrite("IP_LOGGER.txt", append, getDate(), " ", getTime(), " - ", getName(%player)," - ", getSquad(%player), " - ", getConnection(%player));`.
@@ -316,15 +339,16 @@ Both write a fixed file name in the game folder [C].
 |---|---|
 | Round to a whole number | `floor(%x + 0.5)` for numbers of zero or more; for any sign Com. Sentinal's `round()` (below), since `floor()` cuts a negative toward zero (SKILL.md 1.4) |
 | Round to two places, show fixed places | Gen. Raven's `roundTo2dec()` and a fixed-places formatter (below) |
-| Absolute value | `if (%x < 0) %x = -%x;`; written already as `abs()` by Dolf Kooz and Slade (the MP Campaigns maps, 63 files): `if ( %n < 0 ) { %n = %n * -1; return %n; } else { return %n; }` [C]. Com. Sentinal's `abs()` (`SS_Golf.cs`, M.I.B., 32 files) has no `return` and relies on the last expression (SKILL.md 1.2): do not copy it [C] |
+| Absolute value | `if (%x < 0) %x = -%x;`; written already as `abs()` by Dolf Kooz and Slade (the MP Campaigns maps, 63 files): `if ( %n < 0 ) { %n = %n * -1; return %n; } else { return %n; }` [C]. Com. Sentinal's `abs()` (`SS_Golf.cs`, M.I.B., 32 files) and {GotLag?}'s (`GLUtil.cs`) have no `return` and rely on the last expression (SKILL.md 1.2): do not copy them [C] |
 | Integer test | `floor(%x) == %x`: ^TFW^ Wilzuun's `DynamicPathwaySystem.cs` tests `if (%mod != floor(%mod))`, and `OVStdLib.cs` (Orogogus, [OF] Pincushion) tests whether a wave number divides evenly with `if (($OVwave/%wN) == floor($OVwave/%wN))` [C] |
 | Remainder of floats | `%` works on integers only; for floats subtract in a loop or use `%x - floor(%x / %n) * %n` (a proposal: in no script of the corpus, not run) |
 | First n characters | `strAlign(%n, left, %s)`: the result holds exactly the first n characters (below) |
 | Character k (1-based) | compare `strAlign(%k, left, %s)` with `strAlign(%k - 1, left, %s) @ %c` for each candidate `%c`; slow, so cache results. A negative width returns the whole text, so keep `%k - 1` at 0 or more [R, 1.004 and 1.000] |
 | Starts with | `strAlign(%n, left, %s) == %prefix`, with `%n` the prefix's length: Rock's `RocksServerAdmin.cs` tests `if (strAlign(4, left, $BanIP[%i]) == "AIP:")` and `if (strAlign(1, left, %name) == "/")` (14 files of the corpus do this test) [C]. `strAlign(strlen(%prefix), left, %s) == %prefix` is the same test for any prefix |
-| Find text inside text; cut out the middle or the end; replace; split into a list | {GotLag?}'s `GLUtil.cs`: `FindString`, `GrabChars`, `ReplaceString`, `strtok`; 1.004 only (below) [C] |
+| Find text inside text; cut out the middle or the end; replace; split into a list | {GotLag?}'s `GLUtil.cs`: `FindString`, `GrabChars`, `ReplaceString`, `strtok`; 1.003 or later, with faults to repair (below) [C] |
 | Text comparison that must not go numeric | SKILL.md 1.4 |
-| Sine/cosine | a table of globals filled once: Com. Sentinal's `sin(%angle)` and `cos(%angle)` (`TrigonometryStdLib.cs`, `SS_Golf.cs`, M.I.B.; 11 files) return `$sin[%angle]` and `$cos[%angle]` after `%angle = round(adjustAngle(%angle));`, the globals `$sin0`…`$sin359` (the same variables) set once in the file [C] |
+| Sine/cosine | a table of globals filled once: Com. Sentinal's `sin(%angle)` and `cos(%angle)` (`TrigonometryStdLib.cs`, `SS_Golf.cs`, M.I.B.; 11 files) return `$sin[%angle]` and `$cos[%angle]` after `%angle = round(adjustAngle(%angle));`, the globals `$sin0`…`$sin360` (the same variables) set once in the file. Its `getAngle(%x1, %y1, %x2, %y2)` counts degrees from east, growing to the left, so a heading is that less 90 (`DM_The_Crowd.cs`); for a point due north it returns nothing [C, read from the code]: test for that first |
+| A place behind or ahead of the player | no sine needed: pick the axis by the quarter the heading lies in, as stock `calcAndDrop()` does (below) [S] |
 | Lists | a global array and its count, looped with a counter: `OVStdLib.cs` (Orogogus, [OF] Pincushion), `$OVattackers[$OVnAttackers] = %vid; %vid.OVaix = $OVnAttackers; $OVnAttackers++;` [C] |
 | Remove from a list | move the last element into the hole and decrement the count: `OVStdLib.cs`'s `vehicle::onDestroyed()`, `$OVattackers[%i] = $OVattackers[$OVnAttackers-1]; $OVattackers[%i].OVaix = %i;` then `$OVnAttackers--;` [C] |
 
@@ -355,9 +379,27 @@ function round(%number)
 }
 ```
 
-- **Two places:** Gen. Raven's `roundTo2dec(%num)` (Raven's Quickchats, 2003), for numbers of zero or more, computes
-  `floor(%num * 100 + 0.5) / 100 + 0.000001`, then `strAlign()` cuts the text after the second place, because 1.004
-  cuts the sixth digit (`29 / 100` reads `0.289999`; `language-details.md`, "Number text") [C; R, 1.004 and 1.003r].
+- **Two places:** Gen. Raven's `roundTo2dec(%num)` (Raven's Quickchats, 2003), for numbers of zero or more. It adds
+  0.000001 and cuts the text after the second place because 1.004 cuts the sixth digit (`29 / 100` reads `0.289999`;
+  `language-details.md`, "Number text") [C; R, 1.004 and 1.003r]:
+
+  ```
+  function roundTo2dec(%num)
+  {
+     %newNum = (floor((%num * 100) + 0.5) / 100) + 0.000001;
+     %len = strLen(floor(%newNum))+3;
+     if(%len < strlen(%newNum))
+     {
+        %newNum = strAlign(%len, l, %newNum);
+     }
+     return %newNum;
+  }
+  ```
+
+  Not run: a value that rounds to 0, which leaves only the 0.000001 (if that reads `1e-06`, the cut leaves `1e-0`),
+  and values of 1 or more, where the 0.000001 lies beyond the six digits kept and may not repair the second place. For
+  a figure that can be either, use the fixed places below.
+
 - **Fixed places (`3.00`):** a whole result reads with no point (`language-details.md`), so build the text from the
   whole count of the last place and pad it with zeros, rather than divide back. A proposal, in no script of the corpus
   and not run; for values under 10,000, since a larger count of hundredths turns to `e` notation:
@@ -382,7 +424,8 @@ function round(%number)
   }
   ```
 
-  A half stored just below its value (`1.005`) rounds down.
+  A half stored just below its value (`1.005`) rounds down. Where a server's script can show the text (`say()`, a
+  scoreboard column; `setHudLabel()` is for a script on the player's own machine): `commands.md` 1, `setHudLabel`.
 - `newRound(%int, %roundTo)` (`roundUp.cs`) needs Memstar [C]. Dynamix's own "can't do rounding in console so hack
   it" counts whole minutes in a loop (`timeDifference()`, `multiplayerStdLib.cs`) [S].
 
@@ -391,24 +434,213 @@ function round(%number)
 - **`strAlign(%n, left, %s)` cuts `%s` to its first n characters when it is longer:** `strlen()` reads n, `echo` and a
   log show n, and `messageBox` and `say()` draw it as they draw text built to that length [R, 1.000 server, 1.003r
   client]. A long box: `commands.md` 1, the `messageBox` row.
-- **{GotLag?}'s `GLUtil.cs`** (v2.6, 2001-2002; he asks for a credit comment) does the rest in plain script [C]:
-  `FindString(%str, %sub, %start)` gives the position or -1; `GrabChars(%str, l|c|r, %num, %start, %fast, %case)` and
-  `FastGrabChars(...)` cut characters from the left, middle or right (they need his `letterCheck()` and `$HEX` table);
-  `ReplaceString(%str, %s, %r)`; `strtok(%str, %delim, %arrayName, %start)` puts each piece in `$<arrayName>0`, `1`,
-  ... (the same variables as `$<arrayName>[%i]`) and returns the count (it needs his `abs()`). Copy the functions a
-  script needs, with the credit.
-  - `%arrayName` is given without `$`: the body builds `"$" @ %array_name @ %t` in `eval` text. Super Powio's
-    `remoteInteract.cs` copies the four and splits its comma lists with `strtok("" @ %options, ",", "RI::Options")`
-    [C]. `%start` may be left out (empty is 0); slots above the count keep what an earlier, longer split left.
+- **Does a text hold another?** Rock's `RocksSubStr(%str, %substr)` (`RocksServerAdmin.cs`) counts how often, with
+  `strlen()` and `strAlign()` alone, so it needs nothing that retail 1.000 lacks: for each `%i` from 0 to `strlen(%str) -
+  strlen(%substr)` it tests `(strAlign(%i, left, %str) @ %substr @ "#") == (strAlign(%i + strlen(%substr), left, %str)
+  @ "#")` [C, read from the code].
+- **{GotLag?}'s `GLUtil.cs`** (v2.6, 2001-2002; the author asks for a credit comment) does the rest in plain script
+  [C]: `FindString(%str, %sub, %start)` gives the position or -1; `GrabChars(%str, l|c|r, %num, %start, %fast)` and
+  `FastGrabChars(%str, l|c|r, %num, %start)` cut characters from the left, middle or right (they need its
+  `letterCheck()` and `$HEX` table); `strtok(%str, %delim, %arrayName, %start)` puts each piece in `$<arrayName>0`,
+  `1`, ... (the same variables as `$<arrayName>[%i]`) and returns the count. Copy the functions a script needs, with
+  the credit: `strtok()` needs `FindString()`, `FastGrabChars()`, `GrabChars()`, `letterCheck()`, the `$HEX` lines and
+  an `abs()`. Or load the whole file with `exec("GLUtil.cs");` and define your `abs()` below that line [C, read from
+  the code].
+  The file is in `GLutils.zip` inside `GLpack.zip` (the M.I.B. site, starsiegemeninblack.com); it goes in the game folder
+  or its `scripts` folder. Without the file, copy this. It is his code word for word, indented, without the usage
+  comments; only `abs()` is another one (Dolf Kooz's, which returns its value) [C; not run in this form]:
+
+  ```
+  // strtok() and what it needs, from {GotLag?}'s GLUtil.cs 2.6 (letterCheck() after a function by Dull)
+  $HEX0=0;  $HEX1=1;  $HEX2=2;   $HEX3=3;   $HEX4=4;   $HEX5=5;   $HEX6=6;   $HEX7=7;
+  $HEX8=8;  $HEX9=9;  $HEX10=A;  $HEX11=B;  $HEX12=C;  $HEX13=D;  $HEX14=E;  $HEX15=F;
+
+  function abs(%n)                     // not GLUtil's: Dolf Kooz's, which returns the value
+  {
+     if ( %n < 0 ) { %n = %n * -1; return %n; } else { return %n; }
+  }
+
+  function FindString(%str,%c,%start)
+  {
+     if(%start=="")%start=0;
+     %str=convertspaces(%str);
+     %c=convertspaces(%c);
+     for(%x=%start;%x<strlen(%str);%x++)
+     {
+        if(strcat(strAlign(%x,left,%str),%c)==strAlign(%x+strlen(%c),left,%str))
+        {
+           return %x;
+        }
+     }
+     return -1;
+  }
+
+  function strtok(%str,%tok,%array_name,%start)
+  {
+     if(%start=="")%start=0;
+     %t=-1;
+     while( ((%i=FindString(%str,%tok,%start)) != -1) )
+     {
+        %t++;
+        eval("$"@%array_name@%t@"=FastGrabChars(%str,c,abs(%i-%start),%start);");
+        %start=%i+1;
+     }
+     %t++;
+     eval("$"@%array_name@%t@"=FastGrabChars(%str,c,abs((%start)-strlen(%str)),%start);");
+     return %t+1;
+  }
+
+  function GrabChars(%str,%dir,%num,%start,%fast,%case)
+  {
+     if(%start=="") %start=0;
+     if(%fast==""||%fast==0) %fast=2;
+     %str=ConvertSpaces(%str);
+     if(%dir == c || %dir == "c")
+        %len=%start+%num;
+     else if(%dir == l || %dir == "l")
+        %len=%num;
+     else if(%dir == r || %dir == "r")
+     {
+        %len = strlen(%str);
+        %start=%len-%num;
+     }
+     for(%x=%start+1;%x<=%len;%x++)
+     {
+        %letter[%x] = letterCheck(strAlign(%x, l, %str),%fast,%case);
+        if(%letter[%x] == "_") %letter[%x]=" ";
+     }
+     if(%dir == l || %dir == "l")
+     {
+        for(%x=%start;%x<=%len;%x++)
+        {
+           %end=strcat(%end,%letter[%x]);
+        }
+     }
+     else if(%dir == r || %dir == "r")
+     {
+        for(%x=%len;%x>=%start;%x--)
+        {
+           %end=strcat(%letter[%x], %end);
+        }
+     }
+     else if(%dir == c || %dir == "c")
+     {
+        for(%x=%start;%x<=%len;%x++)
+        {
+           %end=strcat(%end,%letter[%x]);
+        }
+     }
+     return(%end);
+  }
+
+  function FastGrabChars(%str,%dir,%num,%start,%case)
+  {
+     return GrabChars(%str,%dir,%num,%start,1,%case);
+  }
+
+  function letterCheck(%str,%fast,%case)
+  {
+     %last = strAlign((strlen(%str) - 1), l, %str);
+     if(%fast==1)
+        %max_x=7;
+     else
+        %max_x=15;
+     for(%x=2;%x<=%max_x;%x++)
+     {
+        for(%y=0;%y<=15;%y++)
+        {
+           eval("%tmp3=\"\\x"@strcat($HEX[%x],$HEX[%y])@"\";");
+           if( ( %str == strcat(%last, "e") ) && (%tmp3 == "+") )
+              %tmp3="e";
+           else if( ( %str == strcat(%last, "E") ) && (%tmp3 == "+") )
+              %tmp3="E";
+           if( %str == strcat(%last, %tmp3 ) )
+           {
+              if( ( %case=="lower" || %case==lower ) && (%tmp3>="A" && %tmp3<="Z") )
+                 eval("%tmp3=\"\\x"@strcat(%x+2,%tmp2)@"\";");
+              else if( ( %case=="upper" || %case==upper ) && (%tmp3>="a" && %tmp3<="z") )
+                 eval("%tmp3=\"\\x"@strcat(%x-2,%tmp2)@"\";");
+              return %tmp3;
+           }
+        }
+     }
+  }
+  ```
+
+  Read from the code, `%n = strtok("red,blue", ",", "myList");` gives 2, with `red` in `$myList0` and `blue` in
+  `$myList1`.
+
+  - **Faults to repair in a copy from his file, read from the code:** `strtok()` calls its `abs()`, which has no
+    `return`: use the `abs()` of the code above. `ReplaceString(%str, %s, %r)` is right only when `%s` and `%r` have the
+    same length, and never ends when `%r` is empty or begins with `%s`. The cutting functions give every `_` back as a
+    space, and their last argument, `%case`, does not work. Rock found that `.`, `e`, `-` and `+` "will all match almost
+    anything" when texts are compared this way, and puts `#` after both sides (`RocksSubStr()`, `RocksServerAdmin.cs`)
+    [C].
+  - `%arrayName` is given without `$`: the body builds `"$" @ %array_name @ %t` in `eval` text. The split text
+    itself never goes into it, so a line a player typed is safe to split [C, read from the code]. Super Powio's
+    `remoteInteract.cs` copies `strtok()` and the functions it needs, all but the `abs()`, and splits its comma lists
+    with `strtok("" @ %options, ",", "RI::Options")` [C]. `%start` may be left out (empty is 0); slots above the count
+    keep what an earlier, longer split left.
   - Read from its code: it keeps empty pieces (`"a,,b"` gives 3: `a`, ``, `b`) and the spaces around a delimiter; the
     delimiter is one character (the next piece starts one after the match).
-  - **They need 1.004:** `FindString()` calls `convertSpaces()`, a 1.004 command not in retail 1.000 [E]. On retail
-    1.000 it is an unknown command, which returns `False` [R, 1.003r and 1.000], so `FindString()` searches the text `False`, and with a
-    `,` delimiter `strtok()` gives the whole text as one piece. Not known: what `convertSpaces()` puts in place of a
-    space (stock `newMission.cs` runs it on a new mission's name before building its file names) [S].
+  - **They need 1.003 or later:** they call `convertSpaces()`, which retail 1.000 lacks [E]. There it is an unknown
+    command, which returns `False` [R, 1.003r and 1.000], so `FindString()` looks for `False` in `False` and answers 0
+    for any text, and the cut pieces are letters of `False`.
 - Drake's `stringManager.cs` has `pickChar(%string, %k)` and `strAlignR(%count, %string)` (the last characters), from a
   character table, in plain script [C]. His `stringM::explode` and `DUAL::explode`, and Memstar's `String::explode`
   ("doesn't work correctly", Drake), need Memstar (`client-server.md`, section 6) [C].
+
+### A place behind or ahead of the player
+
+Stock `calcAndDrop()` puts an object 1000 m behind the player and up to 1000 m to either side, by the quarter the
+player's heading lies in (`CC2.cs`, `CA4.cs`) [S]. `getPosition(v, r)` is in radians: 0 is north (+y), and it rises to
+the left, so `$PI/2` is west.
+
+```
+function calcAndDrop(%object)
+{
+   %offset  = randomInt(-1000, 1000);
+
+   %x    = getPosition($playerId, x);
+   %y    = getPosition($playerId, y);
+   %rot  = getPosition($playerId, r);
+
+   if(     %rot >=   -($PI/4)    &&      %rot <    ($PI/4)   )
+   {
+       %y = %y - 1000;
+       %x = %x + %offset;
+   }
+   else
+   if(     %rot >=    ($PI/4)    &&      %rot <  3*($PI/4)   )
+   {
+       %x = %x + 1000;
+       %y = %y + %offset;
+   }
+   else
+   if(     %rot >=  3*($PI/4)    ||      %rot < -3*($PI/4)   )
+   {
+       %y = %y + 1000;
+       %x = %x + %offset;
+   }
+   else
+   if(     %rot >= -3*($PI/4)    &&      %rot <   -($PI/4)   )
+   {
+       %x = %x - 1000;
+       %y = %y + %offset;
+   }
+
+   setPosition(%object, %x, %y, getTerrainHeight(%x, %y) );
+}
+```
+
+(Its `dbecho()` line and an unused `%z` are left out.)
+
+- **For a place ahead, swap the signs of the 1000s,** as `CC1.cs` (3500 m), `HE1.cs` (500 m), `CE2.cs` and `HB4.CS`
+  (7500 m) do [S].
+- **Set `$PI = 3.14;` yourself, as those missions do:** it is a script's variable, not the game's. `HC2.cs` has the
+  function and never sets it; an unset `$PI` counts as 0, and then every heading takes the third branch [S, read].
+- **Do not copy `dropNearPlayer()`** (`ca3.cs`, `cd3.cs`): it reads the heading of the vehicle it places, not the
+  player's, so the side it picks has nothing to do with where the player looks [S, read].
 
 ### What the ways cost
 
@@ -465,11 +697,28 @@ not run.
   [R, 1.004]. Ids 1-15 read only the single-player campaign roster, which multiplayer never fills, and give no pilot
   there [E, 1.004]. Which ids to use: SKILL.md 8 (a default pilot, 0 or 16-24, or a block of your own, 28 or more).
 - Memory: delete what a script makes, or it stays (`servers-and-lifecycle.md` 3, with the measures).
+- **Each `setPilotId()` call leaves about 2.6 KB of server memory behind until the server restarts:** it builds the
+  pilot's decision tables anew and does not free the old ones [E, retail 1.000 and 1.004; R, an improved build with
+  that code unchanged: 33,132 calls in 4.6 h left 85.8 MB]. So give a vehicle its pilot once, not again on a timer; to
+  rename an AI write its block's `name`, which needs no new call (`script-kinds.md` 8).
 - **Keep recursion shallow and `eval` text and names well under 4,000 characters** [R, 1.003r and 1.000, the same on
   both]. A script function calling itself returned at depth 200 and ended the server at depth 300 (exit code
-  0xC00000FD; the depth counts from `onMissionLoad`). `eval` text holding a 4,080-character string ran and a
-  4,096-character one ended the server, as did a variable name of 4,096 characters. A 16,777,216-character string and
-  a function of 256 parameters worked.
+  0xC00000FD; the depth counts from `onMissionLoad`). On 1.004 the stack is full before about 250 nested calls, sooner
+  with nested statements between them, and functions that call each other count alike [E, 1.004, an estimate from the
+  code]: stay well under 200. `eval` text holding a 4,080-character string ran and a 4,096-character one ended the
+  server, as did a variable name of 4,096 characters. A 16,777,216-character string and a function of 256 parameters
+  worked [R, 1.003r and 1.000].
+- **A syntax error in a long `eval()` or `schedule()` text can crash the game** [E, stock 1.004 source, read; not run].
+  The error line names the whole text as its file (`<the text> Line: 1 - SYNTAX ERROR.`), and that line is printed
+  into a buffer of 1,024 bytes with no length check: a text of about 950 characters or more that holds a syntax error
+  writes past it. A short text with an error only prints, and a long one with no error runs (above) [R, 1.003r and 1.000]; both hold
+  with the reading. Keep long generated `eval` and `schedule` texts free of syntax errors, or split them into shorter
+  texts.
+- **Do not `kick()` or `ban()` the leaving player from `player::onRemove`** [E, stock 1.004 source, read; not run].
+  On a dropped connection the server calls `player::onRemove` before it has finished the disconnect; a `kick()` or
+  `ban()` of that same player from inside it leaves the server's own code reading a connection that is no longer
+  there, which can crash it. None of the 356 definitions of `player::onRemove` in the corpus calls `kick()` or
+  `ban()`.
 - **On a joined client, a `MissionGroup` path can freeze the game:** a joined client has no `MissionGroup`
   (`isObject("MissionGroup")` reads `False`), and `getObjectId("MissionGroup\\world\\terrain")` froze the client, with
   no result and no later frame, until the server dropped the player at its timeout [R, retail 1.000 client and
@@ -479,7 +728,11 @@ not run.
   retail 1.000, 1.003 and 1.004; R, 1.004]. Stock `console.cs` calls `regOk("/HKEY_LOCAL_MACHINE/Software/Dynamix/Starsiege",
   "PATH");`, which, when the registry entry an install writes is missing, still returns `"true"`, changes the second
   character of `$Version` to a full stop (`V.001.004r` on 1.004, in place of `V 001.004r`) and leaves the game to
-  crash at that time [E].
+  crash at that time [E]. Stock 1.004's `console.cs`, in `scripts.vol` as installed, calls `regOk` live [S].
+  - **A script must not call `regOk` to read the registry.** `regOk(path, tag)` and `regEqual(path, tag, value)`
+    read the registry path and value name the script gives [E, stock 1.004 source]; `regOk` is the call that plants the crash
+    above, `regEqual` plants nothing [E]. Stock uses each once: `regOk` in `console.cs`, `regEqual(...,
+    "InstallType", "OEM")` in `gui.strings.cs` [S].
   - The community's "5-Min & Portable Crash Fix" comments the line out (the SSP distribution's `console.cs`: `//
     regOk(...)` under `// "5-Min" & Portable Crash Fix`) [C], which removes both effects [E]. A test that crashes in a
     fresh copy after more than 4 minutes: read `$Version` first.
@@ -496,8 +749,13 @@ not run.
 - **A player's Flyer** (Banshee) can end the server at its first drop, or be placed too high: `flyerColl` sets no
   collision radius [E, retail 1.000 and 1.004, a crash dump]; no script can set it (`script-kinds.md`, the Flyer run;
   the data skill, `flyerColl`).
-- `dropPod` with a player's vehicle was reported to crash [C]; the server side, read in the exe, moves the vehicle with
-  a transform event on landing and showed no fault there [E, 1.004].
+- **A player's vehicle in a `dropPod()`: one warning, two maps against it.** Com. Sentinal's Scripting Tutorial
+  (chapter 6): "I highly recommend that you only use AI's with this command. Using a player's vehicle has a tendency to
+  crash the game." He names no map, version or case [C]. Velax's `S&S Dark Night of the Soul.cs` (Terran
+  vehicles) and `S&S Check Your Seals.cs` (Cybrid ones) do it from `vehicle::onAdd()` at every drop-in, behind a
+  `fadeEvent(%player, in, 20, 3, 3, 3 );`, and a player, Timeless, tells of two such drops in a row on a public server,
+  with no crash of the game [C]. The server side moves the vehicle with a transform event on landing and showed no
+  fault [E, 1.004]. Not run: a player's vehicle.
 - A `getNextObject` walk over a group that never ended and hung a server: `commands.md`, the `getNextObject` row.
 - **A server that is not to be listed sets `$Server::HostPublicGame` and `$ServerHeartBeat` false.** A stock 1.004
   server whose file leaves both unset (both true by default) stops for about 31 s at 2:00 and 4:00 after its start,
@@ -557,7 +815,7 @@ destroyer's number not 0 and `%destroyed != %destroyer`: Gen. Raven's C&D maps m
 
 **Redefine `getKills()`, or name a function of the map's own?** Both are in the corpus. A map's `getKills()` replaces
 the engine's command for every map loaded after it on that server, until the server is restarted [R, 1.004 and 1.000]
-(`fixing-scripts.md` 1); a column that names a function of the map's own (Gen. Raven's `getAllKills`) leaves the
+(`fixing-scripts.md` 2); a column that names a function of the map's own (Gen. Raven's `getAllKills`) leaves the
 command as it was [C]. Stock `getPlayerScore()` calls `getKills()` by name (`DMstdLib.cs`) [S], so the Score column
 follows a redefined `getKills()`, and follows a function of the map's own only if the map defines `getPlayerScore()`
 again on it, as Gen. Raven's maps do (below).
@@ -594,9 +852,11 @@ ran about ten times as fast as a linked list of the AI, so more AI kept up (`sta
 (0 is an AI vehicle: `if (%player2 == 0)`), and pays the player who destroyed someone else's vehicle:
 `if ((%player != 0) && (%destroyed != %destroyer)) { ... %player.credits += 5; }` (6 or 8 by `getVehicleName(%destroyed)`;
 nothing for the player's own AI, `%destroyed.owner == %player`). A kill by a player's own AI or turret is counted to
-its owner, `%owner = %destroyer.owner; %owner.extraKills++;`. `player::onAdd` sets `%player.credits = $initCredits;`
-and `%player.extraKills = 0;`. The board names `getCredits` (`return %player.credits;`) and `getAllKills`
-(`return(getKills(%player) + %player.extraKills);`), and the maps define `getPlayerScore()` again on `getAllKills()`. A function that only returns a fixed
+its owner, `%owner = %destroyer.owner; %owner.extraKills++;`; the later version (v2.0, 18 of the maps) does so only if
+`getTeam(%destroyer)!=getTeam(%destroyed)`, which it tests in deathmatch too. `player::onAdd` sets
+`%player.credits = $initCredits;` and `%player.extraKills = 0;`. The board names `getCredits`
+(`return %player.credits;`) and `getAllKills` (`return(getKills(%player) + %player.extraKills);`), and the maps define
+`getPlayerScore()` again on `getAllKills()`. A function that only returns a fixed
 value (`function getKills(%player) { return 99999; }`) shows that value in every row and counts nothing: parts 1 and 2
 are the counting. The other forms in the corpus: `%player.kills` (`DM_SS_Bowling.cs`), a `$global` (`Goad_Beatdown.cs`) [C].
 
@@ -606,6 +866,14 @@ server [C], so a map that counts per map sets its own back to 0 in `onMissionLoa
 A player who joins after the load needs no reset: a new player ID, or one that left and joined again, starts with
 nothing stored [R, 1.003r] (`dot-operator-variables.md`), and a column function that returns `"0"` for an empty count
 (part 3 above) shows 0 for him.
+
+**A count in a row** (a streak): no script of the corpus counts a player's kills in a row. Orogogus and Merlin's
+`WhackAGoad.cs` and `WhackAApoc.cs` count the boxes of AI a player clears in one vehicle: `%player.streak = 0;` in
+`vehicle::onAdd()`, so at each new vehicle, and `%player.streak++;` in `vehicle::onDestroyed()` when the last AI of that
+box falls [C]. The place of the reset decides about a kill credited to a player who is already dead: with the reset in
+`vehicle::onAdd()` it is wiped at the player's next drop; with the reset at the player's death, in `vehicle::onDestroyed()`, it
+counts toward the next run (read from the order of the calls, not run).
+
 A column name with `::` (`ownBoard::getCredits`) is in no map of the corpus and not run yet: a plain name is the safe one.
 
 A team column's function gets the team's bit (Yellow 1, Blue 2, Red 4, Purple 8): stock turns it into the team's name
@@ -624,7 +892,7 @@ text for one team [S]; Harvest compares the bits as text,
 | Football, stock `Starsiege_Football.cs` (Brother Youth in Asia, NHMK) [S] | Team, Ball, Points, Carrier kills, Fumble take-ups, Touchdowns, Fumbles | Score | `getBall()`: `"I have it!!!"` for the carrier, `"-"` for the others; `dataRetrieve(%playerNum, "touchDowns")` |
 | "MIB Multiplayer Campaign" (Com. Sentinal; prefixes `DED_`, `H_`, `C_`: `New_Technology.cs`; `getPlayerStatus` in 72 files) [C] | Squad, Status, Kills, Vehicle | Score, Active players, Kills | `%player.status`, `%player.vehicle`; the team's Active players is one `$global` in every row |
 | "NASHERC Racing", `RACE_` (176 files: 116 on `NASHERCstdLib.cs`, 60 with the code in the map) [C] | Squad, Score, Laps led, Fastest lap, Standings, Kills, Deaths, Vehicle | stock four | `%player.lapsled`, `%player.fastestlap`, `%player.vehtype`; Standings sums `getKills()` and five dot-operator variables |
-| "Command & Destroy", `C&D_` (Gen. Raven; 28 files, each with its own `initScoreBoard()`) [C] | Squad, Credits, Score, Kills, Deaths, AI count | Score, Players, Kills, Deaths | `%player.credits`, `%Player.aicount`; Kills `getKills(%player) + %player.extraKills` (what `getKills()` gives plus the script's own count of kills by the player's turrets, mines and AI) |
+| "Command & Destroy", `C&D_` (Gen. Raven; 28 files, each with its own `initScoreBoard()`; in `C&D Into The Light.cs` a syntax error above it loses the board's functions) [C] | 18 later files: Squad, Credits, Score, Kills, Deaths, AI count; 10 earlier files: Squad, Credits, Kills, Deaths (below the table) | Score, Players, Kills, Deaths | `%player.credits`, `%Player.aicount`; Kills `getKills(%player) + %player.extraKills` (what `getKills()` gives plus the script's own count of kills by the player's turrets, mines and AI) |
 | "Occupation", `OCC_` (Chupie Doll & Youth in Asia; each map has its own `initScoreBoard()`) [C] | with team play Team, Squad, Score, Kills, Deaths, Occ. Kills, Occ. Points; else Squad, Score, Kills, Deaths | Score, Players, Kills, Deaths, Turret Kills, Occ. Kills | `%a.occKills`, `%a.occPoints` (raised in `vehicle::onDestroyed()` and `Fortify::trigger::OnContact()`); Score `getPlayerScore()` weighs `getAdjKills()` (`getKills(%a) - %a.occKills`), deaths, occ. kills and points; team Kills `getAdjTeamKills()`: `getTeamKills(%team) - $redoccKills` (Red and Blue, else 0) |
 | "King of the Hill", `KOTH_` (`KOTHstdLib.cs`, RedPhoenix) [C] | Squad, Score, King kills, Executions, Crowns, Is King, Kills, Deaths | Score, Players, Executions, King Kills, Kills, Deaths, Crowns | every player value is a `dataStore()` key, its kills and deaths too: `dataRetrieve(%playerNum, "crowned")`, `"kills"`, `"deaths"`; each team value a `$global` per colour (`$redKills`, `$redCrowns`, raised in the library's `vehicle::onDestroyed()` and the map's `KingMe::trigger::onEnter()`); Score weighs each count with its own `$global` |
 | Harvest, `Harv_` (`Harvest_StdLib.cs`, ][)ull; a library that loads no stock library) [C] | Team, Squad, Ore, Kills, Deaths | Ore, Players, Kills, Deaths, Nuke status | `%vehicle.oreCarried` of the player's vehicle (0 without one); per team an array on the team's name, `$Unallocated[*IDSTR_TEAM_BLUE]`, `$Kills[%team]++` in its `vehicle::onDestroyed()`; `"---"` for Yellow and Purple, `"No silo"` |
@@ -636,6 +904,10 @@ builds its board in `onMissionLoad()` and clears the team table with `deleteVari
 No column function in the corpus returns a format tag (`<f2>`) or a `\n` [C]. AI vehicles have no row; scripts show
 them as a count in a player's column (`getAIcount`, C&D) or in a team's row (`tdm_ai_2_die_4.cs`, the Purple row
 returns `$aiKills`) [C].
+
+The two layouts of the C&D_ maps, with team play: the 18 later files have Team, Credits, Score, Kills, Deaths, AI
+count, Squad; the 10 earlier ones Team, Squad, Credits, Kills, Deaths. Each of the 10 has a later file of the same name
+(`C&D_Moonstrike.cs`, `C&D_Avalanche.cs` ...): read the file before numbering a new column [C].
 
 ## 10. Shapes a map makes: a group of its own, cleared at mission end [C]
 
@@ -665,8 +937,10 @@ Europa rocks "appear on every map for the life of the server" until he put them 
   same thread) [C]: `DM_MonteCarlo.cs` has a switch for it, `$MCEdit = 0; // Set to 1 to disable building creation
   for edit`. A map that builds objects in `onMissionStart()` is edited with that switch on, or its objects end up in
   the `.mis`.
-- Not known: where a shape's origin lies (at its base or its centre), so how high above `getTerrainHeight()` to place
-  one.
+- **How high to place one:** at `getTerrainHeight(%x, %y)` itself. Stock `DM_City_on_the_Edge.mis` stands all its 15
+  StaticShapes (buildings, water towers, zen generators) at z 100, the height of its flat ground [S], so their origin
+  is at the base (two buildings on City read the same in a run of an improved build, not stock: `commands.md`, the
+  `setPosition` row). Not known: whether every shape's is.
 
 ## 11. An AI wingman for each player, ordered from key binds [C]
 
@@ -808,8 +1082,9 @@ another form, over `$target[%i]` with `%a.state == "alive"`, which returns the s
 [C].
 
 **One of a group, with the order given a second later** [S]: stock `CC3.cs`, `%newTarget = Pick( PlayerSquad );` then
-`schedule( %orderTxt, 1 );`. A map that defines `vehicle::onMessage()` replaces only stock `missionStdLib.cs`'s empty
-one (`stock-callbacks.md`).
+`schedule( %orderTxt, 1 );`. The delay is not needed: an order given inside the handler is taken at once [R, retail
+1.000] (`handlers.md`, "What `vehicle::onMessage` is told"). A map that defines `vehicle::onMessage()` replaces only
+stock `missionStdLib.cs`'s empty one (`stock-callbacks.md`).
 
 ## 13. A vehicle that does not die: a heal in `vehicle::onAttacked()` [S, C]
 
@@ -921,6 +1196,9 @@ lead it. Dynamix's campaign missions, in stock `campaign\Human\HC2.cs` (`initCyb
 - **Set-up:** `order($patrol1.lead, MakeLeader, true);`, then the group's own orders, given to the group:
   `order($patrol1, Formation, Wedge);`, `order($patrol1, HoldPosition, false);`, `HoldFire`, `Speed`; then **one order
   to the leader**: `order($patrol1.lead, Guard, $patrol1.route);`.
+- **`MakeLeader` moves the vehicle to the front of its group:** `getNextObject()` then gives the leader first and the
+  others in their old order [R, 1.003r and 1.000]. So do not give it to one member after another in a loop that walks
+  the same group: each call sends the walk back to the start (worked out from that order, not run).
 - **The fight:** the leader alone is ordered. `cybrid::vehicle::onAttacked()` answers a hit on any member with
   `order($patrol1.lead, Attack, pick(playerSquad) );`. Whether the members in formation take the leader's target or
   each choose their own: not run.
@@ -955,12 +1233,15 @@ The community's multiplayer maps write the same form [C]:
   `Guard` path chosen by the group's id. A group path passed to `setPilotId()` is in three more maps
   (`S&S Check Your Seals.cs`, `setpilotid("MissionGroup/redbase",30);`; `Mirror_Dance.cs` and
   `VehicleResearchCenter.cs`, in the starsparkle2 map pack, which names no author) and in no stock script; whether it reaches every member: not run.
-- Mercs Inc. (`MI_SandD_StdLib.cs`, 2001; the file names no author) makes its squads by script:
+- Orogogus's Mercenaries, Inc. (`MI_SandD_StdLib.cs`, 2001) makes its squads by script:
   `newObject("BattleGroup" @ $MIBattleGroup, SimGroup);` put into `MissionCleanup`, each new Herc `addToSet()` into it,
   `if(%i==0) order(%herc, makeLeader, true);`, then `order(getObjectID("MissionCleanup\\BattleGroup" @ ...), formation,
-  delta);`. A player's drones go into a group with the player's own vehicle as its leader, and are also kept in slots
-  on the player number, `%player.MIDrone[%j] = %herc; %herc.slot = %j; %herc.owner = %player;`, which its order
-  functions walk (`for(%i=0; %i<%playerId.MIdrones; %i++)`).
+  delta);`. In a copy, give each group a name of its own: the script counts in `$MIBattleGroups` but builds the name
+  from `$MIBattleGroup`, which nothing sets, so every group is called `BattleGroup`. A player's drones go into a group
+  with the player's own vehicle as its leader, and are also kept in slots on the player number,
+  `%player.MIDrone[%j] = %herc; %herc.slot = %j; %herc.owner = %player;`, which its attack and guard orders walk
+  (`for(%i=0; %i<%playerId.MIdrones; %i++)`). Its hold fire, hold position and shut down orders have a `return;`
+  inside that loop and so reach only the first drone.
 
 **Ordering an AI from `onTargeted`** [S, C]: who targets whom is an event, and the scripts re-order there. Stock
 `training4.cs`, `BadAssHerc1::vehicle::onTargeted(%this, %who) { attackPlayer(); }`; `HD1.cs`,

@@ -1,0 +1,27 @@
+{
+ "author": "cs_gen vectors",
+ "end_date": 28300110,
+ "kind": "campaign_mission",
+ "location": "Beta (Regio) & more",
+ "long_brief": "Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. E.",
+ "lost_text": "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "long": "Stay close.\nThe trucks come at noon, and it takes them a long time to go through the gate at Alpha.",
+   "short": "Hold \"Alpha\" <now>"
+  }
+ ],
+ "operation": "Dawn\\Dusk <1>",
+ "planet": "venus",
+ "rewards": {
+  "tech_level": 1
+ },
+ "short_brief": "Hold <Alpha> and do not let anybody pass, whatever they tell you, until the last of the trucks is through the gate.",
+ "title": "The \"Long\" Road",
+ "won_text": "\"Well done.\" \\\\ <You> are\n\nfree to go. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}

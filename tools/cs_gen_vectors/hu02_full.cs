@@ -1,5 +1,5 @@
 // Author: cs_gen vectors
-// Made with cs_gen.py 1.2 (Starsiege scripting tools)
+// Made with cs_gen.py 1.3 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 //
@@ -13,6 +13,8 @@
 // 0d7311fdaef8881431694099133cdd29d031b9fd581e26c811bdbb526dd329b2
 // A dedicated server does not run setDefaultMissionOptions(): its config's $server::TeamPlay
 // picks Hunter (FALSE) or Team Hunter (TRUE: set these teams in the config too).
+// The .mis needs triggers of script class ZenHeal, ZenAmmo or ZenAll: the pad functions below run
+// only for those.
 // HunterStdLib.cs says:
 //$GreedEnabled and $HoardEnabled are for map-specific settings
 //To override these and establish a server-wide rule, set

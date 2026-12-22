@@ -1,0 +1,1 @@
+events: a date of fewer than 7 digits, first in item 1: Dynamix's Human\scanX.cs says "use 8-digt number for the date", its Cybrid (Advanced)\scanX.cs "use 7-digit number for the date"; right only for the oldest dates of a Cybrid campaign

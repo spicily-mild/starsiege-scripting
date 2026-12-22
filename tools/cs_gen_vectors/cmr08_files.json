@@ -1,0 +1,62 @@
+{
+ "author": "cs_gen vectors",
+ "end_cinematic_rec": "a b.rec",
+ "end_cinematic_smk": "x.rec",
+ "end_date": 28300110,
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "media": "brief.avi",
+ "music": [],
+ "name": "mc1",
+ "objectives": [
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  },
+  {
+   "picture": "x.png",
+   "short": "x"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "mars",
+ "short_brief": "Clear the road.",
+ "sound_vol": "sounds\\mc1.vol",
+ "success_wav": ".wav",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

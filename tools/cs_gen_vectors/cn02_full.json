@@ -1,0 +1,29 @@
+{
+ "author": "cs_gen vectors",
+ "exe": "1000",
+ "folder": "Dawn_2-A (Mars)",
+ "kind": "campaign_news",
+ "line_end": "lf",
+ "news": [
+  {
+   "date": 28299988,
+   "signed": "NEWS NET (Mars):",
+   "source": "news_net",
+   "text": "Witnesses say: \"It was him.\"\nThe Police say \\nothing\\.\n\nMore at the hour. ",
+   "ticker": "\"Phoenix\" seen again. "
+  },
+  {
+   "date": 28300106.0,
+   "signed": "",
+   "source": "cybrid",
+   "text": "  ACKNOWLEDGE//SUBMIT! Unit loss unacceptable//hindrance to insertion progress. Conclusion: human\\animal dissectors xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end.",
+   "ticker": "<PRIME> speaks"
+  },
+  {
+   "date": 99999999,
+   "source": "mars_rebel",
+   "text": "Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted..",
+   "ticker": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU"
+  }
+ ]
+}

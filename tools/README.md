@@ -1,6 +1,6 @@
 # cs_lint.py: a checker for Starsiege `.cs` scripts
 
-Version 1.2. Free to use and share; not to be sold. Compiled by mkhcybrids.
+Version 1.3. Free to use and share; not to be sold. Compiled by mkhcybrids.
 
 Starsiege (Dynamix, 1999) loads a script without checking it. A missing `;` near the top of a map script makes the
 game print one line on the console and drop **the rest of the file**; a misspelt command, a callback with a wrong
@@ -23,8 +23,8 @@ commands of the exe, the functions of the stock libraries (`stdlib.cs`, `mission
 |---|---|
 | `cs_lint.py` | the checker |
 | `cs_lint.bat` | Windows: drag `.cs` files or a folder onto it |
-| `cs_read.py` | the reading of a map: what the game loads in what order, and which definition of each function is in effect (`cs_lint.py` uses it; it also runs by itself: `python cs_read.py mymap.cs`). For the exact chain give it your game's unpacked `scripts.vol` with `--lib DIR`; without it, it assumes the stock start order and knows the stock libraries' functions by name only, and says so |
-| `mis_tree.py` | the object paths of a `.mis` (`python mis_tree.py mymap.mis`) |
+| `cs_read.py` | the reading of a map: what the game loads in what order, and which definition of each function is in effect (`cs_lint.py` uses it; it also runs by itself: `python cs_read.py mymap.cs`). For the exact chain give it your game's unpacked `scripts.vol` with `--lib DIR`; without it, it assumes the stock start order and knows the stock libraries' functions by name only, and says so. A library that is not in the map's folder: `--lib MyLib.cs` |
+| `mis_tree.py` | the object paths of a `.mis` (`python mis_tree.py mymap.mis`), with each object's position, rotation, script class, shape or interior file, and a trigger's box or sphere where its record holds them (`--plain`: paths and classes only) |
 | `log_errors.py` | the error lines of a `console.log` after a run in the game |
 | `cs_command_reference.csv`, `stock_functions.csv`, `cs_tags.txt` | the tables: the engine's commands, the stock libraries' functions (names only), the stock tags |
 | `cs_lint_demo.cs` | a script with a dozen mistakes in it, to try the checker on |
@@ -85,6 +85,13 @@ file the checker has not seen. It reads the stock libraries and every file the s
 script's own folder. For a library somewhere else:
 
     python cs_lint.py mymap.cs --lib path\to\OVStdLib.cs       (a file, a folder, or several --lib)
+
+A finding can be given at another file's line than the file checked. `ondestroyed-steps` follows the map's chain as
+`cs_read.py` reads it: a `vehicle::onDestroyed` in a library the map execs after `DMstdLib.cs` (in the map's folder,
+or given with `--lib`) is the one in effect, and is reported at that library's line, once, whether the map, the
+library or both are checked. A definition of the map that a later library replaces is not judged: only the one in
+effect is. A library checked alone is checked on the chain of each script in its folder that execs it. A library that
+was not checked itself is counted apart in the last line.
 
 For commands that an add-on puts into the game (they are in no script), accept the names:
 
@@ -201,6 +208,17 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 
 ## Versions
 
+- **1.3** `ondestroyed-steps` follows the map's chain as `cs_read.py` reads it and
+  judges only the `vehicle::onDestroyed` in effect: one in a library exec'd after `DMstdLib.cs` is reported at the
+  library's line, and a definition of the map that a later library replaces is no longer reported. A library that is
+  not checked itself but holds such a finding is printed with it and counted apart in the last line (in `--json` its
+  entry has `"library": true`). `cs_read.py` lists every engine callback (`turret::onAttacked` was missing) and
+  takes `--lib FILE.cs`. `mis_tree.py` prints each object's position, rotation, script class, file, team bits and a
+  trigger's volume; it reads maps with a magnet or another rare class (it listed only the first line of them), says so
+  when it cannot read a map, and `--twice` lists the objects that share a path. New rule `team-in-text`: `schedule("f(" @
+  %team @ ");", 5);` with a team's name in `%team` runs as `f(Blue Team);`, a syntax error. New rules `no-effect`, `timer-args` (a repeating function that loses one of its
+  arguments), `pilot-timer` (`setPilotId()` on a timer takes memory each time) and `player-2048` (a test for 2048 that
+  never fits an AI).
 - **1.2** A finding says what to write instead: a syntax error caused by a form of another language (`$a[i][j]`,
   `$=`, `?:`, `SPC`) names it; an `order()` switch or `Speed` with no value says what the game does with it; a
   replaced library callback quotes the library's own comment over it; names are printed as the stock scripts spell
@@ -249,8 +267,12 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `order-speed` | W | order Speed with a value other than low, medium, high |
 | `bind-words` | W | bindAction/bindCommand with words the game's parser refuses |
 | `script-text` | W | script text passed to schedule() or eval() that does not parse or does not end in ';' |
+| `team-in-text` | W | a team's name put into script text without quotes: it has a space in it |
 | `schedule-local` | W | a %local named inside schedule() text: it is empty when the text runs |
+| `timer-args` | W | a function that schedules itself again without one of its arguments: it is empty from then on |
 | `no-return-value` | W | the value of setPilotId() or order() is used: they return nothing |
+| `pilot-timer` | W | setPilotId() again and again on the same vehicle by a function on a timer: each call leaks memory |
+| `no-effect` | W | a registered command that does nothing in the game (nightVision, playVoice, goto) |
 | `pilot-id` | W | a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004) |
 | `pilot-fields` | W | a Pilot block that leaves out one of its ten fields (it holds whatever was in memory) |
 | `vehicle-id` | W | newObject with a vehicle id that the stock data do not define for that class (ends the server) |
@@ -268,6 +290,7 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `callback-replaced` | W | a map's callback that drops everything the library's definition did |
 | `mission-log` | W | with --strict: a map's callback that leaves out only the library's mission-log call |
 | `scoreboard-function` | W | a scoreboard column that names a function nobody defines |
+| `player-2048` | W | vehicleIdToPlayerNum() compared with 2048: it gives 0 for an AI, never 2048 |
 | `scoreboard-timer` | W | a function that rebuilds the scoreboard on a timer |
 | `vehicles-kept` | W | a multiplayer script that makes vehicles and never removes them |
 | `vehicle-unplaced` | W | a vehicle made by newObject that the file never places (it starts at 0,0,0) |

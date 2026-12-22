@@ -1,0 +1,15 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": [
+  28300101
+ ],
+ "events": [
+  5
+ ],
+ "folder": "Human",
+ "kind": "campaign_folder",
+ "missions": {
+  "name": "mc1"
+ },
+ "news": "none"
+}

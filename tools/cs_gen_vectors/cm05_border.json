@@ -1,0 +1,29 @@
+{
+ "author": "cs_gen vectors",
+ "border": {
+  "center": "MissionGroup/Base",
+  "lost_at": 9000,
+  "warn_at": 8500
+ },
+ "drop_points": [],
+ "end_date": 28300110,
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "short": "Clear the road"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "moon",
+ "short_brief": "Clear the road.",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

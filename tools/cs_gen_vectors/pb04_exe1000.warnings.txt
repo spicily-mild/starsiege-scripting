@@ -1,1 +1,2 @@
+form: in the minimal form PBstdLib.cs writes the info screen: it names :e: PyRo as the mission's creator and shows the word $missionname in place of the map's name. For your own texts there, use "form": "full"
 exe: retail 1.000's loadMission() never calls setAllowedItems() (stock 1.004's does, in stdlib.cs): on 1.000 the vehicle, weapon and component bans of PBstdLib.cs's setAllowedItems() do not run

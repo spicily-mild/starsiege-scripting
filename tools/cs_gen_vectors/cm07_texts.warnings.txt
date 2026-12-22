@@ -1,0 +1,1 @@
+short_brief: longer than 90 characters: no known mission has so long a line here, and how much of it the screen shows is not known

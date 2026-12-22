@@ -1,0 +1,14 @@
+name: "aa3" is also a mission of Post-Prometheus and Haunts: where the game's search path names several campaign folders, the wrong one may run
+planet: no stock campaign has a mission on europa, and no stock inventory file fills its stores: your campaign needs an inventory file of its own that does, or use_planet_inv false
+end_date: fewer than 7 digits: the missions of the known campaigns have 8, those of a Cybrid campaign 7
+short_brief: empty: every known mission has a text here
+long_brief: empty: every known mission has a text here
+won_text: empty: every known mission has a text here
+lost_text: longer than 1334 characters (each < counts as two): no text of a known briefing is
+next_mission: "TA1" is also a mission of Traces: where the game's search path names several campaign folders, the wrong one may run
+media: a file is named: a picture must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 bit); the stock films lie in data\movies
+sound_vol: a sound volume is named: the file must lie beside the mission
+objectives: no primary objective starts active: every known mission starts with one, and an objective on ignore does not stand in the way of a win
+objectives: a picture is named, first in item 2: the file must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 bit)
+music: item 1, "SS2", is not a track name of the stock 1.004 cdAudioTracks.cs (Yougot, Newtech, CloudBurst, SS4, Purge, Mechsoul, SS3, Watching, Terror, Gnash, Cyberntx, SS1): it plays only on a server whose cdAudioTracks.cs registers it (the community release nightfall_v1.1's registers "SS2", "SS5", "Impact", "Teaser" and "March")
+rewards.pilots: item 2 is no squad pilot of the stock DatPilot_hu.cs or DatPilot_cy.cs: the campaign's own pilot file must have it

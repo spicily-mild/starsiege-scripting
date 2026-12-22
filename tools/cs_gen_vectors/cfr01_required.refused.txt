@@ -1,0 +1,4 @@
+name: is not a key of this kind (see the manual for the keys)
+folder: is required
+campaign: is required: an object with the campaign's start_date at least
+missions: is required: a list of at least one mission, in the order they are played

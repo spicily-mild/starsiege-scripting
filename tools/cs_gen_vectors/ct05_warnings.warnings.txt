@@ -1,0 +1,8 @@
+folder: longer than the longest campaign folder that shipped, Dynamix's "Cybrid (Advanced)": a longer one has not been tried
+events item 1.title: longer than 108 characters: no English title that shipped is
+events item 2.text: longer than 857 characters (each < counts as two): no event of the stock campaigns is
+events item 3.title: longer than 108 characters: no English title that shipped is
+events item 3.text: longer than 857 characters (each < counts as two): no event of the stock campaigns is
+events item 4.text: longer than 857 characters (each < counts as two): no event of the stock campaigns is
+events: a date of fewer than 7 digits, first in item 1: Dynamix's Human\scanX.cs says "use 8-digt number for the date", its Cybrid (Advanced)\scanX.cs "use 7-digit number for the date"; right only for the oldest dates of a Cybrid campaign
+events: items 2 and 3 have the same date: the game sorts by date, and which of the two comes first is not sure (in the shipped .ddb files such pairs often stand the other way round)

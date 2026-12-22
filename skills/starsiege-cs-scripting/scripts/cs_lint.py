@@ -88,6 +88,10 @@ What it reports per file (E = error, W = warning):
      which multiplayer never fills: no pilot on 1.004 [E], the server ends on 1.000 [R]);
      the value of setPilotId() or order() used (they have none); getTeam() of a path string (reads Neutral);
      exec of a file the script writes itself with no appendSearchPath()
+  W  setPilotId() on the same vehicle at every pass of a function that schedules itself (each call leaves about 2.6 KB of
+     the server's memory taken: read in the exe, retail 1.000 and 1.004); playerManager::vehicleIdToPlayerNum()
+     compared with 2048 (it gives 0 for an AI); a function that schedules itself again without one of the arguments
+     it uses
   W  a Pilot block that leaves out one of its ten fields (read in the exe, retail 1.000 and 1.004: the
      field holds whatever was in memory; every stock block sets all ten)
   W  the stock and community way of redefining a callback (copy the chain's last definition, then
@@ -107,7 +111,7 @@ import sys, os, re, csv, json, argparse, difflib, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)                                           # for mis_tree and cs_read
 
-VERSION = '1.2'
+VERSION = '1.3'
 
 # ======================================================================================================================
 # HOW THIS FILE IS LAID OUT
@@ -144,9 +148,16 @@ def rule(name, severity, what, strict=False, parse=False):
 
 
 class Msg(str):
-    """A finding's text that also carries the name of its rule (.rule)."""
-    def __new__(cls, rule, text):
-        s = super().__new__(cls, text); s.rule = rule; return s
+    """A finding's text that also carries the name of its rule (.rule), and (.at) the path of the file it is in when
+    that is not the file checked (a library on the checked map's chain): the line is then that file's."""
+    def __new__(cls, rule, text, at=None):
+        s = super().__new__(cls, text); s.rule = rule; s.at = at if at is not None else getattr(text, 'at', None); return s
+
+
+class At(str):
+    """A rule's finding text for a line of another file (path): yield line, At(text, path). check() keeps it in Msg.at."""
+    def __new__(cls, text, path):
+        s = super().__new__(cls, text); s.at = path; return s
 
 
 # ======================================================================================================================
@@ -214,6 +225,10 @@ TEAM_TAGS = {'idstr_team_red', 'idstr_team_blue', 'idstr_team_yellow', 'idstr_te
 # commands that take script text: which argument holds it (counted from 0), and whether the text runs later, outside
 # the calling function
 CODE_ARG = {'schedule': (0, True), 'eval': (0, False), 'addgeneralorder': (1, True), 'addsquadorder': (1, True)}
+
+# commands that make a vehicle, and names of functions of other files that sound as if they did
+MAKERS = {'newobject', 'cloneobject', 'clonevehicle', 'loadobject'}
+SOUNDS_MADE = re.compile(r'(?i)make|create|spawn|clone|drop|new|add|build|load|generat')
 
 # bindAction / bindCommand words (the exe's keyword tables [E]; every one of the 845 stock calls passes this check)
 BIND_DEV = re.compile(r'(?i)^(keyboard|mouse|joystick|device)\d*$')
@@ -715,6 +730,34 @@ def script_text(s):
                               "... @ \"%s;\"" % (c['name'], toks[-1][1], toks[-1][1]))
 
 
+@rule('team-in-text', 'W', "a team's name put into script text without quotes: it has a space in it", parse=True)
+def team_in_text(s):
+    """The team names are two words ("Blue Team"): "f(" @ %team @ ");" gives f(Blue Team);, a syntax error when the text
+    runs (Harvest_StdLib.cs's updatePosition() never runs for it [C]). Judged only when the value plainly is a team's name:
+    getTeam(...), *IDSTR_TEAM_..., or a %local whose last value above in the same function is one of them."""
+    starts = sorted(f['line'] for f in s.facts['functions'])
+    lines = s.code_cr.split('\n')
+    for c in s.typed_calls:
+        n, at = c['name'].lower(), c.get('argtoks') or []
+        if n not in CODE_ARG or len(at) <= CODE_ARG[n][0]: continue
+        toks = at[CODE_ARG[n][0]]
+        for i in range(1, len(toks) - 1):
+            if toks[i - 1] not in (('op', '@'), ('op', '$+')): continue
+            got = None
+            if toks[i][0] == 'var' and toks[i][1].startswith('%') and toks[i + 1] in (('op', '@'), ('op', '$+')):
+                above = [x for x in starts if x <= c['line']]
+                body = '\n'.join(lines[(above[-1] if above else 1) - 1:c['line']])
+                sets = re.findall(re.escape(toks[i][1]) + r'(?!\w)\s*=(?!=)\s*([^;]*);', body, re.I)
+                if sets and re.match(r'getTeam\s*\([^()]*\)\s*$|\*\s*IDSTR_TEAM_(YELLOW|BLUE|RED|PURPLE)\s*$', sets[-1].strip(), re.I): got = toks[i][1]
+            elif toks[i][0] != 'str' and str(toks[i][1]).lower() == 'getteam': got = 'getTeam(...)'
+            elif toks[i] == ('op', '*') and str(toks[i + 1][1]).lower() in TEAM_TAGS: got = '*' + toks[i + 1][1]
+            if not got: continue
+            before = toks[i - 2] if i >= 2 else None
+            if before and before[0] == 'str' and unescape(before[1]).rstrip(' ').endswith(('"', "'")): continue
+            yield c['line'], ("%s is a team's name, two words (\"Blue Team\"), put into the text for %s() without quotes: the text "
+                              "is a syntax error when it runs. Quote it: \"f(\\\"\" @ %s @ \"\\\");\"" % (got, c['name'], got))
+
+
 @rule('schedule-local', 'W', "a %local named inside schedule() text: it is empty when the text runs", parse=True)
 def schedule_local(s):
     """A %local named inside SCHEDULED text is empty when the text runs (game runs, five checks [R, 1.003r]: the text runs
@@ -728,6 +771,49 @@ def schedule_local(s):
                               % (', '.join(locs), locs[0]))
 
 
+@rule('timer-args', 'W', "a function that schedules itself again without one of its arguments: it is empty from then on", parse=True)
+def timer_args(s):
+    """Stock cb3.cs and cd3.cs: distCheck(%id1, ... %dir, %params) leaves %params out of its own schedule() text [S].
+    Judged only where the text can be read for sure (text_call) and the function reads the argument before it sets it.
+    Not reported: an argument the function plainly takes as one that may be missing or marks the first call, because an if tests it
+    (if(%period) in DM_Burst_Arena.cs, if(%arg == wait) in HC3_CAGE.cs, if(!%y) in Harvest_StdLib.cs [C]), and one
+    used only in code that runs once."""
+    if not any(c.get('fn') and c['fn'].lower() in str(c.get('argtoks')).lower() for c in calls_to(s.typed_calls, 'schedule')): return
+    last = {f['name'].lower(): f['line'] for f in s.functions}
+    for f, toks in function_tokens(s):
+        if not f['params']: continue
+        again = self_schedules(f, toks) if last[f['name'].lower()] == f['line'] else []
+        if not again: continue
+        i, args = max(again, key=lambda x: len(x[1]))
+        at = None
+        for p in f['params'][len(args):]:
+            uses = [k for k, t in enumerate(toks) if t[0] == 'var' and t[1].lower() == p.lower()]
+            if not uses or toks[uses[0] + 1][:2] == ('op', '=') or any(tested_alone(toks, k) for k in uses): continue
+            at = at or branches(toks)
+            uses = [k for k in uses if not once_only(toks, at, k)]
+            if not uses: continue
+            yield toks[i][2], ("%s() schedules itself again with %d of its %d arguments: %s is left out, so from the second pass on it is "
+                               "empty, and line %d uses it (stock cb3.cs and cd3.cs lose distCheck()'s %%params so [S]). Pass it on in the "
+                               "text, inside escaped quotes when it may be empty or hold a space: ... @ \", \\\"\" @ %s @ \"\\\");\""
+                               % (f['name'], len(args), len(f['params']), p, toks[uses[0]][2], p))
+
+
+def tested_alone(toks, k):
+    """The variable at toks[k] is itself what an if asks about: if(%p), if(!%p), if(%p == word or number), if(isObject(%p))."""
+    if toks[k + 1][:2] in (('op', '.'), ('op', '[')): return False
+    i = next((i for i in range(k - 1, -1, -1) if toks[i][:2] == ('kw', 'if') and close_of(toks, i + 1) > k), None)
+    if i is None: return False
+    before, after = toks[k - 1], toks[k + 1]
+    joins = ('(', ')', '&&', '||', '!')
+    if toks[k - 2][0] == 'id' and before[1] == '(': return toks[k - 2][1].lower() == 'isobject'
+    if before[1] in joins and after[1] in joins: return True
+    compares = ('==', '!=', '<', '>', '<=', '>=')
+    def constant(j, step):                                                # one word, text or number, and nothing joined to it
+        if toks[j][:2] in (('op', '-'), ('op', '*')): j += step
+        return toks[j][0] in ('id', 'str', 'int', 'flt', 'tag') and toks[j + step][1] in joins
+    return after[1] in compares and before[1] in joins and constant(k + 2, 1) or before[1] in compares and after[1] in joins and constant(k - 2, -1)
+
+
 # ---- pilots and vehicles (what game runs showed, 1.003r and retail 1.000) ------------------------------------------
 
 @rule('no-return-value', 'W', "the value of setPilotId() or order() is used: they return nothing")
@@ -736,6 +822,63 @@ def no_return_value(s):
     for m in re.finditer(r'(?:[=!(,]|&&|\|\||\breturn)\s*(setPilotId|order)\s*\(', s.masked_cr, re.I):
         yield line_at(s.text_cr, m.start(1)), ("the value of %s() is used here, but it has no return value: the game gives False every "
                                                "time, whether it worked or not [R, 1.003r and 1.000]. Read the result back instead (getHUDName, the vehicle's behaviour)" % m.group(1))
+
+
+@rule('pilot-timer', 'W', "setPilotId() again and again on the same vehicle by a function on a timer: each call leaks memory", parse=True)
+def pilot_timer(s):
+    """Each setPilotId() builds three decision networks over the vehicle's old ones and frees none of those, about 2.6 KB
+    [E, retail 1.000 and 1.004; measured in a long run]. Reported in a function that schedules itself, when the call is made at every pass
+    that goes on (the schedule() stands beside it or deeper) and the vehicle plainly is one that was there before: a
+    parameter passed on as it came, a $global the function does not set, a member met with getNextObject(), an id. Not
+    reported: a vehicle made in the same pass (most community waves), or one from any other call; a path in quotes
+    ("MissionGroup/redHercs" may be a group, and only a vehicle takes a pilot)."""
+    if not re.search(r'(?i)setpilotid', s.raw) or not re.search(r'(?i)schedule', s.raw): return
+    calls = {}                                                            # function -> every name it calls or schedules
+    for f, toks in function_tokens(s):
+        names = calls.setdefault(f['name'].lower(), set())
+        names |= {toks[i][1].lower() for i in range(len(toks) - 1) if toks[i][0] == 'id' and toks[i + 1][:2] == ('op', '(')}
+        for i, a in calls_in(toks, 'schedule', 'eval'):
+            got = text_call(a[0]) if a else None
+            names.add(got[0].lower() if got else 'make')                  # text that cannot be read may do anything
+    def makes(name, seen):
+        if name in MAKERS: return True
+        if name in calls:
+            if name in seen: return False
+            seen.add(name); return any(makes(n, seen) for n in calls[name])
+        return name != 'addtoset' and bool(SOUNDS_MADE.search(name))
+    for f, toks in function_tokens(s):
+        again = self_schedules(f, toks); pilots = calls_in(toks, 'setpilotid') if again else []
+        if not pilots: continue
+        at = branches(toks); params = [p.lower() for p in f['params']]
+        for i, a in pilots:
+            after = [x for x in again if at[x[0]][:len(at[i])] == at[i]]
+            if not after or not a or once_only(toks, at, i): continue
+            who = a[0]; first = who[0][1].lower() if who else ''
+            sets = [k for k in range(len(toks) - 1) if toks[k][0] == 'var' and toks[k][1].lower() == first and toks[k + 1][0] == 'op'
+                    and toks[k + 1][1] in ('=', '++', '--') + ASSIGN_OPS]
+            if len(who) == 1 and first in params:
+                n = params.index(first)
+                same = not sets and any(len(x[1]) > n and [y for p in x[1][n] if isinstance(p, list) for y in p] == [who[0][:2]] and
+                                        not ''.join(p for p in x[1][n] if isinstance(p, str)) for x in after)
+            elif len(who) == 1 and first.startswith('%'):
+                same = bool(sets) and all(toks[k + 1][1] == '=' and toks[k + 2][1].lower() == 'getnextobject' for k in sets) and \
+                       not makes(f['name'].lower(), set())
+            elif first.startswith('$'):
+                same = not sets and all(t[0] == 'id' or t[:2] == ('op', '.') for t in who[1:]) and not makes(f['name'].lower(), set())
+            else:
+                same = len(who) == 1 and who[0][0] == 'int'
+            if same:
+                yield toks[i][2], ("setPilotId() in %s(), which schedules itself again: every call on a vehicle that has a pilot leaves about 2.6 KB "
+                                   "of the server's memory taken until the server is restarted (deleting the vehicle does not give it back) [E, "
+                                   "retail 1.000 and 1.004]. Set the pilot once, where the vehicle is made, or only when it has to change; to "
+                                   "stop the AI or set it going use order() (HoldFire, HoldPosition, Attack, Guard)" % f['name'])
+
+
+@rule('no-effect', 'W', "a registered command that does nothing in the game (nightVision, playVoice, goto)")
+def no_effect(s):
+    for c in s.typed_calls:
+        if c['name'].lower() in ('nightvision', 'playvoice', 'goto') and not c.get('method') and c['name'].lower() not in s.known.functions:
+            yield c['line'], "%s() is registered by the game but has nothing behind it: the call does nothing [E, 1.004]" % c['name']
 
 
 @rule('pilot-id', 'W', "a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004)", parse=True)
@@ -1004,19 +1147,106 @@ def dot_number_entry(s):
 
 # ---- a map against the libraries on its chain [S] ------------------------------------------------------------------
 
+ONDESTROYED_STEPS = ("replaces the one in DMstdLib.cs and has neither of its first two steps: "
+                     "vehicle::onDestroyedLog(%destroyed, %destroyer); and the death message, say(0, 0, "
+                     "getFancyDeathMessage(getHUDName(%destroyed), getHUDName(%destroyer))) when it is not empty [S]. "
+                     "Repeat them (and antiTeamKill(%destroyer) for a team kill in team play), unless the map means to drop them")
+
+
+def chain_reading(s, path=None):
+    """cs_read.py's reading of a script's chain (path: another script than s, read with s's options), or None. The
+    --lib folders and tables as cs_read takes them; a --lib FILE.cs is read where the chain execs it, as the map's own,
+    and its folder is searched too. Kept per script (s.memo) for its own path."""
+    def make(p):
+        k = s.known
+        try:
+            import cs_read
+            files = [os.path.abspath(d) for d in k.libs if os.path.isfile(d) and d.lower().endswith('.cs')]
+            given = [os.path.dirname(f) for f in files]
+            table, commands, dirs = cs_read.read_tables(k.no_defaults, [d for d in k.libs if os.path.isdir(d) or d.lower().endswith('.csv')]
+                                                        + list(dict.fromkeys(given)))
+            return cs_read.Reading(p, dirs, table, commands, libfiles=files)
+        except Exception: return None
+    if path is not None: return make(path)
+    return s.memo('chain_reading', lambda: make(s.path))
+
+
+def ondestroyed_on_chain(rd):
+    """The vehicle::onDestroyed in effect on a reading's chain when it replaces DMstdLib.cs's (defined before it on the
+    chain), is in a file that is not a stock script, and calls neither of DMstdLib's first two steps, itself or through
+    the script's own functions; else None."""
+    import cs_read
+    ds = rd.defs.get('vehicle::ondestroyed') or []
+    name = lambda d: (d['file'].name if isinstance(d['file'], cs_read.File) else str(d['file'])).lower()
+    if len(ds) < 2 or not any(name(d) == 'dmstdlib.cs' for d in ds[:-1]): return None
+    cur = ds[-1]
+    if not isinstance(cur['file'], cs_read.File) or name(cur) in rd.table or name(cur) in cs_read.STOCK_NAMES: return None
+    steps = {'vehicle::ondestroyedlog', 'getfancydeathmessage'}
+    seen, todo = set(), [cur]                                 # its calls, through the script's own functions in effect
+    while todo:                                               # (a step left in a // comment is not a step)
+        d = todo.pop()
+        for c in rd.calls_of_def(d):
+            c = c.lower()
+            if c in steps: return None
+            ds2 = rd.defs.get(c)
+            if c in seen or not ds2 or not isinstance(ds2[-1]['file'], cs_read.File) or name(ds2[-1]) in cs_read.STOCK_NAMES: continue
+            seen.add(c); todo.append(ds2[-1])
+    return cur
+
+
+def dmstdlib_known(rd):
+    """True when a reading's chain holds DMstdLib.cs's vehicle::onDestroyed (its body or its table row)."""
+    import cs_read
+    name = lambda d: (d['file'].name if isinstance(d['file'], cs_read.File) else str(d['file'])).lower()
+    return any(name(d) == 'dmstdlib.cs' for d in rd.defs.get('vehicle::ondestroyed') or [])
+
+
 @rule('ondestroyed-steps', 'W', "a deathmatch map's vehicle::onDestroyed without DMstdLib's log and death message")
 def ondestroyed_steps(s):
     """A deathmatch map that defines vehicle::onDestroyed again with neither of DMstdLib.cs's first two steps (the
     log call and the death message): 49 of the 269 deathmatch maps of the script collection that define their own
-    leave both out, 220 keep them."""
+    leave both out, 220 keep them. Followed down the map's chain as cs_read.py reads it: the definition in effect may be
+    in a library the map execs after DMstdLib.cs (its folder, a --lib file or folder); the finding is then given at
+    that library's line. A library checked alone is checked on the chain of each script in its folder that execs it."""
     code = s.code_cr; low = code.lower()
-    if re.search(r'exec\s*\(\s*"dmstdlib\.cs"', low):
+    execs_dm = re.search(r'exec\s*\(\s*"dmstdlib\.cs"', low)
+    rd = None
+    if s.path:
+        k = s.known
+        libtext = ''.join(read(d) for d in k.libs if os.path.isfile(d) and d.lower().endswith('.cs'))
+        if execs_dm or MP_SCRIPT.search(_blank_comments(s.raw) + _blank_comments(s.execd) + _blank_comments(libtext)):
+            rd = chain_reading(s)
+    if rd is not None and dmstdlib_known(rd):                  # the chain decides: only the definition in effect is judged
+        cur = ondestroyed_on_chain(rd)
+        if cur and os.path.abspath(cur['file'].path) == os.path.abspath(s.path):
+            yield cur['line'], "this vehicle::onDestroyed " + ONDESTROYED_STEPS
+            return
+        if cur:
+            yield cur['line'], At("this vehicle::onDestroyed, in effect on the chain of %s (exec'd after DMstdLib.cs), %s"
+                                  % (os.path.basename(s.path), ONDESTROYED_STEPS), cur['file'].path)
+            return
+    elif execs_dm:                                             # no chain at hand (DMstdLib's body unknown): this file only
         m = re.search(r'function\s+vehicle::ondestroyed\s*\([^)]*\)\s*\{(.*?)\n\}', low, re.S)
         if m and 'ondestroyedlog' not in m.group(1) and 'getfancydeathmessage' not in m.group(1):
-            yield line_at(code, m.start()), ("this vehicle::onDestroyed replaces the one in DMstdLib.cs and has neither of its first two steps: "
-                                             "vehicle::onDestroyedLog(%destroyed, %destroyer); and the death message, say(0, 0, "
-                                             "getFancyDeathMessage(getHUDName(%destroyed), getHUDName(%destroyer))) when it is not empty [S]. "
-                                             "Repeat them (and antiTeamKill(%destroyer) for a team kill in team play), unless the map means to drop them")
+            yield line_at(code, m.start()), "this vehicle::onDestroyed " + ONDESTROYED_STEPS
+            return
+    if not s.path: return
+    if not re.search(r'function\s+vehicle::ondestroyed\s*\(', low): return
+    folder, me = os.path.dirname(os.path.abspath(s.path)), os.path.basename(s.path).lower()
+    try: names = sorted(os.listdir(folder))
+    except OSError: return
+    for f in names:                                            # the library alone: each script of its folder that execs it
+        q = os.path.join(folder, f)
+        if not f.lower().endswith('.cs') or f.lower() == me or not os.path.isfile(q): continue
+        try: text = read(q)
+        except Exception: continue
+        if not re.search(r'\bexec\s*\(\s*"' + re.escape(me) + r'"\s*\)', _blank_comments(text), re.I): continue
+        rd = chain_reading(s, q)
+        cur = ondestroyed_on_chain(rd) if rd else None
+        if cur and os.path.abspath(cur['file'].path) == os.path.abspath(s.path):
+            yield cur['line'], ("this vehicle::onDestroyed, in effect on the chain of %s (exec'd after DMstdLib.cs), %s"
+                                % (f, ONDESTROYED_STEPS))
+            return
 
 
 STOCK_FILE_NAMES = {n.lower(): n for n in ('multiplayerStdLib.cs', 'DMstdLib.cs', 'CTFstdLib.cs', 'missionStdLib.cs', 'stdlib.cs')}
@@ -1044,20 +1274,17 @@ def replaced_callbacks(s):
     def look():
         path, k = s.path, s.known
         if not MP_SCRIPT.search(_blank_comments(s.raw) + _blank_comments(s.execd)): return []
-        try:
-            import cs_read
-            # a library given as a file (--lib path/Lib.cs) is on the chain when the map execs it: its folder is searched too
-            given = [os.path.dirname(os.path.abspath(d)) for d in k.libs if os.path.isfile(d) and d.lower().endswith('.cs')]
-            table, commands, dirs = cs_read.read_tables(k.no_defaults, [d for d in k.libs if os.path.isdir(d) or d.lower().endswith('.csv')]
-                                                        + list(dict.fromkeys(given)))
-            rd = cs_read.Reading(path, dirs, table, commands)
-        except Exception: return []
+        import cs_read
+        rd = chain_reading(s)                                  # a --lib FILE.cs is on the chain when the map execs it
+        if rd is None: return []
         main = rd.parsed.get(rd.main)
         if main is None: return []
         callbacks = {n.lower() for n in cs_read.PLAIN_CALLBACKS if n not in cs_read.NOT_ROOTS}
+        given = set(rd.libfiles.values())                      # a --lib FILE.cs is a library here, like the stock ones
+        mine = lambda f: f.kind != 'stock' and os.path.abspath(f.path) not in given
         own = {}                                               # the map's own files' definitions in effect: name -> def
         for lname, ds in rd.defs.items():
-            if isinstance(ds[-1]['file'], cs_read.File) and ds[-1]['file'].kind != 'stock': own[lname] = ds[-1]
+            if isinstance(ds[-1]['file'], cs_read.File) and mine(ds[-1]['file']): own[lname] = ds[-1]
         def reached(d, depth=0, seen=None):                    # the names a definition calls, through the map's own functions
             seen = seen if seen is not None else set()
             names = {c.lower() for c in rd.calls_of_def(d)}
@@ -1067,7 +1294,7 @@ def replaced_callbacks(s):
             return names
         elsewhere = set()                                      # what the map's own files call anywhere (top level included)
         for f in dict.fromkeys(rd.order):
-            if f.kind != 'stock': elsewhere |= {c['name'].lower() for c in f.facts['calls']}
+            if mine(f): elsewhere |= {c['name'].lower() for c in f.facts['calls']}
         out = []
         for lname, ds in rd.defs.items():
             if lname not in callbacks and not cs_read.HANDLER.match(lname): continue
@@ -1124,6 +1351,40 @@ def scoreboard_function(s):
             yield line_at(code, m.start()), ("the scoreboard column function '%s' is no engine command, no stock library function and is not "
                                              "defined in the files given: the board calls it by this name with a player ID (a team column: "
                                              "the team's bit)" % m.group(1))
+
+
+@rule('player-2048', 'W', "vehicleIdToPlayerNum() compared with 2048: it gives 0 for an AI, never 2048", parse=True)
+def player_2048(s):
+    """playerManager::vehicleIdToPlayerNum() gives 0 for everything that is not a player's vehicle [R, 1.004 and 1.000]. A
+    January 1999 build's scripts test for 2048; the game as sold has 0 in the same lines of multiplayerStdLib.cs [S].
+    The value is looked for in the comparison itself and in a %local whose value there can only be from this command."""
+    if '2048' not in s.raw or 'vehicleidtoplayernum' not in s.raw.lower(): return
+    get, sets_it = 'playermanager::vehicleidtoplayernum', ('=', '++', '--') + ASSIGN_OPS
+    ends = ('(', ')', '&&', '||', ';', ',', '=', '!')                     # what may stand round a whole side of the comparison
+    for f, toks in function_tokens(s):
+        at, last = branches(toks), {p.lower(): (False, False, ()) for p in f['params']}
+        whole = {i: close_of(toks, i + 1) for i, _ in calls_in(toks, get)}         # each call to the command: its first and last token
+        for i, t in enumerate(toks[:-1]):
+            if t[0] == 'var' and toks[i + 1][0] == 'op' and toks[i + 1][1] in sets_it:
+                from_it = toks[i + 1][1] == '=' and i + 2 in whole and toks[whole[i + 2] + 1][1] in ends
+                never_other = from_it and last.get(t[1].lower(), (True,))[0]
+                last[t[1].lower()] = (never_other, from_it, at[i])
+            if t[:2] not in (('op', '=='), ('op', '!=')): continue
+            for step in (1, -1):                                          # 2048 to the right of the sign, or to the left
+                number, side = i + step, i - step
+                if toks[number][:2] not in (('int', '2048'), ('str', '2048')) or toks[number + step][1] not in ends: continue
+                if toks[side][0] == 'var':
+                    never_other, from_it, where = last.get(toks[side][1].lower(), (False, False, ()))
+                    if toks[side][1][0] != '%' or not from_it or not (never_other or at[i][:len(where)] == where): continue
+                    far, what = side, toks[side][1] + ' is from playerManager::vehicleIdToPlayerNum(), which'
+                else:
+                    far = next((a if step > 0 else b for a, b in whole.items() if (b if step > 0 else a) == side), None)
+                    if far is None: continue
+                    what = 'playerManager::vehicleIdToPlayerNum()'
+                if toks[far - step][1] not in ends: continue
+                yield t[2], ("%s gives 0 for an AI's vehicle and for all that is no player's, never 2048 [R, 1.004 and 1.000]: this %s 2048 is "
+                             "%s true. Compare with 0, as stock multiplayerStdLib.cs does: if(%%player == 0) return;  // it's the server"
+                             % (what, t[1], 'never' if t[1] == '==' else 'always'))
 
 
 # ---- servers and the life of a mission (what game runs showed, 1.003r and 1.004; all read from the text) -------------
@@ -1323,6 +1584,155 @@ def arg_number(call, i):
     other quoted text; None for anything else and when the call has no such argument."""
     at = call.get('argtoks') or []
     return _literal_int(at[i]) if len(at) > i else None
+
+
+def close_of(toks, i):
+    """The place of the bracket that closes the one at toks[i] (tokens as lex() makes them), or None."""
+    depth = 0
+    for j in range(i, len(toks)):
+        if toks[j][0] != 'op': continue
+        if toks[j][1] in ('(', '[', '{'): depth += 1
+        elif toks[j][1] in (')', ']', '}'):
+            depth -= 1
+            if depth == 0: return j
+    return None
+
+
+def split_at(toks, *seps):
+    """The pieces of a token list between the operators named, those inside brackets left alone."""
+    out, cur, depth = [], [], 0
+    for t in toks:
+        if t[0] == 'op' and t[1] in ('(', '[', '{'): depth += 1
+        elif t[0] == 'op' and t[1] in (')', ']', '}'): depth -= 1
+        elif t[0] == 'op' and t[1] in seps and depth == 0:
+            out.append(cur); cur = []; continue
+        cur.append(t)
+    if cur or out: out.append(cur)
+    return out
+
+
+def calls_in(toks, *names):
+    """The calls to one of the names in a token list: [(place of the name, [the tokens of each argument])]."""
+    out = []
+    for i in range(len(toks) - 1):
+        if toks[i][0] == 'id' and toks[i][1].lower() in names and toks[i + 1][:2] == ('op', '(') and (i == 0 or toks[i - 1][:2] != ('op', '.')):
+            end = close_of(toks, i + 1)
+            if end is not None: out.append((i, split_at(toks[i + 2:end], ',')))
+    return out
+
+
+def function_tokens(s):
+    """Every function of the script that the game loads, for rules that follow a value through it:
+    [(function as in s.functions, the tokens (kind, text, line) of its body)]."""
+    def look():
+        toks, here, out = lex(s.raw), {(f['name'], f['line']): f for f in s.functions}, []
+        for i in range(len(toks) - 2):
+            if toks[i][:2] != ('kw', 'function') or toks[i + 2][:2] != ('op', '('): continue
+            f, end = here.get((toks[i + 1][1], toks[i + 1][2])), close_of(toks, i + 2)
+            if f is None or end is None: continue
+            last = close_of(toks, end + 1)
+            if last is not None: out.append((f, list(toks[end + 2:last])))
+        return out
+    return s.memo('function_tokens', look)
+
+
+def branches(toks):
+    """For each token of a function's body, the if and else bodies it stands in, outermost first, as a tuple of numbers:
+    () is code that every pass through the function reaches (no return is looked for). A number is the place i of the
+    if for its body and ~i (below 0) for its else. A loop's body counts as reached."""
+    at = [()] * len(toks); n = len(toks)
+    def mark(a, b, path):
+        for k in range(a, min(b, n)): at[k] = path
+    def head(i): return (close_of(toks, i + 1) or n - 1) + 1            # the place after the ( ) of an if, while or for
+    def stmt(i, path):                                                    # one statement from i: the place after it
+        if i >= n: return n
+        t = toks[i][:2]
+        if t == ('op', '{'):
+            at[i] = path; i += 1
+            while i < n and toks[i][:2] != ('op', '}'): i = stmt(i, path)
+            mark(i, i + 1, path); return i + 1
+        if t == ('kw', 'if'):
+            j = head(i); mark(i, j, path); k = stmt(j, path + (i,))
+            if k < n and toks[k][:2] == ('kw', 'else'): at[k] = path; k = stmt(k + 1, path + (~i,))
+            return k
+        if t in (('kw', 'while'), ('kw', 'for')):
+            j = head(i); mark(i, j, path); return stmt(j, path)
+        if t == ('kw', 'function'):                                       # a function made inside this one is not run by it
+            j = head(i + 1); e = (close_of(toks, j) or n - 1) + 1
+            mark(i, e, path + (i,)); return e
+        depth, j = 0, i
+        while j < n and not (depth == 0 and toks[j][:2] == ('op', ';')):
+            if toks[j][0] == 'op': depth += (toks[j][1] in ('(', '[', '{')) - (toks[j][1] in (')', ']', '}'))
+            j += 1
+        mark(i, j + 1, path); return j + 1
+    i = 0
+    while i < n: i = stmt(i, ())
+    return at
+
+
+def once_only(toks, at, i):
+    """The code at toks[i] stands in an if body that sets a variable its own condition tests, as in
+    if(!$done) { $done = true; ... }: it is not run again at the next pass. at: branches(toks)."""
+    def names(a, b, assigned=False):                                      # the variables from a to b, a dot field with them: $x, %v.done
+        out, k = set(), a
+        while k < b:
+            if toks[k][0] != 'var': k += 1; continue
+            name = toks[k][1].lower(); k += 1
+            while k + 1 < b and toks[k][:2] == ('op', '.') and toks[k + 1][0] == 'id': name += '.' + toks[k + 1][1].lower(); k += 2
+            if not assigned or k < b and toks[k][0] == 'op' and toks[k][1] in ('=', '++', '--') + ASSIGN_OPS: out.add(name)
+        return out
+    for p in at[i]:
+        test = p if p >= 0 else ~p
+        body = [k for k in range(len(toks)) if p in at[k]]
+        if names(test, close_of(toks, test + 1)) & names(body[0], body[-1] + 1, True): return True
+    return False
+
+
+def text_call(toks):
+    """The call that script text makes, read from the tokens of the text argument: "f(" @ %a @ ", 5);" and the same with
+    strcat() or $+. -> (function name, [arguments]); an argument is a list of pieces, typed text as a str (its quotes
+    left out) and each value put in as its token list. None where the text cannot be read for sure: the name or a
+    bracket comes from a value, or two values stand in one argument with no quotes round them (either may hold a comma)."""
+    def pieces(ts):
+        if len(ts) > 2 and ts[0][0] == 'id' and ts[0][1].lower() == 'strcat' and close_of(ts, 1) == len(ts) - 1:
+            return [p for a in split_at(ts[2:-1], ',') for p in pieces(a)]
+        parts = split_at(ts, '@', '$+')
+        return [ts] if len(parts) < 2 else [p for a in parts for p in pieces(a)]
+    text, values = '', []
+    for p in pieces(toks):
+        if len(p) == 1 and p[0][0] == 'str':
+            if '\\x' in p[0][1].lower(): return None
+            text += unescape(p[0][1])
+        else:
+            text += chr(0xE000 + len(values)); values.append([x[:2] for x in p])
+    m = re.match(r'\s*([A-Za-z_][\w:]*)\s*\(', text, re.A)
+    if not m: return None
+    args, cur, bare, quote, depth = [], [], 0, '', 0
+    for ch in text[m.end():]:
+        value = ord(ch) >= 0xE000
+        if value: cur.append(values[ord(ch) - 0xE000]); bare += not quote
+        elif quote and ch == quote: quote = ''
+        elif not quote and ch in '"\'': quote = ch; cur.append('')
+        elif not quote and depth == 0 and ch in ',)':
+            if bare > 1: return None
+            if ch == ',' or args or cur: args.append(cur)
+            if ch == ')': return m.group(1), args
+            cur, bare = [], 0
+        else:
+            if not quote: depth += (ch in '([') - (ch in ')]')
+            if ch.isspace() and not quote: continue
+            if cur and isinstance(cur[-1], str): cur[-1] += ch
+            else: cur.append(ch)
+    return None
+
+
+def self_schedules(f, toks):
+    """The schedule() calls of a function's body whose text calls the function itself: [(place, the arguments)]."""
+    out = []
+    for i, a in calls_in(toks, 'schedule'):
+        got = text_call(a[0]) if a else None
+        if got and got[0].lower() == f['name'].lower(): out.append((i, got[1]))
+    return out
 
 
 def find(text, regex, flags=re.I):
@@ -2325,7 +2735,7 @@ def check(s, strict):
     for name, fn in CHECKS.items():
         if name in PARSE_RULES or (name in STRICT_RULES and not strict): continue
         try:
-            for line, text in fn(s) or (): found.add((line, RULES[name][0], Msg(name, text)))
+            for line, text in fn(s) or (): found.add((line, RULES[name][0], Msg(name, text)))    # text may be an At
         except Exception as e:
             import traceback
             where = traceback.extract_tb(e.__traceback__)[-1]
@@ -2375,8 +2785,12 @@ def main(argv):
     scripts = read_scripts(opt.files, k)
     results = {p: s.facts for p, s in scripts.items()}
 
-    all_msgs = {}
+    all_msgs, moved = {}, {}
     passed = 0                                       # W findings on lines marked // cs_lint: ok
+    by_abs = {os.path.abspath(p): p for p in scripts}
+    def ok_lines_of(path):
+        try: return {i + 1 for i, l in enumerate(read(path).split('\n')) if OK_LINE.search(l)}
+        except Exception: return set()
     for p, s in scripts.items():
         if SKIP_FILE.search(s.raw):                     # a file that is wrong on purpose (a test of the engine's errors)
             all_msgs[p] = []; s.facts['error'] = None; continue    # not checked: neither a finding nor a failed exit
@@ -2385,24 +2799,45 @@ def main(argv):
         # rules switched off (--disable, --only), and the style-level ones without --strict; a syntax error always stays
         msgs = {x for x in msgs if x[1] == 'E' or (x[2].rule not in off and (not only or x[2].rule in only)
                                                    and (opt.strict or x[2].rule not in STRICT_RULES))}
+        # a finding on a line of another file (a library on this map's chain) is given under that file
+        away = {x for x in msgs if x[2].at and os.path.abspath(x[2].at) != os.path.abspath(p)}
+        for x in away:
+            q = by_abs.get(os.path.abspath(x[2].at), x[2].at)
+            if x[1] == 'W' and x[0] in ok_lines_of(q): passed += 1; continue
+            moved.setdefault(q, []).append(x)
+        msgs -= away
         kept = [x for x in msgs if not (x[1] == 'W' and x[0] in ok_lines)]
         passed += len(msgs) - len(kept)
         all_msgs[p] = sorted(kept)
+    for q, xs in moved.items():                         # once per file, line and rule: two maps of one library, or the library checked too
+        have = {(x[0], x[2].rule) for x in all_msgs.get(q, [])}
+        for x in sorted(xs):
+            if (x[0], x[2].rule) not in have: have.add((x[0], x[2].rule)); all_msgs.setdefault(q, []).append(x)
+        all_msgs[q] = sorted(all_msgs[q])
 
     if opt.json:
         out = {p: dict(error=r['error'], functions=r['functions'], datablocks=r['datablocks'], objects=r['objects'],
                        calls=[{k: v for k, v in c.items() if k != 'argtoks'} for c in r['calls']],
                        messages=[dict(line=l, severity=s, rule=m.rule, text=m) for l, s, m in all_msgs[p]]) for p, r in results.items()}
+        for q in all_msgs:                              # a library on a checked map's chain, not checked itself
+            if q not in out: out[q] = dict(library=True, messages=[dict(line=l, severity=s, rule=m.rule, text=m) for l, s, m in all_msgs[q]])
         json.dump(out, sys.stdout, indent=1); return 1 if any(r['error'] for r in results.values()) else 0
-    bad = errors = warnings = 0
+    bad = errors = warnings = libs_bad = 0
+    def shown(p):                                       # a library not checked itself: relative to here when it is below here
+        if p in results: return p
+        r = os.path.relpath(p)
+        return p if r.startswith('..') or os.path.isabs(r) else r
     for p, msgs in all_msgs.items():
-        if msgs: bad += 1
+        if msgs:
+            if p in results: bad += 1
+            else: libs_bad += 1
         for line, sev, m in msgs:
-            print('%s:%d: %s %s [%s]' % (p, line, sev, m, m.rule))
+            print('%s:%d: %s %s [%s]' % (shown(p), line, sev, m, m.rule))
             if sev == 'E': errors += 1
             else: warnings += 1
     if not opt.quiet:
-        note = ': %d syntax error(s), %d warning(s)' % (errors, warnings) if bad else ''
+        note = ': %d syntax error(s), %d warning(s)' % (errors, warnings) if bad or libs_bad else ''
+        if libs_bad: note += '; and %d library file(s) on a checked map\'s chain, not checked themselves, with findings' % libs_bad
         if not k.commands: note += '  (no command table found: unknown-command and argument checks were skipped)'
         if not os.path.isfile(os.path.join(HERE, 'cs_read.py')):
             note += '  (cs_read.py is not beside cs_lint.py: the callback-replaced check was skipped)'

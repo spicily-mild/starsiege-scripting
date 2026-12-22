@@ -1,0 +1,6 @@
+campaign/Cybrid Too/campaign.cs
+campaign/Cybrid Too/mc1.cs
+campaign/Cybrid Too/mc2.cs
+campaign/Cybrid Too/scanX.cs
+campaign/Cybrid Too/encyclopedia.cs
+campaign/Cybrid Too/readme.txt

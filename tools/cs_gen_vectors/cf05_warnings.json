@@ -1,0 +1,134 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "player_team": "red",
+  "start_date": 28300101
+ },
+ "events": [
+  {
+   "date": 8870,
+   "text": "It came down near Tharsis at dawn.",
+   "title": "The first ship lands on Mars"
+  },
+  {
+   "date": 28300121,
+   "text": "It came down near Tharsis at dawn.",
+   "title": "The first ship lands on Mars"
+  }
+ ],
+ "folder": "A Long Campaign Name",
+ "kind": "campaign_folder",
+ "missions": [
+  {
+   "end_date": 28300101,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "aa3",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "ice",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300101,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc2",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "moon",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300120,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc3",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300120,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc4",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "titan",
+   "short_brief": "Clear the road.",
+   "straight_on": true,
+   "title": "First Light",
+   "won_text": "The road is open."
+  }
+ ],
+ "news": [
+  {
+   "date": 28300101,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 28300120,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+  },
+  {
+   "date": 28300121,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 28300122,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 // Author: cs_gen vectors
-// Made with cs_gen.py 1.2 (Starsiege scripting tools)
+// Made with cs_gen.py 1.3 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 // Needs PBstdLib.cs (:e: PyRo),
@@ -12,6 +12,7 @@
 //    PB Maps are pretty simple to make expecially with the PBstdLib.cs file. All you do under
 //    exec("DMstdLib.cs"); is add exec("PBstdLib.cs); and you are set. If you wish to make
 //    PB maps that is all it takes is adding that to your script.
+// (The readme's second exec lacks the quote after .cs. Write exec("PBstdLib.cs"); as below.)
 // PBstdLib.cs says (over its setAllowedItems()):
 //    This is to allow certain weapons only. It is very useful in banning waeapons and components that cause lag
 //    it is useful because you dont have to set it in the Server Setup part you just make your server and they are banned.

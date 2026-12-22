@@ -1,0 +1,21 @@
+rewards.gold: is not a key of this kind (see the manual for the keys)
+rewards.tech_level: must be a whole number from 1 to 10 (the stock campaigns start at 3; missionStdLib.cs raises it to 10)
+rewards.vehicles: must be a list of objects with the keys count, id, planet
+rewards.weapons item 1: must be an object with the keys count, id, planet
+rewards.weapons item 2.planet: is required: the planet whose stores get it, or stash
+rewards.weapons item 2.id: is required
+rewards.weapons item 2.count: is required: how many of it
+rewards.weapons item 3.planet: "Mars" must be written "mars" (the case matters)
+rewards.weapons item 3.id: is not a weapon id the stock data files define
+rewards.weapons item 3.count: must be a whole number from 1 to 99 (this tool's own limit)
+rewards.weapons item 4.id: is not a weapon id the stock data files define
+rewards.weapons item 4.count: must be a whole number from 1 to 99 (this tool's own limit)
+rewards.components item 1.name: is not a key of this kind (see the manual for the keys)
+rewards.components item 1.planet: must be one of: stash, desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+rewards.components item 1.id: is not a component id the stock data files define
+rewards.components item 1.count: must be a whole number from 1 to 99 (this tool's own limit)
+rewards.pilots item 1.planet: is required: the planet whose stores get it
+rewards.pilots item 1.id: is required
+rewards.pilots item 2.count: is not a key of this kind (see the manual for the keys)
+rewards.pilots item 2.planet: "stash" is not one of: desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+rewards.pilots item 2.id: must be a whole number from 1 to 999999

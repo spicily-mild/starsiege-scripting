@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read a Starsiege script the way the game loads it, and print what is in effect. Standard library only.
 
-usage:  python -I cs_read.py MAP.cs [--lib DIR]... [--server Server_X.cs] [--function NAME] [--all] [--no-defaults]
+usage:  python -I cs_read.py MAP.cs [--lib DIR|FILE.cs]... [--server Server_X.cs] [--function NAME] [--all] [--no-defaults]
 
 Run it before changing, reviewing or describing a script. It answers from the files themselves:
 
@@ -11,8 +11,8 @@ Run it before changing, reviewing or describing a script. It answers from the fi
      tables, squadActions.cs, stdlib.cs, datLoad.cs, a dedicated server's own file and server.cs ...); then, for every
      mission, loadMission() in stdlib.cs: missionStdLib.cs, its call of setAllowedItems(), the map script and the
      libraries the map execs, each exec() loading its file at that point; and last the calls loadMission() makes:
-     onMissionPreLoad(), initScoreBoard(), onMissionLoad(). A file is looked for in the map's own folder, then in the
-     --lib folders (the game's unpacked scripts); a stock script that is not at hand is known by its function names and
+     onMissionPreLoad(), initScoreBoard(), onMissionLoad(). A file is looked for in the map's own folder, then among
+     the --lib files, then in the --lib folders (the game's unpacked scripts); a stock script that is not at hand is known by its function names and
      what each calls (stock_functions.csv), whatever --lib gives. A definition inside an if/else block of console.cs is
      listed with its condition; with --server, the branch a dedicated server does not run is left out.
   3. What the map inherits: a map is the last link of that chain. Every function a library or a stock script defined
@@ -31,6 +31,9 @@ Run it before changing, reviewing or describing a script. It answers from the fi
                     what it calls and who calls it
   --all             list every function of the map's own files, not only those that replace or are replaced
   --lib DIR         a folder with the game's scripts (unpacked scripts.vol, the multiplayer folder); may be repeated
+  --lib FILE.cs     one library file that is not in the map's folder: read where the chain execs it by its name, as a
+                    file of the map's own (a file with a stock script's name is read as that stock script); may be
+                    repeated. The stock folder is still found beside this script unless a --lib DIR is given
   --server FILE     a dedicated server's own file (Server_*.cs): loaded at game start, before any mission
   --no-defaults     do not look for the tables and the stock folder beside this script
 
@@ -61,12 +64,20 @@ PREFIXES = {'dm': 'deathmatch (stock DMstdLib.cs)', 'ctf': 'capture the flag (st
             'tdm': 'team deathmatch', 'c&d': 'Command & Destroy (Gen. Raven)', 'race': 'NASHERC racing', 'ov': 'Overrun (OVStdLib.cs)',
             'duel': 'duel (duelStdLib.cs)', 'cnh': 'C&H (CnHStdLib.cs)', 'cvh': 'Cybrid vs. Human', 'h&s': 'Hide & Seek', 'ftag': 'Flag Tag',
             'pb': 'PaintBall', 'koth': 'King-of-the-Hill'}
+# The callbacks the game and stock loadMission() call by name. The <kind>::<event> names are every event the engine calls
+# for a vehicle, structure, turret, trigger and player (cs_lint.EVENTS, from the exe's callback tables [E] and the stock
+# libraries' definitions [S]; the .cs skill's section 4), in the order the skill's table names them.
+# Left out on purpose: the hooks the game calls on a client, such as onCinematicStart() (a client's drop [R, 1.003r]; the
+# .cs skill's section 7): this list is read on a map's chain, which the server runs.
 PLAIN_CALLBACKS = ('setDefaultMissionOptions', 'setAllowedItems', 'onMissionPreLoad', 'initScoreBoard', 'onMissionLoad', 'onMissionStart',
                    'onMissionEnd', 'onSPClientInit', 'setRules', 'getPlayerScore', 'getTeamScore', 'player::onAdd', 'player::onRemove',
                    'vehicle::onAdd', 'vehicle::onDestroyed', 'vehicle::onAttacked', 'vehicle::onScan', 'vehicle::onTargeted',
-                   'vehicle::onArrived', 'vehicle::onMessage', 'vehicle::onNewLeader', 'structure::onAdd', 'structure::onAttacked',
-                   'structure::onDestroyed', 'structure::onScan', 'turret::onAdd', 'turret::onDestroyed', 'trigger::onEnter',
-                   'trigger::onContact', 'trigger::onLeave')
+                   'vehicle::onSpot', 'vehicle::onArrived', 'vehicle::onNewLeader', 'vehicle::onDisabled', 'vehicle::onEnabled',
+                   'vehicle::onNewTarget', 'vehicle::onAction', 'vehicle::onMessage',
+                   'structure::onAdd', 'structure::onAttacked', 'structure::onDestroyed', 'structure::onScan', 'structure::onDisabled',
+                   'structure::onEnabled', 'turret::onAdd', 'turret::onAttacked', 'turret::onDestroyed', 'turret::onDisabled',
+                   'turret::onEnabled', 'trigger::onEnter', 'trigger::onContact', 'trigger::onLeave', 'trigger::onAdd',
+                   'trigger::onEnabled', 'trigger::onDisabled')
 NOT_ROOTS = ('setRules', 'getPlayerScore', 'getTeamScore')   # listed with the callbacks for the reader's eye; the game does not call them
 HANDLER = re.compile(r'^(.+)::(vehicle|structure|turret|trigger)::(on\w+)$', re.I)
 
@@ -197,10 +208,12 @@ class File:
 
 
 class Reading:
-    def __init__(self, main, libdirs, table, commands, siblings=None, server=None, main_name=None):
-        """siblings: {lower-case file name: (path, name)} to use in place of the map's folder (a corpus file's neighbours)."""
+    def __init__(self, main, libdirs, table, commands, siblings=None, server=None, main_name=None, libfiles=()):
+        """siblings: {lower-case file name: (path, name)} to use in place of the map's folder (a corpus file's neighbours).
+        libfiles: single library files (--lib FILE.cs), looked for after the map's folder and before the libdirs."""
         self.main = os.path.abspath(main); self.folder = None if siblings is not None else os.path.dirname(self.main)
         self.siblings = siblings or {}
+        self.libfiles = {os.path.basename(p).lower(): os.path.abspath(p) for p in libfiles}
         self.libdirs, self.table, self.commands = libdirs, table, commands
         self.defs, self.parsed, self.order, self.log = {}, {}, [], []
         self.missing, self.later, self.lost, self.nested, self.stack, self.seq, self.quiet = [], [], [], [], [], 0, []
@@ -249,7 +262,13 @@ class Reading:
         for cand in (want, want + '.cs'):
             if cand in self.siblings:
                 return self.siblings[cand], ('stock-here' if self.is_stock(cand) else 'folder')
-        for folder, kind in ([(self.folder, 'folder')] if self.folder else []) + [(d, 'stock') for d in self.libdirs]:
+        places = ([(self.folder, 'folder')] if self.folder else []) + [(None, 'file')] + [(d, 'stock') for d in self.libdirs]
+        for folder, kind in places:
+            if kind == 'file':                         # a --lib FILE.cs: the map's own unless it has a stock script's name
+                for cand in (want, want + '.cs'):
+                    if cand in self.libfiles:
+                        return self.libfiles[cand], ('stock-here' if cand in self.table or cand in STOCK_NAMES else 'folder')
+                continue
             try: names = os.listdir(folder)
             except OSError: continue
             for cand in (want, want + '.cs'):
@@ -708,8 +727,13 @@ def main(argv):
     ap.add_argument('file'); ap.add_argument('--lib', action='append', default=[]); ap.add_argument('--function')
     ap.add_argument('--all', action='store_true'); ap.add_argument('--no-defaults', action='store_true'); ap.add_argument('--server')
     opt = ap.parse_args(argv)
-    table, commands, libs = read_tables(opt.no_defaults, opt.lib)
-    r = Reading(opt.file, libs, table, commands, server=opt.server)
+    bad = [p for p in [opt.file] + opt.lib + ([opt.server] if opt.server else []) if not os.path.exists(p)]
+    if bad: print('cs_read.py: no such file or folder: ' + ', '.join(bad), file=sys.stderr); return 2
+    odd = [p for p in opt.lib if os.path.isfile(p) and not p.lower().endswith(('.cs', '.csv'))]
+    if odd: print('cs_read.py: --lib takes a folder, a .cs library file or a function table (.csv): ' + ', '.join(odd), file=sys.stderr); return 2
+    files = [p for p in opt.lib if os.path.isfile(p) and p.lower().endswith('.cs')]
+    table, commands, libs = read_tables(opt.no_defaults, [p for p in opt.lib if p not in files])
+    r = Reading(opt.file, libs, table, commands, server=opt.server, libfiles=files)
     print('\n'.join(one_function(r, opt.function) if opt.function else report(r, opt.all)))
     return 0
 

@@ -1,0 +1,2 @@
+name: must be letters, digits and _ only (it is the file name of the .mis and the .cs)
+next_mission: "AUX" is a name Windows keeps for a device: no file can have it

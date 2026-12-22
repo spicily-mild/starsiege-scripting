@@ -1,0 +1,37 @@
+{
+ "author": "cs_gen vectors",
+ "drop_points": [
+  {
+   "desc": "Base perimeter (close)",
+   "name": "MissionGroup/dropPointGroup/close"
+  },
+  {
+   "desc": "The \"outskirts\" of the base",
+   "name": "MissionGroup\\dropPointGroup\\medium"
+  },
+  {
+   "desc": "Near <listening> depot",
+   "name": "missiongroup/dropPointGroup/far"
+  }
+ ],
+ "end_date": 28300110,
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "short": "Clear the road"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "ice",
+ "short_brief": "Clear the road.",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

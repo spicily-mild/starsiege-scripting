@@ -1,0 +1,17 @@
+events item 1: must be an object with the keys date, text, title
+events item 2.date: is required: a whole number, the year and four digits more (stock Human 28281001, for 2828.1001; stock Cybrid 3583858, for 358.3858)
+events item 2.title: is required
+events item 2.text: is required
+events item 3.source: is not a key of this kind (see the manual for the keys)
+events item 3.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+events item 3.title: must not be empty or only spaces: no entry of the known campaigns is
+events item 3.text: must not be empty or only spaces: no entry of the known campaigns is
+events item 4.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+events item 4.title: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
+events item 4.text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter
+events item 5.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+events item 5.title: must be text
+events item 5.text: must be text
+events item 6.title: must be at most 142 characters: the longest that ever shipped (no limit of the game is known)
+events item 6.text: must be at most 1069 characters (each < counts as two): the longest that ever shipped (no limit of the game is known)
+events item 7.text: must be at most 1069 characters (each < counts as two): the longest that ever shipped (no limit of the game is known)

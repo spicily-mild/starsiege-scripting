@@ -1,0 +1,2 @@
+objectives: must have at least one primary objective: the primary ones decide whether the mission is won (every known mission has one)
+drop_points: must be a list of at most 3 drop points (no known mission has more)

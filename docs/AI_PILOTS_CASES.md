@@ -1,12 +1,12 @@
 # Starsiege AI pilots: the cases behind the rules
 
-This file is the AI skill's `references/cases.md`. It holds the detail behind the rules of the skill's `SKILL.md`:
+This file is the AI skill's [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md). It holds the detail behind the rules of the skill's [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md):
 measured values, the stock and community scripts' worked forms, and the readings of the exe that a rule rests on. The
-rules themselves, what each `Pilot` field and each order does and what a script must do, are in `SKILL.md`; each
-section here is named from there ("`references/cases.md`, section N"). What a script types (the `Pilot` block's
+rules themselves, what each `Pilot` field and each order does and what a script must do, are in [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md); each
+section here is named from there ("[`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section N"). What a script types (the `Pilot` block's
 syntax, `setPilotId()`, the order keywords, the callbacks) is in the skill `starsiege-cs-scripting`, not here.
 
-Evidence marks as in `SKILL.md`: no mark, a rule of the game as experienced scripters teach it; **[S]** the stock
+Evidence marks as in [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md): no mark, a rule of the game as experienced scripters teach it; **[S]** the stock
 scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]** seen in a game run, with its exe;
 **[E, exe]** read in the exe (it explains, it never overrules the others).
 
@@ -29,7 +29,7 @@ scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]
   At `aggressiveness` 1.0 an AI retreats only below about a third of its health, and only when every mount is empty,
   charge included. Like every retreat this needs a target, and an artillery vehicle never retreats [E, 1.004; not
   run].
-- **`aggressiveness` in the maneuver choice** [E, 1.004; not run]: of the maneuvers (section 5 of `SKILL.md`) only
+- **`aggressiveness` in the maneuver choice** [E, 1.004; not run]: of the maneuvers (section 5 of [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md)) only
   Snipe and Ram read it. Snipe: a rookie first attacker weighs it 0.8 when cautious against 0.2 when aggressive; a
   veteran second attacker 1.0 aggressive against 0.8. Ram: the cautious pilot gets the higher weight (veteran 0.7-0.8
   against 0.4-0.6), but the ram weight does not simply fall as `aggressiveness` rises: it neither rises nor falls
@@ -57,16 +57,16 @@ scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]
 
 ## 2. Guards and targets: the measured values
 
-Each item gives the values behind a rule of `SKILL.md`, section 4 or 5.
+Each item gives the values behind a rule of [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 4 or 5.
 
 - **A guard holding a target, with a nearer enemy coming in** [R, 1.003r]: with its target put 450 m off and an enemy
   100 m off (inside `activateDist` 400), the guard switched where `activateDist` + `deactivateBuff` was 500 or 800,
-  and kept the old target where it was 400 (400 + 0). The exe reading of the target choice (`SKILL.md`, section 5)
+  and kept the old target where it was 400 (400 + 0). The exe reading of the target choice ([`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 5)
   does not explain the keeping. Not known: a sum between 400 and 500.
 - **A second enemy coming in while a guard fights a first** [R, 1.003r], with `activateDist` 800, `deactivateBuff`
   100 and the first target 700 m off (inside the sum):
-  - The guard switched at 349 to 551 m to an unarmed second enemy with no pilot, and at about 750 m to an armed,
-    piloted one. It stood within about 30 m of its place throughout.
+  - The guard switched at 349 to 551 m to an unarmed second enemy given no `setPilotId()`, and at about 750 m to an
+    armed one given a pilot. It stood within about 30 m of its place throughout.
   - After the switch it kept an unarmed one while that was taken back out to 1200 m, and never went back to the first.
   - It flipped between an armed, piloted one and the first while the new one was 550 to 800 m off, and went back to
     the first for good once the new one was past 800 m.
@@ -83,9 +83,11 @@ Each item gives the values behind a rule of `SKILL.md`, section 4 or 5.
 - **`order(%v, Attack, 0)`** [R, retail 1.000 server, 1.003r client]: an AI with no standing order took a target again
   within 1-2 s, in the runs its earlier target (an earlier `Attack` target, or the player's vehicle it had taken by
   itself) rather than a nearer vehicle. Not known: whether it went back because that was its earlier target or because
-  it was a player. Scripts give `Attack, 0` on purpose (Gen. Raven's C&D maps, `order(%player.turgroup, attack, 0);`;
-  Dynamix's Nov 1998 beta `HA4.cs`, `order($art, Attack, 0);`) or by accident (Dolf Kooz's retarget handler when
-  `pickPlayer()` returns 0) [C; S, beta].
+  it was a player. A guard with `activateDist` 200, ordered onto a held Herc 384 m off, went home when `Attack, 0` came
+  5 s later, the target about 330 m off (two runs), and took the target again when it came 25 s later, the target 115 m
+  off (one run). Not run: the distance changed alone. Scripts give `Attack, 0` on purpose (Gen. Raven's C&D maps,
+  `order(%player.turgroup, attack, 0);`; Dynamix's Nov 1998 beta `HA4.cs`, `order($art, Attack, 0);`) or by accident
+  (Dolf Kooz's retarget handler when `pickPlayer()` returns 0) [C; S, beta].
 - **`HoldPosition` and fire** [R, 1.003r]: two held Hercs 60 m apart did not fire at each other in 30 s, where the same
   pair unheld fought; whether they had targeted each other was not logged. A held tank hit at most of the bearings
   tried, behind and beside included (where each target stood was not logged) [R, retail 1.000 server]; its weapons
@@ -93,12 +95,13 @@ Each item gives the values behind a rule of `SKILL.md`, section 4 or 5.
 - **Releasing a held vehicle** [R, 1.003r, 1.004; retail 1.000 server, 1.003r client]: `Attack`, with the hold switched
   off first or still on, set held Hercs moving every time; `Clear` alone left them still and silent; `HoldPosition`
   off alone mostly left them still. The stock campaign releases with `HoldPosition` false and an order beside it
-  (`HA4.cs`, `CA1.cs`) or a standing one (`HB4.CS`, a convoy on its path) [S].
+  (`HA4.cs`) or one already standing (`CA1.cs`, a `Guard`; `HB4.CS`, a convoy on its path) [S].
 - **`HoldFire` and later orders** [R, retail 1.000]: an `Attack` order ends an earlier `HoldFire`. One given again after
   the `Attack` held only for a time. One given inside `vehicle::onDestroyed()` of the AI's target did not hold: the AI
   took the next vehicle and fired. With the word `on`, `HoldFire` did not always hold [R, 1.003r].
 - **`orderFreq` and target picks** [R, 1.003r; retail 1.000 server, 1.003r client]: with `targetFreq` 2.0, `orderFreq`
-  10 against 2 did not slow target picks after a swap or a kill.
+  10 against 2 did not slow target picks after a swap or a kill, 30 AI on one target included (one run each). Not run:
+  a lower `orderFreq` or `targetFreq` with 30 AI.
 - **Fewer others on a target** [R, retail 1.000 server]: with two other vehicles targeting one of two equal targets, a
   new guard took the other. That fits the exe reading's term [E], but too few trials show it.
 - **Being hit first** [R, retail 1.000 server]: of two attackers, the guard's first pick was the first to hit it only
@@ -108,7 +111,7 @@ Each item gives the values behind a rule of `SKILL.md`, section 4 or 5.
 ## 3. How Dynamix's campaign scripts bound a chase [S; not run]
 
 The stock campaign gives a new order rather than leave the end of a fight to the pilot. Their pilots are set in the
-`.mis` (`SKILL.md`, section 3). The forms:
+`.mis` ([`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 3). The forms:
 
 - A timer that re-orders while a distance holds: `CA1.cs`, `boundCheck()` every 15 s: within 2000 m of the base,
   `HoldPosition` true, false 10 s later, and `Guard` on the base's power.
@@ -116,7 +119,8 @@ The stock campaign gives a new order rather than leave the end of a fight to the
   only `Retreat` in the campaigns.
 - The script choosing the target by distance and ordering `Attack` itself: `HE1.cs`, `updateOrder()`, the player within
   400 m.
-- `Attack` together with `HoldPosition` true, so the attacker stands where it is.
+- `Attack` with `HoldPosition` true after it: `HB1.cs`, the patrols; `hc3.cs`; the squad menu's `onAttackMyTarget()`
+  in `missionStdLib.cs`. What the hold does there: [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 4, `HoldPosition`.
 - `HoldFire` true to end a fight: `HA0.cs`, `imperialsRetreat()`.
 - Vehicles more than 1500 m from the player destroyed with `damageObject(%id, 50000)`: `CE2.cs`,
   `metagensAreEscaping()`.
@@ -128,7 +132,7 @@ The stock campaign gives a new order rather than leave the end of a fight to the
   idle just because someone else killed their target for them"). The next target is the script's own choice:
   - Dolf Kooz's `pickPlayer()` (126 files) tries random player numbers up to 100 times for a vehicle that is not `""`
     and not `isGroupDestroyed()`, and returns 0 if none. His handler whole: the `.cs` skill's
-    `references/patterns.md` 12.
+    [`references/patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 12.
   - Orogogus's `findNearestFoe()` (`ODM_City_on_the_Edge.cs`) takes the nearest of the other team's roster by
     `getDistance()`.
   - Stock `CC3.cs` picks one of `PlayerSquad` and schedules the order 1 s later [S].
@@ -145,9 +149,31 @@ The stock campaign gives a new order rather than leave the end of a fight to the
   4000-20000 damage, and be Targetable. Never Indestructible. Do NOT make turrets targets. AI will attack them anyway."
   Its attackers' pilot has `activateDist = 3000.0`. Earlier versions had 200, then 1000; with 1000, AI more than
   1000 m off stood until a player came within 1000 m (Pincushion).
+- **Stock's own form of the next target after a structure** [S], `HA4.cs`: a group of AI attacks the hangars, the
+  target given as the path of the hangars' group, and each hangar that falls to them renews the order in its handler,
+  at once:
+
+  ```
+  function hang::structure::onDestroyed(%destroyed, %destroyer)
+  {
+      if( %destroyed == getObjectId($cage) )
+      {
+          // ... the hangar that must not fall: the mission is lost
+      }
+      else if( (%destroyed != $cage) && (getGroup(%destroyer) == getObjectId($imp3)) )
+      {
+          order($imp3, attack, "MissionGroup\\base\\hangers" );
+      }
+  }
+  ```
+
+  `MartianNight.cs` (its author is not named) sends three AI Hercs from a tower to the next building the same way, one
+  `order()` each [C]. Not run: whether the pilots' own choice in that moment can take over the order.
 - **The next target after a structure** comes from the structure's handler: in `OVStdLib.cs` 3.5
   `target::structure::onDestroyed` calls `OVDeleteTarget()`, which calls `OVSelectTarget()` for every attacker whose
-  victim it was.
+  victim it was. 3.5 also calls `OVSelectTarget()` on a timer, for each attacker every 10 s with a chance of one in
+  eight (`OVReviewAI()`); it orders the attacker onto the nearest target on the library's list, structures and players'
+  vehicles alike.
 - **"AIs love to attack destructible buildings"** (Orogogus, tJY, 2000) is not borne out in the stock WAR maps:
   `WAR_Martian_Standoff.cs` orders its six AI Hercs to `guard` paths and gives no `Attack` order, and the AI ignore
   every structure besides turrets [S]. `OVStdLib.cs`, the script he was watching, orders its attackers onto the base's
@@ -180,16 +206,16 @@ The stock campaign gives a new order rather than leave the end of a fight to the
 - **Vehicles left behind** [R, 1.003r and 1.000]: about 5.4 MB per mission change for each 50 Hercs and 50 wrecks,
   never given back.
 
-## 6. Rock's two surviving scripts [C]
+## 6. Rock's surviving scripts [C]
 
-Rock (rockshq.com) put his AI game modes out as packs: a `RocksStuff` folder of scripts beside the game's. Two of his
-game modes survive whole; a Four Horsemen later than v1.1 is not known to survive.
+Rock (rockshq.com) put his AI game modes out as packs: a `RocksStuff` folder of scripts beside the game's. Three of his
+game modes survive whole (the third, Turkey Shoot, is not described here); a Four Horsemen later than v1.1 is not known to survive.
 
 **How his scripts reach the AI vehicles.** His `RocksDMLib.cs` holds copies of the stock `DMstdLib.cs` callbacks
 (`vehicle::onAdd`, `vehicle::onAttacked`, ...): "each function has one line added to it", a call of his own
 (`RocksVehicleOnAdd(%this);`). `RocksAdminStubs.cs` passes each on to the game mode's `EXTVehicleOnAdd`,
 `EXTVehicleOnAttacked` and so on. Stock's deathmatch `vehicle::onAdd` returns early for a vehicle that is no player's;
-in his server admin package's `RocksDMlib.cs` that `return` is commented out, so his added call runs for AI vehicles
+in his `RocksDMLib.cs`, the packs' and the admin package's, that `return` is commented out, so his added call runs for AI vehicles
 too.
 
 **Four Horsemen v1.1** (`RocksHorsemen.cs` and the server file `Rocks4HServer.cs`, 2002): four hard AI whose targets
@@ -207,8 +233,13 @@ respawned and ran their three rounds, and all four went for a player put near th
 - **The targets:** chosen every 8 s unless an order went out meanwhile (`$Rocks4HTargetFreq`), and at each kill.
   `RocksAllocateTargets()` sorts the players within 800 m of the leader nearest first and gives each Horseman
   `order(%horseman, attack, %victim)`. Rock: "We allocate targets from closest to farthest because the closest targets
-  represent the largest threat", and "If victimcount is greater than horsemencount, then the horsemen will double-up
-  on the closest players until the odds are even (one-for-one allocation)".
+  represent the largest threat", and "If victimcount is greater than horsemencount, then the horsemen will double-up on
+  the closest players until the odds are even (one-for-one allocation)". As the code stands [C, read from the code]:
+  - As many players in range as Horsemen: one each. Fewer players: the list starts again at the nearest one, so some
+    players get two Horsemen or more.
+  - More players than Horsemen: they double up only with three Horsemen alive. The count becomes 2, so the three share
+    the two nearest players. With four or two alive it becomes 2.5 or 1.5, which the loop's whole number never equals,
+    so each takes a different one of the nearest.
 - **With no target in range:** a player farther off who targets or hits one of them becomes the "lone target" the
   group drives toward, `holdfire` on. With no one to go after, the four are sent to nav points of the script's own,
   `holdfire` on too.
@@ -279,11 +310,14 @@ domain"; 2.0 "Added the AI Auto-Scapping"). The oldest surviving script that pos
   with a SCAP it calls `RocksScapCharge()`, which raises the estimate by the charge rate divided by the visits per
   second, up to the full load.
 - **The SCAP from an estimate:** "Since I can't seem to directly determine the real-time shield level of a vehicle, I
-  have to simulate it with estimations." Each `vehicle::onAttacked` takes `scaprate * scapeff * $RocksHitFactor` off
-  the estimate in `RocksScapHit()` (Rock: "arbitraryFactor = 1.0 is just about right"). When it reaches 0 the script
-  posts `postAction(%vehicle, IDACTION_USE_SHIELD_CAPACITOR, 1);` and starts again from the full load. It does not time
-  the SCAP with `getSimTime()`; that command's unit (seconds, with fractions) is in the `.cs` skill's
-  `references/commands.md`.
+  have to simulate it with estimations." Each `vehicle::onAttacked` takes `scaprate * scapeff * $RocksHitFactor` off the
+  estimate in `RocksScapHit()` (Rock: "arbitraryFactor = 1.0 is just about right"). When it reaches 0 the script posts
+  `postAction(%vehicle, IDACTION_USE_SHIELD_CAPACITOR, 1);` and starts again from the full load. It does not time the
+  SCAP with `getSimTime()`; that command's unit (seconds, with fractions) is in the `.cs` skill's
+  [`references/commands.md`](../skills/starsiege-cs-scripting/references/commands.md). How often that is, worked out from the table: after 34 to 50 hits that come quickly (17 with
+  the shield 303), and later when they are spread out, since the estimate charges in between. The pack holds no data
+  file, so it leaves the SCAP's `selfDamage` as the server has it; whether his AI's SCAPs failed, the script does not
+  say.
 - Not known: the SCAP rate the AI servers with the no-scap-pop mod used; whether shield posts to AI are safe before a
   player has joined (Rock's AI are all made after a player's vehicle is added).
 
@@ -291,10 +325,11 @@ domain"; 2.0 "Added the AI Auto-Scapping"). The oldest surviving script that pos
 
 - **Slot arrays, not a list:** Rock was the first to post SMOD and SCAP to AI by script, in his Four Horsemen (the
   surviving v1.1 has no such loop); a linked list held such a loop to very few AI Hercs. A `for` loop over slot arrays
-  (`$redTeam[%i]`; the `.cs` skill's `patterns.md` 9, "The plain way: slots filled at the spawn") ran about ten times
+  (`$redTeam[%i]`; the `.cs` skill's [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 9, "The plain way: slots filled at the spawn") ran about ten times
   as fast, so a server could run it for more AI.
-- **Drake's `smodFocus()`** (`duelStdLib.cs`): right after `setPilotId(%newAI, randomInt(30,33));` it calls
-  `smodFocus(%newAI)`. That posts `IDACTION_SHIELD_FOCUS_ADJ` 1 six times, one at once and five scheduled 0.1 s apart
+- **Drake's `smodFocus()`** (`duelStdLib.cs`): soon after `setPilotId()` on a new AI (the next line in the 2017 copy,
+  seven lines on in the 2020 one) it calls `smodFocus(%newAI)`. That posts `IDACTION_SHIELD_FOCUS_ADJ` 1 six times,
+  one at once and five scheduled 0.1 s apart
   (`schedule("postAction(" @ %vehicleId @ ",  IDACTION_SHIELD_FOCUS_ADJ, 1);", 0.1);` ...), and
   `IDACTION_SHIELD_TRACK` 1 at once, before the scheduled ones: a single track post, which aims once.
 - **A fragment in `dm_avalanche.cs`** (mkhcybrids): `vehicle::onAdd()` calls `actiontest()`, which posts

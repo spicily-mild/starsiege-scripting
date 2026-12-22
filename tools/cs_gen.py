@@ -2,7 +2,7 @@
 """cs_gen.py: makes Starsiege .cs scripts from a JSON spec. Standard library only.
 Free to use and share; not to be sold.
 
-Eleven kinds in version 1.2:
+The fifteen kinds (campaign_news, campaign_timeline, campaign_mission and campaign_folder are new in version 1.3):
   server_config   a dedicated server config (Server_*.cs), in the form of the stock Server_*.cs files
   map_script      a multiplayer map script for deathmatch, team deathmatch or capture the flag, in the
                   form of Dynamix's DM_Template.cs and CTF_Template.cs
@@ -11,10 +11,20 @@ Eleven kinds in version 1.2:
                   library (named in the script's head with its sha256) is needed and not included
   campaign_definition
                   a single-player campaign's campaign.cs, in the form every campaign's shares
+  campaign_news   a campaign's news, scanX.cs, in the form of Dynamix's campaign\\Human\\scanX.cs
+  campaign_timeline
+                  a campaign's War Timeline, encyclopedia.cs, in the form of Dynamix's campaign\\Human\\encyclopedia.cs
+  campaign_mission
+                  the script of a campaign's mission: its briefing, objectives and fixed functions, with a marked place
+                  for the author's own code. It is no finished mission
+  campaign_folder the scripts of a whole campaign from one spec: the four campaign files above, joined, and a readme.txt
 
 usage:
   cs_gen.py build SPEC.json OUT.cs [--facts FILE]
                                            check the spec and write the script; a refused spec writes nothing
+  cs_gen.py build SPEC.json OUTFOLDER [--facts FILE]
+                                           the same for a campaign_folder spec: writes campaign/<Folder>/... into
+                                           OUTFOLDER. A file that is there and different is kept: nothing is written
   cs_gen.py check DIR [--lint FILE | --no-lint]
                                            rebuild every vector from DIR's specs and DIR's facts.json, compare the
                                            bytes, run cs_lint.py (beside cs_gen.py, or FILE) on each output
@@ -28,12 +38,12 @@ uses, with one exception: "private" writes $Server::HostPublicGame = false;, whi
 script sets. The 1.004 executable sends heartbeats to the master servers only while $Server::HostPublicGame and
 $ServerHeartBeat are both true [E, 1.004]; with neither set, a stock 1.004 server stalls about 30 seconds, more than
 once, in a host name lookup [R, 1.004]. The comment next to each form below names the file it is taken from.
-build() and check() are pure: they take the spec and the facts (plain dicts, lists, strings and numbers) and touch
-no file, so that they can be ported line for line to JavaScript and gated byte for byte against the vectors.
+build(), build_files() and check() are pure: they take the spec and the facts (plain dicts, lists, strings and numbers)
+and touch no file, so that they can be ported line for line to JavaScript and gated byte for byte against the vectors.
 """
 import sys, os, json, hashlib, re, subprocess, csv, tempfile, shutil
 
-VERSION = '1.2'
+VERSION = '1.3'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -190,26 +200,27 @@ class Checker:
         self.warnings.append(key + ': ' + text)
 
 
-def check_enum(c, spec, key, choices, default):
-    """A string from choices, exactly as written there. Returns the value, or None when refused."""
+def check_enum(c, spec, key, choices, default, prefix=''):
+    """A string from choices, exactly as written there. Returns the value, or None when refused. prefix: as in
+    check_whole()."""
     if not (key in spec):
         return default
     v = spec[key]
     if not is_str(v):
-        c.err(key, 'must be one of: ' + ', '.join(choices))
+        c.err(prefix + key, 'must be one of: ' + ', '.join(choices))
         return None
     if contains(choices, v):
         return v
     i = 0
     while i < len(choices):
         if plain(v) and lower_ascii(v) == lower_ascii(choices[i]):
-            c.err(key, '"' + v + '" must be written "' + choices[i] + '" (the case matters)')
+            c.err(prefix + key, '"' + v + '" must be written "' + choices[i] + '" (the case matters)')
             return None
         i += 1
     if plain(v):
-        c.err(key, '"' + v + '" is not one of: ' + ', '.join(choices))
+        c.err(prefix + key, '"' + v + '" is not one of: ' + ', '.join(choices))
     else:
-        c.err(key, 'must be one of: ' + ', '.join(choices))
+        c.err(prefix + key, 'must be one of: ' + ', '.join(choices))
     return None
 
 
@@ -1247,13 +1258,18 @@ def check_swarm(c, spec, facts, exe):
         # movingSwarmStdLib.cs vehicle::onAdd: say($spawningPlayer,0,"Mission boundary is 800m from the beam, ...");
         c.warn('warning_distance', 'movingSwarmStdLib.cs tells every player who drops "Mission boundary is 800m '
                'from the beam" (vehicle::onAdd), fixed text, whatever warning_distance and warning_buffer are')
+    if lib == 'movingSwarmStdLib.cs':
+        # movingSwarmStdLib.cs movingSphere(), lines 1003-1009: setPosition(getobjectID($CenterPoint), $moveX, moveY, ...)
+        # with no $ before moveY: a text, which counts as 0; SWARM Titan Run has its centre at Y = 0
+        c.warn('library', 'movingSwarmStdLib.cs sets the Y of the centre to 0 at the first drop and then moves it along X '
+               'only (movingSphere() writes moveY without its $): place MissionGroup\\CenterPoint at Y = 0 in the .mis')
     if 'moving_sphere_speed' in spec:
         if lib is not None and lib != 'movingSwarmStdLib.cs':
             c.err('moving_sphere_speed', 'is written only with "library": "movingSwarmStdLib.cs" (swarmStdLib.cs '
                   'has no $movingSphereSpeed)')
         else:
             check_whole(c, spec, 'moving_sphere_speed', SWARM_DEFAULTS['moving_sphere_speed'], 0, BIG,
-                        ' (the most metres the centre moves at a drop)')
+                        ' (the most metres the centre moves along X at a drop)')
     has_x = 'hud_map_offset_x' in spec
     has_y = 'hud_map_offset_y' in spec
     # whole numbers, as the stock maps write them (DM_Mercury_Rising.cs: $server::HudMapViewOffsetX = 500;)
@@ -1349,6 +1365,10 @@ OVC_SAYS = ['// create the drop group DropPointGroup2 near the pad and start nav
             '//   $transportPath2  = "MissionGroup/TankPath2" ;',
             '//   $transportPath3  = "MissionGroup/TankPath3" ;',
             '//   $transportPath4  = "MissionGroup/TankPath4" ;']
+# this tool's line, put under the first of OVC_SAYS: that instruction names the blue team's group, and the library makes
+# every player yellow. Yellow drops at DropPointGroup1, blue at DropPointGroup2 [E, 1.004]; Red against Yellow in stock
+# WAR_Martian_Standoff.mis, which holds only the groups 1 and 3
+OVC_DROP_NOTE = '// (This tool: the players are yellow, whose group is DropPointGroup1. Use that name, not DropPointGroup2.)'
 
 
 def ovc_shape_name(s):
@@ -1435,6 +1455,8 @@ def build_overrun_convoy_map(spec, facts, out):
     i = 0
     while i < len(OVC_SAYS):
         out.append(OVC_SAYS[i])
+        if i == 0:
+            out.append(OVC_DROP_NOTE)
         i += 1
     out.append('')
     out.append('$missionName = "' + spec['mission_name'] + '";')         # every map; read by OVConMissionLoad()
@@ -1676,6 +1698,11 @@ def check_paintball(c, spec, facts, exe):
                 c.err(PB_FULL_ONLY[i], 'is written only with "form": "full" (the minimal form is PB Readme.txt\'s: '
                       '$missionName and the three exec() lines, the rest is PBstdLib.cs\'s)')
             i += 1
+        # PBstdLib.cs:33-37, the onMissionLoad() in effect in a map that has none of its own: its setGameInfo() text
+        # holds "<F2>MISSION:<F0>  $missionname" (a variable inside quotes is not replaced) and ":e: PyRo"
+        c.warn('form', 'in the minimal form PBstdLib.cs writes the info screen: it names :e: PyRo as the mission\'s '
+               'creator and shows the word $missionname in place of the map\'s name. For your own texts there, use '
+               '"form": "full"')
     elif form == 'full':
         check_bool(c, spec, 'team_play', False)
         if not ('music' in spec):
@@ -1745,6 +1772,8 @@ def build_paintball(spec, facts, out):
     out.append('//    PB Maps are pretty simple to make expecially with the PBstdLib.cs file. All you do under')
     out.append('//    exec("DMstdLib.cs"); is add exec("PBstdLib.cs); and you are set. If you wish to make')
     out.append('//    PB maps that is all it takes is adding that to your script.')
+    # the readme's own exec line, quoted as it stands, has no quote after .cs: copied, it is a syntax error
+    out.append('// (The readme\'s second exec lacks the quote after .cs. Write exec("PBstdLib.cs"); as below.)')
     out.append('// PBstdLib.cs says (over its setAllowedItems()):')                 # PBstdLib.cs:44-45
     out.append('//    This is to allow certain weapons only. It is very useful in banning waeapons and components that cause lag')
     out.append('//    it is useful because you dont have to set it in the Server Setup part you just make your server and they are banned.')
@@ -1752,9 +1781,12 @@ def build_paintball(spec, facts, out):
         out.append('// Retail 1.000\'s loadMission() never calls setAllowedItems(): on 1.000 its vehicle, weapon and')
         out.append('// component bans do not run.')
     else:
-        # stock 1.004 stdlib.cs: setAllowedItems(); then exec( strcat( %mission, ".cs" ) );
-        out.append('// stdlib.cs calls setAllowedItems() before it execs a map\'s script: the bans start with the')
-        out.append('// mission after the first PB map, and stay until a file defines setAllowedItems() again.')
+        # stock 1.004 stdlib.cs: setAllowedItems(); then exec( strcat( %mission, ".cs" ) ); the Create Game screen of a
+        # hosted game execs the map's script when the map is picked [E, retail 1.000 and 1.004]
+        out.append('// On a dedicated server the bans start with the mission after the first PB map: stdlib.cs calls')
+        out.append('// setAllowedItems() before it execs a map\'s script. In a hosted game they should start with the')
+        out.append('// first map: the Create Game screen execs the script when the map is picked (read in the game\'s')
+        out.append('// program, not tried). They stay until a file defines setAllowedItems() again.')
     # PBstdLib.cs:39-42; stdlib.cs deletes the vehicle:: callbacks at each loadMission(), the library defines it again
     out.append('// PBstdLib.cs\'s vehicle::onAttacked() (healObject(%attacked, -50000);) is in effect in this map.')
     team_play = get(spec, 'team_play', False) is True
@@ -2613,6 +2645,10 @@ def build_hunter_map(spec, facts, out):
     # calls setDefaultMissionOptions() [E, retail 1.000 and 1.004]
     out.append('// A dedicated server does not run setDefaultMissionOptions(): its config\'s $server::TeamPlay')
     out.append('// picks Hunter (FALSE) or Team Hunter (TRUE: set these teams in the config too).')
+    if 'pads' in spec:
+        # the names of the six functions below; HUNT_Heavens_Peak.mis itself has no trigger of these classes
+        out.append('// The .mis needs triggers of script class ZenHeal, ZenAmmo or ZenAll: the pad functions below run')
+        out.append('// only for those.')
     out.append('// HunterStdLib.cs says:')
     i = 0
     while i < len(HUNTER_SAYS_SWITCHES):
@@ -2718,7 +2754,7 @@ KIND_LIBRARIES['hunter_map'] = ['HunterStdLib.cs']
 # stock ones, dun_Starscaper's Post-Prometheus, Mercurial and ShatteredStar's Haunts and Traces) are these three forms
 # with values. No community library: the missions are not written here (each stock and community mission is its own code).
 CAMPAIGN_KEYS = ['campaign_end_smk', 'cinematic_rec', 'cinematic_smk', 'cur_date', 'cur_mission', 'encyclopedia',
-                 'inventory_file', 'name', 'pilot_file', 'player_race', 'player_team', 'scan_x', 'tech_level',
+                 'flush_old_news', 'inventory_file', 'name', 'pilot_file', 'player_race', 'player_team', 'scan_x', 'tech_level',
                  'use_planet_inv']
 # the four tags the stock campaign.cs head lists for playerTeam, in its order, and the three for playerRace
 CAMPAIGN_TEAMS = ['yellow', 'blue', 'red', 'purple']
@@ -2840,6 +2876,7 @@ def check_campaign(c, spec, facts, exe):
                'campaign of the corpus names itself (stock name = *IDCMP_NAME_HUMAN;, Post-Prometheus '
                'name = "Post-Prometheus (Alliance)";)')
     check_bool(c, spec, 'use_planet_inv', True)
+    check_bool(c, spec, 'flush_old_news', False)
     sx = campaign_check_file(c, spec, 'scan_x', 'scanX.ddb', '.ddb', True, True,
                              ' (the compiled file the block names: stock scanX = "scanX.ddb";), or be empty')
     if sx is not None and len(sx) == 0:
@@ -2925,6 +2962,16 @@ def build_campaign(spec, facts, out):
     out.append('// The forms of Dynamix\'s campaign\\Human\\campaign.cs and campaign\\Cybrid (Advanced)\\campaign.cs;')
     out.append('// the comment block below is theirs.')
     out.append('')
+    if get(spec, 'flush_old_news', False):
+        # Mods\German.cs of the community's SSPDEV pack (Dynamix, Jenetrix, PlagueDog): scanXFlush(); before scanXLoad(...),
+        # encyclopediaFlush(); before encyclopediaLoad(...). To write the two into a campaign.cs is a proposal of this tool
+        out.append('// These two lines take the news and the War Timeline of a campaign played before out of the game\'s memory.')
+        out.append('// Without them this campaign may show the other one\'s. They have the form of the community\'s German.cs')
+        out.append('// (Jenetrix, PlagueDog). That a campaign.cs needs them is a proposal: by reading, not by a test, and no')
+        out.append('// known campaign.cs has them.')
+        out.append('scanXFlush();')
+        out.append('encyclopediaFlush();')
+        out.append('')
     i = 0
     while i < len(CAMPAIGN_HEAD):
         out.append(CAMPAIGN_HEAD[i])
@@ -2963,12 +3010,1730 @@ KIND_BUILD['campaign_definition'] = build_campaign
 KIND_LIBRARIES['campaign_definition'] = []
 # ==== kind campaign_definition: end ====
 
+# ==== shared by the campaign kinds: start ====
+# The parts more than one campaign kind uses: the campaign folder's name, a mission's file name, a date, and a long
+# text cut into pieces. A limit that is this tool's own is said to be so.
+CAMPAIGN_NAME_MAX = 31           # a folder's or a mission's name: this tool's own limit
+CAMPAIGN_FOLDER_SHIPPED = 17     # the longest folder name that shipped: Dynamix's campaign\Cybrid (Advanced)
+CAMPAIGN_STOCK_FOLDERS = ['human', 'cybrid (advanced)']
+# names Windows keeps for devices: no file or folder can have them
+CAMPAIGN_DEVICES = ['con', 'prn', 'aux', 'nul', 'com1', 'com2', 'com3', 'com4', 'com5', 'com6', 'com7', 'com8', 'com9',
+                    'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9']
+CAMPAIGN_OWN_FILES = ['campaign', 'scanx', 'encyclopedia', 'readme']      # the other files of a campaign's folder
+CAMPAIGN_PIECE = 90              # characters of text in one "..." (stock's longest: 115 in scanX.cs, 98 in encyclopedia.cs)
+
+
+def campaign_check_folder(c, spec):
+    """The campaign's folder under campaign\\, by its name alone. Returns it, or None when refused."""
+    v = check_text(c, spec, 'folder', None, True, False)
+    if v is None:
+        return None
+    if len(v) < 1 or len(v) > CAMPAIGN_NAME_MAX:
+        c.err('folder', 'must be 1 to ' + str(CAMPAIGN_NAME_MAX) + ' characters (this tool\'s own limit)')
+        return None
+    if not name_chars_ok(v, ' -()'):
+        c.err('folder', 'must be the folder\'s name alone: letters, digits, spaces and _ - ( ) only, with no path '
+              '("My Campaign" for the folder campaign\\My Campaign)')
+        return None
+    if v[0] == ' ' or v[len(v) - 1] == ' ':
+        c.err('folder', 'must not start or end with a space')
+        return None
+    if contains(CAMPAIGN_STOCK_FOLDERS, lower_ascii(v)):
+        c.err('folder', '"' + v + '" is the folder of a campaign that comes with the game: its files would be '
+              'overwritten')
+        return None
+    if contains(CAMPAIGN_DEVICES, lower_ascii(v)):
+        c.err('folder', '"' + v + '" is a name Windows keeps for a device: no folder can have it')
+        return None
+    if len(v) > CAMPAIGN_FOLDER_SHIPPED:
+        c.warn('folder', 'longer than the longest campaign folder that shipped, Dynamix\'s "Cybrid (Advanced)": a '
+               'longer one has not been tried')
+    return v
+
+
+def campaign_mission_refusal(v, facts):
+    """Why v cannot be the file name of a mission of one's own (without .cs and .mis), or None when it can. v is text
+    in printable ASCII. The caller gives the message its place: c.err(<key>, <this text>)."""
+    if len(v) < 1 or len(v) > CAMPAIGN_NAME_MAX:
+        return 'must be 1 to ' + str(CAMPAIGN_NAME_MAX) + ' characters (this tool\'s own limit)'
+    if ends_with_ci(v, '.cs') or ends_with_ci(v, '.mis'):
+        return 'must be the mission\'s file name alone, with no .cs or .mis (stock "HA1", whose files are HA1.cs and HA1.mis)'
+    if not name_chars_ok(v, ''):
+        return 'must be letters, digits and _ only (it is the file name of the .mis and the .cs)'
+    low = lower_ascii(v)
+    if contains(CAMPAIGN_DEVICES, low):
+        return '"' + v + '" is a name Windows keeps for a device: no file can have it'
+    if contains(CAMPAIGN_OWN_FILES, low):
+        return '"' + v + '" is the name of another file of the campaign\'s folder'
+    if contains(facts['stock_scripts'], low):
+        return '"' + v + '" is the name of a script that comes with the game: the game may run that one instead'
+    return None
+
+
+def campaign_mission_warning(v, facts):
+    """A warning's text when a known community campaign has a mission of this name, else None. The caller gives it its
+    place: c.warn(<key>, <this text>)."""
+    low = lower_ascii(v)
+    if low in facts['community_missions']:
+        return ('"' + v + '" is also a mission of ' + ' and '.join(facts['community_missions'][low]) + ': where the '
+                'game\'s search path names several campaign folders, the wrong one may run')
+    return None
+
+
+def campaign_check_date(c, obj, prefix):
+    """The required "date" of a news item or an event. Returns the number, or None when refused."""
+    if not ('date' in obj):
+        c.err(prefix + 'date', 'is required: a whole number, the year and four digits more (stock Human 28281001, for '
+              '2828.1001; stock Cybrid 3583858, for 358.3858)')
+        return None
+    return check_whole(c, obj, 'date', None, 0, CAMPAIGN_DATE_MAX, ' (8 digits, as stock Human 28281001, or 7, as '
+                       'stock Cybrid 3583858; no point)', prefix)
+
+
+def campaign_check_dates(c, key, dates):
+    """The warnings on a list's dates: dates holds one number for each item, None for a refused one."""
+    i = 0
+    while i < len(dates):
+        if dates[i] is not None and dates[i] < 1000000:
+            # the head comments of the two stock scanX.cs files; the oldest events of stock Cybrid
+            # (Advanced)\encyclopedia.cs write 0008870, 0070000
+            c.warn(key, 'a date of fewer than 7 digits, first in item ' + str(i + 1) + ': Dynamix\'s Human\\scanX.cs '
+                   'says "use 8-digt number for the date", its Cybrid (Advanced)\\scanX.cs "use 7-digit number for '
+                   'the date"; right only for the oldest dates of a Cybrid campaign')
+            break
+        i += 1
+    # a 7-digit date beside 8-digit ones: a lost digit, which sorts the item to the front. No news or timeline file
+    # known has both (every file of the corpus counted; the short dates above are left out here)
+    seven = None
+    eight = False
+    i = 0
+    while i < len(dates):
+        if dates[i] is not None and dates[i] >= 10000000:
+            eight = True
+        elif dates[i] is not None and dates[i] >= 1000000 and seven is None:
+            seven = i
+        i += 1
+    if eight and seven is not None:
+        c.warn(key, 'dates of 7 digits and of 8 in one list, the first of 7 in item ' + str(seven + 1) + ': the game '
+               'sorts by the whole number, so those of 7 come first; no known campaign has both (a digit may be '
+               'missing)')
+    i = 1
+    while i < len(dates):
+        j = 0
+        while j < i:
+            if dates[i] is not None and dates[i] == dates[j]:
+                c.warn(key, 'items ' + str(j + 1) + ' and ' + str(i + 1) + ' have the same date: the game sorts by '
+                       'date, and which of the two comes first is not sure (in the shipped .ddb files such pairs '
+                       'often stand the other way round)')
+                break
+            j += 1
+        i += 1
+
+
+def campaign_plain(s, breaks):
+    """Printable ASCII; with breaks true, line breaks (character 10) too."""
+    i = 0
+    while i < len(s):
+        n = ord(s[i])
+        if (n < 32 or n > 126) and not (breaks and n == 10):
+            return False
+        i += 1
+    return True
+
+
+def campaign_empty(s):
+    """True when s holds nothing but spaces and line breaks, or nothing at all."""
+    i = 0
+    while i < len(s):
+        if s[i] != ' ' and s[i] != '\n':
+            return False
+        i += 1
+    return True
+
+
+def campaign_check_prose(c, obj, key, breaks, prefix):
+    """A required text of a campaign file, not empty. breaks: it may have line breaks. Returns it, or None when
+    refused. The caller checks its length."""
+    if not (key in obj):
+        c.err(prefix + key, 'is required')
+        return None
+    v = obj[key]
+    if not is_str(v):
+        c.err(prefix + key, 'must be text')
+        return None
+    if not campaign_plain(v, breaks):
+        if breaks:
+            c.err(prefix + key, 'must be plain text: printable ASCII characters and line breaks (\\n in the JSON) only, '
+                  'no tab and no accented letter')
+        else:
+            c.err(prefix + key, 'must be plain text on one line: printable ASCII characters only, no line break, no '
+                  'tab and no accented letter')
+        return None
+    if campaign_empty(v):
+        c.err(prefix + key, 'must not be empty or only spaces: no entry of the known campaigns is')
+        return None
+    return v
+
+
+def campaign_escaped(s, rich):
+    """Text as it goes inside "..." in the script: a line break as \\n, " as \\", \\ as \\\\ (stock scanX.cs has all three).
+    rich: a rich text, in which < opens a layout tag; a plain < is written << (stock Cybrid (Advanced)\\encyclopedia.cs:
+    "Construct <<NAP> kept PROMETHEUS bound")."""
+    out = ''
+    i = 0
+    while i < len(s):
+        if s[i] == '\n':
+            out += '\\n'
+        elif s[i] == '"':
+            out += '\\"'
+        elif s[i] == '\\':
+            out += '\\\\'
+        elif s[i] == '<' and rich:
+            out += '<<'
+        else:
+            out += s[i]
+        i += 1
+    return out
+
+
+def campaign_rich_length(s):
+    """The length of a rich text as the game gets it: each < is written << and counts as two."""
+    n = len(s)
+    i = 0
+    while i < len(s):
+        if s[i] == '<':
+            n += 1
+        i += 1
+    return n
+
+
+def campaign_field(out, lead, s, joint, rich):
+    """One text field: lead ('   longTxt = '), then the text in pieces of at most CAMPAIGN_PIECE characters, each in its
+    own "...", every piece after the first on a new line behind joint (its indent and '@ '), then ;. A piece ends after
+    a space or a line break; a word that is longer is cut. The text is cut before it is escaped, so no \\n, \\" or <<
+    is ever split."""
+    line = lead
+    i = 0
+    while i < len(s):
+        end = len(s)
+        if len(s) - i > CAMPAIGN_PIECE:
+            end = i + CAMPAIGN_PIECE
+            while end > i and s[end - 1] != ' ' and s[end - 1] != '\n':
+                end -= 1
+            if end == i:
+                end = i + CAMPAIGN_PIECE
+        line = line + '"' + campaign_escaped(s[i:end], rich) + '"'
+        if end < len(s):
+            out.append(line)
+            line = joint
+        i = end
+    out.append(line + ';')
+
+
+def campaign_run_steps(folder, script, made, other, out):
+    """The head's lines on how the .ddb is made from a scanX.cs or an encyclopedia.cs. No script and no document of the
+    community tells it: the exec() line has the form of Post-Prometheus's campaign.cs
+    (exec("campaign\\\\Post-Prometheus\\\\pp_planet_init.cs");)."""
+    out.append('// The game does not read this file. It reads ' + made + ', which this file makes when it is run once:')
+    out.append('//   1. Put this file into its folder, then start the game (it finds new files only when it starts).')
+    out.append('//   2. At the main menu, before you open any campaign, turn the console on: click the small white mark')
+    out.append('//      under the version number. Press ~ to open it.')
+    out.append('//   3. Type this line and press Enter:')
+    out.append('//        exec(' + campaign_quoted('campaign\\' + folder + '\\' + script) + ');')
+    out.append('//   4. Look for ' + made + ' in the same folder, and close the game.')
+    out.append('// Start the game again before you do the same with ' + other + ', if you have one.')
+    out.append('// These steps are a proposal: they follow from the forms of the scripts and were not tried in the game.')
+# ==== shared by the campaign kinds: end ====
+
+# ==== kind campaign_news: start ====
+# A campaign's news, scanX.cs, in the form of Dynamix's campaign\Human\scanX.cs: one ScanXEntry block for each item and
+# scanxWrite(), which writes them into the .ddb file the game reads. The 12 news files of the corpus (1200 blocks: the stock
+# Human and Cybrid (Advanced) ones, Dynamix's 1998/99 copies, the French and German sets, Maestro's Traces) are this form
+# with values. No community library.
+NEWS_KEYS = ['folder', 'news']
+NEWS_ITEM_KEYS = ['date', 'signed', 'source', 'text', 'ticker']
+# the 16 types stock Gui.Strings.cs defines (IDSTR_SCANX_NEWSNET = 00130603, "News Net"; ...), written bare as all 1200
+# blocks do. Types of one's own: dun_Starscaper's Post-Prometheus tried three, "New scannex logos, dont work yet."
+NEWS_SOURCES = ['news_net', 'mars_rebel', 'cybrid', 'alliance', 'inquisitor', 'machinator', 'melanie', 'imperial_navy',
+                'orbital_guard', 'venus_rebel', 'police', 'provocateur', 'dystopian', 'cardinal_spear', 'caanon',
+                'harabec']
+NEWS_TYPE = {'news_net': 'IDSTR_SCANX_NEWSNET', 'mars_rebel': 'IDSTR_SCANX_MARS', 'cybrid': 'IDSTR_SCANX_CYBRID',
+             'alliance': 'IDSTR_SCANX_ALLI', 'inquisitor': 'IDSTR_SCANX_INQU', 'machinator': 'IDSTR_SCANX_MACH',
+             'melanie': 'IDSTR_SCANX_MELAN', 'imperial_navy': 'IDSTR_SCANX_NAVY',
+             'orbital_guard': 'IDSTR_SCANX_ORBIT', 'venus_rebel': 'IDSTR_SCANX_VENUS', 'police': 'IDSTR_SCANX_POLICE',
+             'provocateur': 'IDSTR_SCANX_PROVOCATEURS', 'dystopian': 'IDSTR_SCANX_DYSTOPIAN',
+             'cardinal_spear': 'IDSTR_SCANX_CARDINAL', 'caanon': 'IDSTR_SCANX_CAANON',
+             'harabec': 'IDSTR_SCANX_HARABEC'}
+# the first line of a news text: for each type the one the two stock scanX.cs files write most (test_cs_gen.py counts it)
+NEWS_SIGNED = {'news_net': 'NEWS NET:', 'mars_rebel': 'VOICE OF FREE MARS:', 'cybrid': '<EXEMPLAR SECT>:',
+               'alliance': 'VOICE OF THE ALLIANCE:', 'inquisitor': '<INQUISITOR SECT>:',
+               'machinator': '<MACHINATOR SECT>:', 'melanie': 'MELANIE:', 'imperial_navy': 'IMPERIAL NAVY:',
+               'orbital_guard': 'ORBITAL GUARD:', 'venus_rebel': 'UMBRAL THORN:', 'police': 'IMPERIAL POLICE (Mars):',
+               'provocateur': '<PROVOCATEUR SECT>:', 'dystopian': 'DYSTOPIAN SNO-MEN:',
+               'cardinal_spear': 'CARDINAL SPEAR:', 'caanon': 'ICEHAWK:', 'harabec': 'PHOENIX:'}
+NEWS_TICKER_MAX = 215      # the longest that shipped: aa86 of the French Human scanX.cs
+NEWS_TICKER_USUAL = 75     # the longest in English: Dynamix's 1998 Human scanX.cs
+NEWS_TEXT_MAX = 1481       # the longest that shipped: aa13 of Traces' scanX.cs (Maestro)
+NEWS_TEXT_USUAL = 524      # the longest in stock Human\scanX.cs
+NEWS_COUNT_USUAL = 178     # the most in one file: stock Human\scanX.cs
+
+
+def news_signed(item):
+    """The first line of the item's text, as typed or the source's own; '' for none."""
+    if 'signed' in item:
+        return item['signed']
+    return NEWS_SIGNED[item['source']]
+
+
+def check_campaign_news(c, spec, facts, exe):
+    campaign_check_folder(c, spec)
+    if not ('news' in spec):
+        c.err('news', 'is required: a list of at least one news item')
+        return
+    news = spec['news']
+    if not is_list(news) or len(news) < 1:
+        c.err('news', 'must be a list of at least one news item')
+        return
+    dates = []
+    i = 0
+    while i < len(news):
+        it = news[i]
+        at = 'news item ' + str(i + 1)
+        if not is_obj(it):
+            c.err(at, 'must be an object with the keys ' + ', '.join(NEWS_ITEM_KEYS))
+            dates.append(None)
+            i += 1
+            continue
+        check_keys(c, it, NEWS_ITEM_KEYS, at + '.')
+        dates.append(campaign_check_date(c, it, at + '.'))
+        src = None
+        if not ('source' in it):
+            c.err(at + '.source', 'is required: one of ' + ', '.join(NEWS_SOURCES))
+        else:
+            src = check_enum(c, it, 'source', NEWS_SOURCES, None, at + '.')
+        tk = campaign_check_prose(c, it, 'ticker', False, at + '.')
+        if tk is not None:
+            if len(tk) > NEWS_TICKER_MAX:
+                c.err(at + '.ticker', 'must be at most ' + str(NEWS_TICKER_MAX) + ' characters: the longest that ever '
+                      'shipped (no limit of the game is known)')
+            elif len(tk) > NEWS_TICKER_USUAL:
+                c.warn(at + '.ticker', 'longer than ' + str(NEWS_TICKER_USUAL) + ' characters: no English headline that '
+                       'shipped is')
+        sg = None                      # None: not known (refused, or its source is)
+        if 'signed' in it:
+            sg = it['signed']
+            if not is_str(sg):
+                c.err(at + '.signed', 'must be text: the first line of the news, or "" for none')
+                sg = None
+            elif not campaign_plain(sg, False):
+                c.err(at + '.signed', 'must be plain text on one line: printable ASCII characters only (the tool '
+                      'writes the line break after it)')
+                sg = None
+            elif len(sg) > 0 and campaign_empty(sg):
+                c.err(at + '.signed', 'must not be only spaces: "" for no first line')
+                sg = None
+        elif src is not None:
+            sg = NEWS_SIGNED[src]
+        tx = campaign_check_prose(c, it, 'text', True, at + '.')
+        if tx is not None and sg is not None and len(sg) > 0 and tx[0:len(sg)] == sg:
+            c.warn(at + '.text', 'starts with the line the tool writes before it, so the news has it twice: leave it '
+                   'out of the text, or write "signed": ""')
+        if tx is not None and sg is not None:
+            n = len(tx)
+            if len(sg) > 0:
+                n = n + len(sg) + 1
+            if n > NEWS_TEXT_MAX:
+                c.err(at + '.text', 'must be at most ' + str(NEWS_TEXT_MAX) + ' characters with its first line: the '
+                      'longest that ever shipped (no limit of the game is known)')
+            elif n > NEWS_TEXT_USUAL:
+                c.warn(at + '.text', 'longer than ' + str(NEWS_TEXT_USUAL) + ' characters with its first line: no news '
+                       'of the stock campaigns is')
+        i += 1
+    if len(news) > NEWS_COUNT_USUAL:
+        c.warn('news', 'more than ' + str(NEWS_COUNT_USUAL) + ' items: no news file that shipped has more')
+    campaign_check_dates(c, 'news', dates)
+
+
+def build_campaign_news(spec, facts, out):
+    folder = spec['folder']
+    out.append('//')
+    out.append('// The news of a campaign, shown on its OmniWeb screen and in the ticker. Save it as scanX.cs in the')
+    out.append('// campaign\'s own folder, campaign\\' + folder + '\\ in the game\'s folder.')
+    campaign_run_steps(folder, 'scanX.cs', 'ScanX.ddb', 'encyclopedia.cs', out)
+    out.append('// campaign.cs names ScanX.ddb in its scanX line.')
+    out.append('// The blocks and the last line are the form of Dynamix\'s campaign\\Human\\scanX.cs.')
+    out.append('')
+    i = 0
+    while i < len(spec['news']):
+        it = spec['news'][i]
+        sg = news_signed(it)
+        tx = it['text']
+        if len(sg) > 0:
+            tx = sg + '\n' + tx                        # stock: longTxt = "NEWS NET HISTORICAL ARCHIVES:\nCybrids walk among us! ..."
+        out.append('ScanXEntry aa' + str(i + 1))       # stock Human\scanX.cs: ScanXEntry aa1
+        out.append('{')
+        # stock: shortTxt in one "...", which no news file cuts; over 90 characters it is cut here in longTxt's form
+        campaign_field(out, '   shortTxt = ', it['ticker'], '           @ ', False)
+        campaign_field(out, '   longTxt = ', tx, '           @ ', False)      # stock: 11 spaces and @ before each piece
+        out.append('   date = ' + num_text(it['date']) + ';')
+        out.append('   type = ' + NEWS_TYPE[it['source']] + ';')              # the bare constant, as every news block
+        out.append('};')
+        out.append('')
+        i += 1
+    # stock Human\scanX.cs, last line: " scanxWrite("campaign\\human\\ScanX.ddb");", with its leading space
+    out.append(' scanxWrite(' + campaign_quoted('campaign\\' + folder + '\\ScanX.ddb') + ');')
+
+
+KINDS.append('campaign_news')
+KIND_KEYS['campaign_news'] = NEWS_KEYS
+KIND_CHECK['campaign_news'] = check_campaign_news
+KIND_BUILD['campaign_news'] = build_campaign_news
+KIND_LIBRARIES['campaign_news'] = []
+# ==== kind campaign_news: end ====
+
+# ==== kind campaign_timeline: start ====
+# A campaign's War Timeline, encyclopedia.cs, in the form of Dynamix's campaign\Human\encyclopedia.cs: one EncyclopediaEntry
+# block for each event and encyclopediaWrite(), which writes them into the .ddb file the game reads. The 11 timeline files of
+# the corpus (1261 blocks: the stock ones, Dynamix's 1998/99 copies, the French and German sets, ShatteredStar's Haunts) are
+# this form with values. No community library.
+TIMELINE_KEYS = ['events', 'folder']
+TIMELINE_ITEM_KEYS = ['date', 'text', 'title']
+TIMELINE_TITLE_MAX = 142       # the longest that shipped: the French Cybrid encyclopedia.cs
+TIMELINE_TITLE_USUAL = 108     # the longest in English: stock Cybrid (Advanced)\encyclopedia.cs
+TIMELINE_TEXT_MAX = 1069       # the longest that shipped: Post-Prometheus's Encyclopedia.ddb (dun_Starscaper)
+TIMELINE_TEXT_USUAL = 857      # the longest in a stock file: Cybrid (Advanced)\encyclopedia.cs
+TIMELINE_COUNT_USUAL = 237     # the most in one file: stock Human\encyclopedia.cs
+
+
+def check_campaign_timeline(c, spec, facts, exe):
+    campaign_check_folder(c, spec)
+    if not ('events' in spec):
+        c.err('events', 'is required: a list of at least one event')
+        return
+    events = spec['events']
+    if not is_list(events) or len(events) < 1:
+        c.err('events', 'must be a list of at least one event')
+        return
+    dates = []
+    i = 0
+    while i < len(events):
+        it = events[i]
+        at = 'events item ' + str(i + 1)
+        if not is_obj(it):
+            c.err(at, 'must be an object with the keys ' + ', '.join(TIMELINE_ITEM_KEYS))
+            dates.append(None)
+            i += 1
+            continue
+        check_keys(c, it, TIMELINE_ITEM_KEYS, at + '.')
+        dates.append(campaign_check_date(c, it, at + '.'))
+        tt = campaign_check_prose(c, it, 'title', False, at + '.')
+        if tt is not None:
+            if len(tt) > TIMELINE_TITLE_MAX:
+                c.err(at + '.title', 'must be at most ' + str(TIMELINE_TITLE_MAX) + ' characters: the longest that ever '
+                      'shipped (no limit of the game is known)')
+            elif len(tt) > TIMELINE_TITLE_USUAL:
+                c.warn(at + '.title', 'longer than ' + str(TIMELINE_TITLE_USUAL) + ' characters: no English title that '
+                       'shipped is')
+        tx = campaign_check_prose(c, it, 'text', True, at + '.')
+        if tx is not None:
+            n = campaign_rich_length(tx)
+            if n > TIMELINE_TEXT_MAX:
+                c.err(at + '.text', 'must be at most ' + str(TIMELINE_TEXT_MAX) + ' characters (each < counts as two): '
+                      'the longest that ever shipped (no limit of the game is known)')
+            elif n > TIMELINE_TEXT_USUAL:
+                c.warn(at + '.text', 'longer than ' + str(TIMELINE_TEXT_USUAL) + ' characters (each < counts as two): no '
+                       'event of the stock campaigns is')
+        i += 1
+    if len(events) > TIMELINE_COUNT_USUAL:
+        c.warn('events', 'more than ' + str(TIMELINE_COUNT_USUAL) + ' items: no timeline that shipped has more')
+    campaign_check_dates(c, 'events', dates)
+
+
+def build_campaign_timeline(spec, facts, out):
+    folder = spec['folder']
+    out.append('//')
+    out.append('// The War Timeline of a campaign. Save it as encyclopedia.cs in the campaign\'s own folder,')
+    out.append('// campaign\\' + folder + '\\ in the game\'s folder.')
+    campaign_run_steps(folder, 'encyclopedia.cs', 'Encyclopedia.ddb', 'scanX.cs', out)
+    out.append('// campaign.cs names Encyclopedia.ddb in its encyclopedia line.')
+    out.append('// The blocks and the last line are the form of Dynamix\'s campaign\\Human\\encyclopedia.cs.')
+    out.append('')
+    i = 0
+    while i < len(spec['events']):
+        it = spec['events'][i]
+        # stock Cybrid (Advanced)\encyclopedia.cs: EncyclopediaEntry cc1 (Human starts at bb1, its news use bb too)
+        out.append('EncyclopediaEntry cc' + str(i + 1))
+        out.append('{')
+        campaign_field(out, '\ttimelineTxt = ', it['title'], '\t\t\t@ ', False)     # stock: a tab; cc78's title in two pieces
+        campaign_field(out, '   eventRichTxt = ', it['text'], '\t\t\t@ ', True)      # stock: 3 spaces; three tabs and @
+        out.append('\tdate = ' + num_text(it['date']) + ';')
+        out.append('};')
+        out.append('')
+        i += 1
+    # stock Human\encyclopedia.cs, last line: encyclopediaWrite("campaign\\human\\Encyclopedia.ddb");
+    out.append('encyclopediaWrite(' + campaign_quoted('campaign\\' + folder + '\\Encyclopedia.ddb') + ');')
+
+
+KINDS.append('campaign_timeline')
+KIND_KEYS['campaign_timeline'] = TIMELINE_KEYS
+KIND_CHECK['campaign_timeline'] = check_campaign_timeline
+KIND_BUILD['campaign_timeline'] = build_campaign_timeline
+KIND_LIBRARIES['campaign_timeline'] = []
+# ==== kind campaign_timeline: end ====
+
+# ==== kind campaign_mission: start ====
+# The script of a campaign's mission: the MissionBriefInfo block and the objectives in the form of dun_Starscaper's
+# Post-Prometheus (aa6.cs), whose 12 missions write plain text where Dynamix's write string tags; the drop points
+# (Dynamix's CB1.cs); the fixed functions of Dynamix's missions (HA0.cs, HA2.cs, HE2.cs); and a marked place for the
+# author's own code. Actors, orders, triggers and the end of the mission are not made: in the 63 campaign missions read
+# (35 stock, 12 of Post-Prometheus, 16 of the Ghost SS Expansion) each is the mission's own. No community library.
+MISSION_KEYS = ['border', 'drop_points', 'end_cinematic_rec', 'end_cinematic_smk', 'end_date', 'location', 'long_brief',
+                'lost_text', 'media', 'music', 'name', 'next_mission', 'objectives', 'operation', 'planet', 'rewards',
+                'short_brief', 'sound_vol', 'straight_on', 'success_wav', 'title', 'won_text']
+MISSION_OBJECTIVE_KEYS = ['long', 'picture', 'primary', 'short', 'start']
+MISSION_DROP_KEYS = ['desc', 'name']
+MISSION_BORDER_KEYS = ['center', 'lost_at', 'voice', 'warn_at']
+MISSION_REWARD_KEYS = ['components', 'pilots', 'tech_level', 'vehicles', 'weapons']
+MISSION_ITEM_KEYS = ['count', 'id', 'planet']
+MISSION_PILOT_KEYS = ['id', 'planet']
+# the ten planets of a campaign's inventories, each with its tag (*IDSTR_PLANET_MARS, stock Gui.Strings.cs)
+MISSION_PLANETS = ['desert', 'europa', 'ice', 'mars', 'mercury', 'moon', 'pluto', 'temperate', 'titan', 'venus']
+MISSION_PLANET_TAG = {'desert': '*IDSTR_PLANET_DESERT', 'europa': '*IDSTR_PLANET_EUROPA', 'ice': '*IDSTR_PLANET_ICE',
+                      'mars': '*IDSTR_PLANET_MARS', 'mercury': '*IDSTR_PLANET_MERCURY', 'moon': '*IDSTR_PLANET_MOON',
+                      'pluto': '*IDSTR_PLANET_PLUTO', 'temperate': '*IDSTR_PLANET_TEMPERATE',
+                      'titan': '*IDSTR_PLANET_TITAN', 'venus': '*IDSTR_PLANET_VENUS'}
+# the planet's sounds as a stock mission of that planet calls them: ce4.cs, CC3.cs, HA0.cs, ca3.cs, CB4.cs, HE3.cs, cd3.cs,
+# hd2.cs, hc1.cs (all in onSPClientInit() but hd2.cs, in onMissionStart()). '' for europa: no mission is there
+MISSION_SOUNDS = {'desert': 'desertSounds();', 'europa': '', 'ice': 'iceSounds();', 'mars': 'marsSounds();',
+                  'mercury': 'mercurySounds();', 'moon': 'moonSounds();', 'pluto': 'plutoSounds();',
+                  'temperate': 'temperateSounds();', 'titan': 'titanSounds();', 'venus': 'venusSounds();'}
+MISSION_STARTS = ['active', 'ignore']
+MISSION_START_TAG = {'active': '*IDSTR_OBJ_ACTIVE', 'ignore': '*IDSTR_OBJ_IGNORE'}      # the two the briefs of the corpus use
+MISSION_VOICES = ['human', 'cybrid']
+# the two lines at the border: HA2.cs leavingArea(), leftArea(); CB1.cs warnLeaving(), leftArea()
+MISSION_VOICE_WARN = {'human': '*IDSTR_GEN_TCM1, "GEN_TCM01.wav"', 'cybrid': '*IDSTR_CYB_NEX01, "CYB_NEX01.wav"'}
+MISSION_VOICE_LOST = {'human': '*IDSTR_GEN_TCM2, "GEN_TCM02.wav"', 'cybrid': '*IDSTR_CYB_NEX02, "CYB_NEX02.wav"'}
+MISSION_TEXT_USUAL = 1334        # the longest shown in a briefing: IDSTR_AB2_BRF of Post-Prometheus, as the game gets it (each
+                                 # line break one character; 1350 as its strings file writes it)
+MISSION_OBJECTIVES_MAX = 9       # the most in one mission: stock HE1.cs, Post-Prometheus's ab6.cs
+MISSION_DROPS_MAX = 3            # the most in one mission: stock CB1.cs, CC1.cs, cd1.cs, Post-Prometheus's ab6.cs
+# this tool's own limits, from the borders that shipped: a warning at 1000 to 8500 m, the end at 2000 to 9000 m
+MISSION_WARN_MIN = 1000
+MISSION_WARN_MAX = 8500
+MISSION_LOST_MIN = 2000
+MISSION_LOST_MAX = 9000
+MISSION_COUNT_MAX = 99           # of one reward: this tool's own limit (the missions give 1, 2 or 4)
+
+
+def mission_check_text(c, obj, key, breaks, default, prefix):
+    """A text of the brief that may be empty. default None: the key is required. Returns it, or None when refused."""
+    if not (key in obj):
+        if default is None:
+            c.err(prefix + key, 'is required ("" for none)')
+        return default
+    v = obj[key]
+    if not is_str(v):
+        c.err(prefix + key, 'must be text')
+        return None
+    if not campaign_plain(v, breaks):
+        if breaks:
+            c.err(prefix + key, 'must be plain text: printable ASCII characters and line breaks (\\n in the JSON) only, '
+                  'no tab and no accented letter')
+        else:
+            c.err(prefix + key, 'must be plain text on one line: printable ASCII characters only, no line break, no '
+                  'tab and no accented letter')
+        return None
+    return v
+
+
+def mission_check_line(c, obj, key, prefix, why):
+    """A required text on one line, not blank. why: said when it is. Returns it, or None when refused."""
+    if not (key in obj):
+        c.err(prefix + key, 'is required')
+        return None
+    v = mission_check_text(c, obj, key, False, None, prefix)
+    if v is not None and campaign_empty(v):
+        c.err(prefix + key, 'must not be empty or only spaces: ' + why)
+        return None
+    mission_warn_long(c, prefix + key, v)
+    return v
+
+
+def mission_warn_long(c, label, v):
+    # the longest known: a title of 30 characters, a location of 41, a short briefing of 85, an objective's line of 77, a
+    # drop point's of 26, a chapter's name of 26; over CAMPAIGN_PIECE the text is written in pieces
+    if v is not None and len(v) > CAMPAIGN_PIECE:
+        c.warn(label, 'longer than ' + str(CAMPAIGN_PIECE) + ' characters: no known mission has so long a line here, and '
+               'how much of it the screen shows is not known')
+
+
+def mission_check_file(c, obj, key, suffixes, prefix, why):
+    """A file name alone, or ''. suffixes: the ends it may have. why: a mission that names one, said in the refusals.
+    Returns it ('' when the key is left out), or None when refused."""
+    if not (key in obj):
+        return ''
+    v = obj[key]
+    if not is_str(v):
+        c.err(prefix + key, 'must be text')
+        return None
+    if len(v) == 0:
+        return v
+    if not name_chars_ok(v, '.-'):
+        c.err(prefix + key, 'must be a file name alone: letters, digits and _ . - only, with no folder' + why)
+        return None
+    i = 0
+    while i < len(suffixes):
+        if ends_with_ci(v, suffixes[i]) and len(v) > len(suffixes[i]):
+            return v
+        i += 1
+    c.err(prefix + key, 'must be a file name that ends with ' + ' or '.join(suffixes) + why)
+    return None
+
+
+def mission_check_path(c, label, v):
+    """The path of an object of the mission's .mis, from MissionGroup down, with \\ or / between the names (HA2.cs:
+    "MissionGroup/NavPoints/NavAlpha"; Post-Prometheus's ab6.cs: "MissionGroup\\\\DropPointGroup1\\\\north"). Returns it, or
+    None when refused."""
+    if not is_str(v) or not plain(v) or v.find('"') >= 0:
+        c.err(label, 'must be the path of an object of the .mis, in plain text without ", such as '
+              'MissionGroup/NavPoints/NavAlpha')
+        return None
+    low = lower_ascii(v)
+    if low.find('missiongroup/') != 0 and low.find('missiongroup\\') != 0:
+        c.err(label, 'must start with MissionGroup and a / or \\, as every path of the stock missions '
+              '(MissionGroup/NavPoints/NavAlpha)')
+        return None
+    part = ''
+    i = 0
+    while i <= len(v):
+        if i == len(v) or v[i] == '/' or v[i] == '\\':
+            if campaign_blank(part) or part[0] == ' ' or part[len(part) - 1] == ' ':
+                c.err(label, 'has an empty name in it, or a space at the end of a name: write one / or \\ between two '
+                      'names (in the JSON, \\ is written \\\\)')
+                return None
+            part = ''
+        else:
+            part += v[i]
+        i += 1
+    return v
+
+
+def mission_check_id(c, spec, key, facts):
+    """A mission's file name in the key name or next_mission. Returns it, or None when refused."""
+    v = check_text(c, spec, key, None, False, False)
+    if v is None:
+        return None
+    r = campaign_mission_refusal(v, facts)
+    if r is not None:
+        c.err(key, r)
+        return None
+    w = campaign_mission_warning(v, facts)
+    if w is not None:
+        c.warn(key, w)
+    return v
+
+
+def mission_check_objectives(c, spec):
+    if not ('objectives' in spec):
+        c.err('objectives', 'is required: a list of 1 to 9 objectives')
+        return
+    lst = spec['objectives']
+    if not is_list(lst) or len(lst) < 1 or len(lst) > MISSION_OBJECTIVES_MAX:
+        c.err('objectives', 'must be a list of 1 to 9 objectives (no known mission has none, or more than 9)')
+        return
+    primaries = 0                  # those that are primary, or whose value was refused
+    active = 0                     # of those, the ones that start active, or whose start was refused
+    picture = None
+    i = 0
+    while i < len(lst):
+        o = lst[i]
+        at = 'objectives item ' + str(i + 1)
+        if not is_obj(o):
+            c.err(at, 'must be an object with the keys ' + ', '.join(MISSION_OBJECTIVE_KEYS))
+            primaries += 1
+            active += 1
+            i += 1
+            continue
+        check_keys(c, o, MISSION_OBJECTIVE_KEYS, at + '.')
+        pr = get(o, 'primary', True)
+        if not is_bool(pr):
+            c.err(at + '.primary', 'must be true or false')
+            pr = None
+        st = check_enum(c, o, 'start', MISSION_STARTS, 'active', at + '.')
+        if pr is not False:
+            primaries += 1
+            if st != 'ignore':
+                active += 1
+        mission_check_line(c, o, 'short', at + '.', 'it is the line in the list of objectives')
+        mission_check_text(c, o, 'long', True, '', at + '.')
+        pic = mission_check_file(c, o, 'picture', ['.bmp'], at + '.', ' (Post-Prometheus: "aa6_obj1.bmp"), or "" for none')
+        if pic is not None and len(pic) > 0 and picture is None:
+            picture = i
+        i += 1
+    if primaries == 0:
+        c.err('objectives', 'must have at least one primary objective: the primary ones decide whether the mission is '
+              'won (every known mission has one)')
+    elif active == 0:
+        c.warn('objectives', 'no primary objective starts active: every known mission starts with one, and an objective on '
+               'ignore does not stand in the way of a win')
+    if picture is not None:
+        c.warn('objectives', 'a picture is named, first in item ' + str(picture + 1) + ': the file must lie beside the '
+               'mission (the shipped ones are 235 x 212 pixels, 8 bit)')
+
+
+def mission_check_drops(c, spec):
+    if not ('drop_points' in spec):
+        return
+    lst = spec['drop_points']
+    if not is_list(lst) or len(lst) > MISSION_DROPS_MAX:
+        c.err('drop_points', 'must be a list of at most 3 drop points (no known mission has more)')
+        return
+    i = 0
+    while i < len(lst):
+        o = lst[i]
+        at = 'drop_points item ' + str(i + 1)
+        if not is_obj(o):
+            c.err(at, 'must be an object with the keys ' + ', '.join(MISSION_DROP_KEYS))
+        else:
+            check_keys(c, o, MISSION_DROP_KEYS, at + '.')
+            if not ('name' in o):
+                c.err(at + '.name', 'is required: the path of the drop point in the .mis')
+            else:
+                mission_check_path(c, at + '.name', o['name'])
+            mission_check_line(c, o, 'desc', at + '.', 'it is the text the player chooses by')
+        i += 1
+
+
+def mission_check_border(c, spec):
+    if not ('border' in spec):
+        return
+    b = spec['border']
+    if not is_obj(b):
+        c.err('border', 'must be an object with the keys ' + ', '.join(MISSION_BORDER_KEYS))
+        return
+    check_keys(c, b, MISSION_BORDER_KEYS, 'border.')
+    if not ('center' in b):
+        c.err('border.center', 'is required: the path of the object in the .mis that the distances are measured from')
+    else:
+        mission_check_path(c, 'border.center', b['center'])
+    if not ('warn_at' in b):
+        c.err('border.warn_at', 'is required: the distance of the warning, in metres')
+    if not ('lost_at' in b):
+        c.err('border.lost_at', 'is required: the distance at which the mission is lost, in metres')
+    wa = check_whole(c, b, 'warn_at', None, MISSION_WARN_MIN, MISSION_WARN_MAX, ' metres (this tool\'s own limits: the '
+                     'smallest and the largest that shipped)', 'border.')
+    lo = check_whole(c, b, 'lost_at', None, MISSION_LOST_MIN, MISSION_LOST_MAX, ' metres (this tool\'s own limits: the '
+                     'smallest and the largest that shipped)', 'border.')
+    if wa is not None and lo is not None and wa >= lo:
+        c.err('border.lost_at', 'must be more than warn_at: the warning comes first (HA2.cs: 3800, then 4200)')
+    check_enum(c, b, 'voice', MISSION_VOICES, 'human', 'border.')
+
+
+def mission_check_rewards(c, spec, facts):
+    if not ('rewards' in spec):
+        return
+    r = spec['rewards']
+    if not is_obj(r):
+        c.err('rewards', 'must be an object with the keys ' + ', '.join(MISSION_REWARD_KEYS))
+        return
+    check_keys(c, r, MISSION_REWARD_KEYS, 'rewards.')
+    given = 0
+    if 'tech_level' in r:
+        given += 1
+        check_whole(c, r, 'tech_level', None, 1, 10, ' (the stock campaigns start at 3; missionStdLib.cs raises it to 10)',
+                    'rewards.')
+    lists = [['vehicles', 'vehicle'], ['weapons', 'weapon'], ['components', 'component'], ['pilots', '']]
+    k = 0
+    while k < len(lists):
+        key = lists[k][0]
+        pilots = key == 'pilots'
+        keys = MISSION_PILOT_KEYS if pilots else MISSION_ITEM_KEYS
+        lst = get(r, key, [])
+        if not is_list(lst):
+            c.err('rewards.' + key, 'must be a list of objects with the keys ' + ', '.join(keys))
+            given += 1
+            lst = []
+        given += len(lst)
+        unknown = None
+        unnamed = None
+        i = 0
+        while i < len(lst):
+            o = lst[i]
+            at = 'rewards.' + key + ' item ' + str(i + 1)
+            if not is_obj(o):
+                c.err(at, 'must be an object with the keys ' + ', '.join(keys))
+                i += 1
+                continue
+            check_keys(c, o, keys, at + '.')
+            if not ('planet' in o):
+                c.err(at + '.planet', 'is required: the planet whose stores get it' + ('' if pilots else ', or stash'))
+            elif pilots:
+                # hu_planet_init.cs on inventoryPilotSet: "a planet name (cannot use the stash here)"; no script does
+                check_enum(c, o, 'planet', MISSION_PLANETS, None, at + '.')
+            else:
+                places = ['stash']
+                j = 0
+                while j < len(MISSION_PLANETS):
+                    places.append(MISSION_PLANETS[j])
+                    j += 1
+                check_enum(c, o, 'planet', places, None, at + '.')
+            if not ('id' in o):
+                c.err(at + '.id', 'is required')
+            elif pilots:
+                n = check_whole(c, o, 'id', None, 1, BIG, '', at + '.')
+                if (n is not None and unknown is None and not contains(facts['squad_pilots']['DatPilot_hu.cs'], n)
+                        and not contains(facts['squad_pilots']['DatPilot_cy.cs'], n)):
+                    unknown = i
+            elif not is_whole(o['id']) or not contains(facts['data'][lists[k][1]], int(o['id'])):
+                # the id itself is not repeated, as in check_items()
+                c.err(at + '.id', 'is not a ' + lists[k][1] + ' id the stock data files define')
+            elif key == 'vehicles' and unnamed is None and not (num_text(o['id']) in facts['names']['vehicle']):
+                unnamed = i
+            if not pilots:
+                if not ('count' in o):
+                    c.err(at + '.count', 'is required: how many of it')
+                check_whole(c, o, 'count', None, 1, MISSION_COUNT_MAX, ' (this tool\'s own limit)', at + '.')
+            i += 1
+        if unknown is not None:
+            c.warn('rewards.pilots', 'item ' + str(unknown + 1) + ' is no squad pilot of the stock DatPilot_hu.cs or '
+                   'DatPilot_cy.cs: the campaign\'s own pilot file must have it')
+        if unnamed is not None:
+            # drones, artillery and flyers have vehicle ids too (datVehicle.cs), and 150 is a vehicle and a weapon
+            c.warn('rewards.vehicles', 'item ' + str(unnamed + 1) + ' is a vehicle that no stock server config names and no '
+                   'finished campaign gives: check that it is not the number of a weapon or a component')
+        k += 1
+    if given == 0:
+        c.err('rewards', 'must give something: leave the key out for a mission without rewards')
+
+
+def check_campaign_mission(c, spec, facts, exe):
+    if not ('name' in spec):
+        c.err('name', 'is required: the mission\'s file name, without .cs')
+    name = mission_check_id(c, spec, 'name', facts)
+    # left out, the screen shows filler text of its own in the place of campaign and location ("Yoke Offensive", "Mole
+    # Deep") [R, retail 1.000], and every known brief gives all three a text
+    mission_check_line(c, spec, 'title', '', 'every known mission has one')
+    mission_check_line(c, spec, 'operation', '', 'every known mission has one')
+    if not ('planet' in spec):
+        c.err('planet', 'is required: one of ' + ', '.join(MISSION_PLANETS))
+    elif check_enum(c, spec, 'planet', MISSION_PLANETS, None) == 'europa':
+        c.warn('planet', 'no stock campaign has a mission on europa, and no stock inventory file fills its stores: your '
+               'campaign needs an inventory file of its own that does, or use_planet_inv false')
+    mission_check_line(c, spec, 'location', '', 'every known mission has one')
+    if not ('end_date' in spec):
+        c.err('end_date', 'is required: the date the campaign has after this mission, 8 digits (stock Human 28281131) or '
+              '7 (stock Cybrid 3584500)')
+    d = check_whole(c, spec, 'end_date', None, 0, CAMPAIGN_DATE_MAX, ' (8 digits, as stock Human 28281131, or 7, as '
+                    'stock Cybrid 3584500; no point)')
+    if d is not None and d < 1000000:
+        c.warn('end_date', 'fewer than 7 digits: the missions of the known campaigns have 8, those of a Cybrid campaign 7')
+    texts = [['short_brief', False], ['long_brief', True], ['won_text', True], ['lost_text', True]]
+    i = 0
+    while i < len(texts):
+        k = texts[i][0]
+        t = mission_check_text(c, spec, k, texts[i][1], None, '')
+        if t is not None:
+            if campaign_empty(t):
+                c.warn(k, 'empty: every known mission has a text here')
+            elif not texts[i][1]:
+                mission_warn_long(c, k, t)
+            elif campaign_rich_length(t) > MISSION_TEXT_USUAL:
+                c.warn(k, 'longer than ' + str(MISSION_TEXT_USUAL) + ' characters (each < counts as two): no text of a '
+                       'known briefing is')
+        i += 1
+    if 'next_mission' in spec and spec['next_mission'] != '':
+        nx = mission_check_id(c, spec, 'next_mission', facts)
+        if nx is not None and name is not None and lower_ascii(nx) == lower_ascii(name):
+            # a run: a block that names its own mission loads it again after its debriefing [R, retail 1.000]
+            c.err('next_mission', 'must not be this mission itself: it would be played again and again')
+    md = mission_check_file(c, spec, 'media', ['.bmp', '.smk'], '', ' (Post-Prometheus: "aa3_brief.bmp"; the stock '
+                            'missions: "ha0_briefing.smk"), or "" for none')
+    if md is not None and len(md) > 0:
+        c.warn('media', 'a file is named: a picture must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 '
+               'bit); the stock films lie in data\\movies')
+    sv = mission_check_file(c, spec, 'sound_vol', ['.vol'], '', ' (Post-Prometheus: "ab4.vol"), or "" for none')
+    if sv is not None and len(sv) > 0:
+        c.warn('sound_vol', 'a sound volume is named: the file must lie beside the mission')
+    sw = mission_check_file(c, spec, 'success_wav', ['.wav'], '', ' (stock "HA0_Debriefing.wav"), or "" for none')
+    if sw is not None and len(sw) > 0 and sv is not None and len(sv) == 0:
+        c.warn('success_wav', 'named without sound_vol: every known mission that names this sound also names a sound volume '
+               '(the stock sounds are in it)')
+    mission_check_file(c, spec, 'end_cinematic_rec', ['.rec'], '', ' (stock "cinHB.rec"), or "" for none')
+    mission_check_file(c, spec, 'end_cinematic_smk', ['.smk'], '', ' (stock "cin_HB.smk"), or "" for none')
+    so = check_bool(c, spec, 'straight_on', False)
+    if so is True and get(spec, 'next_mission', '') == '':
+        c.warn('straight_on', 'true, but no mission follows this one: no known mission does this')
+    mission_check_objectives(c, spec)
+    mission_check_drops(c, spec)
+    if not ('music' in spec):
+        c.err('music', 'is required: a list of at least one track name (every stock mission starts its music)')
+    else:
+        m = spec['music']
+        if not is_list(m) or len(m) < 1:
+            c.err('music', 'must be a list of at least one track name')
+        else:
+            # a name is matched whatever its case, as in map_script (HA0.cs: cdAudioCycle(ss3, cyberntx, ss4);)
+            i = 0
+            while i < len(m):
+                t = m[i]
+                found = False
+                if is_str(t) and plain(t):
+                    j = 0
+                    while j < len(facts['cd_tracks']):
+                        if lower_ascii(facts['cd_tracks'][j]) == lower_ascii(t):
+                            found = True
+                        j += 1
+                if not found:
+                    music_unknown(c, 'music', i, t, facts)
+                i += 1
+    mission_check_border(c, spec)
+    mission_check_rewards(c, spec, facts)
+
+
+def mission_brief_line(out, field, value):
+    """One field of a brief block in Post-Prometheus's layout: three spaces, the name filled up to 21 characters, '= '."""
+    out.append(mission_lead(field) + value + ';')
+
+
+def mission_lead(field):
+    s = '   ' + field
+    while len(s) < 24:
+        s += ' '
+    return s + '= '
+
+
+def mission_brief_text(out, field, s, rich):
+    # aa6.cs, failDescRichText: three tabs and @ before each further piece. A field that is one line in every known mission
+    # (campaign, title, location, shortDesc, shortTxt, a drop point's desc) is cut in the same form over 90 characters
+    campaign_field(out, mission_lead(field), s, '\t\t\t@', rich)
+
+
+def mission_place(planet):
+    return '-1' if planet == 'stash' else planet          # -1: the player's own stores (aa6.cs: InventoryWeaponAdjust(-1, 150, 1);)
+
+
+def build_campaign_mission(spec, facts, out):
+    name = spec['name']
+    drops = get(spec, 'drop_points', [])
+    n_obj = len(spec['objectives'])
+    line = '//------------------------------------------------------------------------------'
+    out.append('//')
+    out.append('// A mission of a campaign. Save it as ' + name + '.cs in the campaign\'s own folder, beside ' + name + '.mis.')
+    out.append('//')
+    out.append('// THIS IS NO FINISHED MISSION. It holds the briefing, the objectives and the fixed functions. Nothing in it')
+    out.append('// makes an enemy, gives an order or notices a victory. That is your own code: its place is marked at the')
+    out.append('// end of this file. When the player has won, your code calls  win();')
+    if 'border' in spec:
+        out.append('// The mission is lost when the player goes too far away: leftArea().')
+    out.append('//')
+    out.append('// The blocks have the form of dun_Starscaper\'s Post-Prometheus campaign (aa6.cs), the functions that of')
+    out.append('// Dynamix\'s missions (HA0.cs, HA2.cs, HE2.cs).')
+    out.append('')
+    out.append('MissionBriefInfo missionBriefInfo')                    # Post-Prometheus aa6.cs, its fields in its order
+    out.append('{')
+    mission_brief_text(out, 'campaign', spec['operation'], False)
+    mission_brief_text(out, 'title', spec['title'], False)
+    mission_brief_line(out, 'planet', MISSION_PLANET_TAG[spec['planet']])
+    mission_brief_text(out, 'location', spec['location'], False)
+    mission_brief_line(out, 'dateOnMissionEnd', num_text(spec['end_date']))
+    if len(spec['short_brief']) == 0:
+        mission_brief_line(out, 'shortDesc', '""')
+    else:
+        mission_brief_text(out, 'shortDesc', spec['short_brief'], False)
+    # < in the three rich texts: aa6.cs "Under the leadership of <<Second-Thought\/\/Giver-of-Will>, ..."
+    rich = [['longDescRichText', 'long_brief'], ['successDescRichText', 'won_text'], ['failDescRichText', 'lost_text']]
+    i = 0
+    while i < len(rich):
+        if i == 1:
+            mission_brief_line(out, 'media', '"' + get(spec, 'media', '') + '"')
+        if len(spec[rich[i][1]]) == 0:
+            mission_brief_line(out, rich[i][0], '""')
+        else:
+            mission_brief_text(out, rich[i][0], spec[rich[i][1]], True)
+        i += 1
+    mission_brief_line(out, 'nextMission', '"' + get(spec, 'next_mission', '') + '"')      # ab6.cs: nextMission = "";
+    if get(spec, 'straight_on', False):
+        mission_brief_line(out, 'scrambleNextMission', 'true')                             # aa1.cs
+    mission_brief_line(out, 'soundVol', '"' + get(spec, 'sound_vol', '') + '"')
+    mission_brief_line(out, 'successWavFile', '"' + get(spec, 'success_wav', '') + '"')
+    if 'end_cinematic_rec' in spec:
+        mission_brief_line(out, 'endCinematicRec', '"' + spec['end_cinematic_rec'] + '"')  # ab5.cs
+    if 'end_cinematic_smk' in spec:
+        mission_brief_line(out, 'endCinematicSmk', '"' + spec['end_cinematic_smk'] + '"')  # stock ha6.cs, after endCinematicRec
+    out.append('};')
+    i = 0
+    while i < n_obj:
+        o = spec['objectives'][i]
+        out.append('')
+        out.append('MissionBriefObjective missionObjective' + str(i + 1))                  # Post-Prometheus ab4.cs
+        out.append('{')
+        mission_brief_line(out, 'isPrimary', tf_lower(get(o, 'primary', True)))
+        mission_brief_line(out, 'status', MISSION_START_TAG[get(o, 'start', 'active')])
+        mission_brief_text(out, 'shortTxt', o['short'], False)
+        if len(get(o, 'long', '')) == 0:
+            mission_brief_line(out, 'longTxt', '""')                                       # ab4.cs, its objective 2
+        else:
+            mission_brief_text(out, 'longTxt', o['long'], False)
+        mission_brief_line(out, 'bmpName', '"' + get(o, 'picture', '') + '"')
+        out.append('};')
+        i += 1
+    i = 0
+    while i < len(drops):
+        o = drops[i]
+        out.append('')
+        out.append('DropPoint dropPoint' + str(i + 1))                                     # stock CB1.cs: DropPoint drop1; HA0.cs dropPoint1
+        out.append('{')
+        out.append('   name = ' + campaign_quoted(o['name']) + ';')
+        campaign_field(out, '   desc = ', o['desc'], '\t\t\t@', False)
+        out.append('};')
+        i += 1
+    out.append('')
+    out.append('function player::onAdd(%this)')                                            # stock HA2.cs
+    out.append('{')
+    out.append('   $playerNum = %this;')
+    out.append('}')
+    out.append('')
+    out.append('function vehicle::onAdd(%this)')                                           # stock HE2.cs
+    out.append('{')
+    out.append('   if(playerManager::vehicleIdToPlayerNum(%this) == $playerNum)')
+    out.append('   {')
+    out.append('      $playerId = %this;')
+    out.append('   }')
+    out.append('}')
+    out.append('')
+    out.append('function onMissionStart()')
+    out.append('{')
+    # Post-Prometheus ab4.cs: flushConsoleScheduler();	//To prevent self-scheduling functions from ghosting over
+    out.append('   flushConsoleScheduler();     // stops the repeating checks of the mission before')
+    quoted = []
+    i = 0
+    while i < len(spec['music']):
+        quoted.append('"' + spec['music'][i] + '"')
+        i += 1
+    out.append('   cdAudioCycle(' + ', '.join(quoted) + ');')      # stock HA0.cs; the names in quotes as in stock DM_Avalanche.cs
+    out.append('}')
+    out.append('')
+    # the game calls onMissionStart(), then the player's vehicle::onAdd(), then this [R, retail 1.000 and 1.003r]: the
+    # flush above does not reach the checks started here, and $playerId is set
+    out.append('function onSPClientInit()')                                                # stock HA0.cs
+    out.append('{')
+    if MISSION_SOUNDS[spec['planet']] != '':
+        out.append('   ' + MISSION_SOUNDS[spec['planet']])
+    if 'border' in spec:
+        b = spec['border']
+        voice = get(b, 'voice', 'human')
+        center = campaign_quoted(b['center'])
+        # stock HA2.cs, in its init(), which its onSPClientInit() calls
+        out.append('   checkBoundary(leave, $playerId, ' + center + ', ' + num_text(b['warn_at']) + ', leavingArea);')
+        out.append('   checkBoundary(leave, $playerId, ' + center + ', ' + num_text(b['lost_at']) + ', leftArea);')
+    out.append('}')
+    if 'border' in spec:
+        out.append('')
+        out.append('function leavingArea()')                                               # stock HA2.cs
+        out.append('{')
+        out.append('   if($playerId.leavingArea != True)')
+        out.append('   {')
+        out.append('      $playerId.leavingArea = True;')
+        out.append('      Say(0, 9999, ' + MISSION_VOICE_WARN[voice] + ');')
+        out.append('   }')
+        out.append('}')
+        out.append('')
+        out.append('function leftArea()')                                                  # stock HA2.cs
+        out.append('{')
+        out.append('   if($playerId.leftArea != True)')
+        out.append('   {')
+        out.append('      $playerId.leftArea = True;')
+        out.append('      Say(0, 9999, ' + MISSION_VOICE_LOST[voice] + ');')
+        out.append('      forceToDebrief(*IDSTR_MISSION_FAILED);')
+        out.append('   }')
+        out.append('}')
+    if 'rewards' in spec:
+        r = spec['rewards']
+        out.append('')
+        out.append('function doInventory()')                                               # Post-Prometheus ab1.cs, aa4.cs
+        out.append('{')
+        if 'tech_level' in r:
+            out.append('   campaignInfo.techlevel=' + num_text(r['tech_level']) + ';')
+        lists = [['vehicles', 'inventoryVehicleAdjust', 'vehicle'], ['weapons', 'inventoryWeaponAdjust', 'weapon'],
+                 ['components', 'inventoryComponentAdjust', 'component']]
+        k = 0
+        while k < len(lists):
+            lst = get(r, lists[k][0], [])
+            i = 0
+            while i < len(lst):
+                n = num_text(lst[i]['id'])
+                line2 = ('   ' + lists[k][1] + '(' + mission_place(lst[i]['planet']) + ', ' + n + ', ' +
+                         num_text(lst[i]['count']) + ');')
+                if n in facts['names'][lists[k][2]]:
+                    line2 = line2 + ' //' + facts['names'][lists[k][2]][n]
+                out.append(line2)
+                i += 1
+            k += 1
+        lst = get(r, 'pilots', [])
+        i = 0
+        while i < len(lst):
+            out.append('   inventoryPilotSet(' + lst[i]['planet'] + ', ' + num_text(lst[i]['id']) + ', true);')   # aa4.cs
+            i += 1
+        out.append('}')
+    out.append('')
+    if 'rewards' in spec:
+        out.append('// Your own code calls this when the player has won. Call it once: each call gives the rewards again.')
+    else:
+        out.append('// Your own code calls this when the player has won. Call it once.')
+    out.append('function win()')                                                           # stock HA0.cs, HA2.cs
+    out.append('{')
+    i = 0
+    while i < n_obj:
+        out.append('   missionObjective' + str(i + 1) + '.status = *IDSTR_OBJ_COMPLETED;')
+        i += 1
+    if 'rewards' in spec:
+        out.append('   doInventory();')                                                    # Post-Prometheus ab2.cs, win()
+    out.append('   schedule("forceToDebrief();", 3.0);')                                   # stock HA2.cs
+    out.append('}')
+    out.append('')
+    out.append(line)
+    out.append('// YOUR OWN CODE STARTS HERE')
+    out.append('//')
+    out.append('// What may stand here, as in the missions of Dynamix and dun_Starscaper:')
+    out.append('//   your own functions: vehicles, orders, talk, checks')
+    out.append('//   function vehicle::onDestroyed(%this, %who): the game calls it when a vehicle is destroyed')
+    out.append('//   function trigger::onEnter(%this, %object): the game calls it when something enters a trigger')
+    out.append('//   your own Pilot blocks and newFormation() lines')
+    out.append('//')
+    out.append('// The start: add a line to onSPClientInit() above that calls your own set-up function.')
+    out.append('// Won:  win();')
+    out.append('// Lost: set a primary objective to *IDSTR_OBJ_FAILED, then forceToDebrief();')           # stock HB4.CS
+    out.append('// Do not write a function again that stands above: the game keeps only the last one.')
+    out.append('//')
+    out.append('// What this file has set for you:')
+    out.append('//   $playerNum      the player\'s number')
+    out.append('//   $playerId       the player\'s vehicle')
+    if len(drops) > 0:
+        out.append('//   $client::DropPointName      the path of the drop point the player chose (the game sets it)')   # stock CC1.cs
+    out.append('//   missionObjective1.status    how an objective stands: *IDSTR_OBJ_ACTIVE, *IDSTR_OBJ_COMPLETED,')
+    out.append('//                               *IDSTR_OBJ_FAILED or *IDSTR_OBJ_IGNORE')
+    out.append(line)
+
+
+KINDS.append('campaign_mission')
+KIND_KEYS['campaign_mission'] = MISSION_KEYS
+KIND_CHECK['campaign_mission'] = check_campaign_mission
+KIND_BUILD['campaign_mission'] = build_campaign_mission
+KIND_LIBRARIES['campaign_mission'] = []
+# ==== kind campaign_mission: end ====
+
+# ==== kind campaign_folder: start ====
+# A whole campaign's folder from one spec. It joins the four campaign kinds above and adds nothing to a script: each .cs
+# file is what build() of its own kind gives for the part of the spec that belongs to it. Only this kind makes several
+# files, so it has build_files() in the place of build(). Its readme.txt is no script: plain text of this tool's own.
+FOLDER_KEYS = ['campaign', 'events', 'folder', 'missions', 'news']
+FOLDER_CAMPAIGN_KEYS = ['campaign_end_smk', 'cinematic_rec', 'inventory_file', 'name', 'pilot_file', 'player_race',
+                        'player_team', 'start_date', 'tech_level', 'use_planet_inv']
+FOLDER_STAND_IN = 'Campaign'        # a folder's name for the checks of the parts: the real one is checked once, by itself
+
+
+def folder_cybrid(cp):
+    return get(cp, 'player_race', 'human_rebel') == 'cybrid'
+
+
+def folder_mission_name(missions, i):
+    """The name of mission i (from 0) as the spec gives it, or None when there is none."""
+    if is_list(missions) and i < len(missions) and is_obj(missions[i]) and 'name' in missions[i]:
+        return missions[i]['name']
+    return None
+
+
+def folder_campaign_spec(spec, folder):
+    """The part of the spec for campaign_definition. folder: the folder's name."""
+    cp = spec['campaign']
+    out = {}
+    i = 0
+    while i < len(FOLDER_CAMPAIGN_KEYS):
+        k = FOLDER_CAMPAIGN_KEYS[i]
+        if k in cp:
+            out['cur_date' if k == 'start_date' else k] = cp[k]
+        i += 1
+    if not ('name' in out):
+        out['name'] = folder
+    if folder_cybrid(cp):
+        # stock campaign\Cybrid (Advanced)\campaign.cs: exec("DatPilot_cy.cs"); exec("cy_planet_init.cs");
+        if not ('pilot_file' in out):
+            out['pilot_file'] = 'DatPilot_cy.cs'
+        if not ('inventory_file' in out):
+            out['inventory_file'] = 'cy_planet_init.cs'
+    out['cur_mission'] = folder_mission_name(get(spec, 'missions', None), 0)
+    # with the folder, as Haunts' campaign.cs: scanX = "campaign\\haunts\\scanX.ddb"; the bare name may open the news of
+    # another campaign where the game's search path names its folder
+    out['scan_x'] = 'campaign\\' + folder + '\\scanX.ddb'
+    out['encyclopedia'] = 'campaign\\' + folder + '\\encyclopedia.ddb'
+    out['flush_old_news'] = True
+    return out
+
+
+def folder_mission_spec(spec, i):
+    """The part of the spec for campaign_mission: mission i (from 0), with the name of the one after it."""
+    missions = spec['missions']
+    out = {}
+    j = 0
+    while j < len(MISSION_KEYS):
+        k = MISSION_KEYS[j]
+        if k in missions[i]:
+            out[k] = missions[i][k]
+        j += 1
+    if i < len(missions) - 1:
+        out['next_mission'] = folder_mission_name(missions, i + 1)
+    else:
+        out['next_mission'] = ''
+        if not ('end_date' in out):
+            # stock Mission.Strings.cs: IDSTR_HE3_DATE = 00202304, "99999999"; // the date after last mission is infinite
+            # (Cybrid: IDSTR_CE4_DATE = 00206503, "9999999";)
+            out['end_date'] = 9999999 if folder_cybrid(spec['campaign']) else CAMPAIGN_DATE_MAX
+    return out
+
+
+def folder_take(c, sub, place, old, new, derived):
+    """Moves the messages of a part's own check (sub) into c, with their place in front. old, new: a key that has another
+    name in this kind's spec. derived: a key this kind fills in itself; a fault in it is a fault of a mission's name, which
+    is told there, so its messages are left out."""
+    pairs = [[sub.errors, c.errors], [sub.warnings, c.warnings]]
+    p = 0
+    while p < len(pairs):
+        i = 0
+        while i < len(pairs[p][0]):
+            m = pairs[p][0][i]
+            if m.find(derived + ': ') != 0:
+                if m.find(old + ': ') == 0:
+                    m = new + m[len(old):]
+                pairs[p][1].append(place + m)
+            i += 1
+        p += 1
+
+
+def folder_without(messages, key):
+    """The messages but those on this key."""
+    out = []
+    i = 0
+    while i < len(messages):
+        if messages[i].find(key + ': ') != 0:
+            out.append(messages[i])
+        i += 1
+    return out
+
+
+def folder_check_digits(c, label, d, race):
+    """True when the date d has the digits of the player's race, or when the race itself is refused."""
+    if race == 'cybrid' and (d < 1000000 or d > 9999999):
+        c.err(label, 'must have 7 digits: the player is a Cybrid (stock Cybrid 3583860)')
+        return False
+    if race != 'cybrid' and contains(CAMPAIGN_RACES, race) and d < 10000000:
+        c.err(label, 'must have 8 digits: the player is human (stock Human 28281002)')
+        return False
+    return True
+
+
+def folder_check_own_files(c, cp, missions):
+    """The pilot and the inventory file are scripts the author brings (or stock ones). campaign.cs runs both, so one with
+    the name of a file this tool writes would run campaign.cs again, or a mission at NEW GAME."""
+    keys = ['pilot_file', 'inventory_file']
+    k = 0
+    while k < len(keys):
+        v = get(cp, keys[k], None)
+        if is_str(v) and plain(v):
+            last = ''                  # the name after the last \, lower case
+            i = 0
+            while i < len(v):
+                if v[i] == '\\':
+                    last = ''
+                else:
+                    last += v[i]
+                i += 1
+            last = lower_ascii(last)
+            own = last == 'campaign.cs' or last == 'scanx.cs' or last == 'encyclopedia.cs'
+            i = 0
+            while is_list(missions) and i < len(missions):
+                nm = folder_mission_name(missions, i)
+                if is_str(nm) and plain(nm) and last == lower_ascii(nm) + '.cs':
+                    own = True
+                i += 1
+            if own:
+                c.err('campaign.' + keys[k], 'has the name of a file this tool writes: give the script with the ' +
+                      ('pilots' if keys[k] == 'pilot_file' else 'planets\' stores') + ' a name of its own')
+        k += 1
+
+
+def folder_check_campaign(c, spec, facts, exe):
+    """Checks the object campaign. Returns the start date, or None when it is missing or refused."""
+    if not ('campaign' in spec):
+        c.err('campaign', 'is required: an object with the campaign\'s start_date at least')
+        return None
+    cp = spec['campaign']
+    if not is_obj(cp):
+        c.err('campaign', 'must be an object with the keys ' + ', '.join(FOLDER_CAMPAIGN_KEYS))
+        return None
+    check_keys(c, cp, FOLDER_CAMPAIGN_KEYS, 'campaign.')
+    sub = Checker()
+    check_campaign(sub, folder_campaign_spec(spec, FOLDER_STAND_IN), facts, exe)
+    folder_take(c, sub, 'campaign.', 'cur_date', 'start_date', 'cur_mission')
+    folder_check_own_files(c, cp, get(spec, 'missions', None))
+    d = get(cp, 'start_date', None)
+    if not is_whole(d) or d < 0 or d > CAMPAIGN_DATE_MAX:
+        return None
+    if not folder_check_digits(c, 'campaign.start_date', d, get(cp, 'player_race', 'human_rebel')):
+        return None
+    return d
+
+
+def folder_check_missions(c, spec, start, facts, exe):
+    """Checks the list of missions. start: the campaign's start date, or None. Returns the end date of each mission, None
+    for a missing or refused one."""
+    dates = []
+    if not ('missions' in spec):
+        c.err('missions', 'is required: a list of at least one mission, in the order they are played')
+        return dates
+    lst = spec['missions']
+    if not is_list(lst) or len(lst) < 1:
+        c.err('missions', 'must be a list of at least one mission, in the order they are played')
+        return dates
+    cp = get(spec, 'campaign', None)
+    if not is_obj(cp):
+        cp = {}
+    race = get(cp, 'player_race', 'human_rebel')
+    inv = get(cp, 'inventory_file', 'cy_planet_init.cs' if folder_cybrid(cp) else 'hu_planet_init.cs')
+    fills = None                   # the planets the inventory file fills, where it is a stock one
+    if is_str(inv) and plain(inv) and lower_ascii(inv) in facts['inventory_planets']:
+        fills = facts['inventory_planets'][lower_ascii(inv)]
+    names = []
+    before = start
+    before_is = 'campaign.start_date'
+    i = 0
+    while i < len(lst):
+        m = lst[i]
+        at = 'missions[' + str(i + 1) + ']'
+        if not is_obj(m):
+            c.err(at, 'must be an object with the keys of a mission (name, title, ...)')
+            names.append(None)
+            dates.append(None)
+            i += 1
+            continue
+        if 'next_mission' in m:
+            c.err(at + '.next_mission', 'must not be given: the tool writes it, from the order of the list')
+        check_keys(c, m, MISSION_KEYS, at + '.')
+        whole = {'missions': lst, 'campaign': cp}
+        sub = Checker()
+        part = folder_mission_spec(whole, i)
+        check_campaign_mission(sub, part, facts, exe)
+        if fills is None or get(cp, 'use_planet_inv', True) is False:
+            # campaign_mission's one warning on a planet, europa, tells the author to do what he has done here
+            sub.warnings = folder_without(sub.warnings, 'planet')
+        folder_take(c, sub, at + '.', '', '', 'next_mission')
+        nm = get(m, 'name', None)
+        low = None
+        if is_str(nm) and plain(nm):
+            low = lower_ascii(nm)
+            j = 0
+            while j < len(names):
+                if names[j] == low:
+                    c.err(at + '.name', 'is the name of missions[' + str(j + 1) + '] too: each mission has files of its own, '
+                          'and is played once')
+                    break
+                j += 1
+        names.append(low)
+        d = get(part, 'end_date', None)
+        if not is_whole(d) or d < 0 or d > CAMPAIGN_DATE_MAX:
+            d = None
+        elif not folder_check_digits(c, at + '.end_date', d, race):
+            d = None
+        dates.append(d)
+        if d is not None:
+            if before is not None and d < before:
+                c.err(at + '.end_date', 'is earlier than ' + before_is + ': the campaign\'s date cannot go back')
+            elif before is not None and d == before:
+                c.warn(at + '.end_date', 'is the same date as ' + before_is + ': the player gets no new news between the two')
+            before = d
+            before_is = at + '.end_date'
+        pl = get(m, 'planet', None)
+        # europa's warning is campaign_mission's own, above; with use_planet_inv false the stores are not used
+        if (fills is not None and contains(MISSION_PLANETS, pl) and pl != 'europa' and not contains(fills, pl)
+                and get(cp, 'use_planet_inv', True) is not False):
+            c.warn(at + '.planet', 'the stock inventory file of this campaign puts nothing into the stores of ' + pl +
+                   ', only into those of ' + ', '.join(fills) + ': name an inventory file of your own, or write '
+                   '"use_planet_inv": false')
+        i += 1
+    return dates
+
+
+def folder_item_dates(items):
+    """The date of each news item or event, None for a missing or refused one."""
+    out = []
+    i = 0
+    while i < len(items):
+        d = None
+        if is_obj(items[i]):
+            d = get(items[i], 'date', None)
+        if not is_whole(d) or d < 0 or d > CAMPAIGN_DATE_MAX:
+            d = None
+        out.append(d)
+        i += 1
+    return out
+
+
+def folder_check_item_digits(c, key, item_dates, race):
+    """The dates of a list, news or events, against the player's race: one length within a campaign, since the game compares
+    dates as whole numbers. The 488 dates of stock Human, Haunts and Traces all have 8 digits, and none of stock Cybrid's 214
+    has. A date of fewer than 7 digits has its warning in the list's own check (stock Cybrid: 0008870). A wrong date
+    counts as refused (None) for the checks that follow."""
+    first = None
+    i = 0
+    while i < len(item_dates):
+        d = item_dates[i]
+        if d is not None and ((race == 'cybrid' and d > 9999999) or
+                              (race != 'cybrid' and contains(CAMPAIGN_RACES, race) and d >= 1000000 and d < 10000000)):
+            item_dates[i] = None
+            if first is None:
+                first = i
+        i += 1
+    if first is not None and race == 'cybrid':
+        c.err(key, 'must have dates of 7 digits, first wrong in item ' + str(first + 1) + ': the player is a Cybrid (stock '
+              'Cybrid 3583858)')
+    elif first is not None:
+        c.err(key, 'must have dates of 8 digits, first wrong in item ' + str(first + 1) + ': the player is human (stock Human '
+              '28281001)')
+
+
+def folder_check_reach(c, key, item_dates, start, dates):
+    """The dates of a list, news or events, against those of the campaign. By reading of the program, not by a test: a list
+    holds everything dated up to the campaign's date, and the campaign's date is the end of the mission before. It opens
+    at the last date the player saw; with no item at or before the start, the game reads in front of the list."""
+    n = len(dates)
+    early = False                  # an item dated at or before the start, or one whose date is refused
+    late = None
+    last = start if n == 1 else dates[n - 2]
+    i = 0
+    while i < len(item_dates):
+        d = item_dates[i]
+        if d is None or start is None or d <= start:
+            early = True
+        if d is not None and last is not None and d > last and late is None:
+            late = i
+        i += 1
+    if not early:
+        # every campaign that shipped with its files has some: stock Human 12 news and 100 events, stock Cybrid 13 and 44,
+        # Post-Prometheus 42 and 188, Traces 24 news, Haunts 32 events
+        c.err(key, 'must have at least one item dated at or before campaign.start_date, as every known campaign has: the '
+              'game opens the list there, and with none it looks in front of the list (by reading, not by a test). Add '
+              'something older, such as what led to this campaign')
+    if late is not None:
+        c.warn(key, 'dated after the start of the last mission, first in item ' + str(late + 1) + ': the player is shown '
+               'only what is dated up to the end of the mission before, so nobody reads this one (by reading, not by a test)')
+
+
+def folder_check_twice(c, item_dates, start, dates):
+    """News on the very day a mission begins or ends. The ticker shows prevDate <= date <= curDate, both ends included (by
+    reading, not by a test), so such an item comes twice; but not when it is the last campaign screen's own date."""
+    n = len(dates)
+    i = 0
+    while i < len(item_dates):
+        d = item_dates[i]
+        same = None
+        if d is not None:
+            if start is not None and d == start and n > 1:
+                same = 'campaign.start_date'
+            j = 0
+            while j < n - 2 and same is None:
+                if dates[j] is not None and dates[j] == d:
+                    same = 'missions[' + str(j + 1) + '].end_date'
+                j += 1
+        if same is not None:
+            c.warn('news item ' + str(i + 1) + '.date', 'is the same date as ' + same + ': the ticker shows it before the '
+                   'next mission and once more after it (by reading, not by a test)')
+        i += 1
+
+
+def check_campaign_folder(c, spec, facts, exe):
+    campaign_check_folder(c, spec)
+    start = folder_check_campaign(c, spec, facts, exe)
+    dates = folder_check_missions(c, spec, start, facts, exe)
+    race = None
+    if is_obj(get(spec, 'campaign', None)):
+        race = get(spec['campaign'], 'player_race', 'human_rebel')
+    if 'news' in spec:
+        sub = Checker()
+        check_campaign_news(sub, {'folder': FOLDER_STAND_IN, 'news': spec['news']}, facts, exe)
+        folder_take(c, sub, '', '', '', 'folder')
+        if is_list(spec['news']) and len(spec['news']) > 0:
+            days = folder_item_dates(spec['news'])
+            folder_check_item_digits(c, 'news', days, race)
+            if len(dates) > 0:
+                folder_check_twice(c, days, start, dates)
+                folder_check_reach(c, 'news', days, start, dates)
+    else:
+        c.warn('news', 'none: campaign.cs names the news file scanX.ddb all the same, and it will not be there; what the '
+               'game does then is not known')
+    if 'events' in spec:
+        sub = Checker()
+        check_campaign_timeline(sub, {'folder': FOLDER_STAND_IN, 'events': spec['events']}, facts, exe)
+        folder_take(c, sub, '', '', '', 'folder')
+        if is_list(spec['events']) and len(spec['events']) > 0:
+            days = folder_item_dates(spec['events'])
+            folder_check_item_digits(c, 'events', days, race)
+            if len(dates) > 0:
+                folder_check_reach(c, 'events', days, start, dates)
+    else:
+        c.warn('events', 'none: campaign.cs names the timeline file encyclopedia.ddb all the same, and it will not be there; '
+               'what the game does then is not known (Traces shipped so)')
+
+
+def folder_build_part(spec, kind, part, facts):
+    """The text of one file: the part with the keys every kind has, given to build()."""
+    part['kind'] = kind
+    part['author'] = spec['author']
+    if 'exe' in spec:
+        part['exe'] = spec['exe']
+    if 'line_end' in spec:
+        part['line_end'] = spec['line_end']
+    return build(part, facts)
+
+
+def folder_row(out, indent, name, what):
+    """One line of a list in readme.txt: the name filled up to 19 characters, then what it is."""
+    s = name
+    while len(s) < 19:
+        s += ' '
+    out.append(indent + s + ' ' + what)
+
+
+def folder_named_files(spec, facts):
+    """The files the spec names that this tool does not write: [name, what it is], each name once."""
+    cp = spec['campaign']
+    all_files = []
+    keys = [['pilot_file', '.cs', 'the pilots'], ['inventory_file', '.cs', 'the planets\' stores'],
+            ['cinematic_rec', '', 'the opening scene'], ['campaign_end_smk', '', 'the film at the end']]
+    i = 0
+    while i < len(keys):
+        v = get(cp, keys[i][0], '')
+        # a stock script is in every install
+        if v != '' and not (keys[i][1] == '.cs' and contains(facts['stock_scripts'], lower_ascii(v[0:len(v) - 3]))):
+            all_files.append([v, keys[i][2]])
+        i += 1
+    i = 0
+    while i < len(spec['missions']):
+        m = spec['missions'][i]
+        of = ' of mission ' + str(i + 1)
+        parts = [['media', 'the picture or film of the briefing'], ['sound_vol', 'the sounds'],
+                 ['success_wav', 'inside the sound volume: the debriefing'],
+                 ['end_cinematic_rec', 'the scene at the end'], ['end_cinematic_smk', 'the film at the end']]
+        j = 0
+        while j < len(parts):
+            v = get(m, parts[j][0], '')
+            if v != '':
+                all_files.append([v, parts[j][1] + of])
+            j += 1
+        j = 0
+        while j < len(m['objectives']):
+            v = get(m['objectives'][j], 'picture', '')
+            if v != '':
+                all_files.append([v, 'the picture of objective ' + str(j + 1) + of])
+            j += 1
+        i += 1
+    out = []
+    i = 0
+    while i < len(all_files):
+        known = False
+        j = 0
+        while j < len(out):
+            if lower_ascii(out[j][0]) == lower_ascii(all_files[i][0]):
+                known = True
+            j += 1
+        if not known:
+            out.append(all_files[i])
+        i += 1
+    return out
+
+
+def folder_paths(m):
+    """The objects of the .mis that a mission's script names."""
+    out = []
+    drops = get(m, 'drop_points', [])
+    i = 0
+    while i < len(drops):
+        out.append(drops[i]['name'])
+        i += 1
+    if 'border' in m and not contains(out, m['border']['center']):
+        out.append(m['border']['center'])
+    return out
+
+
+def folder_readme(spec, facts):
+    """readme.txt, for a beginner: what is there, what is still to be made, how to start. No script has this text."""
+    folder = spec['folder']
+    missions = spec['missions']
+    news = 'news' in spec
+    events = 'events' in spec
+    place = 'campaign\\' + folder + '\\'
+    line = ''
+    while len(line) < len(folder):
+        line += '='
+    out = []
+    out.append(folder)
+    out.append(line)
+    out.append('')
+    out.append('A campaign for Starsiege. Author: ' + spec['author'])
+    out.append('Made with cs_gen.py ' + VERSION + ' (Starsiege scripting tools). Not tested in the game.')
+    out.append(TERMS)
+    out.append('')
+    out.append('THIS CAMPAIGN IS NOT FINISHED. The scripts hold the briefings, the objectives')
+    out.append('and the order of the missions. The maps, the enemies and the moment of victory')
+    out.append('are yours to make.')
+    out.append('')
+    out.append('This folder belongs in the game\'s folder, as ' + place)
+    out.append('')
+    out.append('')
+    out.append('THE FILES THAT ARE HERE')
+    out.append('')
+    folder_row(out, '  ', 'campaign.cs', 'the campaign: its first mission, its date, its player')
+    i = 0
+    while i < len(missions):
+        folder_row(out, '  ', missions[i]['name'] + '.cs', 'mission ' + str(i + 1) + ': ' + missions[i]['title'])
+        i += 1
+    if news:
+        folder_row(out, '  ', 'scanX.cs', 'the news; it makes ScanX.ddb')
+    if events:
+        folder_row(out, '  ', 'encyclopedia.cs', 'the War Timeline; it makes Encyclopedia.ddb')
+    folder_row(out, '  ', 'readme.txt', 'this text')
+    out.append('')
+    out.append('')
+    out.append('WHAT YOU STILL HAVE TO MAKE')
+    out.append('')
+    out.append('1. A map for each mission. Make it in the game\'s mission editor and save it in')
+    out.append('   this folder, with its terrain file (.ted.vol):')
+    i = 0
+    while i < len(missions):
+        folder_row(out, '     ', missions[i]['name'] + '.mis', 'planet: ' + missions[i]['planet'])
+        paths = folder_paths(missions[i])
+        j = 0
+        while j < len(paths):
+            out.append('       its script needs the object ' + paths[j])
+            j += 1
+        i += 1
+    # counted over the 35 stock campaign missions: a drop point in each (31 have one), a nav marker in each, no vehicle of
+    # the player's and no PlayerSquad in any
+    out.append('   Put into each map: a drop point (the place where the player starts), at least one')
+    out.append('   nav marker, and every enemy and friend. Leave out the vehicles of the player and')
+    out.append('   his squad: the game makes them when he drops in.')
+    out.append('')
+    out.append('2. Your own code for each mission. Open the mission\'s .cs file and write below the')
+    out.append('   line YOUR OWN CODE STARTS HERE. Without it no enemy moves, and nobody can win.')
+    out.append('   When the player has won, your code calls  win();  once.')
+    n = 3
+    if news or events:
+        first = 'scanX' if news else 'encyclopedia'
+        out.append('')
+        if news and events:
+            out.append(str(n) + '. The news and the War Timeline. The game does not read the two scripts. It reads')
+            out.append('   ScanX.ddb and Encyclopedia.ddb, which the scripts make. Do this once for each:')
+        elif news:
+            out.append(str(n) + '. The news. The game does not read the script. It reads ScanX.ddb, which the')
+            out.append('   script makes. Do this once:')
+        else:
+            out.append(str(n) + '. The War Timeline. The game does not read the script. It reads')
+            out.append('   Encyclopedia.ddb, which the script makes. Do this once:')
+        out.append('   - Put this folder in its place, then start the game.')
+        out.append('   - At the main menu, before you open any campaign, click the small white mark')
+        out.append('     under the version number. It turns the console on. Press ~ to open it.')
+        out.append('   - Type this line and press Enter:')
+        # the form of Post-Prometheus's campaign.cs, as in campaign_run_steps()
+        out.append('       exec(' + campaign_quoted(place + first + '.cs') + ');')
+        out.append('   - Look for the .ddb file in this folder, and close the game.')
+        if news and events:
+            out.append('   Then start the game again, and do the same with this line:')
+            out.append('       exec(' + campaign_quoted(place + 'encyclopedia.cs') + ');')
+        out.append('   These steps were not tried in the game.')
+        n += 1
+    files = folder_named_files(spec, facts)
+    if len(files) > 0:
+        out.append('')
+        out.append(str(n) + '. The files your spec names. Put each into this folder (one with a path, where the')
+        own = False                    # a scene or a picture: the stock ones lie in the two stock campaigns' folders
+        i = 0
+        while i < len(files):
+            if ends_with_ci(files[i][0], '.rec') or ends_with_ci(files[i][0], '.bmp'):
+                own = True
+            i += 1
+        if own:
+            out.append('   path says), unless it comes with the game. But a scene (.rec) or a picture (.bmp)')
+            out.append('   of the game\'s own campaigns has to be copied here too. They lie in campaign\\Human')
+            out.append('   and campaign\\Cybrid (Advanced), and your campaign does not look there (by')
+            out.append('   reading, not by a test).')
+        else:
+            out.append('   path says), unless it comes with the game:')
+        i = 0
+        while i < len(files):
+            folder_row(out, '     ', files[i][0], files[i][1])
+            i += 1
+    out.append('')
+    out.append('')
+    out.append('HOW TO START IT')
+    out.append('')
+    out.append('1. Put this folder in its place, then start the game. It finds new files only when')
+    out.append('   it starts.')
+    out.append('2. Choose NEW GAME, then CAMPAIGN, then "' + folder + '" in the list.')
+    out.append('3. Open BRIEFING first. START works only after that.')
+    out.append('')
+    out.append('campaign.cs is read only when a new game starts. After a change in it, start a new')
+    out.append('game: a saved game keeps the old values.')
+    out.append('The campaign ends after its last mission: ' + ('the game goes back to the main menu.'
+               if get(spec['campaign'], 'campaign_end_smk', '') == '' else 'the film, the credits, the main menu.'))
+    out.append('')
+    out.append('To end a mission as won without playing it: at the main menu, click the small white')
+    out.append('mark under the version number (it turns the console on). In the mission press ~, type')
+    out.append('win();  and press Enter. This was not tried in the game.')
+    return out
+
+
+def build_files(spec, facts):
+    """The files of a campaign_folder spec, in order: a list of [path, text], or GenError with the refusals. A path is
+    relative to the game's folder, with / between the names. Pure: no file, no OS."""
+    res = check(spec, facts)
+    if len(res['errors']) > 0:
+        raise GenError(res['errors'])
+    if spec['kind'] != 'campaign_folder':
+        raise GenError(['kind: ' + spec['kind'] + ' makes one file: use build()'])
+    folder = spec['folder']
+    base = 'campaign/' + folder + '/'
+    out = []
+    out.append([base + 'campaign.cs',
+                folder_build_part(spec, 'campaign_definition', folder_campaign_spec(spec, folder), facts)])
+    i = 0
+    while i < len(spec['missions']):
+        part = folder_mission_spec(spec, i)
+        out.append([base + part['name'] + '.cs', folder_build_part(spec, 'campaign_mission', part, facts)])
+        i += 1
+    if 'news' in spec:
+        out.append([base + 'scanX.cs',
+                    folder_build_part(spec, 'campaign_news', {'folder': folder, 'news': spec['news']}, facts)])
+    if 'events' in spec:
+        out.append([base + 'encyclopedia.cs',
+                    folder_build_part(spec, 'campaign_timeline', {'folder': folder, 'events': spec['events']}, facts)])
+    eol = '\r\n' if get(spec, 'line_end', 'lf') == 'crlf' else '\n'
+    out.append([base + 'readme.txt', eol.join(folder_readme(spec, facts)) + eol])
+    return out
+
+
+KINDS.append('campaign_folder')
+KIND_KEYS['campaign_folder'] = FOLDER_KEYS
+KIND_CHECK['campaign_folder'] = check_campaign_folder
+KIND_BUILD['campaign_folder'] = None          # several files: build_files()
+KIND_LIBRARIES['campaign_folder'] = []
+# ==== kind campaign_folder: end ====
+
 
 def build(spec, facts):
     """The script's text for the spec, or GenError with the refusals. Pure: no file, no OS."""
     res = check(spec, facts)
     if len(res['errors']) > 0:
         raise GenError(res['errors'])
+    if spec['kind'] == 'campaign_folder':
+        raise GenError(['kind: campaign_folder makes several files: use build_files()'])
     out = []
     head(spec, out)
     KIND_BUILD[spec['kind']](spec, facts, out)
@@ -3001,6 +4766,7 @@ def find_ci(folder, name):
 
 
 FACT_TABLES = [os.path.join('game_scripts', 'retail'), os.path.join('game_scripts', 'stock1004'),
+               os.path.join('game_scripts', 'stock1004_loose'), os.path.join('corpus', 'sources.csv'),
                os.path.join('game_missions', 'retail', 'multiplayer'), os.path.join('docs', 'cs_command_reference.csv'),
                os.path.join('scripts', 'cs_lint.py'), os.path.join('scripts', 'dat_lint.py')]
 
@@ -3118,6 +4884,90 @@ LIBRARIES.append(['TrigonometryStdLib.cs', '0d7311fdaef8881431694099133cdd29d031
 
 # ==== kind campaign_definition: start ====
 # ==== kind campaign_definition: end ====
+
+# ==== shared by the campaign kinds: start ====
+# The folders of a fresh 1.004 install whose .cs files a campaign mission's exec() can meet: the main folder, multiplayer\,
+# scripts\ and the two campaigns (stock1004_loose; the members of scripts.vol are in stock1004). Not training\ and
+# keyMaps\, whose files the game runs by their path only
+STOCK_SCRIPT_FOLDERS = [('stock1004',), ('stock1004_loose',), ('stock1004_loose', 'multiplayer'),
+                        ('stock1004_loose', 'scripts'), ('stock1004_loose', 'campaign', 'Human'),
+                        ('stock1004_loose', 'campaign', 'Cybrid_(Advanced)')]
+# The community's campaigns, each by the place of its folder in the corpus (corpus/sources.csv)
+COMMUNITY_CAMPAIGNS = [['Post-Prometheus', 'PPcampaignAB122.zip :: campaign/post-prometheus/'],
+                       ['Haunts', 'GhostSSExp.zip :: Campaign/Haunts/'],
+                       ['Traces', 'GhostSSExp.zip :: Campaign/Traces/']]
+
+
+def stock_script_names(root, sources):
+    """The names, lower case and without .cs, of every script of those folders."""
+    names = set()
+    for parts in STOCK_SCRIPT_FOLDERS:
+        for f in os.listdir(os.path.join(root, 'game_scripts', *parts)):
+            if f.lower().endswith('.cs'):
+                names.add(f.lower()[:-3])
+    out = sorted(names)
+    sources['1.004/ (the script names of a fresh install)'] = hashlib.sha256('\n'.join(out).encode('ascii')).hexdigest()
+    return out
+
+
+def community_mission_names(root, sources):
+    """{a mission's name, lower case: [the campaigns that have it]}: the .cs files of the three campaigns' folders that
+    hold a MissionBriefInfo block."""
+    out = {}
+    used = []
+    with open(os.path.join(root, 'corpus', 'sources.csv'), encoding='utf-8', newline='') as f:
+        rows = list(csv.DictReader(f))
+    for campaign, place in COMMUNITY_CAMPAIGNS:
+        found = {}
+        for r in rows:
+            name = r['path'].split(place, 1)[1].lower() if place in r['path'] else ''
+            if name.endswith('.cs') and '/' not in name:
+                found.setdefault(name[:-3], r['sha256'])
+        n = 0
+        for name in sorted(found):
+            if re.search(r'^[ \t]*MissionBriefInfo\b', read_text(corpus_file(root, found[name])), re.M | re.I):
+                out.setdefault(name, []).append(campaign)
+                used.append([campaign, name, found[name]])
+                n += 1
+        if n == 0:
+            raise RuntimeError('%s: no mission of it is in the corpus' % campaign)
+    sources['corpus/ (the missions of Post-Prometheus, Haunts and Traces)'] = (
+        hashlib.sha256(json.dumps(used).encode('ascii')).hexdigest())
+    return out
+# ==== shared by the campaign kinds: end ====
+
+# ==== kind campaign_mission: start ====
+def squad_pilot_ids(vol, sources):
+    """{stock pilot file: [the ids of its Pilot blocks]}: the pilots a squad can hold. Not the reserve
+    (isGenericReservoir = true;, id 100): DatPilot_hu.cs says "They cannot be explicitly added to the missions"."""
+    out = {}
+    for name in ('DatPilot_cy.cs', 'DatPilot_hu.cs'):
+        path = vol[name.lower()]
+        sources['1.004/' + name.lower()] = sha_file(path)
+        text = re.sub(r'//[^\n]*', '', read_text(path))
+        ids = set()
+        for m in re.finditer(r'^[ \t]*Pilot[ \t]+\w+\s*\{(.*?)^[ \t]*\}', text, re.M | re.S | re.I):
+            if re.search(r'GenericReservoir\s*=\s*true', m.group(1), re.I):
+                continue
+            ids.add(int(re.search(r'^[ \t]*id[ \t]*=[ \t]*(\d+)', m.group(1), re.M).group(1)))
+        out[name] = sorted(ids)
+    return out
+# ==== kind campaign_mission: end ====
+
+# ==== kind campaign_folder: start ====
+def inventory_planets(vol, sources):
+    """{stock inventory file, lower case: [the planets whose stores it puts something into]}."""
+    out = {}
+    for name in ('cy_planet_init.cs', 'hu_planet_init.cs'):
+        sources['1.004/' + name] = sha_file(vol[name])
+        got = set()
+        for m in re.finditer(r'^[ \t]*Inventory(?:Weapon|Component|Vehicle)Set\s*\(\s*([a-z]+)\s*,\s*-?\d+\s*,\s*(-?\d+)\s*\)',
+                             read_text(vol[name]), re.M | re.I):
+            if int(m.group(2)) != 0:
+                got.add(m.group(1).lower())
+        out[name] = sorted(got)
+    return out
+# ==== kind campaign_folder: end ====
 
 
 def corpus_file(root, sha):
@@ -3272,7 +5122,11 @@ def make_facts(root=None):
 
     return {'facts_format': 2, 'terms': TERMS, 'sources': sources, 'cs_lint': lint, 'commands': commands,
             'data': data, 'names': names, 'stock_maps': stock_maps, 'cd_tracks': tracks,
-            'planet_sounds': planet, 'weather_sounds': weather, 'libraries': libraries}
+            'planet_sounds': planet, 'weather_sounds': weather, 'libraries': libraries,
+            'stock_scripts': stock_script_names(root, sources),
+            'community_missions': community_mission_names(root, sources),
+            'squad_pilots': squad_pilot_ids(vol, sources),
+            'inventory_planets': inventory_planets(vol, sources)}
 
 
 def facts_bytes(facts):
@@ -3552,7 +5406,8 @@ VECTORS += [
                           'warning_distance': 800, 'warning_buffer': 0, 'moving_sphere_speed': 0,
                           'hud_map_offset_x': -2576, 'hud_map_offset_y': 2111},
      'swarm map, every key: movingSwarmStdLib.cs with the values it writes only when given, a buffer of 0 and a '
-     'centre that does not move, for retail 1.000; warned that the library\'s "800m" message is fixed text'),
+     'speed of 0, for retail 1.000; warned that the library\'s "800m" message is fixed text and that it sets the '
+     'centre\'s Y to 0'),
     ('sw03_kick_the_can_crlf', {'kind': 'swarm_map', 'author': A, 'line_end': 'crlf', 'mission_name': 'SWARM_Kick_Can',
                                 'library': 'swarmStdLib.cs', 'win_score': 150, 'drop_radius': 400, 'warning_distance': 550,
                                 'warning_buffer': 250, 'hud_map_offset_x': -1203, 'hud_map_offset_y': 5493},
@@ -3561,7 +5416,7 @@ VECTORS += [
                         'library': 'movingSwarmStdLib.cs', 'win_score': 150, 'moving_sphere_speed': 100,
                         'hud_map_offset_x': 0, 'hud_map_offset_y': 0},
      'swarm map in the form of SWARM Titan Run.cs: movingSwarmStdLib.cs, $winScore and $movingSphereSpeed only; '
-     'the prefix in lower case'),
+     'the prefix in lower case; warned that the library sets the centre\'s Y to 0'),
     ('swr01_prefix', {'kind': 'swarm_map', 'author': A, 'mission_name': 'DM_Tag', 'hud_map_offset_x': 0,
                       'hud_map_offset_y': 0},
      'refused: a swarm map whose name does not start SWARM_'),
@@ -3692,7 +5547,8 @@ VECTORS += [
 VECTORS += [
     # ---- paintball maps that build ----
     ('pb01_minimal', {'kind': 'paintball_map', 'author': A, 'mission_name': 'PB_My_Arena'},
-     'paintball map, the minimal form of PB Readme.txt: $missionName and the three exec() lines'),
+     'paintball map, the minimal form of PB Readme.txt: $missionName and the three exec() lines; '
+     'warned that the info screen is then the library\'s (:e: PyRo as creator, the word $missionname)'),
     ('pb02_full', {'kind': 'paintball_map', 'author': A, 'exe': '1004', 'line_end': 'lf', 'form': 'full',
                    'mission_name': 'PB_Two_Towers', 'team_play': True, 'music': ['NewTech', 'Terror'], 'game_info': True,
                    'mission_title': 'Two Towers', 'mission_creator': 'Some Mapper',
@@ -3703,7 +5559,8 @@ VECTORS += [
                         'mission_name': 'PB_Indoor_Court', 'music': ['Purge', 'Terror', 'Watching']},
      'paintball map, the full form with its defaults (title from the name, creator the author, no download line), CR LF'),
     ('pb04_exe1000', {'kind': 'paintball_map', 'author': A, 'exe': '1000', 'mission_name': 'PB_Old_Arena'},
-     'paintball map for retail 1.000: builds, with a warning (its loadMission() never calls setAllowedItems())'),
+     'paintball map for retail 1.000: builds, with a warning (its loadMission() never calls setAllowedItems()) '
+     'beside the minimal form\'s'),
     ('pb05_no_game_info', {'kind': 'paintball_map', 'author': A, 'form': 'full', 'mission_name': 'PB_Hot_Yard',
                            'music': ['Newtech', 'SS3', 'Terror'], 'game_info': False},
      'paintball map, the full form without setGameInfo() (the form of PB_Hot_Stuff.cs\'s onMissionLoad())'),
@@ -3744,7 +5601,7 @@ VECTORS += [
      'refused: a setGameInfo() value of spaces only'),
     ('pb06_pb_map_name', {'kind': 'paintball_map', 'author': A, 'mission_name': 'PB_Indoor_Arena'},
      'paintball map under the name of one of the six PB maps: builds, with a warning (its script would replace that '
-     'map\'s own)'),
+     'map\'s own) beside the minimal form\'s'),
 ]
 # ==== kind paintball_map: end ====
 
@@ -3963,6 +5820,8 @@ VECTORS += [
                                      player_team='red', player_race='cybrid', use_planet_inv=False),
      'campaign definition with training\\campaign.cs\'s empty name, scanX and encyclopedia, date 0, a red team and '
      'a Cybrid player with the Human pilot and inventory files: builds, with a warning for each'),
+    ('cp06_flush_old_news', campaign_vec(name='My Campaign', cur_mission='mc1', cur_date=28300101, flush_old_news=True),
+     'campaign definition with the two lines that clear the news and the timeline of a campaign played before'),
     ('cpr01_required', {'kind': 'campaign_definition', 'author': A},
      'refused: no name, no cur_mission, no cur_date'),
     ('cpr02_types', campaign_vec(name=5, use_planet_inv='yes', scan_x=3, cur_mission='', cur_date=2.5, player_team='Yellow',
@@ -3989,6 +5848,503 @@ VECTORS += [
 ]
 # ==== kind campaign_definition: end ====
 
+# ==== shared by the campaign kinds: start ====
+# The folder names both kinds refuse, each a spec of its own (a spec has one folder)
+CAMPAIGN_BAD_FOLDERS = [
+    ('folder_missing', None, 'no folder'),
+    ('folder_type', 5, 'a number for the folder'),
+    ('folder_plain', 'Campa\u00f1a', 'a letter outside ASCII in the folder'),
+    ('folder_length', 'The Long Campaign of the Rebels2', 'a folder name of 32 characters'),
+    ('folder_empty', '', 'an empty folder name'),
+    ('folder_path', 'campaign\\Mine', 'a path for the folder\'s name'),
+    ('folder_space', 'My Campaign ', 'a space at the end of the folder name'),
+    ('folder_stock', 'HUMAN', 'the folder of the stock Human campaign, in another case'),
+    ('folder_stock_cybrid', 'Cybrid (Advanced)', 'the folder of the stock Cybrid campaign'),
+    ('folder_device', 'Com1', 'a name Windows keeps for a device'),
+]
+
+
+def campaign_folder_vectors(letters, first, spec):
+    """One refused vector for each bad folder: letters 'cnr' and first 5 give cnr05_folder_missing and so on."""
+    out = []
+    i = 0
+    while i < len(CAMPAIGN_BAD_FOLDERS):
+        name, value, note = CAMPAIGN_BAD_FOLDERS[i]
+        s = dict(spec)
+        if value is not None:
+            s['folder'] = value
+        out.append(('%s%02d_%s' % (letters, first + i, name), s, 'refused: ' + note))
+        i += 1
+    return out
+# ==== shared by the campaign kinds: end ====
+
+# ==== kind campaign_news: start ====
+CN_TEXT = 'A freighter reached Nova Alexandria this morning.'
+CN_ITEM = {'date': 28300105, 'source': 'news_net', 'ticker': 'Freighter reaches Earth.', 'text': CN_TEXT}
+
+
+def cn_vec(news, **kw):
+    s = {'kind': 'campaign_news', 'author': A, 'folder': 'My Campaign', 'news': news}
+    s.update(kw)
+    return s
+
+
+def cn_item(**kw):
+    s = dict(CN_ITEM)
+    s.update(kw)
+    return s
+
+
+def cn_text(n):
+    """n characters of words, no space at the end."""
+    return ('Every word of this text is counted. ' * 60)[:n - 1] + '.'
+
+
+VECTORS += [
+    ('cn01_minimal', cn_vec([cn_item()]),
+     'campaign news, one item: its first line is the source\'s own (NEWS NET:)'),
+    ('cn02_full', cn_vec([
+        cn_item(date=28299988, signed='NEWS NET (Mars):', ticker='"Phoenix" seen again. ',
+                text='Witnesses say: "It was him."\nThe Police say \\nothing\\.\n\nMore at the hour. '),
+        cn_item(date=28300106.0, source='cybrid', signed='', ticker='<PRIME> speaks',
+                text='  ACKNOWLEDGE//SUBMIT! Unit loss unacceptable//hindrance to insertion progress. Conclusion: '
+                     'human\\animal dissectors ' + 'x' * 95 + ' end.'),
+        cn_item(date=99999999, source='mars_rebel', ticker='T' * 40 + ' ' + 'U' * 34,
+                text=cn_text(524 - len('VOICE OF FREE MARS:') - 1)),
+     ], folder='Dawn_2-A (Mars)', exe='1000', line_end='lf'),
+     'campaign news, every key: a first line of its own, none ("signed" empty), quotes, \\ and line breaks escaped, a '
+     'word longer than one piece cut, a ticker of 75 and a text of 524 characters (the last without a warning), a '
+     'folder with - _ ( ), a whole number written with .0'),
+    ('cn03_crlf', cn_vec([cn_item(text=cn_text(200)), cn_item(date=28300107, source='caanon', text='Harabec, wait.')],
+                         line_end='crlf'),
+     'campaign news with CR LF line ends'),
+    ('cn04_every_source', cn_vec([cn_item(date=28300200 + i, source=s, ticker='From ' + s, text='Text ' + str(i + 1) + '.')
+                                  for i, s in enumerate(NEWS_SOURCES)]),
+     'campaign news, each of the 16 sources once, with its own first line'),
+    ('cn05_seven_digit_dates', cn_vec([
+        cn_item(date=3583858, source='machinator', text='  Surrender//submit. Alert >>Platinum Guard<<.'),
+        cn_item(date=3583878, source='inquisitor', text='  <units> are ready.')], folder='Cybrid Too'),
+     'campaign news of a Cybrid campaign: dates of seven digits, each text two spaces in, as the stock Cybrid news; < '
+     'stays as it is'),
+    ('cn06_warnings', cn_vec([
+        cn_item(date=8870, ticker='A headline of more than ninety characters goes on and on until it needs a second '
+                                  'line in the script.'),
+        cn_item(text=cn_text(525 - len('NEWS NET:') - 1)),
+        cn_item(date=28300105, ticker='z' * 215, text=cn_text(1481), signed=''),
+        cn_item(date=0), cn_item(date=28300105)], folder='A Long Campaign Name'),
+     'campaign news with every warning but the count: a long folder name, a date of few digits, tickers above 75 (one '
+     'of 215, the most) and texts above 524 characters (one of 1481, the most), three equal dates'),
+    ('cn07_many', cn_vec([cn_item(date=28300000 + i, ticker='Item ' + str(i + 1), text='More.') for i in range(179)]),
+     'campaign news of 179 items: one more than the largest file that shipped, a warning'),
+    ('cn08_twice_signed_mixed_dates', cn_vec([
+        cn_item(text='NEWS NET:\nA freighter.'), cn_item(date=2830106, text='NEWS NET: a freighter.', signed=''),
+        cn_item(date=28300107, text='NEWS NETWORK news.'), cn_item(date=2830108)]),
+     'campaign news with two more warnings: a text that starts with the line the tool writes before it (item 1), and '
+     'dates of 7 digits beside dates of 8'),
+    ('cnr01_required', {'kind': 'campaign_news', 'author': A, 'mission_name': 'x'},
+     'refused: no folder, no news, another kind\'s key'),
+    ('cnr02_no_items', cn_vec([]), 'refused: an empty list of news'),
+    ('cnr03_items', cn_vec([
+        'news', {}, cn_item(date=2830.0105, source='News_Net', ticker='', text='  \n ', type='x'),
+        cn_item(date=100000000, source='ghost', ticker='two\nlines', text='a\ttab', signed='two\nlines'),
+        cn_item(date='28300105', source=3, ticker=4, text=['a'], signed=5),
+        cn_item(date=-1, ticker='t' * 216, text=cn_text(1482), signed=''),
+        cn_item(date=None, ticker='caf\u00e9', text=cn_text(1472), signed='   ')]),
+     'refused: an item that is not an object, one with no keys, a point in the date, a source in the wrong case, empty '
+     'and blank texts, an unknown key, a date of 9 digits, an unknown source, a line break in a ticker and in "signed", '
+     'a tab, wrong types, a negative date, a ticker of 216 and a text of 1482 characters, an accented letter, a blank '
+     '"signed"'),
+    ('cnr04_text_with_signature', cn_vec([cn_item(text=cn_text(1472)), cn_item(text=cn_text(1471))]),
+     'refused: a text that passes 1481 characters only with its first line NEWS NET: (item 1; item 2 is exactly 1481, a '
+     'warning)'),
+] + campaign_folder_vectors('cnr', 5, {'kind': 'campaign_news', 'author': A, 'news': [CN_ITEM]})
+# ==== kind campaign_news: end ====
+
+# ==== kind campaign_timeline: start ====
+CT_ITEM = {'date': 28290412, 'title': 'The first ship lands on Mars', 'text': 'It came down near Tharsis at dawn.'}
+
+
+def ct_vec(events, **kw):
+    s = {'kind': 'campaign_timeline', 'author': A, 'folder': 'My Campaign', 'events': events}
+    s.update(kw)
+    return s
+
+
+def ct_item(**kw):
+    s = dict(CT_ITEM)
+    s.update(kw)
+    return s
+
+
+VECTORS += [
+    ('ct01_minimal', ct_vec([ct_item()]), 'War Timeline, one event'),
+    ('ct02_full', ct_vec([
+        ct_item(date=27050000, title='MARS:  "Free Mars" is founded ',
+                text='The Knights call it a \\rabble\\.\n\nSOURCE: Omniweb historical archives. '),
+        ct_item(date=27100000.0, title='<NAP> falls: the last of the old prefectures of the North gives up its fleet and '
+                                       'its cities',
+                text='The Construct <NAP> kept its fleet at Luna. ' + '<' * 91 + ' and so on.'),
+        ct_item(date=99999999, title='x' * 108, text=cn_text(857))], exe='1000', line_end='lf', folder='Cybrid Advanced 2'),
+     'War Timeline, every key: quotes, \\ and line breaks escaped, < doubled in the text and not in the title, a title '
+     'in two pieces, a title of 108 and a text of 857 characters (no warning), a folder name of 17 characters'),
+    ('ct03_crlf', ct_vec([ct_item(), ct_item(date=28290413)], line_end='crlf'), 'War Timeline with CR LF line ends'),
+    ('ct04_seven_digit_dates', ct_vec([ct_item(date=1340000), ct_item(date=3583800)], folder='Cybrid Too'),
+     'War Timeline of a Cybrid campaign: dates of seven digits'),
+    ('ct05_warnings', ct_vec([
+        ct_item(date=8870, title='y' * 109), ct_item(text=cn_text(858)), ct_item(title='z' * 142, text=cn_text(1069)),
+        ct_item(date=28290414, text='<' * 429)],
+        folder='The Long Campaign of the Rebels'),
+     'War Timeline with every warning but the count: a long folder name, a date of few digits, titles above 108 (one of '
+     '142, the most), texts above 857 characters (one of 1069, the most; one only because each < counts as two), two '
+     'equal dates'),
+    ('ct06_many', ct_vec([ct_item(date=28200000 + i, title='Event ' + str(i + 1), text='More.') for i in range(238)]),
+     'War Timeline of 238 events: one more than the largest file that shipped, a warning'),
+    ('ctr01_required', {'kind': 'campaign_timeline', 'author': A, 'news': [CN_ITEM]},
+     'refused: no folder, no events, another kind\'s key'),
+    ('ctr02_no_items', ct_vec({'date': 28290412}), 'refused: an object for the list of events'),
+    ('ctr03_items', ct_vec([
+        ['x'], {}, ct_item(date=True, title=' ', text='', source='news_net'),
+        ct_item(date=100000000, title='two\nlines', text='a\rb'),
+        ct_item(date=28290412.5, title=7, text=None),
+        ct_item(title='t' * 143, text=cn_text(1070)), ct_item(date=28290413, text='<' * 535)]),
+     'refused: an item that is not an object, one with no keys, true for a date, blank and empty texts, an unknown key, a '
+     'date of 9 digits, a line break in a title, a carriage return, a fraction, wrong types, a title of 143 and a text of '
+     '1070 characters, a text too long only because each < counts as two'),
+] + campaign_folder_vectors('ctr', 4, {'kind': 'campaign_timeline', 'author': A, 'events': [CT_ITEM]})
+# ==== kind campaign_timeline: end ====
+
+# ==== kind campaign_mission: start ====
+CM_BASE = {'kind': 'campaign_mission', 'author': A, 'name': 'mc1', 'title': 'First Light', 'operation': 'Dawn Patrol',
+           'planet': 'mars', 'location': 'Tharsis', 'end_date': 28300110, 'short_brief': 'Clear the road.',
+           'long_brief': 'Go to Nav Alpha and clear the road.', 'won_text': 'The road is open.',
+           'lost_text': 'The road stays closed.', 'music': ['SS3', 'Cyberntx'],
+           'objectives': [{'short': 'Clear the road'}]}
+
+
+def cm_vec(**kw):
+    """The minimal spec with these keys changed; None takes a key out."""
+    s = dict(CM_BASE)
+    for k in kw:
+        if kw[k] is None:
+            del s[k]
+        else:
+            s[k] = kw[k]
+    return s
+
+
+VECTORS += [
+    ('cm01_minimal', cm_vec(), 'campaign mission, the required keys only: the last mission of a campaign, on Mars'),
+    ('cm02_full', cm_vec(
+        exe='1000', line_end='lf', name='First_Mission_1', planet='temperate', next_mission='mc2', straight_on=True,
+        media='mc1_brief.bmp', sound_vol='mc1.vol', success_wav='mc1_won.wav', end_cinematic_rec='cin_mc2.rec',
+        end_cinematic_smk='cin-2.smk', end_date=28300110.0,
+        objectives=[{'primary': True, 'start': 'active', 'short': 'Clear the road', 'long': 'Destroy the four Talons.',
+                     'picture': 'mc1_obj1.bmp'},
+                    {'primary': False, 'start': 'ignore', 'short': 'Save the convoy'}],
+        drop_points=[{'name': 'MissionGroup\\DropPointGroup1\\north', 'desc': 'North End'}],
+        border={'center': 'MissionGroup/NavPoints/NavAlpha', 'warn_at': 3800, 'lost_at': 4200, 'voice': 'human'},
+        rewards={'tech_level': 10, 'vehicles': [{'planet': 'temperate', 'id': 1, 'count': 1}],
+                 'weapons': [{'planet': 'stash', 'id': 150, 'count': 1}, {'planet': 'temperate', 'id': 117.0, 'count': 4}],
+                 'components': [{'planet': 'temperate', 'id': 202, 'count': 99}],
+                 'pilots': [{'planet': 'temperate', 'id': 6}]}),
+     'campaign mission, every key, with the warnings of the files it names'),
+    ('cm03_crlf_cybrid', cm_vec(
+        line_end='crlf', planet='mercury', end_date=3584600, next_mission='mc2',
+        long_brief='<You> must hold the relay. ' * 5,
+        border={'center': 'MissionGroup\\Nav 1\\Alpha', 'warn_at': 1000, 'lost_at': 2000, 'voice': 'cybrid'}),
+     'campaign mission of a Cybrid campaign with CR LF line ends: a date of seven digits, the Nexus\'s voice at the '
+     'border, the nearest border allowed'),
+    ('cm04_three_drops', cm_vec(planet='ice', drop_points=[
+        {'name': 'MissionGroup/dropPointGroup/close', 'desc': 'Base perimeter (close)'},
+        {'name': 'MissionGroup\\dropPointGroup\\medium', 'desc': 'The "outskirts" of the base'},
+        {'name': 'missiongroup/dropPointGroup/far', 'desc': 'Near <listening> depot'}]),
+     'campaign mission with three drop points, paths with / and with \\'),
+    ('cm05_border', cm_vec(planet='moon', drop_points=[], border={
+        'center': 'MissionGroup/Base', 'warn_at': 8500, 'lost_at': 9000}),
+     'campaign mission with the farthest border allowed, the voice left out (human), an empty list of drop points'),
+    ('cm06_rewards', cm_vec(planet='pluto', rewards={
+        'vehicles': [{'planet': 'desert', 'id': 30, 'count': 1}, {'planet': 'stash', 'id': 60, 'count': 1}],
+        'weapons': [{'planet': 'europa', 'id': 101, 'count': 2}, {'planet': 'ice', 'id': 102, 'count': 2},
+                    {'planet': 'mars', 'id': 142, 'count': 1}],
+        'components': [{'planet': 'mercury', 'id': 105, 'count': 1}, {'planet': 'moon', 'id': 204, 'count': 1},
+                       {'planet': 'venus', 'id': 912, 'count': 1}],
+        'pilots': [{'planet': 'pluto', 'id': 15}, {'planet': 'titan', 'id': 7}]}),
+     'campaign mission with rewards of each sort, to every planet and to the player\'s own stores, with no tech level; an '
+     'id with a name in the stock configs has it as its comment; a vehicle that no known campaign gives (id 60), a warning'),
+    ('cm07_texts', cm_vec(
+        planet='venus', title='The "Long" Road', operation='Dawn\\Dusk <1>', location='Beta (Regio) & more',
+        short_brief='Hold <Alpha> and do not let anybody pass, whatever they tell you, until the last of the trucks is '
+                    'through the gate.',
+        long_brief=cn_text(1334), won_text='"Well done." \\\\ <You> are\n\nfree to go. ' + 'x' * 95,
+        lost_text='<' * 91, rewards={'tech_level': 1},
+        objectives=[{'short': 'Hold "Alpha" <now>', 'long': 'Stay close.\nThe trucks come at noon, and it takes them a '
+                                                           'long time to go through the gate at Alpha.'}]),
+     'campaign mission with quotes, \\, < and line breaks: < is doubled in the three long texts only; texts in pieces, one of '
+     '1334 characters (no warning), a word longer than a piece; a tech level as the only reward; a short briefing over 90 '
+     'characters, a warning'),
+    ('cm08_nine_objectives', cm_vec(
+        planet='desert', end_date=99999999, next_mission='', media='', sound_vol='', success_wav='', end_cinematic_rec='',
+        end_cinematic_smk='', straight_on=False,
+        objectives=[{'short': 'Objective ' + str(i + 1), 'primary': i != 3, 'start': 'ignore' if i > 0 else 'active',
+                     'long': '', 'picture': ''} for i in range(9)]),
+     'campaign mission with nine objectives and every text that may be empty given as empty'),
+    ('cm09_warnings', cm_vec(
+        name='aa3', planet='europa', end_date=8870, short_brief='', long_brief='', won_text=' \n', lost_text='<' * 668,
+        next_mission='TA1', media='mc1.SMK', sound_vol='mc1.vol', music=['SS2'],
+        objectives=[{'short': 'Wait', 'start': 'ignore'}, {'short': 'Look', 'picture': 'a.bmp', 'primary': False},
+                    {'short': 'See', 'picture': 'b.bmp', 'primary': False}],
+        rewards={'pilots': [{'planet': 'mars', 'id': 1}, {'planet': 'mars', 'id': 16}, {'planet': 'mars', 'id': 100}]}),
+     'campaign mission with warnings: the names of community missions, europa, a date of few digits, empty texts, one too long '
+     'only because each < counts as two, a film, a sound volume, pictures, an unknown track, no primary objective active, '
+     'a pilot no stock file has'),
+    ('cm10_more_warnings', cm_vec(planet='titan', straight_on=True, success_wav='won.wav', won_text=cn_text(1335)),
+     'campaign mission with the other warnings: straight on to no mission, a sound without its volume, a text of 1335 '
+     'characters'),
+    ('cmr01_required', {'kind': 'campaign_mission', 'author': A, 'mission_name': 'x', 'border': {}, 'rewards': {},
+                        'drop_points': [{}], 'objectives': [{}]},
+     'refused: every required key missing, in the objects too; another kind\'s key; rewards that give nothing'),
+    ('cmr02_types', {'kind': 'campaign_mission', 'author': A, 'name': 1, 'title': 2, 'operation': None, 'planet': 'Mars',
+                     'location': ['x'], 'end_date': '28300110', 'short_brief': 3, 'long_brief': {}, 'won_text': 4,
+                     'lost_text': True, 'next_mission': 5, 'media': 6, 'sound_vol': 7, 'success_wav': 8,
+                     'end_cinematic_rec': 9, 'end_cinematic_smk': 10, 'straight_on': 'yes', 'objectives': {},
+                     'drop_points': 'x', 'music': 'SS3', 'border': 5000, 'rewards': [1]},
+     'refused: a wrong type for every key'),
+    ('cmr03_names', cm_vec(name='x' * 32, next_mission='mc2.cs'), 'refused: a name of 32 characters, a next mission with .cs'),
+    ('cmr04_names', cm_vec(name='mc 1', next_mission='AUX'), 'refused: a space in the name, a name Windows keeps'),
+    ('cmr05_names', cm_vec(name='Campaign', next_mission='ha1'),
+     'refused: the name of another file of the folder, the next mission a stock one'),
+    ('cmr06_itself', cm_vec(next_mission='MC1'), 'refused: a mission that names itself as the next one, in another case'),
+    ('cmr07_texts', cm_vec(title='', operation='  ', location='two\nlines', short_brief='two\nlines', long_brief='a\ttab',
+                           won_text='caf\u00e9', lost_text='a\rb', end_date=100000000),
+     'refused: an empty and a blank name, line breaks where one line is wanted, a tab, an accented letter, a carriage '
+     'return, a date of 9 digits'),
+    ('cmr08_files', cm_vec(media='brief.avi', sound_vol='sounds\\mc1.vol', success_wav='.wav', end_cinematic_rec='a b.rec',
+                           end_cinematic_smk='x.rec', music=[], objectives=[{'short': 'x', 'picture': 'x.png'}] * 10),
+     'refused: file names with another end, a folder, a space, nothing before the end; no track; ten objectives'),
+    ('cmr09_objectives', cm_vec(objectives=[
+        'x', {'short': '', 'primary': 'yes', 'start': 'Active', 'long': 5, 'picture': 'x.png', 'status': 'x'},
+        {'short': 'two\nlines', 'long': 'a\ttab', 'picture': 7}]),
+     'refused: an objective that is no object, wrong values in the others, an unknown key'),
+    ('cmr10_no_primary', cm_vec(objectives=[{'short': 'Look', 'primary': False}],
+                                drop_points=[{'name': 'MissionGroup/a', 'desc': 'a'}] * 4),
+     'refused: no primary objective, four drop points'),
+    ('cmr11_paths', cm_vec(
+        drop_points=[5, {'name': 5, 'desc': ''}, {'name': 'NavPoints/NavAlpha', 'desc': 'a', 'x': 1}],
+        border={'center': 'MissionGroup\\\\NavAlpha', 'warn_at': 999, 'lost_at': 9001, 'voice': 'nexus', 'y': 2}),
+     'refused: a drop point that is no object, a number for a path, a path without MissionGroup, a doubled \\, distances '
+     'out of range, an unknown voice, unknown keys'),
+    ('cmr12_border', cm_vec(objectives=None, border={'center': 'MissionGroup/a"b', 'warn_at': 3000, 'lost_at': 3000},
+                            drop_points=[{'name': 'MissionGroup/a /b', 'desc': 'a'}, {'name': 'MissionGroup/', 'desc': 'a'}]),
+     'refused: no objectives, a quote in a path, equal distances, a space at the end of a name, a path that ends with /'),
+    ('cmr13_rewards', cm_vec(rewards={
+        'tech_level': 11, 'gold': 5, 'vehicles': 'all',
+        'weapons': [101, {}, {'planet': 'Mars', 'id': 5, 'count': 0}, {'planet': 'mars', 'id': 1e21, 'count': 100}],
+        'components': [{'planet': -1, 'id': 101.5, 'count': 1.5, 'name': 'x'}],
+        'pilots': [{}, {'planet': 'stash', 'id': 0, 'count': 1}]}),
+     'refused: rewards with a tech level of 11, an unknown key, no list, items with keys missing, ids no stock file defines, '
+     'counts out of range, the player\'s own stores for a pilot'),
+]
+# ==== kind campaign_mission: end ====
+
+# ==== kind campaign_folder: start ====
+def cf_mission(name, **kw):
+    """The minimal mission of the vectors above as an item of the list, with these keys changed; None takes a key out."""
+    s = cm_vec(name=name, kind=None, author=None)
+    for k in kw:
+        if kw[k] is None:
+            del s[k]
+        else:
+            s[k] = kw[k]
+    return s
+
+
+def cf_vec(missions, **kw):
+    s = {'kind': 'campaign_folder', 'author': A, 'folder': 'My Campaign', 'campaign': {'start_date': 28300101},
+         'missions': missions}
+    s.update(kw)
+    return s
+
+
+# the example of the manual's section 25
+CF_DUST_ROAD = {
+    'kind': 'campaign_folder', 'author': 'me', 'folder': 'Dust Road',
+    'campaign': {'start_date': 28300101},
+    'missions': [
+        {'name': 'dr1', 'title': 'First Light', 'operation': 'Dust Road', 'planet': 'mars', 'location': 'Tharsis',
+         'end_date': 28300110, 'short_brief': 'Clear the road.',
+         'long_brief': 'Go to Nav Alpha and clear the road.', 'won_text': 'The road is open.',
+         'lost_text': 'The road stays closed.', 'music': ['SS3'],
+         'objectives': [{'short': 'Clear the road'}]},
+        {'name': 'dr2', 'title': 'The Convoy', 'operation': 'Dust Road', 'planet': 'mars', 'location': 'Tharsis',
+         'end_date': 28300205, 'short_brief': 'Bring the convoy through.',
+         'long_brief': 'Three trucks must reach Nav Bravo.', 'won_text': 'The trucks are through.',
+         'lost_text': 'The trucks are lost.', 'music': ['SS4'],
+         'objectives': [{'short': 'Protect the trucks'},
+                        {'short': 'Lose no truck at all', 'primary': False}],
+         'border': {'center': 'MissionGroup/NavPoints/NavBravo', 'warn_at': 3800, 'lost_at': 4200}},
+        {'name': 'dr3', 'title': 'Road\'s End', 'operation': 'Dust Road', 'planet': 'venus', 'location': 'Beta Regio',
+         'short_brief': 'Take the gate.', 'long_brief': 'The road ends at the gate. Take it.',
+         'won_text': 'The gate is ours.', 'lost_text': 'The gate holds.', 'music': ['Cyberntx'],
+         'objectives': [{'short': 'Take the gate', 'picture': 'dr3_obj1.bmp'}]}],
+    'news': [
+        {'date': 28291230, 'source': 'news_net', 'ticker': 'Road to Tharsis closed.',
+         'text': 'Nobody has passed the road for a week.'},
+        {'date': 28300108, 'source': 'mars_rebel', 'ticker': 'The road is open again.',
+         'text': 'A lone pilot cleared the road to Tharsis.'},
+        {'date': 28300203, 'source': 'police', 'ticker': 'Convoy reaches the city.',
+         'text': 'Three trucks came in last night.'}],
+    'events': [
+        {'date': 28290412, 'title': 'The road is built', 'text': 'It joins Tharsis and the mines.'}]}
+
+VECTORS += [
+    ('cf01_minimal', cf_vec([cf_mission('mc1', end_date=None)]),
+     'campaign folder of one mission, the required keys only: the campaign takes the folder\'s name, the last mission has the '
+     'date 99999999; warnings that there is no news and no timeline'),
+    ('cf02_three_missions', CF_DUST_ROAD,
+     'campaign folder of three missions with news and events, the example of the manual; one mission names a picture, a '
+     'warning'),
+    ('cf03_full', cf_vec([
+        cf_mission('mc1', planet='temperate', media='mc1_brief.bmp', sound_vol='mc1.vol', success_wav='mc1_won.wav',
+                   end_cinematic_rec='cin_mc2.rec', end_cinematic_smk='cin_mc2.smk', straight_on=True,
+                   objectives=[{'short': 'Clear the road', 'picture': 'mc1_obj1.bmp'},
+                               {'short': 'Look around', 'picture': 'MC1_OBJ1.BMP', 'primary': False}],
+                   drop_points=[{'name': 'MissionGroup\\DropPointGroup1\\north', 'desc': 'North End'},
+                                {'name': 'MissionGroup/NavPoints/NavAlpha', 'desc': 'Nav Alpha'}],
+                   border={'center': 'MissionGroup/NavPoints/NavAlpha', 'warn_at': 3800, 'lost_at': 4200},
+                   rewards={'tech_level': 10, 'vehicles': [{'planet': 'temperate', 'id': 1, 'count': 1}]}),
+        cf_mission('a_mission_with_31_letters_as_na', title='The "Long" Road', planet='europa', end_date=28300120.0)],
+        exe='1000', line_end='lf', folder='Dawn_2-A (Mars)',
+        campaign={'name': 'Dawn (Alliance)', 'start_date': 28300101.0, 'player_race': 'human_imperial',
+                  'player_team': 'yellow', 'tech_level': 9, 'use_planet_inv': False,
+                  'pilot_file': 'campaign\\Dawn_2-A (Mars)\\datPilot_dawn.cs', 'inventory_file': 'HU_planet_init.cs',
+                  'cinematic_rec': 'cin_mc1.rec', 'campaign_end_smk': 'human_finale.smk'},
+        events=[CT_ITEM, ct_item(date=28300115)]),
+     'campaign folder, every key of the campaign, a timeline and no news; the files the spec names are listed in readme.txt, '
+     'each once; with use_planet_inv false no warning for a planet the stock file does not fill'),
+    ('cf04_crlf_cybrid', cf_vec([
+        cf_mission('mc1', planet='mercury', end_date=3584500), cf_mission('mc2', planet='desert', end_date=None)],
+        line_end='crlf', folder='Cybrid Too', campaign={'start_date': 3583860, 'player_race': 'cybrid'},
+        news=[cn_item(date=3583858, source='machinator')], events=[ct_item(date=3583800)]),
+     'campaign folder of a Cybrid campaign with CR LF line ends: the stock Cybrid pilot and inventory files, dates of seven '
+     'digits, the last mission has the date 9999999'),
+    ('cf05_warnings', cf_vec([
+        cf_mission('aa3', planet='ice', end_date=28300101), cf_mission('mc2', planet='moon', end_date=28300101),
+        cf_mission('mc3', end_date=28300120), cf_mission('mc4', planet='titan', straight_on=True, end_date=28300120)],
+        folder='A Long Campaign Name', campaign={'start_date': 28300101, 'player_team': 'red'},
+        news=[cn_item(date=28300101), cn_item(date=28300120, ticker='t' * 76), cn_item(date=28300121),
+              cn_item(date=28300122)],
+        events=[ct_item(date=8870), ct_item(date=28300121)]),
+     'campaign folder with warnings: equal dates of missions, news on the day the campaign starts, news and an event after the '
+     'start of the last mission, planets the stock inventory file does not fill, straight on after the last mission, and the warnings of the '
+     'other four kinds with their place'),
+    ('cf06_one_mission_late_news', cf_vec([cf_mission('mc1')], campaign={'start_date': 28300101, 'pilot_file': 'mypilots.cs'},
+        news=[cn_item(date=28291231), cn_item(date=28300105)]),
+     'campaign folder of one mission with news dated after the start: nobody reads it, a warning; news and no timeline'),
+    ('cf07_news_on_a_mission_s_day', cf_vec([
+        cf_mission('mc1', end_date=28300110), cf_mission('mc2', end_date=28300120), cf_mission('mc3', end_date=28300130)],
+        news=[cn_item(date=28300100), cn_item(date=28300110, ticker='Twice.'), cn_item(date=28300120, ticker='Once.')],
+        events=[ct_item(date=28300101)]),
+     'campaign folder with news on the day a mission ends: the ticker has it twice, a warning (item 2), but not on the day the '
+     'last mission but one ends (item 3); an event on the start date is early enough'),
+    ('cfr01_required', {'kind': 'campaign_folder', 'author': A, 'name': 'x'},
+     'refused: no folder, no campaign, no missions, a key of another kind'),
+    ('cfr02_empty', cf_vec([], campaign={}, news=[], events=[]),
+     'refused: a campaign without a start date, empty lists'),
+    ('cfr03_types', cf_vec({'name': 'mc1'}, folder='Human', campaign=[28300101], news='none', events=[5]),
+     'refused: a wrong type for the campaign and each list, the folder of a stock campaign'),
+    ('cfr04_missions', cf_vec([
+        'mc1', {}, cf_mission('mc3', next_mission='mc4', mission_name='x', title=''), cf_mission('MC3'),
+        cf_mission('mc5.cs', objectives=[{'short': 5}], end_date=28300111), cf_mission('ha1', end_date=28300112),
+        cf_mission('Ha1', end_date=28300113, planet=['mars'])]),
+     'refused: missions that are no object, have no keys, name the next mission themselves, have a name twice (in another '
+     'case), a stock name or a name with .cs; each fault has its place in front and is told once'),
+    ('cfr05_dates', cf_vec([
+        cf_mission('mc1', end_date=28291231), cf_mission('mc2', end_date=28300110), cf_mission('mc3', end_date=28300109),
+        cf_mission('mc4', end_date='28300110'), cf_mission('mc5', end_date=None), cf_mission('mc6', end_date=28300108)]),
+     'refused: an end date before the start, one before that of the mission before it (across refused ones too), text for a '
+     'date, a missing date that is not the last'),
+    ('cfr06_human_digits', cf_vec([cf_mission('mc1', end_date=2830011), cf_mission('mc2', end_date=100000000)],
+                                  campaign={'start_date': 2830010, 'player_race': 'human_rebel'}),
+     'refused: dates of seven and of nine digits in a campaign with a human player'),
+    ('cfr07_cybrid_digits', cf_vec([cf_mission('mc1', end_date=358450), cf_mission('mc2', end_date=99999999)],
+                                   campaign={'start_date': 28300101, 'player_race': 'cybrid'}),
+     'refused: dates of six and of eight digits in a campaign with a Cybrid player'),
+    ('cfr08_campaign', cf_vec([cf_mission('mc1')], campaign={
+        'start_date': -1, 'cur_date': 28300101, 'cur_mission': 'mc1', 'name': 'a "b"', 'player_race': 'human',
+        'inventory_file': 5, 'pilot_file': 'pilots', 'tech_level': 11, 'use_planet_inv': 'no'}),
+     'refused: keys the tool fills in itself, and wrong values of the others, each with its place in front'),
+    ('cfr09_nothing_old', cf_vec([cf_mission('mc1', end_date=28300110), cf_mission('mc2')],
+                                 news=[cn_item(date=28300102)], events=[ct_item(date=28300105), ct_item(date=28300103)]),
+     'refused: news and events that all begin after the campaign\'s start'),
+    ('cf08_europa_own_stores', cf_vec([
+        cf_mission('mc1', planet='europa', end_date=28300110), cf_mission('mc2', planet='ice', end_date=None)],
+        campaign={'start_date': 28300101, 'inventory_file': 'campaign\\My Campaign\\my_stores.cs'},
+        news=[cn_item(date=28291231)], events=[ct_item(date=28291231)]),
+     'campaign folder with an inventory file of its own: no warning for a planet, europa and one the stock file leaves empty'),
+    ('cfr10_seven_digits_human', cf_vec([cf_mission('mc1', end_date=28300110), cf_mission('mc2')],
+                                        news=[cn_item(date=28291231), cn_item(date=2829123), cn_item(date=2830010)],
+                                        events=[ct_item(date=8870), ct_item(date=2829123)]),
+     'refused: news and events with dates of seven digits in a campaign with a human player, told once for each list; a short '
+     'date has its warning'),
+    ('cfr11_eight_digits_cybrid', cf_vec(
+        [cf_mission('mc1', planet='moon', end_date=3584500), cf_mission('mc2', planet='moon', end_date=None)],
+        campaign={'start_date': 3583860, 'player_race': 'cybrid'},
+        news=[cn_item(date=28291231)], events=[ct_item(date=8870), ct_item(date=28290412)]),
+     'refused: news and events with dates of eight digits in a campaign with a Cybrid player; no second message that nothing '
+     'is old enough'),
+    ('cfr12_own_files', cf_vec([cf_mission('mc1', end_date=28300110), cf_mission('mc2')],
+                               campaign={'start_date': 28300101, 'pilot_file': 'campaign\\My Campaign\\Campaign.cs',
+                                         'inventory_file': 'MC2.cs'}),
+     'refused: a pilot file and an inventory file with the names of files the tool writes, campaign.cs and a mission\'s '
+     'script, in another case'),
+]
+# ==== kind campaign_folder: end ====
+
+
+def vectors_readme(n, n_built, n_refused):
+    """The README.md that cs_gen.py vectors writes into the vectors folder (listed in vectors.csv like the rest)."""
+    return """# cs_gen_vectors: the test vectors of cs_gen.py
+
+Version %s. Free to use and share; not to be sold.
+
+These are test cases for the script generator `cs_gen.py` (one folder up), not scripts to put into the game. Each
+vector is a small JSON spec and what `cs_gen.py` must make of it, byte for byte. The manual is `docs/CS_GEN.md`
+(section 9: the vectors and the check; section 10: the gate for a port of `build()` to JavaScript).
+
+%d vectors: %d build, %d are refused.
+
+## The files
+
+| file | what |
+|---|---|
+| `NAME.json` | a spec, as given to `cs_gen.py build` |
+| `NAME.cs` | the script that spec must give, exactly |
+| `NAME.files.txt` | for a spec that makes several files (`campaign_folder`): their paths, one per line, in order |
+| `NAME/campaign/...` | each of those files, exactly |
+| `NAME.refused.txt` | for a spec that must be refused: its messages, one per line, in order |
+| `NAME.warnings.txt` | for a spec that builds with warnings: the warnings, one per line, in order |
+| `facts.json` | the facts every vector was built with (made by `cs_gen.py facts` from the stock scripts, the checker's tables and the community libraries) |
+| `vectors.csv` | `file, sha256, note` for every other file here, this README included |
+| `README.md` | this file |
+
+## The names
+
+`NAME` starts with the kind it tests: `s` server_config, `m` map_script, `r` a refusal of either (or of a spec with
+no kind); `ov` overrun_map, `sw` swarm_map, `oc` overrun_convoy_map, `mi` mercs_sandd_map, `pb` paintball_map, `ch`
+cnh_map, `na` nasherc_map, `hu` hunter_map, `cp` campaign_definition, `cn` campaign_news, `ct`
+campaign_timeline, `cm` campaign_mission, `cf` campaign_folder. For those, an `r` after the letters marks a
+refusal (`ovr03_...`). The number and the words after it say what the case tests.
+
+## Running them
+
+    python3 -I tools/cs_gen.py check tools/cs_gen_vectors
+    python3 -I tools/test_cs_gen.py
+
+`check` rebuilds every vector from its spec and `facts.json`, compares the bytes and each file's sha256 with
+`vectors.csv`, and runs `cs_lint.py` on every script; `--no-lint` skips the checker. Nothing here changes: a spec of
+your own goes in a folder of your own, `python3 -I tools/cs_gen.py build myspec.json My_Map.cs`.
+""" % (VERSION, n, n_built, n_refused)
+
 
 def write_vectors(folder):
     facts = make_facts()
@@ -3996,15 +6352,24 @@ def write_vectors(folder):
     rows = []
 
     def put(name, data, note):
-        with open(os.path.join(folder, name), 'wb') as f:
+        p = os.path.join(folder, *name.split('/'))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'wb') as f:
             f.write(data)
         rows.append([name, hashlib.sha256(data).hexdigest(), note])
 
     put('facts.json', facts_bytes(facts), 'the facts every vector was built with')
+    n_built = n_refused = 0
     for name, spec, note in VECTORS:
         put(name + '.json', (json.dumps(spec, sort_keys=True, indent=1) + '\n').encode('ascii'), 'spec: ' + note)
-        for fname, data in vector_outputs(name, spec, facts):
+        files = vector_outputs(name, spec, facts)
+        for fname, data in files:
             put(fname, data, note)
+        if files[0][0] == name + '.refused.txt':
+            n_refused += 1
+        else:
+            n_built += 1
+    put('README.md', vectors_readme(len(VECTORS), n_built, n_refused).encode('ascii'), 'what this folder is')
     with open(os.path.join(folder, 'vectors.csv'), 'w', encoding='ascii', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
         w.writerow(['file', 'sha256', 'note'])
@@ -4013,12 +6378,18 @@ def write_vectors(folder):
 
 
 def vector_outputs(name, spec, facts):
-    """The files a vector's spec gives: NAME.cs or NAME.refused.txt, and NAME.warnings.txt when there are warnings.
+    """The files a vector's spec gives: NAME.cs or NAME.refused.txt, and NAME.warnings.txt when there are warnings. A
+    campaign_folder spec that builds gives NAME.files.txt, the paths of build_files() in order, and each file as NAME/<path>.
     The text files hold one message per line (LF), UTF-8; a refusal lists every error in the order check() finds them."""
     res = check(spec, facts)
     files = []
     if res['errors']:
         files.append((name + '.refused.txt', ('\n'.join(res['errors']) + '\n').encode('utf-8')))
+    elif spec['kind'] == 'campaign_folder':
+        made = build_files(spec, facts)
+        files.append((name + '.files.txt', ('\n'.join(path for path, text in made) + '\n').encode('ascii')))
+        for path, text in made:
+            files.append((name + '/' + path, text.encode('ascii')))
     else:
         files.append((name + '.cs', build(spec, facts).encode('ascii')))
     if res['warnings']:
@@ -4083,7 +6454,7 @@ def run_check(folder, out=None, lint='beside', root=None):
         rows = list(csv.DictReader(f))
     listed = {r['file']: r['sha256'] for r in rows}
     for r in rows:
-        p = os.path.join(folder, r['file'])
+        p = os.path.join(folder, *r['file'].split('/'))
         if not os.path.isfile(p) or sha_file(p) != r['sha256']:
             print('FAIL %s: missing, or its sha256 is not the one in vectors.csv' % r['file'], file=out); fails += 1
     if 'facts.json' not in listed:
@@ -4130,7 +6501,7 @@ def check_vectors(folder, out, lint, rows, listed, facts, facts_how, fails, lib_
         spec = read_spec(os.path.join(folder, name))
         want = vector_outputs(base, spec, facts)
         for fname, data in want:
-            p = os.path.join(folder, fname)
+            p = os.path.join(folder, *fname.split('/'))
             got = None
             if os.path.isfile(p):
                 with open(p, 'rb') as f:
@@ -4169,6 +6540,15 @@ def check_vectors(folder, out, lint, rows, listed, facts, facts_how, fails, lib_
                             fails += 1
             elif fname.endswith('.refused.txt'):
                 n_refused += 1
+        if base + '.files.txt' in [f for f, _ in want]:
+            # a file of an older writing beside the ones build_files() gives
+            here = os.path.join(folder, base)
+            made = set(f for f, _ in want)
+            for d, _, names in os.walk(here):
+                for f in names:
+                    rel = os.path.relpath(os.path.join(d, f), folder).replace(os.sep, '/')
+                    if rel not in made:
+                        print('FAIL %s: the spec does not make this file' % rel, file=out); fails += 1
         if not any(f.endswith('.cs') or f.endswith('.refused.txt') for f, _ in want):
             print('FAIL %s: gives neither a script nor a refusal' % name, file=out); fails += 1
     if lint is None:
@@ -4187,14 +6567,52 @@ def check_vectors(folder, out, lint, rows, listed, facts, facts_how, fails, lib_
 # PART 4: THE COMMAND LINE
 # ======================================================================================================================
 
+def write_files(files, folder):
+    """Writes the files of build_files() below folder. Nothing is written when one of them is there with other bytes: a
+    mission's script may hold its author's own code by then."""
+    if folder.lower().endswith('.cs'):
+        print('cs_gen.py: a campaign_folder spec makes several files: give a folder, not ' + folder, file=sys.stderr)
+        return 2
+    todo = []
+    differ = []
+    try:
+        for path, text in files:
+            p = os.path.join(folder, *path.split('/'))
+            data = text.encode('ascii')
+            if os.path.lexists(p):
+                with open(p, 'rb') as f:
+                    if f.read() == data:
+                        continue
+                differ.append(p)
+            else:
+                todo.append([p, data])
+        if differ:
+            for p in differ:
+                print('STOPPED: this file is already there and is different: ' + p, file=sys.stderr)
+            print('Nothing was written: such a file may hold your own code. Build into an empty folder, and copy from there '
+                  'what you need, but never over a script with your own code.', file=sys.stderr)
+            return 1
+        for p, data in todo:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'xb') as f:
+                f.write(data)
+            print('wrote %s (%d bytes, sha256 %s)' % (p, len(data), hashlib.sha256(data).hexdigest()))
+    except OSError as e:
+        print('STOPPED: %s' % e, file=sys.stderr)
+        return 1
+    print('%d files written, %d already there and the same. Read %s first.'
+          % (len(todo), len(files) - len(todo), os.path.join(folder, *files[len(files) - 1][0].split('/'))))
+    return 0
+
+
 def main(argv):
+    if argv[:1] == ['--version']:
+        print('cs_gen.py ' + VERSION)
+        return 0
     if len(argv) < 2 or argv[0] in ('-h', '--help'):
         print(__doc__)
         return 0 if argv and argv[0] in ('-h', '--help') else 2
     cmd = argv[0]
-    if cmd == '--version':
-        print('cs_gen.py ' + VERSION)
-        return 0
     if cmd in ('facts', 'vectors') and not tables_present():
         print('cs_gen.py %s: the stock scripts and tool tables the facts are made from are not here; build and check '
               'need only the shipped facts.json' % cmd, file=sys.stderr)
@@ -4207,7 +6625,8 @@ def main(argv):
         return 0
     if cmd == 'build':
         if len(argv) < 3:
-            print('usage: cs_gen.py build SPEC.json OUT.cs [--facts FILE]', file=sys.stderr)
+            print('usage: cs_gen.py build SPEC.json OUT.cs [--facts FILE]\n'
+                  '       cs_gen.py build SPEC.json OUTFOLDER [--facts FILE]   (kind campaign_folder)', file=sys.stderr)
             return 2
         fpath = argv[argv.index('--facts') + 1] if '--facts' in argv else None
         try:
@@ -4227,6 +6646,8 @@ def main(argv):
             for e in res['errors']:
                 print('REFUSED: ' + e, file=sys.stderr)
             return 1
+        if spec['kind'] == 'campaign_folder':
+            return write_files(build_files(spec, facts), argv[2])
         text = build(spec, facts)
         with open(argv[2], 'wb') as f:
             f.write(text.encode('ascii'))

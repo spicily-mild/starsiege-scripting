@@ -1,0 +1,25 @@
+{
+ "author": "cs_gen vectors",
+ "end_date": 28300110,
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "short": "Clear the road"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "titan",
+ "short_brief": "Clear the road.",
+ "straight_on": true,
+ "success_wav": "won.wav",
+ "title": "First Light",
+ "won_text": "Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Ev."
+}

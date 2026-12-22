@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "events": [
+  {
+   "date": 1340000,
+   "text": "It came down near Tharsis at dawn.",
+   "title": "The first ship lands on Mars"
+  },
+  {
+   "date": 3583800,
+   "text": "It came down near Tharsis at dawn.",
+   "title": "The first ship lands on Mars"
+  }
+ ],
+ "folder": "Cybrid Too",
+ "kind": "campaign_timeline"
+}

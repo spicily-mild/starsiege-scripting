@@ -1,0 +1,10 @@
+objectives item 1: must be an object with the keys long, picture, primary, short, start
+objectives item 2.status: is not a key of this kind (see the manual for the keys)
+objectives item 2.primary: must be true or false
+objectives item 2.start: "Active" must be written "active" (the case matters)
+objectives item 2.short: must not be empty or only spaces: it is the line in the list of objectives
+objectives item 2.long: must be text
+objectives item 2.picture: must be a file name that ends with .bmp (Post-Prometheus: "aa6_obj1.bmp"), or "" for none
+objectives item 3.short: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
+objectives item 3.long: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter
+objectives item 3.picture: must be text

@@ -1,0 +1,26 @@
+news item 1: must be an object with the keys date, signed, source, text, ticker
+news item 2.date: is required: a whole number, the year and four digits more (stock Human 28281001, for 2828.1001; stock Cybrid 3583858, for 358.3858)
+news item 2.source: is required: one of news_net, mars_rebel, cybrid, alliance, inquisitor, machinator, melanie, imperial_navy, orbital_guard, venus_rebel, police, provocateur, dystopian, cardinal_spear, caanon, harabec
+news item 2.ticker: is required
+news item 2.text: is required
+news item 3.type: is not a key of this kind (see the manual for the keys)
+news item 3.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+news item 3.source: "News_Net" must be written "news_net" (the case matters)
+news item 3.ticker: must not be empty or only spaces: no entry of the known campaigns is
+news item 3.text: must not be empty or only spaces: no entry of the known campaigns is
+news item 4.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+news item 4.source: "ghost" is not one of: news_net, mars_rebel, cybrid, alliance, inquisitor, machinator, melanie, imperial_navy, orbital_guard, venus_rebel, police, provocateur, dystopian, cardinal_spear, caanon, harabec
+news item 4.ticker: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
+news item 4.signed: must be plain text on one line: printable ASCII characters only (the tool writes the line break after it)
+news item 4.text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter
+news item 5.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+news item 5.source: must be one of: news_net, mars_rebel, cybrid, alliance, inquisitor, machinator, melanie, imperial_navy, orbital_guard, venus_rebel, police, provocateur, dystopian, cardinal_spear, caanon, harabec
+news item 5.ticker: must be text
+news item 5.signed: must be text: the first line of the news, or "" for none
+news item 5.text: must be text
+news item 6.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+news item 6.ticker: must be at most 215 characters: the longest that ever shipped (no limit of the game is known)
+news item 6.text: must be at most 1481 characters with its first line: the longest that ever shipped (no limit of the game is known)
+news item 7.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
+news item 7.ticker: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
+news item 7.signed: must not be only spaces: "" for no first line

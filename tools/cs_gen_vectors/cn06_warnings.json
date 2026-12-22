@@ -1,0 +1,38 @@
+{
+ "author": "cs_gen vectors",
+ "folder": "A Long Campaign Name",
+ "kind": "campaign_news",
+ "news": [
+  {
+   "date": 8870,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "A headline of more than ninety characters goes on and on until it needs a second line in the script."
+  },
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 28300105,
+   "signed": "",
+   "source": "news_net",
+   "text": "Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Ever.",
+   "ticker": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+  },
+  {
+   "date": 0,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  }
+ ]
+}

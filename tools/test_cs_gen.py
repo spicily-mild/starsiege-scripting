@@ -6,11 +6,12 @@ tree) are the gate a JavaScript port of build() must pass byte for byte; these t
 warning the code can give is given by some vector, that every script it writes passes cs_lint.py, and that the bytes
 are stable (same spec, same bytes; LF or CR LF; one line end at the end).
 
-They need cs_gen.py and the vectors folder (with its facts.json) only. Two tests need more and
-are skipped, saying so, where it is not there: cs_lint.py beside cs_gen.py (the lint tests), and the stock scripts
-and tool tables facts.json is made from (writing the vectors again).
+They need cs_gen.py and the vectors folder (with its facts.json) only. Some tests need more and are skipped, saying so,
+where it is not there: cs_lint.py beside cs_gen.py (the lint tests), the stock scripts, community libraries and tool
+tables facts.json is made from (writing the vectors again, and what was typed from those scripts), and the manual
+docs/CS_GEN.md (what it quotes).
 """
-import os, sys, io, ast, json, copy, shutil, tempfile, unittest, subprocess
+import os, sys, io, re, ast, json, copy, shutil, tempfile, unittest, subprocess
 from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -21,6 +22,7 @@ VEC = cs_gen.vectors_dir()
 FACTS = cs_gen.load_facts(os.path.join(VEC, 'facts.json'))      # the shipped facts: no tables needed
 TABLES = cs_gen.tables_present()
 LINT = cs_gen.default_lint()
+MANUAL = os.path.join(ROOT, 'docs', 'CS_GEN.md')
 A = 'test'
 BASE_SERVER = {'kind': 'server_config', 'author': A, 'hostname': 'Test', 'missions': ['DM_Avalanche']}
 BASE_MAP = {'kind': 'map_script', 'author': A, 'game_type': 'dm', 'mission_name': 'DM_Test_Map'}
@@ -44,6 +46,19 @@ def warnings(spec):
     return cs_gen.check(spec, FACTS)['warnings']
 
 
+def texts(spec):
+    """The text of each file the spec makes: one, or those of build_files()."""
+    if spec['kind'] == 'campaign_folder':
+        return [text for path, text in cs_gen.build_files(spec, FACTS)]
+    return [cs_gen.build(spec, FACTS)]
+
+
+def vector_files(folder):
+    """The files below folder, as vectors.csv names them (with /)."""
+    return sorted(os.path.relpath(os.path.join(d, f), folder).replace(os.sep, '/')
+                  for d, _, names in os.walk(folder) for f in names)
+
+
 class Vectors(unittest.TestCase):
     def test_vectors_rebuild_byte_equal(self):
         out = io.StringIO()
@@ -58,8 +73,7 @@ class Vectors(unittest.TestCase):
         self.assertIn('checked by its sha256 in vectors.csv', out.getvalue())
         self.assertIn('NOT linted', out.getvalue())
         with tempfile.TemporaryDirectory() as d:
-            for f in os.listdir(VEC):
-                shutil.copy(os.path.join(VEC, f), d)
+            shutil.copytree(VEC, d, dirs_exist_ok=True)
             p = os.path.join(d, 'facts.json')
             with open(p, 'rb') as f:
                 data = f.read()
@@ -76,7 +90,7 @@ class Vectors(unittest.TestCase):
     def test_every_vector_listed_and_written(self):
         with open(os.path.join(VEC, 'vectors.csv'), encoding='ascii') as f:
             listed = set(l.split(',', 1)[0] for l in f.read().splitlines()[1:])
-        on_disk = set(os.listdir(VEC)) - {'vectors.csv'}
+        on_disk = set(vector_files(VEC)) - {'vectors.csv'}
         self.assertEqual(listed, on_disk)
         for name, spec, note in cs_gen.VECTORS:
             self.assertIn(name + '.json', listed)
@@ -85,14 +99,14 @@ class Vectors(unittest.TestCase):
     def test_vectors_written_again_are_identical(self):
         with tempfile.TemporaryDirectory() as d:
             cs_gen.write_vectors(d)
-            for f in os.listdir(VEC):
+            self.assertEqual(vector_files(d), vector_files(VEC))
+            for f in vector_files(VEC):
                 with open(os.path.join(VEC, f), 'rb') as a, open(os.path.join(d, f), 'rb') as b:
                     self.assertEqual(a.read(), b.read(), f)
 
     def test_check_catches_a_changed_byte(self):
         with tempfile.TemporaryDirectory() as d:
-            for f in os.listdir(VEC):
-                shutil.copy(os.path.join(VEC, f), d)
+            shutil.copytree(VEC, d, dirs_exist_ok=True)
             p = os.path.join(d, 's01_minimal.cs')
             with open(p, 'rb') as f:
                 data = f.read()
@@ -362,10 +376,10 @@ class Output(unittest.TestCase):
     def test_same_spec_same_bytes(self):
         for name, spec, note in cs_gen.VECTORS:
             if not cs_gen.check(spec, FACTS)['errors']:
-                self.assertEqual(cs_gen.build(spec, FACTS), cs_gen.build(copy.deepcopy(spec), FACTS))
+                self.assertEqual(texts(spec), texts(copy.deepcopy(spec)))
                 # key order of the spec does not matter
                 rev = dict(reversed(list(spec.items())))
-                self.assertEqual(cs_gen.build(spec, FACTS), cs_gen.build(rev, FACTS))
+                self.assertEqual(texts(spec), texts(rev))
 
     def test_line_ends(self):
         lf = cs_gen.build(BASE_SERVER, FACTS)
@@ -380,8 +394,11 @@ class Output(unittest.TestCase):
     def test_plain_ascii(self):
         for name, spec, note in cs_gen.VECTORS:
             if not cs_gen.check(spec, FACTS)['errors']:
-                t = cs_gen.build(spec, FACTS)
-                self.assertTrue(all(c in '\r\n' or 32 <= ord(c) <= 126 for c in t), name)
+                t = ''.join(texts(spec))
+                # the War Timeline has the tabs of Dynamix's encyclopedia.cs, a mission's texts in pieces those of
+                # Post-Prometheus's aa6.cs; no other kind writes one
+                ok = '\r\n\t' if spec['kind'] in ('campaign_timeline', 'campaign_mission', 'campaign_folder') else '\r\n'
+                self.assertTrue(all(c in ok or 32 <= ord(c) <= 126 for c in t), name)
 
     @unittest.skipUnless(LINT, 'cs_lint.py is not beside cs_gen.py')
     def test_lint_clean(self):
@@ -803,14 +820,29 @@ class SwarmMap(unittest.TestCase):
                         'CheckForObjects()' in w[0], w)
         self.assertEqual(warnings(spec_with(BASE_SWARM, drop_radius=300)), [])
         mv = spec_with(BASE_SWARM, library='movingSwarmStdLib.cs')
-        self.assertEqual(len(warnings(spec_with(mv, drop_radius=399))), 1)
-        self.assertEqual(warnings(spec_with(mv, drop_radius=400)), [])
-        self.assertEqual(warnings(mv), [])
+        self.assertEqual(len([x for x in warnings(spec_with(mv, drop_radius=399)) if x.startswith('drop_radius:')]), 1)
+        self.assertEqual(warnings(spec_with(mv, drop_radius=400)), warnings(mv))
+
+    def test_moving_centre_y(self):
+        """movingSphere() writes moveY without its $: the centre's Y becomes 0, so every spec with that library is warned,
+        and no text of the kind promises movement on Y."""
+        mv = spec_with(BASE_SWARM, library='movingSwarmStdLib.cs')
+        want = ('library: movingSwarmStdLib.cs sets the Y of the centre to 0 at the first drop and then moves it along X '
+                'only (movingSphere() writes moveY without its $): place MissionGroup\\CenterPoint at Y = 0 in the .mis')
+        self.assertEqual(warnings(mv), [want])
+        self.assertEqual(warnings(spec_with(mv, moving_sphere_speed=0)), [want])
+        self.assertEqual(warnings(spec_with(BASE_SWARM, library='swarmStdLib.cs')), [])
+        self.assertRefused(spec_with(mv, moving_sphere_speed=-1), 'moving_sphere_speed', 'along X')
+        path = cs_gen.corpus_file(ROOT, FACTS['libraries']['movingSwarmStdLib.cs']['sha256'])
+        if os.path.isfile(path):
+            calls = [l for l in cs_gen.read_text(path).split('\n') if 'setPosition(getobjectID(' in l and '$moveX, ' in l]
+            self.assertEqual(len(calls), 7)
+            self.assertTrue(all('$moveX, moveY,' in l for l in calls), calls)
 
     def test_moving_boundary_message(self):
         mv = spec_with(BASE_SWARM, library='movingSwarmStdLib.cs')
         for kw in ({'warning_distance': 2000}, {'warning_buffer': 0}):
-            w = warnings(spec_with(mv, **kw))
+            w = [x for x in warnings(spec_with(mv, **kw)) if x.startswith('warning_distance:')]
             self.assertEqual(len(w), 1, w)
             self.assertIn('"Mission boundary is 800m from the beam"', w[0])
         self.assertEqual(warnings(spec_with(BASE_SWARM, warning_distance=2000)), [])
@@ -976,6 +1008,16 @@ class OverrunConvoyMap(unittest.TestCase):
         self.assertLess(t.index('// create the drop group DropPointGroup2 near the pad and start nav'),
                         t.index('$missionName = "Convoy Test";'))
 
+    def test_drop_group_note(self):
+        """Under the quoted instruction that names the blue team's drop group, a line of this tool's names the players'."""
+        t = self.lines(BASE_OVC)
+        i = t.index('// create the drop group DropPointGroup2 near the pad and start nav')
+        self.assertEqual(t[i - 1], '// ovcStdlib.cs says:')
+        self.assertEqual(t[i + 1], '// (This tool: the players are yellow, whose group is DropPointGroup1. Use that name, '
+                                   'not DropPointGroup2.)')
+        self.assertEqual(t[i + 2], '// create a zen pad and trigger, name them:')
+        self.assertEqual(sum('DropPointGroup1' in l for l in t), 1)
+
     def test_key_order_does_not_matter(self):
         spec = spec_with(BASE_OVC, rocks=['xSnowRock1.dts'], planet_sound='ice', extra_ai=4)
         rev = {}
@@ -1116,6 +1158,12 @@ BASE_PB_FULL = {'kind': 'paintball_map', 'author': A, 'mission_name': 'PB_Test_A
                 'music': ['Purge', 'Terror', 'Watching']}
 
 
+# given by the minimal form only: the library's onMissionLoad(), and so its info text, is in effect
+PB_INFO_WARNING = ('form: in the minimal form PBstdLib.cs writes the info screen: it names :e: PyRo as the mission\'s '
+                   'creator and shows the word $missionname in place of the map\'s name. For your own texts there, use '
+                   '"form": "full"')
+
+
 class Paintball(unittest.TestCase):
     def assertRefused(self, spec, key, words):
         errs = errors(spec)
@@ -1126,7 +1174,7 @@ class Paintball(unittest.TestCase):
 
     def test_base_specs_build(self):
         self.assertEqual(errors(BASE_PB), [])
-        self.assertEqual(warnings(BASE_PB), [])
+        self.assertEqual(warnings(BASE_PB), [PB_INFO_WARNING])
         self.assertEqual(errors(BASE_PB_FULL), [])
         self.assertEqual(warnings(BASE_PB_FULL), [])
         self.assertIn('paintball_map', cs_gen.KINDS)
@@ -1181,21 +1229,46 @@ class Paintball(unittest.TestCase):
 
     def test_warning_exe_1000(self):
         for s in (spec_with(BASE_PB, exe='1000'), spec_with(BASE_PB_FULL, exe='1000')):
-            w = warnings(s)
+            w = [x for x in warnings(s) if x != PB_INFO_WARNING]
             self.assertEqual(len(w), 1, w)
             self.assertTrue(w[0].startswith('exe: retail 1.000'), w)
             self.assertIn('Retail 1.000\'s loadMission() never calls setAllowedItems()', cs_gen.build(s, FACTS))
-        self.assertEqual(warnings(spec_with(BASE_PB, exe='1004')), [])
+        self.assertEqual(warnings(spec_with(BASE_PB_FULL, exe='1004')), [])
+
+    def test_warning_info_screen(self):
+        for s in (BASE_PB, spec_with(BASE_PB, form='minimal'), spec_with(BASE_PB, exe='1000')):
+            self.assertEqual(warnings(s).count(PB_INFO_WARNING), 1)
+        # the full form writes its own onMissionLoad(): the author or mission_creator, or no Paintball text at all
+        for s in (BASE_PB_FULL, spec_with(BASE_PB_FULL, mission_creator='C'), spec_with(BASE_PB_FULL, game_info=False)):
+            self.assertNotIn(PB_INFO_WARNING, warnings(s))
+            self.assertNotIn('PyRo as', cs_gen.build(s, FACTS))
+        path = cs_gen.corpus_file(cs_gen.ROOT, FACTS['libraries']['PBstdLib.cs']['sha256'])
+        if os.path.isfile(path):
+            self.assertIn('<F2>MISSION:<F0>  $missionname\\n\\n<F2>MISSION CREATOR:<F0> :e: PyRo ', cs_gen.read_text(path))
+
+    def test_head_bans_and_readme_quote(self):
+        for s in (BASE_PB, BASE_PB_FULL):
+            t = cs_gen.build(s, FACTS)
+            self.assertIn('\n// On a dedicated server the bans start with the mission after the first PB map: ', t)
+            self.assertIn('In a hosted game they should start with the\n// first map: ', t)
+            old = cs_gen.build(spec_with(s, exe='1000'), FACTS)
+            self.assertNotIn('the bans start', old)
+            for x in (t, old):
+                # the readme's line is quoted as it stands, and the remark on its missing quote follows the quotation
+                self.assertIn('is add exec("PBstdLib.cs); and you are set.', x)
+                self.assertIn('is adding that to your script.\n// (The readme\'s second exec lacks the quote after .cs. '
+                              'Write exec("PBstdLib.cs"); as below.)\n', x)
 
     def test_warning_pb_map_name(self):
         for n in ('PB_Indoor_Arena', 'pb_maniak_city', 'PB_LAND_DOWN_UNDER'):
             s = spec_with(BASE_PB, mission_name=n)
             self.assertEqual(errors(s), [])
-            w = warnings(s)
+            w = [x for x in warnings(s) if x != PB_INFO_WARNING]
             self.assertEqual(len(w), 1, w)
             self.assertTrue(w[0].startswith('mission_name: is the name of one of the six PB maps'), w)
-        self.assertEqual(warnings(spec_with(BASE_PB, mission_name='PB_Indoor_Arena2')), [])
+        self.assertEqual(warnings(spec_with(BASE_PB, mission_name='PB_Indoor_Arena2')), [PB_INFO_WARNING])
 
+    @unittest.skipUnless(TABLES, "the corpus's record is not here")
     def test_pb_maps_are_the_containers(self):
         # PB_MAPS is the list of the PB_*.cs files of PB pyros map.zip in the corpus's record, not typed
         import csv
@@ -1227,7 +1300,7 @@ class Paintball(unittest.TestCase):
         self.assertIn('   cdAudioCycle("Purge", "Terror", "Watching");\n   setGameInfo("<F2>GAME TYPE:<F0>  Paintball\\n\\n'
                       '<F2>MISSION:<F0>  Test Arena\\n\\n<F2>MISSION CREATOR:<F0> test \\n\\n<F2>RULES:<F0>', t)
         self.assertNotIn('DOWNLOAD INFO', t)
-        self.assertNotIn('dedicated server', t)
+        self.assertNotIn('set TeamPlay TRUE', t)
         self.assertNotIn('function vehicle::onAttacked', t)
         t = cs_gen.build(spec_with(BASE_PB_FULL, team_play=True, download_info='At example.org'), FACTS)
         self.assertIn('   $server::TeamPlay = true;\n', t)
@@ -1541,6 +1614,7 @@ class NashercMap(unittest.TestCase):
             rev[k] = s[k]
         self.assertEqual(cs_gen.build(rev, FACTS), t)
 
+    @unittest.skipUnless(TABLES, 'the corpus copy of NASHERCstdLib.cs is not here')
     def test_constants_match_the_library(self):
         """The series and the hooks typed in PART 1 are those of the pinned library's own text."""
         sha = FACTS['libraries']['NASHERCstdLib.cs']['sha256']
@@ -1641,6 +1715,12 @@ class HunterMap(unittest.TestCase):
                       '   $server::AllowTeamPurple = true;\n\n   // what can the server admin choose for available teams\n'
                       '   $server::disableTeamRed = true;\n   $server::disableTeamBlue = false;\n'
                       '   $server::disableTeamYellow = true;\n   $server::disableTeamPurple = false;\n}\n', t)
+
+    def test_head_names_the_pad_triggers(self):
+        note = ('\n// The .mis needs triggers of script class ZenHeal, ZenAmmo or ZenAll: the pad functions below run\n'
+                '// only for those.\n// HunterStdLib.cs says:\n')
+        self.assertIn(note, cs_gen.build(spec_with(BASE_HUNTER, pads=PADS), FACTS))
+        self.assertNotIn('ZenHeal', cs_gen.build(BASE_HUNTER, FACTS))
 
     def test_pads_after_the_execs(self):
         """multiplayerStdLib.cs sets $padWaitTime and $zenWaitTime when it runs: the values come after both execs."""
@@ -1872,6 +1952,1066 @@ class CampaignDefinition(unittest.TestCase):
                 used |= set(spec)
         self.assertEqual((set(cs_gen.CAMPAIGN_KEYS) | set(cs_gen.COMMON_KEYS)) - used, set())
 # ==== kind campaign_definition: end ====
+
+# ==== shared by the campaign kinds: start ====
+def campaign_literals(text, field):
+    """The pieces inside "..." of each field of this name in a built script, as written, one list for each block."""
+    out = []
+    for m in re.finditer(r'^[ \t]*' + field + r' = ((?:"(?:[^"\\]|\\.)*"\s*(?:@\s*)?)+);$', text, re.M):
+        out.append(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
+    return out
+
+
+def campaign_unescaped(s):
+    """What the game reads: \\n a line break, before another character the backslash is dropped."""
+    return re.sub(r'\\(.)', lambda m: '\n' if m.group(1) == 'n' else m.group(1), s)
+
+
+def stock_layout(text):
+    """A stock campaign file with one space on each side of a field's = and none before its ;."""
+    text = re.sub(r'^([ \t]*\w+)[ \t]*=[ \t]*', r'\1 = ', text, flags=re.M)
+    return re.sub(r'"[ \t]*;[ \t]*$', '";', text, flags=re.M)
+
+
+STOCK_CAMPAIGN = os.path.join(ROOT, 'game_scripts', 'stock1004_loose', 'campaign')
+
+
+class CampaignShared(unittest.TestCase):
+    """The helpers of the campaign kinds: folder name, mission name, dates, texts in pieces."""
+    NEWS = {'kind': 'campaign_news', 'author': A, 'folder': 'Test Campaign',
+            'news': [{'date': 28300105, 'source': 'news_net', 'ticker': 'T.', 'text': 'X.'}]}
+
+    def test_folder(self):
+        for ok in ('Mine', 'My Campaign (1)', 'post-prometheus_2', 'x', 'Humans', 'con1', 'Cybrid'):
+            self.assertEqual(cs_gen.check(spec_with(self.NEWS, folder=ok), FACTS), {'errors': [], 'warnings': []}, ok)
+        for bad, words in [('', '1 to 31'), ('x' * 32, '1 to 31'), ('a\\b', 'name alone'), ('a/b', 'name alone'),
+                           ('a.b', 'name alone'), ('a;b', 'name alone'), ('a"b', 'name alone'), (' a', 'space'),
+                           ('a ', 'space'), ('human', 'comes with the game'), ('CYBRID (ADVANCED)', 'comes with the game'),
+                           ('NUL', 'device'), ('lpt9', 'device'), (7, 'must be text'), ('\u00e9', 'plain text'),
+                           ('a\nb', 'plain text')]:
+            e = errors(spec_with(self.NEWS, folder=bad))
+            self.assertEqual(len(e), 1, bad)
+            self.assertTrue(e[0].startswith('folder: '))
+            self.assertIn(words, e[0])
+        self.assertEqual(warnings(spec_with(self.NEWS, folder='x' * 17)), [])
+        for n in (18, 31):
+            self.assertIn('longer than the longest campaign folder', warnings(spec_with(self.NEWS, folder='x' * n))[0])
+
+    def test_mission_name(self):
+        for ok in ('mc1', 'My_First_Mission', 'x' * 31, 'aa1', 'training1'):
+            self.assertIsNone(cs_gen.campaign_mission_refusal(ok, FACTS), ok)
+        for bad, words in [('', '1 to 31'), ('x' * 32, '1 to 31'), ('mc1.cs', 'no .cs or .mis'), ('mc1.MIS', 'no .cs or .mis'),
+                           ('mc 1', 'letters, digits'), ('a\\b', 'letters, digits'), ('Campaign', 'another file'),
+                           ('scanx', 'another file'), ('ENCYCLOPEDIA', 'another file'), ('ReadMe', 'another file'),
+                           ('ha1', 'comes with the game'), ('CE4', 'comes with the game'), ('cin_HA', 'comes with the game'),
+                           ('dm_avalanche', 'comes with the game'), ('stdlib', 'comes with the game'),
+                           ('Server_CTF', 'comes with the game'), ('quickchat', 'comes with the game'), ('aux', 'device')]:
+            r = cs_gen.campaign_mission_refusal(bad, FACTS)
+            self.assertIsNotNone(r, bad)
+            self.assertIn(words, r)
+        self.assertIn('mission of Post-Prometheus and Haunts', cs_gen.campaign_mission_warning('AA3', FACTS))
+        self.assertIn('mission of Traces', cs_gen.campaign_mission_warning('ta0', FACTS))
+        self.assertIsNone(cs_gen.campaign_mission_warning('mc1', FACTS))
+
+    def test_mission_facts(self):
+        self.assertEqual(sum(1 for n in FACTS['stock_scripts'] if re.match(r'^[hc][a-e]\d$', n)), 35)
+        self.assertEqual(sum(1 for n in FACTS['stock_scripts'] if n.startswith('cin_')), 12)
+        for n in FACTS['stock_maps']:
+            self.assertIn(n.lower(), FACTS['stock_scripts'])
+        self.assertEqual(len(FACTS['community_missions']), 27)
+        self.assertEqual(FACTS['community_missions']['aa3'], ['Post-Prometheus', 'Haunts'])
+
+    def test_pieces(self):
+        def written(s, rich=False):
+            out = []
+            cs_gen.campaign_field(out, '   f = ', s, '      @ ', rich)
+            text = '\n'.join(out)
+            pieces = campaign_literals(text, 'f')[0]
+            self.assertEqual(campaign_unescaped(''.join(pieces)), s.replace('<', '<<') if rich else s)
+            for p in pieces:
+                self.assertLessEqual(len(campaign_unescaped(p).replace('<<', '<') if rich else campaign_unescaped(p)), 90)
+            return pieces
+        self.assertEqual(written('a'), ['a'])
+        self.assertEqual(len(written('x' * 90)), 1)
+        self.assertEqual([len(p) for p in written('x' * 91)], [90, 1])
+        self.assertEqual(written('x' * 89 + ' y'), ['x' * 89 + ' ', 'y'])
+        self.assertEqual(written('x' * 90 + ' y'), ['x' * 90, ' y'])
+        self.assertEqual(written('ab ' + 'x' * 89), ['ab ', 'x' * 89])
+        self.assertEqual(written('ab\n' + 'x' * 89), ['ab\\n', 'x' * 89])         # broken after a line break too
+        self.assertEqual(written('"' * 91), ['\\"' * 90, '\\"'])                   # an escape is never split
+        self.assertEqual(written('\\' * 91), ['\\\\' * 90, '\\\\'])
+        self.assertEqual(written('<' * 91, True), ['<<' * 90, '<<'])
+        self.assertEqual(written('<' * 91), ['<' * 90, '<'])
+        for s in ('a\\n', '\\"\n\\', '\n' * 200, ' ' * 200, 'end\\', ('one "two" \\three\\\n' * 30)):
+            written(s)
+            written(s, True)
+# ==== shared by the campaign kinds: end ====
+
+# ==== kind campaign_news: start ====
+BASE_NEWS = {'kind': 'campaign_news', 'author': A, 'folder': 'Test Campaign',
+             'news': [{'date': 28300105, 'source': 'news_net', 'ticker': 'Ticker.', 'text': 'Text.'}]}
+
+
+def news_with(**kw):
+    s = copy.deepcopy(BASE_NEWS)
+    for k in kw:
+        if kw[k] is None:
+            del s['news'][0][k]
+        else:
+            s['news'][0][k] = kw[k]
+    return s
+
+
+class CampaignNews(unittest.TestCase):
+    def assertRefused(self, spec, key, words):
+        errs = errors(spec)
+        self.assertTrue([e for e in errs if e.startswith(key + ':') and words in e], (key, words, errs))
+        with self.assertRaises(cs_gen.GenError):
+            cs_gen.build(spec, FACTS)
+
+    def test_base(self):
+        self.assertEqual(cs_gen.check(BASE_NEWS, FACTS), {'errors': [], 'warnings': []})
+        self.assertIn('campaign_news', cs_gen.KINDS)
+        t = cs_gen.build(BASE_NEWS, FACTS)
+        self.assertTrue(t.endswith('\n\nScanXEntry aa1\n{\n   shortTxt = "Ticker.";\n   longTxt = "NEWS NET:\\nText.";\n'
+                                   '   date = 28300105;\n   type = IDSTR_SCANX_NEWSNET;\n};\n\n'
+                                   ' scanxWrite("campaign\\\\Test Campaign\\\\ScanX.ddb");\n'))
+        self.assertIn('exec("campaign\\\\Test Campaign\\\\scanX.cs");', t)
+        self.assertIn('Save it as scanX.cs', t)
+        self.assertIn('not tried in the game', t)
+
+    def test_layout_is_the_stock_one(self):
+        t = cs_gen.build(news_with(text='word ' * 30), FACTS)
+        self.assertIn('"\n           @ "', t)
+        self.assertNotIn('\t', t)
+
+    def test_required(self):
+        for k in ('date', 'source', 'ticker', 'text'):
+            self.assertRefused(news_with(**{k: None}), 'news item 1.' + k, 'required')
+        self.assertRefused(spec_with(BASE_NEWS, news=None), 'news', 'required')
+        self.assertRefused(spec_with(BASE_NEWS, folder=None), 'folder', 'required')
+        for bad in ([], {}, 'x', 5):
+            self.assertRefused(spec_with(BASE_NEWS, news=bad), 'news', 'list of at least one')
+
+    def test_signed(self):
+        def first(spec):
+            return campaign_literals(cs_gen.build(spec, FACTS), 'longTxt')[0][0]
+        for s in cs_gen.NEWS_SOURCES:
+            self.assertEqual(first(news_with(source=s)), cs_gen.NEWS_SIGNED[s] + '\\nText.')
+        self.assertEqual(first(news_with(signed='')), 'Text.')
+        self.assertEqual(first(news_with(signed='MY "PAPER":')), 'MY \\"PAPER\\":\\nText.')
+        self.assertRefused(news_with(signed='  '), 'news item 1.signed', 'only spaces')
+        self.assertRefused(news_with(signed='a\nb'), 'news item 1.signed', 'one line')
+        self.assertRefused(news_with(signed=True), 'news item 1.signed', 'must be text')
+
+    def test_lengths(self):
+        self.assertEqual(warnings(news_with(ticker='x' * 75)), [])
+        self.assertEqual(len(warnings(news_with(ticker='x' * 76))), 1)
+        self.assertEqual(errors(news_with(ticker='x' * 215)), [])
+        self.assertRefused(news_with(ticker='x' * 216), 'news item 1.ticker', 'at most 215')
+        n = len('NEWS NET:') + 1
+        self.assertEqual(warnings(news_with(text='x' * (524 - n))), [])
+        self.assertEqual(len(warnings(news_with(text='x' * (525 - n)))), 1)
+        self.assertEqual(errors(news_with(text='x' * (1481 - n))), [])
+        self.assertRefused(news_with(text='x' * (1482 - n)), 'news item 1.text', 'at most 1481')
+        self.assertEqual(errors(news_with(text='x' * 1481, signed='')), [])
+        self.assertRefused(news_with(text='x' * 1482, signed=''), 'news item 1.text', 'at most 1481')
+
+    def test_dates(self):
+        for ok in (0, 1000000, 99999999, 28300105.0):
+            self.assertEqual(errors(news_with(date=ok)), [])
+        for bad in (-1, 100000000, 2830.0105, '28300105', True):
+            self.assertRefused(news_with(date=bad), 'news item 1.date', 'whole number')
+        for bad in (123456789, 987654.25):
+            for e in errors(news_with(date=bad)):
+                self.assertNotIn(str(bad), e)
+        self.assertEqual(warnings(news_with(date=1000000)), [])
+        self.assertIn('fewer than 7 digits, first in item 1', warnings(news_with(date=999999))[0])
+        two = copy.deepcopy(BASE_NEWS)
+        two['news'] = two['news'] * 3
+        self.assertEqual([w[:22] for w in warnings(two)], ['news: items 1 and 2 ha', 'news: items 1 and 3 ha'])
+        # dates of 7 and of 8 digits in one list: a digit may be missing
+        for dates, n in (((28300105, 2830106), 1), ((3583858, 3583859), 0), ((9999999, 10000000), 1), ((9999999, 99999), 1),
+                         ((28300105, 8870), 1)):
+            two['news'] = [dict(BASE_NEWS['news'][0], date=d) for d in dates]
+            self.assertEqual(len(warnings(two)), n, dates)
+        two['news'] = [dict(BASE_NEWS['news'][0], date=d) for d in (28300105, 2830106)]
+        self.assertIn('the first of 7 in item 2', warnings(two)[0])
+
+    def test_text_that_repeats_the_first_line(self):
+        for text, n in (('NEWS NET:\nX.', 1), ('NEWS NET: X.', 1), ('NEWS NETWORK', 0), (' NEWS NET:', 0)):
+            self.assertEqual(len(warnings(news_with(text=text))), n, text)
+            self.assertEqual(warnings(news_with(text=text, signed='')), [])
+        self.assertIn('has it twice', warnings(news_with(text='MINE:\nX.', signed='MINE:'))[0])
+
+    def test_order_and_names(self):
+        s = copy.deepcopy(BASE_NEWS)
+        s['news'] = [dict(s['news'][0], date=d) for d in (28300109, 28300101, 28300105)]
+        t = cs_gen.build(s, FACTS)
+        self.assertEqual(re.findall(r'^ScanXEntry (\w+)$', t, re.M), ['aa1', 'aa2', 'aa3'])
+        self.assertEqual(re.findall(r'^   date = (\d+);$', t, re.M), ['28300109', '28300101', '28300105'])
+        self.assertEqual(t.count('scanxWrite('), 1)
+
+    def test_text_comes_back(self):
+        for name, spec, note in cs_gen.VECTORS:
+            if isinstance(spec, dict) and spec.get('kind') == 'campaign_news' and not errors(spec):
+                t = cs_gen.build(spec, FACTS).replace('\r\n', '\n')
+                longs, shorts = campaign_literals(t, 'longTxt'), campaign_literals(t, 'shortTxt')
+                self.assertEqual(len(longs), len(spec['news']))
+                for i, it in enumerate(spec['news']):
+                    self.assertEqual(campaign_unescaped(''.join(shorts[i])), it['ticker'])
+                    sg = cs_gen.news_signed(it)
+                    self.assertEqual(campaign_unescaped(''.join(longs[i])), (sg + '\n' if sg else '') + it['text'])
+
+    def test_key_order_and_line_ends(self):
+        rev = dict(reversed(list(BASE_NEWS.items())))
+        rev['news'] = [dict(reversed(list(BASE_NEWS['news'][0].items())))]
+        lf = cs_gen.build(BASE_NEWS, FACTS)
+        self.assertEqual(lf, cs_gen.build(rev, FACTS))
+        self.assertEqual(cs_gen.build(spec_with(BASE_NEWS, line_end='crlf'), FACTS), lf.replace('\n', '\r\n'))
+
+    def test_vectors_cover_every_key(self):
+        used, items, sources = set(), set(), []
+        for name, spec, note in cs_gen.VECTORS:
+            if isinstance(spec, dict) and spec.get('kind') == 'campaign_news' and not errors(spec):
+                used |= set(spec)
+                for it in spec['news']:
+                    items |= set(it)
+                if name == 'cn04_every_source':
+                    sources = [it['source'] for it in spec['news']]
+        self.assertEqual((set(cs_gen.NEWS_KEYS) | set(cs_gen.COMMON_KEYS)) - used, set())
+        self.assertEqual(set(cs_gen.NEWS_ITEM_KEYS), items)
+        self.assertEqual(sources, cs_gen.NEWS_SOURCES)
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_values_match_the_stock_files(self):
+        """The first lines, the usual lengths and the count, counted in the two stock scanX.cs files."""
+        type_of = dict((v, k) for k, v in cs_gen.NEWS_TYPE.items())
+        firsts, longest, most = {}, 0, 0
+        for folder in ('Human', 'Cybrid_(Advanced)'):
+            t = cs_gen.read_text(os.path.join(STOCK_CAMPAIGN, folder, 'scanX.cs'))
+            t = stock_layout(t)
+            longs = campaign_literals(t, 'longTxt')
+            types = re.findall(r'^[ \t]*type = (\w+);', t, re.M)
+            self.assertEqual(len(longs), len(types))
+            most = max(most, len(longs))
+            for pieces, ty in zip(longs, types):
+                text = campaign_unescaped(''.join(pieces))
+                longest = max(longest, len(text))
+                f = firsts.setdefault(type_of[ty], {})
+                line = text.split('\n')[0]
+                f[line] = f.get(line, 0) + 1
+        self.assertEqual({k: max(f, key=f.get) for k, f in firsts.items()}, cs_gen.NEWS_SIGNED)
+        self.assertEqual((longest, most), (cs_gen.NEWS_TEXT_USUAL, cs_gen.NEWS_COUNT_USUAL))
+        gui = cs_gen.read_text(cs_gen.stock_vol_files(ROOT)['gui.strings.cs'])
+        for ty in cs_gen.NEWS_TYPE.values():
+            self.assertRegex(gui, r'(?m)^\s*' + ty + r'\s*=')
+# ==== kind campaign_news: end ====
+
+# ==== kind campaign_timeline: start ====
+BASE_TIMELINE = {'kind': 'campaign_timeline', 'author': A, 'folder': 'Test Campaign',
+                 'events': [{'date': 28290412, 'title': 'Title.', 'text': 'Text.'}]}
+
+
+def event_with(**kw):
+    s = copy.deepcopy(BASE_TIMELINE)
+    for k in kw:
+        if kw[k] is None:
+            del s['events'][0][k]
+        else:
+            s['events'][0][k] = kw[k]
+    return s
+
+
+class CampaignTimeline(unittest.TestCase):
+    def assertRefused(self, spec, key, words):
+        errs = errors(spec)
+        self.assertTrue([e for e in errs if e.startswith(key + ':') and words in e], (key, words, errs))
+        with self.assertRaises(cs_gen.GenError):
+            cs_gen.build(spec, FACTS)
+
+    def test_base(self):
+        self.assertEqual(cs_gen.check(BASE_TIMELINE, FACTS), {'errors': [], 'warnings': []})
+        self.assertIn('campaign_timeline', cs_gen.KINDS)
+        t = cs_gen.build(BASE_TIMELINE, FACTS)
+        self.assertTrue(t.endswith('\n\nEncyclopediaEntry cc1\n{\n\ttimelineTxt = "Title.";\n   eventRichTxt = "Text.";\n'
+                                   '\tdate = 28290412;\n};\n\n'
+                                   'encyclopediaWrite("campaign\\\\Test Campaign\\\\Encyclopedia.ddb");\n'))
+        self.assertIn('exec("campaign\\\\Test Campaign\\\\encyclopedia.cs");', t)
+        self.assertIn('Save it as encyclopedia.cs', t)
+        self.assertIn('not tried in the game', t)
+
+    def test_layout_is_the_stock_one(self):
+        self.assertIn('"\n\t\t\t@ "', cs_gen.build(event_with(text='word ' * 30), FACTS))
+        self.assertIn('"\n\t\t\t@ "', cs_gen.build(event_with(title='word ' * 20), FACTS))
+
+    def test_required_and_types(self):
+        for k in ('date', 'title', 'text'):
+            self.assertRefused(event_with(**{k: None}), 'events item 1.' + k, 'required')
+            self.assertRefused(event_with(**{k: ['x']}), 'events item 1.' + k, 'must be')
+        self.assertRefused(spec_with(BASE_TIMELINE, events=None), 'events', 'required')
+        self.assertRefused(spec_with(BASE_TIMELINE, events=[]), 'events', 'list of at least one')
+        self.assertRefused(event_with(source='police'), 'events item 1.source', 'not a key')
+
+    def test_less_than(self):
+        """< is doubled in the rich text only, as in stock Cybrid (Advanced)\\encyclopedia.cs."""
+        t = cs_gen.build(event_with(title='<NAP> falls', text='The <NAP> fell.'), FACTS)
+        self.assertIn('timelineTxt = "<NAP> falls";', t)
+        self.assertIn('eventRichTxt = "The <<NAP> fell.";', t)
+
+    def test_lengths(self):
+        self.assertEqual(warnings(event_with(title='x' * 108)), [])
+        self.assertEqual(len(warnings(event_with(title='x' * 109))), 1)
+        self.assertEqual(errors(event_with(title='x' * 142)), [])
+        self.assertRefused(event_with(title='x' * 143), 'events item 1.title', 'at most 142')
+        self.assertRefused(event_with(title='a\nb'), 'events item 1.title', 'no line break')
+        self.assertEqual(warnings(event_with(text='x' * 857)), [])
+        self.assertEqual(len(warnings(event_with(text='x' * 858))), 1)
+        self.assertEqual(len(warnings(event_with(text='x' * 856 + '<'))), 1)
+        self.assertEqual(errors(event_with(text='x' * 1069)), [])
+        self.assertRefused(event_with(text='x' * 1070), 'events item 1.text', 'at most 1069')
+        self.assertRefused(event_with(text='x' * 1068 + '<'), 'events item 1.text', 'at most 1069')
+
+    def test_text_comes_back(self):
+        for name, spec, note in cs_gen.VECTORS:
+            if isinstance(spec, dict) and spec.get('kind') == 'campaign_timeline' and not errors(spec):
+                t = cs_gen.build(spec, FACTS).replace('\r\n', '\n')
+                texts, titles = campaign_literals(t, 'eventRichTxt'), campaign_literals(t, 'timelineTxt')
+                self.assertEqual(len(texts), len(spec['events']))
+                self.assertEqual(re.findall(r'^EncyclopediaEntry (\w+)$', t, re.M),
+                                 ['cc%d' % (i + 1) for i in range(len(texts))])
+                for i, it in enumerate(spec['events']):
+                    self.assertEqual(campaign_unescaped(''.join(titles[i])), it['title'])
+                    self.assertEqual(campaign_unescaped(''.join(texts[i])), it['text'].replace('<', '<<'))
+
+    def test_key_order_and_line_ends(self):
+        rev = dict(reversed(list(BASE_TIMELINE.items())))
+        lf = cs_gen.build(BASE_TIMELINE, FACTS)
+        self.assertEqual(lf, cs_gen.build(rev, FACTS))
+        self.assertEqual(cs_gen.build(spec_with(BASE_TIMELINE, line_end='crlf'), FACTS), lf.replace('\n', '\r\n'))
+
+    def test_vectors_cover_every_key(self):
+        used, items = set(), set()
+        for name, spec, note in cs_gen.VECTORS:
+            if isinstance(spec, dict) and spec.get('kind') == 'campaign_timeline' and not errors(spec):
+                used |= set(spec)
+                for it in spec['events']:
+                    items |= set(it)
+        self.assertEqual((set(cs_gen.TIMELINE_KEYS) | set(cs_gen.COMMON_KEYS)) - used, set())
+        self.assertEqual(set(cs_gen.TIMELINE_ITEM_KEYS), items)
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_values_match_the_stock_files(self):
+        """The usual lengths and the count, and that stock doubles < in the event texts and not in the titles."""
+        title = text = most = 0
+        for folder in ('Human', 'Cybrid_(Advanced)'):
+            t = cs_gen.read_text(os.path.join(STOCK_CAMPAIGN, folder, 'encyclopedia.cs'))
+            t = stock_layout(t)
+            titles = [''.join(p) for p in campaign_literals(t, '(?i:timelineTxt)')]
+            texts = [''.join(p) for p in campaign_literals(t, '(?i:eventRichTxt)')]
+            self.assertEqual(len(titles), len(texts))
+            most = max(most, len(titles))
+            title = max([title] + [len(campaign_unescaped(x)) for x in titles])
+            text = max([text] + [len(campaign_unescaped(x)) for x in texts])
+            if folder != 'Human':
+                self.assertEqual(sum(x.count('<<') for x in titles), 0)
+                self.assertEqual(sum(x.count('<<') for x in texts), 37)
+                self.assertEqual(sum(len(re.findall(r'(?<![<\\])<(?!<)', x)) for x in texts), 0)
+        self.assertEqual((title, text, most), (cs_gen.TIMELINE_TITLE_USUAL, cs_gen.TIMELINE_TEXT_USUAL,
+                                              cs_gen.TIMELINE_COUNT_USUAL))
+# ==== kind campaign_timeline: end ====
+
+# ==== kind campaign_mission: start ====
+BASE_MISSION = {'kind': 'campaign_mission', 'author': A, 'name': 'tm1', 'title': 'Title', 'operation': 'Operation',
+                'planet': 'mars', 'location': 'Place', 'end_date': 28300110, 'short_brief': 'Short.', 'long_brief': 'Long.',
+                'won_text': 'Won.', 'lost_text': 'Lost.', 'music': ['SS3'], 'objectives': [{'short': 'One'}]}
+BORDER = {'center': 'MissionGroup/NavPoints/NavAlpha', 'warn_at': 3800, 'lost_at': 4200}
+
+
+def script_function(text, name):
+    """A function's lines, or None. A script of this kind has no line that starts with } inside a function."""
+    m = re.search(r'^function ' + re.escape(name) + r'\(.*?^\}$', text, re.M | re.S)
+    return m.group(0) if m else None
+
+
+def squeezed(text):
+    """Code with its comments, its trailing blanks and the spaces that do not matter taken out."""
+    text = re.sub(r'//[^\n]*', '', text)
+    text = re.sub(r'[ \t]+', ' ', text)
+    text = re.sub(r' ?([(){},;=!]) ?', r'\1', text)
+    return [l.strip() for l in text.split('\n') if l.strip()]
+
+
+class CampaignMission(unittest.TestCase):
+    def assertRefused(self, spec, key, words):
+        errs = errors(spec)
+        self.assertTrue([e for e in errs if e.startswith(key + ':') and words in e], (key, words, errs))
+        with self.assertRaises(cs_gen.GenError):
+            cs_gen.build(spec, FACTS)
+
+    def built(self, **kw):
+        return cs_gen.build(spec_with(BASE_MISSION, **kw), FACTS)
+
+    def test_base(self):
+        self.assertEqual(cs_gen.check(BASE_MISSION, FACTS), {'errors': [], 'warnings': []})
+        self.assertIn('campaign_mission', cs_gen.KINDS)
+        self.assertEqual(cs_gen.KIND_LIBRARIES['campaign_mission'], [])
+        t = self.built()
+        self.assertIn('Save it as tm1.cs in the campaign\'s own folder, beside tm1.mis.', t)
+        self.assertIn('// THIS IS NO FINISHED MISSION.', t)
+        self.assertIn('// YOUR OWN CODE STARTS HERE', t)
+
+    def test_brief_block(self):
+        """Every field each time, in the order of Post-Prometheus's aa6.cs."""
+        self.assertIn('MissionBriefInfo missionBriefInfo\n{\n   campaign             = "Operation";\n'
+                      '   title                = "Title";\n   planet               = *IDSTR_PLANET_MARS;\n'
+                      '   location             = "Place";\n   dateOnMissionEnd     = 28300110;\n'
+                      '   shortDesc            = "Short.";\n   longDescRichText     = "Long.";\n'
+                      '   media                = "";\n   successDescRichText  = "Won.";\n'
+                      '   failDescRichText     = "Lost.";\n   nextMission          = "";\n'
+                      '   soundVol             = "";\n   successWavFile       = "";\n};\n', self.built())
+        t = self.built(straight_on=True, next_mission='tm2', end_cinematic_rec='a.rec', end_cinematic_smk='')
+        self.assertIn('   nextMission          = "tm2";\n   scrambleNextMission  = true;\n   soundVol             = "";\n'
+                      '   successWavFile       = "";\n   endCinematicRec      = "a.rec";\n   endCinematicSmk      = "";\n};\n', t)
+        self.assertNotIn('scrambleNextMission', self.built(straight_on=False))
+
+    def test_required(self):
+        for k in ('name', 'title', 'operation', 'planet', 'location', 'end_date', 'short_brief', 'long_brief', 'won_text',
+                  'lost_text', 'music', 'objectives'):
+            self.assertRefused(spec_with(BASE_MISSION, **{k: None}), k, 'required')
+        for k in ('title', 'operation', 'location'):
+            for bad in ('', '   '):
+                self.assertRefused(spec_with(BASE_MISSION, **{k: bad}), k, 'must not be empty')
+        for k in ('short_brief', 'long_brief', 'won_text', 'lost_text'):
+            self.assertEqual(errors(spec_with(BASE_MISSION, **{k: ''})), [])
+            self.assertEqual(warnings(spec_with(BASE_MISSION, **{k: ''})), [k + ': empty: every known mission has a text here'])
+
+    def test_less_than(self):
+        """< is doubled in the three rich texts, and stays in every other field, as in aa6.cs."""
+        t = self.built(title='<a>', operation='<b>', location='<c>', short_brief='<d>', long_brief='<e>', won_text='<f>',
+                       lost_text='<g>', objectives=[{'short': '<h>', 'long': '<i>'}])
+        for s in ('"<a>"', '"<b>"', '"<c>"', '"<d>"', '"<<e>"', '"<<f>"', '"<<g>"', '"<h>"', '"<i>"'):
+            self.assertIn('= ' + s + ';', t)
+
+    def test_lengths(self):
+        for k in ('long_brief', 'won_text', 'lost_text'):
+            self.assertEqual(warnings(spec_with(BASE_MISSION, **{k: 'x' * 1334})), [])
+            self.assertEqual(len(warnings(spec_with(BASE_MISSION, **{k: 'x' * 1335}))), 1)
+            self.assertEqual(len(warnings(spec_with(BASE_MISSION, **{k: '<' * 668}))), 1)
+        for k in ('title', 'operation', 'location', 'short_brief'):
+            self.assertEqual(warnings(spec_with(BASE_MISSION, **{k: 'x' * 90})), [])
+            self.assertEqual(len(warnings(spec_with(BASE_MISSION, **{k: 'x' * 91}))), 1)
+        spec = spec_with(BASE_MISSION, drop_points=[{'name': 'MissionGroup/a', 'desc': 'b ' * 50}],
+                         objectives=[{'short': 'x' * 91}])
+        self.assertEqual([m.split(': ')[0] for m in warnings(spec)], ['objectives item 1.short', 'drop_points item 1.desc'])
+        self.assertEqual(''.join(campaign_literals(cs_gen.build(spec, FACTS), 'desc')[0]), 'b ' * 50)
+
+    def test_win_is_called_once(self):
+        self.assertIn('Call it once.\nfunction win()', self.built())
+        self.assertIn('Call it once: each call gives the rewards again.\nfunction win()', self.built(rewards={'tech_level': 4}))
+
+    def test_names(self):
+        for bad, words in [('', '1 to 31'), ('a.cs', 'no .cs'), ('a.MIS', 'no .cs'), ('camp\\a', 'letters, digits'),
+                           ('scanX', 'another file'), ('Ha0', 'comes with the game'), ('nul', 'device')]:
+            self.assertRefused(spec_with(BASE_MISSION, name=bad), 'name', words)
+            if bad:
+                self.assertRefused(spec_with(BASE_MISSION, next_mission=bad), 'next_mission', words)
+        self.assertRefused(spec_with(BASE_MISSION, next_mission='TM1'), 'next_mission', 'this mission itself')
+        self.assertIn('nextMission          = "";', self.built(next_mission=''))
+        self.assertIn('mission of Traces', warnings(spec_with(BASE_MISSION, name='ta3'))[0])
+
+    def test_numbers_are_not_echoed(self):
+        for bad in (123456789, 28300110.25):
+            for e in errors(spec_with(BASE_MISSION, end_date=bad)):
+                self.assertNotIn(str(bad), e)
+        self.assertIn('fewer than 7 digits', warnings(spec_with(BASE_MISSION, end_date=999999))[0])
+        self.assertEqual(warnings(spec_with(BASE_MISSION, end_date=1000000)), [])
+
+    def test_files(self):
+        for k, good, bad in [('media', 'a-1.BMP', 'a.wav'), ('media', 'a.smk', 'x/a.smk'), ('sound_vol', 'a.vol', '.vol'),
+                             ('success_wav', 'a.wav', 'a b.wav'), ('end_cinematic_rec', 'a.rec', 'a.smk'),
+                             ('end_cinematic_smk', 'a.smk', 'a')]:
+            self.assertEqual(errors(spec_with(BASE_MISSION, **{k: good})), [])
+            self.assertIn('= "' + good + '";', self.built(**{k: good}))
+            self.assertRefused(spec_with(BASE_MISSION, **{k: bad}), k, 'must be a file name')
+        self.assertIn('without sound_vol', warnings(spec_with(BASE_MISSION, success_wav='a.wav'))[0])
+        self.assertEqual(len(warnings(spec_with(BASE_MISSION, success_wav='a.wav', sound_vol='a.vol'))), 1)
+
+    def test_objectives(self):
+        self.assertRefused(spec_with(BASE_MISSION, objectives=[]), 'objectives', '1 to 9')
+        self.assertRefused(spec_with(BASE_MISSION, objectives=[{'short': 'x'}] * 10), 'objectives', '1 to 9')
+        self.assertRefused(spec_with(BASE_MISSION, objectives=[{'short': 'x', 'primary': False}]), 'objectives', 'primary')
+        # a refused primary is neither true nor false: only its own message
+        self.assertEqual(errors(spec_with(BASE_MISSION, objectives=[{'short': 'x', 'primary': 0}])),
+                         ['objectives item 1.primary: must be true or false'])
+        self.assertEqual(warnings(spec_with(BASE_MISSION, objectives=[{'short': 'x', 'start': 'ignore'}, {'short': 'y'}])), [])
+        self.assertIn('no primary objective starts active',
+                      warnings(spec_with(BASE_MISSION, objectives=[{'short': 'x', 'start': 'ignore'}]))[0])
+        t = self.built(objectives=[{'short': 'x'}] * 9)
+        self.assertEqual(re.findall(r'^MissionBriefObjective (\w+)$', t, re.M), ['missionObjective%d' % i for i in range(1, 10)])
+        self.assertEqual(script_function(t, 'win').count('.status = *IDSTR_OBJ_COMPLETED;'), 9)
+
+    def test_paths(self):
+        for ok, written in [('MissionGroup/A/b c', 'MissionGroup/A/b c'), ('MISSIONGROUP\\a', 'MISSIONGROUP\\\\a')]:
+            t = self.built(border=dict(BORDER, center=ok), drop_points=[{'name': ok, 'desc': 'D'}])
+            self.assertEqual(t.count('"' + written + '"'), 3)
+        for bad in ('MissionGroup', 'MissionGroup/', 'NavAlpha', '/MissionGroup/a', 'MissionGroup//a', 'MissionGroup\\\\a',
+                    'MissionGroup/ a', 'MissionGroup/a ', 'MissionGroup/a"', 'MissionGroup/\u00e9', '', 5, None):
+            s = copy.deepcopy(BASE_MISSION)
+            s['border'] = dict(BORDER, center=bad)
+            self.assertRefused(s, 'border.center', '')
+
+    def test_border(self):
+        self.assertNotIn('checkBoundary', self.built())
+        self.assertNotIn('leftArea', self.built())
+        t = self.built(border=BORDER)
+        self.assertIn('GEN_TCM02.wav', t)
+        self.assertEqual(t, self.built(border=dict(BORDER, voice='human')))
+        c = self.built(border=dict(BORDER, voice='cybrid'))
+        self.assertIn('*IDSTR_CYB_NEX01, "CYB_NEX01.wav"', script_function(c, 'leavingArea'))
+        self.assertIn('*IDSTR_CYB_NEX02, "CYB_NEX02.wav"', script_function(c, 'leftArea'))
+        self.assertRefused(spec_with(BASE_MISSION, border=dict(BORDER, lost_at=3800)), 'border.lost_at', 'more than warn_at')
+        for k, bad in (('warn_at', 999), ('warn_at', 8501), ('lost_at', 1999), ('lost_at', 9001), ('warn_at', 3800.5)):
+            self.assertRefused(spec_with(BASE_MISSION, border=dict(BORDER, **{k: bad})), 'border.' + k, 'whole number')
+
+    def test_the_flush_comes_before_the_border(self):
+        """The game calls onMissionStart() before onSPClientInit() [R]: the flush first, the checks after it."""
+        t = self.built(border=BORDER)
+        self.assertEqual(script_function(t, 'onMissionStart').split('\n')[2].split(';')[0], '   flushConsoleScheduler()')
+        self.assertIn('checkBoundary(', script_function(t, 'onSPClientInit'))
+        self.assertNotIn('schedule(', script_function(t, 'onSPClientInit'))
+
+    def test_planets(self):
+        for p in cs_gen.MISSION_PLANETS:
+            t = self.built(planet=p)
+            self.assertIn('= *IDSTR_PLANET_' + p.upper() + ';', t)
+            body = script_function(t, 'onSPClientInit').split('\n')[2:-1]
+            self.assertEqual(body, [] if p == 'europa' else ['   ' + p + 'Sounds();'])
+        self.assertEqual(sorted(FACTS['planet_sounds']), cs_gen.MISSION_PLANETS)
+        self.assertRefused(spec_with(BASE_MISSION, planet='earth'), 'planet', 'is not one of')
+        self.assertIn('europa', warnings(spec_with(BASE_MISSION, planet='europa'))[0])
+
+    def test_rewards(self):
+        def rewards(**kw):
+            return spec_with(BASE_MISSION, rewards=kw)
+        self.assertNotIn('doInventory', self.built())
+        for empty in ({}, {'weapons': []}, {'pilots': [], 'vehicles': []}):
+            self.assertRefused(spec_with(BASE_MISSION, rewards=empty), 'rewards', 'must give something')
+        t = cs_gen.build(rewards(tech_level=9, weapons=[{'planet': 'stash', 'id': 150, 'count': 1}],
+                                 pilots=[{'planet': 'temperate', 'id': 7}]), FACTS)
+        self.assertEqual(script_function(t, 'doInventory'),
+                         'function doInventory()\n{\n   campaignInfo.techlevel=9;\n   inventoryWeaponAdjust(-1, 150, 1); '
+                         '//SMART Gun\n   inventoryPilotSet(temperate, 7, true);\n}')
+        win = script_function(t, 'win')
+        self.assertLess(win.index('doInventory();'), win.index('schedule('))
+        item = {'planet': 'mars', 'id': 101, 'count': 1}
+        self.assertEqual(errors(rewards(weapons=[item, item])), [])             # they add up
+        self.assertRefused(rewards(vehicles=[item]), 'rewards.vehicles item 1.id', 'stock data files')
+        self.assertRefused(rewards(weapons=[dict(item, count=0)]), 'rewards.weapons item 1.count', '1 to 99')
+        self.assertRefused(rewards(pilots=[{'planet': 'stash', 'id': 1}]), 'rewards.pilots item 1.planet', 'is not one of')
+        self.assertIn('own pilot file', warnings(rewards(pilots=[{'planet': 'mars', 'id': 16}]))[0])
+
+    def test_text_comes_back(self):
+        fields = [('campaign', 'operation', False), ('title', 'title', False), ('location', 'location', False),
+                  ('shortDesc', 'short_brief', False), ('longDescRichText', 'long_brief', True),
+                  ('successDescRichText', 'won_text', True), ('failDescRichText', 'lost_text', True)]
+        n = 0
+        for name, spec, note in cs_gen.VECTORS:
+            if isinstance(spec, dict) and spec.get('kind') == 'campaign_mission' and not errors(spec):
+                n += 1
+                t = cs_gen.build(spec, FACTS).replace('\r\n', '\n')
+                for field, key, rich in fields:
+                    want = spec[key].replace('<', '<<') if rich else spec[key]
+                    got = campaign_literals(t, field + ' *')
+                    self.assertEqual([campaign_unescaped(''.join(p)) for p in got], [want], (name, field))
+                got = [campaign_unescaped(''.join(p)) for p in campaign_literals(t, 'longTxt *')]
+                self.assertEqual(got, [o.get('long', '') for o in spec['objectives']], name)
+        self.assertGreater(n, 5)
+
+    def test_key_order_and_line_ends(self):
+        for name, spec, note in cs_gen.VECTORS:
+            if name == 'cm02_full':
+                rev = json.loads(json.dumps(spec), object_pairs_hook=lambda p: dict(reversed(p)))
+                self.assertEqual(cs_gen.build(spec, FACTS), cs_gen.build(rev, FACTS))
+        self.assertEqual(self.built(line_end='crlf'), self.built().replace('\n', '\r\n'))
+        self.assertEqual(self.built(), self.built(exe='1000'))
+
+    def test_vectors_cover_every_key_and_value(self):
+        used, planets, places = set(), set(), set()
+        groups = {'objectives': set(), 'drop_points': set(), 'border': set(), 'rewards': set(), 'items': set()}
+        for name, spec, note in cs_gen.VECTORS:
+            if isinstance(spec, dict) and spec.get('kind') == 'campaign_mission' and not errors(spec):
+                used |= set(spec)
+                planets.add(spec['planet'])
+                for k in ('objectives', 'drop_points'):
+                    for o in spec.get(k, []):
+                        groups[k] |= set(o)
+                groups['border'] |= set(spec.get('border', {}))
+                groups['rewards'] |= set(spec.get('rewards', {}))
+                for k, v in spec.get('rewards', {}).items():
+                    if isinstance(v, list):
+                        for o in v:
+                            groups['items'] |= set(o)
+                            places.add(o['planet'])
+        self.assertEqual((set(cs_gen.MISSION_KEYS) | set(cs_gen.COMMON_KEYS)) - used, set())
+        self.assertEqual(sorted(planets), cs_gen.MISSION_PLANETS)
+        self.assertEqual(places, set(cs_gen.MISSION_PLANETS) | {'stash'})
+        self.assertEqual([sorted(groups[k]) for k in ('objectives', 'drop_points', 'border', 'rewards', 'items')],
+                         [cs_gen.MISSION_OBJECTIVE_KEYS, cs_gen.MISSION_DROP_KEYS, cs_gen.MISSION_BORDER_KEYS,
+                          cs_gen.MISSION_REWARD_KEYS, cs_gen.MISSION_ITEM_KEYS])
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_functions_are_the_stock_ones(self):
+        """The function bodies against Dynamix's own, without comments and spaces."""
+        def stock(f, name):
+            text = cs_gen.read_text(os.path.join(STOCK_CAMPAIGN, 'Human', f))
+            m = re.search(r'^function ' + re.escape(name) + r'\(.*?^\}', text, re.M | re.S)
+            return squeezed(m.group(0))
+        t = self.built(border=BORDER)
+        for f, name in (('HA2.cs', 'player::onAdd'), ('HE2.cs', 'vehicle::onAdd'), ('HA2.cs', 'leavingArea'),
+                        ('HA2.cs', 'leftArea')):
+            self.assertEqual(squeezed(script_function(t, name)), stock(f, name), name)
+        win = [l for l in stock('HA2.cs', 'win') if not l.startswith('updatePlanetInventory')]
+        t4 = self.built(objectives=[{'short': 'x'}] * 4)
+        self.assertEqual(squeezed(script_function(t4, 'win')), win)
+        ha2 = squeezed(cs_gen.read_text(os.path.join(STOCK_CAMPAIGN, 'Human', 'HA2.cs')))
+        for l in squeezed(script_function(t, 'onSPClientInit'))[3:-1]:
+            self.assertIn(l, ha2)
+        cb1 = '\n'.join(squeezed(cs_gen.read_text(os.path.join(STOCK_CAMPAIGN, 'Cybrid_(Advanced)', 'CB1.cs'))))
+        for v in (cs_gen.MISSION_VOICE_WARN, cs_gen.MISSION_VOICE_LOST):
+            self.assertIn(squeezed(v['cybrid'])[0], cb1)
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_values_match_the_stock_files(self):
+        """The planet sounds are called by a stock mission of that planet; the tags exist; the stock rewards' ids pass."""
+        gui = cs_gen.read_text(cs_gen.stock_vol_files(ROOT)['gui.strings.cs'])
+        mission = cs_gen.read_text(cs_gen.stock_vol_files(ROOT)['mission.strings.cs'])
+        for tag in list(cs_gen.MISSION_PLANET_TAG.values()) + list(cs_gen.MISSION_START_TAG.values()):
+            self.assertRegex(gui, r'(?m)^' + tag[1:] + r'\s*=')
+        for v in (cs_gen.MISSION_VOICE_WARN, cs_gen.MISSION_VOICE_LOST):
+            for line in v.values():
+                self.assertRegex(mission, r'(?m)^' + line.split(',')[0][1:] + r'\s*=')
+        called = set()
+        for folder in ('Human', 'Cybrid_(Advanced)'):
+            for f in os.listdir(os.path.join(STOCK_CAMPAIGN, folder)):
+                text = cs_gen.read_text(os.path.join(STOCK_CAMPAIGN, folder, f))
+                m = re.search(r'^\s*planet\s*=\s*\*IDSTR_PLANET_(\w+)', text, re.M)
+                if m and re.search(r'^\s*' + m.group(1).lower() + r'Sounds\(\);', text, re.M):
+                    called.add(m.group(1).lower())
+        self.assertEqual(called, {p for p in cs_gen.MISSION_PLANETS if cs_gen.MISSION_SOUNDS[p] != ''})
+        lib = cs_gen.read_text(cs_gen.stock_vol_files(ROOT)['missionstdlib.cs'])
+        rows = re.findall(r'^\s*inventory(Weapon|Component|Vehicle)Adjust\s*\(\s*[\w-]+\s*,\s*(\d+)\s*,\s*(\d+)\s*\)', lib, re.M | re.I)
+        self.assertGreater(len(rows), 300)
+        for what, n, count in rows:
+            self.assertIn(int(n), FACTS['data'][what.lower()])
+            self.assertLessEqual(int(count), cs_gen.MISSION_COUNT_MAX)
+# ==== kind campaign_mission: end ====
+
+# ==== kind campaign_folder: start ====
+def folder_mission(name, **kw):
+    s = spec_with(BASE_MISSION, name=name, kind=None, author=None)
+    s.update(kw)
+    return s
+
+
+def folder_with(**kw):
+    s = {'kind': 'campaign_folder', 'author': A, 'folder': 'My Campaign', 'campaign': {'start_date': 28300101},
+         'missions': [folder_mission('mc1', end_date=28300110), folder_mission('mc2', end_date=28300205),
+                      folder_mission('mc3', end_date=28300310)],
+         'news': [dict(date=28291230, source='news_net', ticker='a', text='b')],
+         'events': [dict(date=28290412, title='a', text='b')]}
+    s.update(kw)
+    return s
+
+
+class CampaignFolder(unittest.TestCase):
+    def test_flush_old_news(self):
+        spec = {'kind': 'campaign_definition', 'author': A, 'name': 'X', 'cur_mission': 'mc1', 'cur_date': 28300101}
+        plain = cs_gen.build(spec, FACTS)
+        self.assertNotIn('Flush', plain)
+        self.assertEqual(cs_gen.build(dict(spec, flush_old_news=False), FACTS), plain)
+        t = cs_gen.build(dict(spec, flush_old_news=True), FACTS)
+        self.assertLess(t.index('\nscanXFlush();\nencyclopediaFlush();\n'), t.index('\nCampaign campaignInfo\n'))
+        self.assertTrue(errors(dict(spec, flush_old_news=1)))
+        self.assertIn('\nscanXFlush();\n', cs_gen.build_files(folder_with(), FACTS)[0][1])
+
+    def assertRefused(self, spec, key, words):
+        e = errors(spec)
+        self.assertTrue(any(m.startswith(key + ': ') and words in m for m in e), (key, words, e))
+        with self.assertRaises(cs_gen.GenError):
+            cs_gen.build_files(spec, FACTS)
+
+    def test_base(self):
+        spec = folder_with()
+        self.assertEqual(cs_gen.check(spec, FACTS), {'errors': [], 'warnings': []})
+        before = copy.deepcopy(spec)
+        files = cs_gen.build_files(spec, FACTS)
+        self.assertEqual(spec, before)
+        base = 'campaign/My Campaign/'
+        self.assertEqual([p for p, t in files], [base + n for n in (
+            'campaign.cs', 'mc1.cs', 'mc2.cs', 'mc3.cs', 'scanX.cs', 'encyclopedia.cs', 'readme.txt')])
+        for path, text in files:
+            self.assertTrue(text.endswith('\n') and not text.endswith('\n\n'), path)
+            self.assertTrue(all(32 <= ord(ch) < 127 or ch in '\n\t' for ch in text), path)
+        self.assertEqual([p for p, t in cs_gen.build_files(spec_with(spec, news=None, events=None), FACTS)],
+                         [base + n for n in ('campaign.cs', 'mc1.cs', 'mc2.cs', 'mc3.cs', 'readme.txt')])
+
+    def test_each_file_is_its_own_kinds(self):
+        """The kind adds nothing to a script: a spec of the file's own kind gives the same bytes."""
+        spec = folder_with(line_end='crlf', exe='1000')
+        common = {'author': A, 'line_end': 'crlf', 'exe': '1000'}
+        files = dict(cs_gen.build_files(spec, FACTS))
+        base = 'campaign/My Campaign/'
+
+        def same(file, kind, **kw):
+            self.assertEqual(files[base + file], cs_gen.build(dict(common, kind=kind, **kw), FACTS), file)
+        same('campaign.cs', 'campaign_definition', name='My Campaign', cur_date=28300101, cur_mission='mc1',
+             scan_x='campaign\\My Campaign\\scanX.ddb', encyclopedia='campaign\\My Campaign\\encyclopedia.ddb',
+             flush_old_news=True)
+        for i, following in enumerate(('mc2', 'mc3', '')):
+            same('mc%d.cs' % (i + 1), 'campaign_mission', next_mission=following, **spec['missions'][i])
+        same('scanX.cs', 'campaign_news', folder='My Campaign', news=spec['news'])
+        same('encyclopedia.cs', 'campaign_timeline', folder='My Campaign', events=spec['events'])
+
+    def test_one_file_or_several(self):
+        with self.assertRaises(cs_gen.GenError) as e:
+            cs_gen.build(folder_with(), FACTS)
+        self.assertEqual(e.exception.errors, ['kind: campaign_folder makes several files: use build_files()'])
+        with self.assertRaises(cs_gen.GenError) as e:
+            cs_gen.build_files(BASE_MISSION, FACTS)
+        self.assertEqual(e.exception.errors, ['kind: campaign_mission makes one file: use build()'])
+
+    def test_derived(self):
+        def text(spec, name):
+            return dict(cs_gen.build_files(spec, FACTS))['campaign/My Campaign/' + name]
+        last = [folder_mission('mc1', end_date=28300110), spec_with(folder_mission('mc2'), end_date=None)]
+        self.assertIn('dateOnMissionEnd     = 99999999;', text(folder_with(missions=last), 'mc2.cs'))
+        cy = folder_with(campaign={'start_date': 3583860, 'player_race': 'cybrid'}, news=None, events=None, missions=[
+            folder_mission('mc1', end_date=3584500, planet='moon'), spec_with(folder_mission('mc2', planet='ice'), end_date=None)])
+        cy = {k: v for k, v in cy.items() if v is not None}
+        self.assertIn('dateOnMissionEnd     = 9999999;', text(cy, 'mc2.cs'))
+        t = text(cy, 'campaign.cs')
+        self.assertIn('exec("DatPilot_cy.cs");', t)
+        self.assertIn('exec("cy_planet_init.cs");', t)
+        self.assertEqual(len(warnings(cy)), 2, warnings(cy))         # no news, no events
+        cy['campaign']['inventory_file'] = 'mine.cs'
+        t = text(cy, 'campaign.cs')
+        self.assertIn('exec("DatPilot_cy.cs");', t)
+        self.assertIn('exec("mine.cs");', t)
+
+    def test_places(self):
+        spec = folder_with(folder=5, campaign={'start_date': '1', 'tech_level': 0, 'name': '', 'cur_date': 1})
+        spec['missions'][1]['title'] = ''
+        spec['missions'][1]['objectives'] = [{'short': 5}]
+        spec['news'][0]['source'] = 'x'
+        self.assertEqual([m.split(': ')[0] for m in errors(spec)], [
+            'folder', 'campaign.cur_date', 'campaign.start_date', 'campaign.tech_level', 'missions[2].title',
+            'missions[2].objectives item 1.short', 'news item 1.source'])
+
+    def test_a_bad_name_is_told_once(self):
+        """The name of a mission is also the one before's next mission and the campaign's first: one message."""
+        for i in range(3):
+            for bad in ('', 'a b', 'mc.cs', 'HA1', 5, None, 'x' * 32, 'caf\u00e9', 'a"b'):
+                spec = folder_with()
+                spec['missions'][i]['name'] = bad
+                self.assertEqual([m.split(': ')[0] for m in errors(spec)], ['missions[%d].name' % (i + 1)], bad)
+            spec = folder_with()
+            del spec['missions'][i]['name']
+            self.assertEqual([m.split(': ')[0] for m in errors(spec)], ['missions[%d].name' % (i + 1)])
+        spec = folder_with()
+        spec['missions'][1]['name'] = 'MC1'
+        self.assertEqual([m.split(': ')[0] for m in errors(spec)], ['missions[2].name'])
+        spec['missions'][1]['name'] = 'aa1'
+        self.assertEqual([m.split(': ')[0] for m in warnings(spec)], ['missions[2].name'])
+
+    def test_refusals(self):
+        self.assertRefused(folder_with(missions=[]), 'missions', 'at least one')
+        spec = folder_with()
+        spec['missions'][0]['next_mission'] = 'mc2'
+        self.assertRefused(spec, 'missions[1].next_mission', 'must not be given')
+        self.assertRefused(folder_with(news=[]), 'news', 'at least one')
+        self.assertRefused(folder_with(campaign={}), 'campaign.start_date', 'is required')
+
+    def test_dates(self):
+        def dated(start, ends, race='human_rebel', planet='mars'):
+            missions = []
+            for i, d in enumerate(ends):
+                m = spec_with(folder_mission('mc%d' % (i + 1), planet=planet), end_date=None)
+                if d is not None:
+                    m['end_date'] = d
+                missions.append(m)
+            r = folder_with(campaign={'start_date': start, 'player_race': race}, missions=missions)
+            del r['news'], r['events']
+            res = cs_gen.check(r, FACTS)
+            return [m.split(': ')[0] for m in res['errors']], [m.split(': ')[0] for m in res['warnings']][:-2]
+        self.assertEqual(dated(28300101, [28300102, None]), ([], []))
+        self.assertEqual(dated(28300101, [28300101, 28300101]), ([], ['missions[1].end_date', 'missions[2].end_date']))
+        self.assertEqual(dated(28300101, [28300100, 28300099]), (['missions[1].end_date', 'missions[2].end_date'], []))
+        self.assertEqual(dated(28300101, [None, None]), (['missions[1].end_date'], []))
+        self.assertEqual(dated(10000000, [99999999]), ([], []))
+        self.assertEqual(dated(9999999, [28300101]), (['campaign.start_date'], []))
+        self.assertEqual(dated(1000000, [9999999], 'cybrid', 'moon'), ([], []))
+        self.assertEqual(dated(28300101, [None], 'cybrid', 'moon'), (['campaign.start_date'], []))
+        self.assertEqual(dated(3583860, [10000000], 'cybrid', 'moon'), (['missions[1].end_date'], []))
+        self.assertEqual(dated(5, [6], 'nobody')[0], ['campaign.player_race'])
+
+    def test_news_and_event_dates(self):
+        def got(key, *dates):
+            item = {'news': dict(source='caanon', ticker='a', text='b'), 'events': dict(title='a', text='b')}[key]
+            res = cs_gen.check(folder_with(**{key: [dict(item, date=d) for d in dates]}), FACTS)
+            return [[m.split(': ')[0] for m in res[k]] for k in ('errors', 'warnings')]
+        old = 28291231
+        for key in ('news', 'events'):
+            for d in (28300102, 28300109, 28300204, 28300205):       # the last: the end of the last mission but one
+                self.assertEqual(got(key, old, d), [[], []], d)
+                self.assertEqual(got(key, d), [[key], []], d)       # nothing at or before the start
+            for d in (28300206, 28300310, 99999999):
+                self.assertEqual(got(key, old, d), [[], [key]], d)
+            self.assertEqual(got(key, old, 100000000)[0], [key + ' item 2.date'])
+            self.assertEqual(got(key, 'x', 28300102)[0], [key + ' item 1.date'])
+        for d in (28300101, 28300110):
+            self.assertEqual(got('news', old, d), [[], ['news item 2.date']], d)
+            self.assertEqual(got('events', old, d), [[], []], d)
+        self.assertEqual(got('news', 28300101)[0], [])
+
+    def test_the_digits_of_news_and_event_dates(self):
+        def got(race, key, *dates):
+            item = {'news': dict(source='caanon', ticker='a', text='b'), 'events': dict(title='a', text='b')}[key]
+            human = race != 'cybrid'
+            m = folder_mission('mc1', planet='mars' if human else 'moon', end_date=28300110 if human else 3584500)
+            spec = folder_with(campaign={'start_date': 28300101 if human else 3583860, 'player_race': race}, missions=[m])
+            del spec['news'], spec['events']
+            spec[key] = [dict(item, date=d) for d in dates]
+            return errors(spec)
+        for key in ('news', 'events'):
+            for race in ('human_rebel', 'human_imperial'):
+                for d in (1000000, 2829123, 2830010, 9999999):
+                    e = got(race, key, 28291231, d, d + 1 if d < 9999999 else d)
+                    self.assertEqual(len(e), 1, e)              # once, and nothing about "older"
+                    self.assertTrue(e[0].startswith(key + ': must have dates of 8 digits, first wrong in item 2'), e)
+                    self.assertEqual(len(got(race, key, d)), 1)
+                self.assertEqual(got(race, key, 10000000, 999999, 0), [])
+            for d in (10000000, 28290412, 99999999):
+                e = got('cybrid', key, d)
+                self.assertEqual(len(e), 1, e)
+                self.assertTrue(e[0].startswith(key + ': must have dates of 7 digits, first wrong in item 1'), e)
+            self.assertEqual(got('cybrid', key, 8870, 3583858), [])
+            self.assertEqual([m.split(': ')[0] for m in got('nobody', key, 2829123, 28291231)], ['campaign.player_race'])
+        # with no missions the digits are looked at all the same
+        self.assertEqual([m.split(': ')[0] for m in errors(folder_with(missions=[], news=[
+            dict(date=2829123, source='caanon', ticker='a', text='b')]))], ['missions', 'news'])
+
+    def test_own_files(self):
+        for key in ('pilot_file', 'inventory_file'):
+            for v in ('campaign.cs', 'campaign\\My Campaign\\Campaign.cs', 'scanx.cs', 'x\\Encyclopedia.CS', 'mc1.cs',
+                      'campaign\\My Campaign\\MC3.cs'):
+                e = errors(folder_with(campaign={'start_date': 28300101, key: v}))
+                self.assertEqual(len(e), 1, (v, e))
+                self.assertTrue(e[0].startswith('campaign.' + key + ': has the name of a file this tool writes'), e)
+            for v in ('mc4.cs', 'mc1.cs\\x.cs', 'my_mc1.cs', 'DatPilot_hu.cs'):
+                self.assertEqual(errors(folder_with(campaign={'start_date': 28300101, key: v})), [], v)
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_the_stock_campaigns_keep_the_date_rule(self):
+        for folder, start, news, events in (('Human', 28281002, 12, 100), ('Cybrid_(Advanced)', 3583860, 13, 44)):
+            for f, n in (('scanX.cs', news), ('encyclopedia.cs', events)):
+                text = cs_gen.read_text(os.path.join(STOCK_CAMPAIGN, folder, f))
+                dates = [int(x) for x in re.findall(r'(?m)^\s*date\s*=\s*(\d+)', text)]
+                self.assertEqual(sum(1 for d in dates if d <= start), n, (folder, f))
+                self.assertEqual(sum(1 for d in dates if d > 9999999), len(dates) if start > 9999999 else 0, (folder, f))
+
+    def test_planets(self):
+        self.assertEqual(FACTS['inventory_planets'], {'cy_planet_init.cs': ['desert', 'ice', 'mercury', 'moon', 'temperate'],
+                                                      'hu_planet_init.cs': ['mars', 'pluto', 'titan', 'venus']})
+        for planet in cs_gen.MISSION_PLANETS:
+            for extra, race in (({}, 'human_rebel'), ({'inventory_file': 'CY_planet_init.cs'}, 'human_rebel')):
+                spec = folder_with(campaign=dict({'start_date': 28300101}, **extra))
+                spec['missions'][0]['planet'] = planet
+                spec['missions'] = spec['missions'][:1]
+                fills = FACTS['inventory_planets']['cy_planet_init.cs' if extra else 'hu_planet_init.cs']
+                self.assertEqual(len(warnings(spec)), 0 if planet in fills else 1, planet)
+                spec['campaign']['use_planet_inv'] = False
+                self.assertEqual(warnings(spec), [], planet)
+                spec['campaign'] = {'start_date': 28300101, 'inventory_file': 'mine.cs'}
+                self.assertEqual(warnings(spec), [], planet)
+
+    def test_readme(self):
+        spec = folder_with()
+        spec['missions'][1]['border'] = {'center': 'MissionGroup/Nav', 'warn_at': 3000, 'lost_at': 4000}
+        spec['missions'][1]['drop_points'] = [{'name': 'MissionGroup/a', 'desc': 'a'}, {'name': 'MissionGroup/Nav', 'desc': 'b'}]
+        spec['missions'][2]['objectives'][0]['picture'] = 'mc3.bmp'
+        t = cs_gen.build_files(spec, FACTS)[-1][1]
+        for words in ('mc2.mis', 'MissionGroup/a\n', 'mc3.bmp', 'exec("campaign\\\\My Campaign\\\\scanX.cs");', 'win();',
+                      'exec("campaign\\\\My Campaign\\\\encyclopedia.cs");', '"My Campaign" in the list', '4. The files'):
+            self.assertIn(words, t)
+        self.assertEqual(t.count('MissionGroup/Nav\n'), 1)
+        del spec['news'], spec['events']
+        t = cs_gen.build_files(spec, FACTS)[-1][1]
+        self.assertNotIn('.ddb', t)
+        self.assertIn('3. The files', t)
+        self.assertIn('campaign\\Cybrid (Advanced), and your campaign', t)       # a picture is named
+        del spec['missions'][2]['objectives'][0]['picture']
+        self.assertNotIn('Cybrid', cs_gen.build_files(dict(spec, campaign=dict(spec['campaign'], pilot_file='mine.cs')), FACTS)[-1][1])
+        self.assertIn('back to the main menu', t)
+        self.assertLessEqual(max(len(line) for line in t.split('\n')), 86)
+
+    def test_key_order_and_line_ends(self):
+        def turned(v):
+            if isinstance(v, dict):
+                return {k: turned(v[k]) for k in reversed(sorted(v))}
+            return [turned(x) for x in v] if isinstance(v, list) else v
+        for name, spec, note in cs_gen.VECTORS:
+            if name.startswith('cf') and not errors(spec):
+                self.assertEqual(cs_gen.build_files(turned(spec), FACTS), cs_gen.build_files(spec, FACTS))
+                crlf = cs_gen.build_files(dict(spec, line_end='crlf'), FACTS)
+                for (path, text), (path2, text2) in zip(cs_gen.build_files(dict(spec, line_end='lf'), FACTS), crlf):
+                    self.assertEqual((path, text.replace('\n', '\r\n')), (path2, text2))
+
+    def test_vectors_cover_every_key(self):
+        used = set()
+        for name, spec, note in cs_gen.VECTORS:
+            if name.startswith('cf') and not errors(spec):
+                used |= set(spec) | {'campaign.' + k for k in spec['campaign']} | {k for m in spec['missions'] for k in m}
+        want = set(cs_gen.FOLDER_KEYS) | {'campaign.' + k for k in cs_gen.FOLDER_CAMPAIGN_KEYS}
+        want |= set(cs_gen.MISSION_KEYS) - {'next_mission'}
+        self.assertEqual(want - used, set())
+
+    def test_mixed_up_specs_never_break(self):
+        """Every spec is refused with a reason or built: no crash, and no refusal that comes only at build_files()."""
+        odd = [None, True, 5, -1, 1.5, 28300110, '', 'x', 'mc1', 'a"b', [], ['x'], {}, {'x': 1}, 'cybrid', 'europa', 'mc1.cs']
+        base = folder_with()
+        places = [(k,) for k in base] + [('campaign', k) for k in cs_gen.FOLDER_CAMPAIGN_KEYS]
+        places += [('missions', i) for i in range(3)] + [('missions', i, k) for i in range(3) for k in cs_gen.MISSION_KEYS]
+        places += [('news', 0), ('news', 0, 'date'), ('events', 0), ('events', 0, 'title')]
+        built = 0
+        for place in places:
+            for v in odd:
+                spec = copy.deepcopy(base)
+                o = spec
+                for k in place[:-1]:
+                    o = o[k]
+                o[place[-1]] = v
+                if errors(spec):
+                    continue
+                self.assertGreaterEqual(len(cs_gen.build_files(spec, FACTS)), 4 if 'missions' in spec else 0)
+                built += 1
+        self.assertGreater(built, 100)
+
+    def test_cli(self):
+        def run(*args):
+            return subprocess.run([sys.executable, '-I', cs_gen.__file__] + list(args), capture_output=True, text=True)
+        with tempfile.TemporaryDirectory() as d:
+            sp, out = os.path.join(d, 'spec.json'), os.path.join(d, 'out')
+            spec = folder_with()
+
+            def write(s):
+                with open(sp, 'w', encoding='ascii') as f:
+                    json.dump(s, f)
+            write(spec)
+            facts = ['--facts', os.path.join(VEC, 'facts.json')]
+            r = run('build', sp, os.path.join(d, 'campaign.cs'), *facts)
+            self.assertEqual((r.returncode, os.path.exists(os.path.join(d, 'campaign.cs'))), (2, False))
+            r = run('build', sp, out, *facts)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('7 files written', r.stdout)
+            folder = os.path.join(out, 'campaign', 'My Campaign')
+            for path, text in cs_gen.build_files(spec, FACTS):
+                with open(os.path.join(out, *path.split('/')), 'rb') as f:
+                    self.assertEqual(f.read(), text.encode('ascii'))
+            os.remove(os.path.join(folder, 'mc3.cs'))
+            r = run('build', sp, out, *facts)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('1 files written, 6 already there', r.stdout)
+            # one's own code in a mission: nothing is written, not even the missing file
+            with open(os.path.join(folder, 'mc1.cs'), 'a') as f:
+                f.write('// my code\n')
+            os.remove(os.path.join(folder, 'scanX.cs'))
+            r = run('build', sp, out, *facts)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('STOPPED', r.stderr)
+            self.assertIn('mc1.cs', r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(folder, 'scanX.cs')))
+            with open(os.path.join(folder, 'mc1.cs')) as f:
+                self.assertTrue(f.read().endswith('// my code\n'))
+            with open(os.path.join(d, 'file'), 'w') as f:
+                f.write('x')
+            r = run('build', sp, os.path.join(d, 'file'), *facts)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('STOPPED', r.stderr)
+            write(folder_with(missions=[]))
+            r = run('build', sp, os.path.join(d, 'out2'), *facts)
+            self.assertEqual((r.returncode, os.path.exists(os.path.join(d, 'out2'))), (1, False))
+            self.assertIn('REFUSED: missions: ', r.stderr)
+
+    def test_check_finds_a_changed_and_a_strange_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(VEC, d, dirs_exist_ok=True)
+            p = os.path.join(d, 'cf01_minimal', 'campaign', 'My Campaign')
+            with open(os.path.join(p, 'other.cs'), 'w') as f:
+                f.write('x')
+            out = io.StringIO()
+            self.assertEqual(cs_gen.run_check(d, out, lint=None, root=d), 1, out.getvalue())
+            self.assertIn('other.cs', out.getvalue())
+            os.remove(os.path.join(p, 'other.cs'))
+            with open(os.path.join(p, 'readme.txt'), 'a') as f:
+                f.write('x')
+            self.assertGreater(cs_gen.run_check(d, io.StringIO(), lint=None, root=d), 0)
+# ==== kind campaign_folder: end ====
+
+
+@unittest.skipUnless(os.path.isfile(MANUAL), 'the manual docs/CS_GEN.md is not beside the tools folder')
+class Manual(unittest.TestCase):
+    """What the manual quotes is what the tool writes."""
+    def setUp(self):
+        with open(MANUAL, encoding='utf-8') as f:
+            self.text = f.read()
+
+    def has(self, words):
+        self.assertTrue(words in self.text, words)
+
+    def test_version(self):
+        self.has('\nVersion ' + cs_gen.VERSION + '. Free to use and share; not to be sold.\n')
+        self.has('\n- **' + cs_gen.VERSION + '** ')
+
+    def test_counts(self):
+        words = {15: 'fifteen'}
+        self.has('writes ' + words[len(cs_gen.KINDS)] + ' kinds of Starsiege')
+        for kind in cs_gen.KINDS:
+            self.has('`' + kind + '`')
+        refused = sum(1 for name, spec, note in cs_gen.VECTORS if errors(spec))
+        n = len(cs_gen.VECTORS)
+        self.has('There are %d vectors, %d that build and %d\nrefused' % (n, n - refused, refused))
+        self.has('all %d specs must' % n)
+        # each kind's two numbers in section 9
+        part = ' '.join(self.text[self.text.index('\n## 9. '):self.text.index('\n## 10. ')].split())
+        for letters in ('ov', 'sw', 'oc', 'mi', 'pb', 'ch', 'na', 'hu', 'cp', 'cn', 'ct', 'cm', 'cf'):
+            built = sum(1 for name, spec, note in cs_gen.VECTORS if re.match(letters + '[0-9]', name))
+            ref = sum(1 for name, spec, note in cs_gen.VECTORS if re.match(letters + 'r[0-9]', name))
+            self.assertTrue(re.search(r'`%s` [^`]*? %d and %d\b' % (letters, built, ref), part), (letters, built, ref))
+
+    def test_quoted_output(self):
+        """Every code block that follows an example spec, up to the next heading, is in what the spec gives."""
+        made = None
+        found = 0
+        for m in re.finditer(r'(?ms)^(#+ [^\n]*)$|^```(\w*)\n(.*?)^```$', self.text):
+            heading, lang, body = m.groups()
+            if heading:
+                place = heading
+                if made and not heading.startswith('### '):
+                    made = None
+                if heading.startswith('### ') and 'xample' not in heading:
+                    made = None
+                continue
+            if body.startswith('{"kind"'):
+                spec = json.loads(body)
+                self.assertEqual(errors(spec), [])
+                made = texts(spec)
+            elif made and lang == '' and re.search(r'(?m)[;{]$', body):
+                for part in re.split(r'(?m)^ *\.\.\.\n', body):         # a line of three dots: lines left out
+                    with self.subTest(heading=place):
+                        self.assertTrue(any(part in t for t in made), part)
+                found += 1
+        self.assertGreater(found, 10)
 
 
 if __name__ == '__main__':

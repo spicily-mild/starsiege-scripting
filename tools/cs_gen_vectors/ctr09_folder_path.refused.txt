@@ -1,0 +1,1 @@
+folder: must be the folder's name alone: letters, digits, spaces and _ - ( ) only, with no path ("My Campaign" for the folder campaign\My Campaign)

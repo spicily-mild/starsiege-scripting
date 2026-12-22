@@ -16,8 +16,14 @@
 //   stock moves its clones there: addToSet("MissionGroup", %clone); (WAR_Martian_Standoff.cs) [S; R, 1.000 server].
 // - Hunter's loop over MissionCleanup (HunterStdLib.cs) [C] ended in every case tried, MissionGroup itself included
 //   [R, 1.004 and 1.000]: no count limit is added here.
-// - A delete scheduled in one mission did not run in the next, also when an object of the next mission had taken the
-//   same id [R, 1.004 and 1.000]: a wreck whose delete falls after the change goes with MissionGroup.
+// - On a dedicated server a delete scheduled in one mission did not run in the next, also when an object of the next
+//   mission had taken the same id [R, 1.004, 1.003r and 1.000, dedicated server]: stock loadMission() calls
+//   flushConsoleScheduler() only there [S]. A wreck whose delete falls after the change goes with MissionGroup.
+// - A hosted game keeps pending schedules: they run in the next mission at their time [S; R, retail 1.000 hosted].
+//   There a ss_cleanupWreckLater() still pending at the change can delete an object of the next mission that took
+//   the wreck's id (inferred from the two runs above; not run on a hosted game): isObject() cannot tell the two
+//   apart. On a hosted game call flushConsoleScheduler() in
+//   the map's onMissionEnd() (it cancels every pending schedule, the stock libraries' too) [S].
 // - Rock deletes a destroyed object a second later, never inside the callback that reports it, and tests isObject()
 //   first [C]. isObject(0) is True [R]: 0 and the empty value are tested first.
 //
@@ -35,7 +41,8 @@ function ss_cleanupTrack(%obj)
    return %obj;
 }
 
-// Remove a wreck later, never inside the callback that reports it (Rock: one second later).
+// Remove a wreck later, never inside the callback that reports it (Rock: one second later). On a hosted game a delete
+// still pending at a mission change runs in the next mission: see the head.
 function ss_cleanupWreckLater(%obj, %seconds)
 {
    schedule("ss_cleanupDelete(" @ %obj @ ");", %seconds);

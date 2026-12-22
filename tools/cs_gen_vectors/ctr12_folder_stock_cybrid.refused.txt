@@ -1,0 +1,1 @@
+folder: "Cybrid (Advanced)" is the folder of a campaign that comes with the game: its files would be overwritten

@@ -1,0 +1,14 @@
+folder: longer than the longest campaign folder that shipped, Dynamix's "Cybrid (Advanced)": a longer one has not been tried
+campaign.player_team: not yellow: every campaign of the corpus writes playerTeam = *IDSTR_TEAM_YELLOW, and their missions and libraries take the player as yellow (stock missions setHostile(*IDSTR_TEAM_YELLOW, *IDSTR_TEAM_RED); Post-Prometheus's library: "Thumper functions assume Yellow Team is friendly"); the other teams come only from the list in the stock head comment
+missions[1].name: "aa3" is also a mission of Post-Prometheus and Haunts: where the game's search path names several campaign folders, the wrong one may run
+missions[1].end_date: is the same date as campaign.start_date: the player gets no new news between the two
+missions[1].planet: the stock inventory file of this campaign puts nothing into the stores of ice, only into those of mars, pluto, titan, venus: name an inventory file of your own, or write "use_planet_inv": false
+missions[2].end_date: is the same date as missions[1].end_date: the player gets no new news between the two
+missions[2].planet: the stock inventory file of this campaign puts nothing into the stores of moon, only into those of mars, pluto, titan, venus: name an inventory file of your own, or write "use_planet_inv": false
+missions[4].straight_on: true, but no mission follows this one: no known mission does this
+missions[4].end_date: is the same date as missions[3].end_date: the player gets no new news between the two
+news item 2.ticker: longer than 75 characters: no English headline that shipped is
+news item 1.date: is the same date as campaign.start_date: the ticker shows it before the next mission and once more after it (by reading, not by a test)
+news: dated after the start of the last mission, first in item 3: the player is shown only what is dated up to the end of the mission before, so nobody reads this one (by reading, not by a test)
+events: a date of fewer than 7 digits, first in item 1: Dynamix's Human\scanX.cs says "use 8-digt number for the date", its Cybrid (Advanced)\scanX.cs "use 7-digit number for the date"; right only for the oldest dates of a Cybrid campaign
+events: dated after the start of the last mission, first in item 2: the player is shown only what is dated up to the end of the mission before, so nobody reads this one (by reading, not by a test)

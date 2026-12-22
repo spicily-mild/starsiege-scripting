@@ -1,0 +1,5 @@
+missions[1].end_date: fewer than 7 digits: the missions of the known campaigns have 8, those of a Cybrid campaign 7
+missions[1].planet: the stock inventory file of this campaign puts nothing into the stores of mars, only into those of desert, ice, mercury, moon, temperate: name an inventory file of your own, or write "use_planet_inv": false
+missions[2].planet: the stock inventory file of this campaign puts nothing into the stores of mars, only into those of desert, ice, mercury, moon, temperate: name an inventory file of your own, or write "use_planet_inv": false
+news: none: campaign.cs names the news file scanX.ddb all the same, and it will not be there; what the game does then is not known
+events: none: campaign.cs names the timeline file encyclopedia.ddb all the same, and it will not be there; what the game does then is not known (Traces shipped so)

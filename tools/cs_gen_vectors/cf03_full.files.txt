@@ -1,0 +1,5 @@
+campaign/Dawn_2-A (Mars)/campaign.cs
+campaign/Dawn_2-A (Mars)/mc1.cs
+campaign/Dawn_2-A (Mars)/a_mission_with_31_letters_as_na.cs
+campaign/Dawn_2-A (Mars)/encyclopedia.cs
+campaign/Dawn_2-A (Mars)/readme.txt

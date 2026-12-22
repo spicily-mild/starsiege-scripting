@@ -1,0 +1,31 @@
+{
+ "author": "cs_gen vectors",
+ "border": {
+  "center": "MissionGroup\\Nav 1\\Alpha",
+  "lost_at": 2000,
+  "voice": "cybrid",
+  "warn_at": 1000
+ },
+ "end_date": 3584600,
+ "kind": "campaign_mission",
+ "line_end": "crlf",
+ "location": "Tharsis",
+ "long_brief": "<You> must hold the relay. <You> must hold the relay. <You> must hold the relay. <You> must hold the relay. <You> must hold the relay. ",
+ "lost_text": "The road stays closed.",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "next_mission": "mc2",
+ "objectives": [
+  {
+   "short": "Clear the road"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "mercury",
+ "short_brief": "Clear the road.",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

@@ -1,0 +1,22 @@
+name: must be text
+title: must be text
+operation: must be text
+planet: "Mars" must be written "mars" (the case matters)
+location: must be text
+end_date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281131, or 7, as stock Cybrid 3584500; no point)
+short_brief: must be text
+long_brief: must be text
+won_text: must be text
+lost_text: must be text
+next_mission: must be text
+media: must be text
+sound_vol: must be text
+success_wav: must be text
+end_cinematic_rec: must be text
+end_cinematic_smk: must be text
+straight_on: must be true or false
+objectives: must be a list of 1 to 9 objectives (no known mission has none, or more than 9)
+drop_points: must be a list of at most 3 drop points (no known mission has more)
+music: must be a list of at least one track name
+border: must be an object with the keys center, lost_at, voice, warn_at
+rewards: must be an object with the keys components, pilots, tech_level, vehicles, weapons

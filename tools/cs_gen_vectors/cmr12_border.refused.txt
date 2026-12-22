@@ -1,0 +1,5 @@
+objectives: is required: a list of 1 to 9 objectives
+drop_points item 1.name: has an empty name in it, or a space at the end of a name: write one / or \ between two names (in the JSON, \ is written \\)
+drop_points item 2.name: has an empty name in it, or a space at the end of a name: write one / or \ between two names (in the JSON, \ is written \\)
+border.center: must be the path of an object of the .mis, in plain text without ", such as MissionGroup/NavPoints/NavAlpha
+border.lost_at: must be more than warn_at: the warning comes first (HA2.cs: 3800, then 4200)

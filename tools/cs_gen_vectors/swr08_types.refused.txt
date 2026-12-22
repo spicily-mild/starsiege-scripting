@@ -1,5 +1,5 @@
 mission_name: is required
 library: "tagStdlib.cs" is not one of: swarmStdLib.cs, movingSwarmStdLib.cs
 win_score: must be a whole number from 1 to 999999 (the points that win the game)
-moving_sphere_speed: must be a whole number from 0 to 999999 (the most metres the centre moves at a drop)
+moving_sphere_speed: must be a whole number from 0 to 999999 (the most metres the centre moves along X at a drop)
 hud_map_offset_x: must be a whole number from -999999 to 999999 (whole metres: round a fraction)

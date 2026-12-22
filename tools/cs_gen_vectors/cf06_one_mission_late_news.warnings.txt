@@ -1,0 +1,2 @@
+news: dated after the start of the last mission, first in item 2: the player is shown only what is dated up to the end of the mission before, so nobody reads this one (by reading, not by a test)
+events: none: campaign.cs names the timeline file encyclopedia.ddb all the same, and it will not be there; what the game does then is not known (Traces shipped so)

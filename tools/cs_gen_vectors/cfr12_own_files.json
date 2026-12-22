@@ -1,0 +1,54 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "inventory_file": "MC2.cs",
+  "pilot_file": "campaign\\My Campaign\\Campaign.cs",
+  "start_date": 28300101
+ },
+ "folder": "My Campaign",
+ "kind": "campaign_folder",
+ "missions": [
+  {
+   "end_date": 28300110,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc1",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "end_date": 28300110,
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc2",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  }
+ ]
+}

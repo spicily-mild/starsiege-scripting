@@ -59,8 +59,9 @@ These decide which code is in effect and when it runs. Each is explained in the 
    prints what the map is meant for, the load order, which definition of every function is in effect and what it
    replaced, and the scoreboard with each column's function. Without `--lib` it knows the stock libraries by their
    function names only. In a 1.004 install the game-type libraries are loose in `multiplayer\`; `stdlib.cs` and
-   `missionStdLib.cs` are inside `scripts.vol` [S], which this skill has no tool to unpack. The steps and a worked
-   reading: `references/reading-scripts.md`. A statement about a script that was not read this way is a guess.
+   `missionStdLib.cs` are inside `scripts.vol` [S]; Dynamix's `extract`, shipped with the 1.003 patch, takes them out
+   (`starsiege-data-scripts`, "How to work", step 1). The steps and a worked reading: `references/reading-scripts.md`.
+   A statement about a script that was not read this way is a guess.
 0b. **Look at real scripts first** and write what they write: `references/corpus-usage.md` has a card per command
    (search `## commandName` without case: the headings keep the exe's spelling, e.g. `## GetLeader`);
    `corpus-callbacks.md`, `corpus-functions.md`, `corpus-variables.md` and `corpus-map-scripts.md` do the same for
@@ -123,7 +124,7 @@ file gives it one line and points.
 | The keys each stock key map binds, and the keys none binds (generated) | `references/stock-key-maps.md` |
 | A running server: the mission lifecycle, what survives a mission change, the clock, running and restarting one; what differs between builds | `references/servers-and-lifecycle.md` |
 | How to build something: worked patterns, missing features, limits and crash causes | `references/patterns.md` |
-| Repairing a broken script; an order to learn in | `references/fixing-scripts.md`; `references/learning-path.md` |
+| Repairing a broken script; an order to learn in; a beginner's first map, step by step | `references/fixing-scripts.md`; `references/learning-path.md`; `references/getting-started.md` |
 | What a script types for an AI: the rules | this file, section 8; the full `Pilot` block and its cases: `references/script-kinds.md`, section 8 |
 | What the AI then does with its fields and orders; how many AI a server holds | the skill `starsiege-ai-pilots` |
 | What a `dat*.cs` line defines: vehicles, weapons, components; defining a vehicle id | the skill `starsiege-data-scripts` |
@@ -243,7 +244,8 @@ Precedence, loosest first: assignment; `||`; `&&`; `|`; `^`; `&`; `== !=`; `< <=
   `if (%vehicle != 0)` skips an empty `%vehicle` as `if (%vehicle)` does [R, 1.000, 1.003r and 1.004].
 - `==`, `!=`, `<` … compare **as numbers** when both sides look like numbers (`"05" == "5"`, `"5" < "10"` true);
   otherwise as text, **case-sensitively** (`"guard" == "Guard"` false) [R, 1.004]. Not known: whether `"0" == ""` is
-  true; the `if (%x != "")` test of stock is the form to copy.
+  true; the `if (%x != "")` test of stock is the form to copy; where the text itself may be `0` (a word a player
+  chose), test `if (strlen(%x) != 0)`: an empty text has length 0 [R, 1.004 and 1.000; C, Starsiege Nova].
 - **With a number on one side, text reads as its leading number, else 0** (`%name == 0` is true for any non-numeric
   name); to force a text comparison append the same character to both sides, `%a @ " " == %b @ " "` [C; R, 1.004,
   1.003r and 1.000]. `== false` is true only for `"False"` and `"0"`, so a command's returned `False` tests
@@ -374,7 +376,8 @@ added. So:
 
 The checker warns when a map's callback calls none of what the chain's earlier definition calls
 (`references/script-kinds.md`, section 10). The stock bodies whole, marked with the maps on which each is in effect:
-`references/stock-callbacks.md`; the other forms the community used: `references/patterns.md`, section 5.
+`references/stock-callbacks.md`; the other forms the community used, and how a library given to other hosts adds to a
+callback their map may define: `references/patterns.md`, section 5.
 
 Campaign missions, server configs, the settings files (`quickchat.cs`, `deathmessages.cs`, `censor.cs`, `autoexec.cs`,
 key maps) and the stock helper functions are in `references/script-kinds.md`.
@@ -403,8 +406,8 @@ key maps) and the stock helper functions are in `references/script-kinds.md`.
   OVStdLib does [C]). `playerManager::playerNumToVehicleId(%player)` is empty while the player is in the wait room
   before a drop-in, and after a death goes on giving the wreck: test it with `isObject()` and `isGroupDestroyed()` [R,
   1.004 and 1.000]. `getPlayerCount()` counts joined players, never AI [R, 1.004 and 1.000]. A player gone back to the
-  wait room by Esc stays counted and keeps his vehicle until EXIT GAME [R, 1.000 server, 1.003r client]. Every case, and
-  what is not known: `references/commands.md`, section 13.
+  wait room by Esc stays counted and keeps his vehicle until EXIT GAME [R, 1.000 server, 1.003r client], or until he
+  enters the vehicle bay. Every case, and what is not known: `references/commands.md`, section 13.
 - **A dot-operator variable on a player ID** (`%player.kills`) stays while the player is on the server, across a
   mission change too [C; R, retail 1.000]: a map that counts per map sets it back in `onMissionLoad()`
   (`references/patterns.md`, section 9).
@@ -461,17 +464,17 @@ What each callback is told, case by case: `references/handlers.md`.
 | Callback | Arguments | When |
 |---|---|---|
 | `onMissionStart()` | — | the first player drops in from the wait room (not the server start, not a join, not a scripted `drop()`); it also starts the AI [S; R, 1.003r and 1.000]. It runs before that player's `vehicle::onAdd`, in the same tick [R, 1.003r] |
-| `onMissionEnd()` | — | mission ends |
+| `onMissionEnd()` | — | mission ends; in single player it was not called after `forceToDebrief()` [R, retail 1.000] (`references/script-kinds.md`, section 1) |
 | `onSPClientInit()` | — | single-player mission is ready; stock missions set up actors here |
 | `onMissionLoad()`, `onMissionPreLoad()`, `setAllowedItems()`, `initScoreBoard()` | — | called by stock `loadMission()` during a load (2.1), not by the engine (`setAllowedItems()` by 1.004's only) [S] |
 | `setDefaultMissionOptions()`, `setDefaultMissionItems()` | — | called only by the Create Game screen, never on a dedicated server (2.2) [R, 1.004; E, retail 1.000 and 1.004] |
-| `player::onAdd(%player)` / `player::onRemove(%player)` | player ID | player joins / leaves; inside `onRemove` the player is still counted and its data still readable [R, 1.003r] (a rejoin: `references/dot-operator-variables.md`) |
+| `player::onAdd(%player)` / `player::onRemove(%player)` | player ID | player joins / leaves; inside `onRemove` the player is still counted and its data still readable [R, 1.003r]; `onAdd` does not run again at a mission change, so reset a joined player's state in `onMissionLoad()` [R, retail 1.000 server] (this and a rejoin: `references/dot-operator-variables.md`) |
 | `vehicle::onAdd(%veh)` | vehicle ID | a vehicle (player or AI) enters the world: each drop-in, the first and every one after a death [C]; for a script-made vehicle inside `newObject` / `loadObject`, before the call returns [R, 1.004, 1.003r and 1.000] |
 | `vehicle::onDestroyed(%destroyed, %destroyer)` | ids | `%destroyer` is whoever last damaged the vehicle, or the vehicle itself when nobody did: test `%destroyer == %destroyed` before crediting a kill [S; R, 1.000 server]. `getTeam(%destroyed)` still gives the wreck's team (stock `CTFstdLib.cs`) [S] |
 | `vehicle::onAttacked(%attacked, %attacker)` | ids | each hit is one call, before its damage lands; the destroying hit too, then `vehicle::onDestroyed()` in the same tick [R, 1.003r and retail 1.000]. A collision calls it too, as it does damage, so a team mate's bump counts as an attack; no argument tells it from weapons fire [E, 1.004] (`references/handlers.md`). A heal here keeps a vehicle alive (`references/patterns.md`, section 13) |
 | `vehicle::onScan(%scanned, %scanner, %string)` | ids | scan completes |
 | `vehicle::onTargeted(%targeted, %targeter)` | ids | an AI pilot takes a vehicle as its target, even when it does not attack [R, 1.003r]; an `Attack` order does not always call it (`starsiege-ai-pilots`, section 4). An order given inside it is in stock (`training4.cs`, once, under a guard) [S]; not run |
-| `vehicle::onSpot(%spotter, %target)` | ids | the artillery spotter's event: the three stock definitions hand `%target` to the campaign's guns [S]; not a general "AI saw something" |
+| `vehicle::onSpot(%spotter, %target)` | ids | the artillery spotter's event (component 860, LTADS): the three stock definitions hand `%target` to the campaign's guns; `%target` is empty when the target is lost: test it first [S] (`references/handlers.md`); not a general "AI saw something" |
 | `vehicle::onArrived(%veh, %where)` | ids | a vehicle, a player's too, reaches a guard point or path marker, once per arrival [S]. `%where` is not always the point reached (after `Guard` to x, y, z it is no object): test the vehicle (`references/handlers.md`). A patrolled path has no end event (`references/patterns.md`, section 14) |
 | `vehicle::onNewLeader(%veh)` | id | group leader changed; also inside `order(v, MakeLeader, true)` [R, 1.003r and 1.000] |
 | `vehicle::onDisabled(%veh)`, `vehicle::onEnabled`, `vehicle::onNewTarget`, `vehicle::onAction` | id | |
@@ -519,7 +522,8 @@ Every command by purpose, with every note: `references/commands.md`, sections 1-
 - **Polling is the last resort** (Fundamental rule 4). A repeating check is a function that schedules itself again,
   with a stop condition: only a dedicated server clears pending schedules at a map change
   (`references/schedule-and-eval.md`).
-- A syntax error inside the text shows up only when the text runs.
+- A syntax error inside the text shows up only when the text runs; in a text of about 950 characters or more it can
+  crash the game [E, stock 1.004] (`references/patterns.md` 8).
 - **`flushConsoleScheduler()` cancels every pending schedule,** those the stock libraries made included [S]; in
   `onMissionEnd()` that costs nothing [C] (`references/commands.md`, section 5).
 - **`schedule` returns the time it will fire, or `False`; there is no cancel by id** [E]. Stock `CTFstdLib.cs` cancels
@@ -544,10 +548,14 @@ in **client** context even on the host, so they bracket server work: `focusServe
 function checks who is asking and never passes a player's text into `eval`, `schedule` or a file:
 `references/client-server.md`, sections 2 and 8.
 
+- **A server cannot read a client's `$global`, but it can show it:** `<V$name>` in a server's `say()` or
+  `setGameInfo()` text is drawn as the value `$name` has on each player's own machine, with no `remoteEval`
+  [R, 1.000 server, 1.003r client] (`references/commands.md`, section 12).
 - **`postAction(vehicle, IDACTION_..., value)`** works only on a vehicle that exists, and a posted value stays until
   another is posted: end a posted move or turn with `IDACTION_STOP` 1 and a posted `IDACTION_FIRE` 1 with
-  `IDACTION_FIRE` -1; 0 is not a release [R, 1.000 server, 1.003r client]. Every posted value:
-  `references/commands.md`, section 4.
+  `IDACTION_FIRE` -1; 0 is not a release [R, 1.000 server, 1.003r client]. By a reading of the exe, a posted 0 or
+  fraction arrives as written only as text with a sign, `"-0"`, `"+0.5"` [E, 1.004; not run]. Why, and every
+  posted value: `references/commands.md`, section 4.
 - **It is a client's script on its own vehicle.** A server's script that posted `IDACTION_SPEED` 1 or
   `IDACTION_STOP` 1 to a Herc it made, with nobody joined, ended the retail 1.000 server [R, 1.000; 1.004 not run]:
   move AI with `order()` (section 8). Servers do post shield actions to their AI [C]; the forms:
@@ -562,9 +570,9 @@ limits, testing AI) is the skill `starsiege-ai-pilots`. Here is what a script mu
 `order()`; its pilot works the throttle and stops by itself, so a script posts it no `IDACTION_SPEED` or
 `IDACTION_STOP` (`starsiege-ai-pilots`, the rules to know first).
 
-**Put a vehicle on the ground with `reDrop` on a standard map, with `setPosition` otherwise.** Respawns and the
-vehicles of a standard DM, TDM or CTF map: `reDrop(%v)`. A chosen spot, the first load of more AI than the map has
-drop points (redropped, they stack on top of each other), and novel game modes such as Overrun, whose `.mis` drop
+**Put a vehicle on the ground with `reDrop` on a standard map, with `setPosition` otherwise.** The vehicles of a
+standard DM, TDM or CTF map, respawns included: `reDrop(%v)`. A chosen spot, the first load of more AI than the map
+has drop points (redropped, they stack on top of each other), and novel game modes such as Overrun, whose `.mis` drop
 points were not made for them: `setPosition(%v, %x, %y, getTerrainHeight(%x, %y) + 5)` (`references/basics.md`,
 "Making AI").
 
@@ -581,14 +589,15 @@ pilot may fly many; it returns nothing to test (the console prints `False`). **P
 default pilots, usable with no block of your own [S]; a block of your own takes 28 or more [C]. **Ids 1 to 15 read
 only the campaign's squad roster**, which the campaign screen, training, a loaded game or `CampaignLoad()` fill and
 a multiplayer game never does: a block of your own there is not used and the vehicle gets no pilot [E, 1.004; R,
-1.004]. A vehicle whose only pilot id names no defined block drives and obeys
-orders but never targets or fires [E, 1.004] (`starsiege-ai-pilots`, section 3). A full block, its bare name, two
+1.004]. A vehicle given no `setPilotId()` flies pilot 0, and an id of 0 or 16 and up that names no block keeps the
+earlier pilot [E, retail 1.000 and 1.004; not run]; which vehicles have no pilot and what they do:
+`starsiege-ai-pilots`, section 3. A full block, its bare name, two
 blocks on one id, a block across a mission change: `references/script-kinds.md`, section 8.
 
 **`order(obj, keyword [, value…])`:** `obj` may be a vehicle, a turret, a group (every member gets it) or a path
 string. Keywords are not case-sensitive; an unknown one prints `parseOrder: unknown order: <the first argument>`
-(`Rotation` is not an order; a bare name: `unable to locate primary object`) [R, 1.003r and 1.000]. `order` returns
-`False` for every order: nothing to test [R, 1.003r and 1.000].
+(a bare name: `unable to locate primary object`) [R, 1.003r and 1.000]. `order` returns `False` for every order:
+nothing to test [R, 1.003r and 1.000].
 - **An order given in the tick `newObject` made the vehicle is often lost** [C]: give it from `schedule()` a second
   later (`references/commands.md`, section 3).
 - `order()` and `setPilotId()` also take a joined player's vehicle: an order steers it while the order lasts [E, 1.004;
@@ -606,6 +615,7 @@ each: `starsiege-ai-pilots`, section 4.
 | `Formation` | formation name, from `newFormation(name, x,y,z, …)`; with no name, the squad's "Join On Me" order (stock `HA3.cs`: `order( "PlayerSquad/SquadMate1", Formation );`) [S] |
 | `Speed` | `low`, `medium`, `high`; anything else means `low` |
 | `MakeLeader`, `HoldFire`, `HoldPosition`, `Cloak`, `ShutDown`, `ZigZag`, `UseActiveRadar`, `Acknowledge` | bool |
+| `Rotation` | a number or `true`: accepted [R, 1.003r and 1.000]; it gives the leader's group its formation slots anew [E, 1.004]; in no script of the corpus |
 | `Height` (flyers only) | min, max |
 | `FlyThrough` (flyers only) | bool |
 
@@ -650,12 +660,13 @@ writes the console to `console.log` [R, 1.004]; read it back with `scripts/log_e
 11. A script that redefines a callback has looked at its chain: the function is a copy of the last definition on the
     chain with a comment that says where it is from, then a blank line and the additions (2.2).
 12. Top-level code does not touch map objects (2.1). Every vehicle the script makes has a valid class and id (a wrong
-    one ends the server) and a pilot id of a default pilot (0, 16-24) or of a block of its own (28 or more), never
-    1-15; it is `reDrop`'d or placed above the ground, and is either moved into MissionGroup or deleted in
-    `onMissionEnd()`; so is every shape it makes (a group of its own: `references/patterns.md`, section 10). An object
-    moved into MissionGroup needs no delete: the next load deletes MissionGroup with its members [S; R, 1.003r and
-    1.000]. A self-rescheduling function stops when the mission ends: a dedicated server drops pending schedules at a
-    mission change, a hosted game does not (`references/servers-and-lifecycle.md`, section 3).
+    one ends the server) and a pilot id of a default pilot (0, 16-24; one given none flies 0 [E]) or of a block of its
+    own (28 or more) in a file that is loaded, never 1-15; it is `reDrop`'d or placed above the ground, and is either
+    moved into MissionGroup or deleted in `onMissionEnd()`; so is every shape it makes (a group of its own:
+    `references/patterns.md`, section 10). An object moved into MissionGroup needs no delete: the next load deletes
+    MissionGroup with its members [S; R, 1.003r and 1.000]. A self-rescheduling function stops when the mission ends: a
+    dedicated server drops pending schedules at a mission change, a hosted game does not
+    (`references/servers-and-lifecycle.md`, section 3).
 13. Paths match the mission's object tree exactly, with `\\` doubled inside quotes; objects are named by id or full
     path, not by a bare name (it reaches only an object still at the root), and `getTeam` gets the id.
 14. Every `remote…` function checks its sender and arguments, as the community admin scripts do [C]: any machine

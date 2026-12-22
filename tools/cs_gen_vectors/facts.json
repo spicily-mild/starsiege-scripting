@@ -6119,6 +6119,90 @@
    "usage": ""
   }
  },
+ "community_missions": {
+  "aa1": [
+   "Post-Prometheus"
+  ],
+  "aa2": [
+   "Post-Prometheus"
+  ],
+  "aa3": [
+   "Post-Prometheus",
+   "Haunts"
+  ],
+  "aa4": [
+   "Post-Prometheus"
+  ],
+  "aa5": [
+   "Post-Prometheus"
+  ],
+  "aa6": [
+   "Post-Prometheus"
+  ],
+  "ab1": [
+   "Post-Prometheus"
+  ],
+  "ab2": [
+   "Post-Prometheus"
+  ],
+  "ab3": [
+   "Post-Prometheus"
+  ],
+  "ab4": [
+   "Post-Prometheus"
+  ],
+  "ab5": [
+   "Post-Prometheus"
+  ],
+  "ab6": [
+   "Post-Prometheus"
+  ],
+  "gh1": [
+   "Haunts"
+  ],
+  "gh2": [
+   "Haunts"
+  ],
+  "gh3": [
+   "Haunts"
+  ],
+  "gl0": [
+   "Haunts"
+  ],
+  "gl1": [
+   "Haunts"
+  ],
+  "gl2": [
+   "Haunts"
+  ],
+  "gl3": [
+   "Haunts"
+  ],
+  "gl4": [
+   "Haunts"
+  ],
+  "gl5": [
+   "Haunts"
+  ],
+  "ta0": [
+   "Traces"
+  ],
+  "ta1": [
+   "Traces"
+  ],
+  "ta2": [
+   "Traces"
+  ],
+  "ta3": [
+   "Traces"
+  ],
+  "ta4": [
+   "Traces"
+  ],
+  "ta5": [
+   "Traces"
+  ]
+ },
  "cs_lint": {
   "bind_device_regex": "(?i)^(keyboard|mouse|joystick|device)\\d*$",
   "bind_events": [
@@ -6379,6 +6463,10 @@
     "W",
     "newObject with the class Drone makes nothing"
    ],
+   "no-effect": [
+    "W",
+    "a registered command that does nothing in the game (nightVision, playVoice, goto)"
+   ],
    "no-return-value": [
     "W",
     "the value of setPilotId() or order() is used: they return nothing"
@@ -6418,6 +6506,14 @@
    "pilot-id": [
     "W",
     "a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004)"
+   ],
+   "pilot-timer": [
+    "W",
+    "setPilotId() again and again on the same vehicle by a function on a timer: each call leaks memory"
+   ],
+   "player-2048": [
+    "W",
+    "vehicleIdToPlayerNum() compared with 2048: it gives 0 for an AI, never 2048"
    ],
    "position-same-tick": [
     "W",
@@ -6471,9 +6567,17 @@
     "W",
     "$teamHittingPenalty is never read ($enableTeamHittingPenalty is)"
    ],
+   "team-in-text": [
+    "W",
+    "a team's name put into script text without quotes: it has a space in it"
+   ],
    "team-tag": [
     "W",
     "a team tag the wrong way round: getTeam/setTeam take *IDSTR_TEAM_RED, say() the bare tag"
+   ],
+   "timer-args": [
+    "W",
+    "a function that schedules itself again without one of its arguments: it is empty from then on"
    ],
    "trailing-chars": [
     "W",
@@ -6619,7 +6723,7 @@
     150
    ]
   },
-  "version": "1.2"
+  "version": "1.3"
  },
  "data": {
   "component": [
@@ -6876,6 +6980,21 @@
   ]
  },
  "facts_format": 2,
+ "inventory_planets": {
+  "cy_planet_init.cs": [
+   "desert",
+   "ice",
+   "mercury",
+   "moon",
+   "temperate"
+  ],
+  "hu_planet_init.cs": [
+   "mars",
+   "pluto",
+   "titan",
+   "venus"
+  ]
+ },
  "libraries": {
   "CnHStdLib.cs": {
    "authors": "Orogogus",
@@ -8644,8 +8763,14 @@
   "1.000/multiplayer/Starsiege_Football.mis": "8afbb739fc13a90c86461959e73ecf342a1c40f085a8bcdd3436e1dcef933605",
   "1.000/multiplayer/WAR_Martian_Standoff.MIS": "5e73332124ab21cd1b66d83d32aefecc90ce86bde33589f382e1c6248e9ed2e7",
   "1.000/multiplayer/WAR_Martian_Standoff.cs": "532ab512d7f2514faf13b767e7686715dc84bfba9cefb2ffb2f4f49db1bb85a0",
+  "1.004/ (the script names of a fresh install)": "b2cc20e944bacf030804d418741bf55b0ac7f3ca81c145342443352c4ccdd1fa",
   "1.004/cdaudiotracks.cs": "ae8fb0443f67f8816e188d30ab5f4d827b734eb0ed33b5029727e38e7fd0d42d",
+  "1.004/cy_planet_init.cs": "7be06eb8c3d0931fdaee3a44e12594fa0d08c180a10f75f4b5da77982c6854c2",
+  "1.004/datpilot_cy.cs": "5652c5f58352e4ed1d66dea1d1b6acfa9ae147efc51194cd21521f00234a845a",
+  "1.004/datpilot_hu.cs": "fd55c791ebb6bcc938d5bb5b4bca5081f3d778006b02e2a33cf9f83be369cd33",
+  "1.004/hu_planet_init.cs": "ec87ec724a89b429cc32c4d8d47599b15790dfd62e233126863fcd2e50f9b407",
   "1.004/missionstdlib.cs": "25f708c539ef337cf0834ae1d5ef7e2540b784d648dc5d46449e1cb0d7719ad7",
+  "corpus/ (the missions of Post-Prometheus, Haunts and Traces)": "ac050c1172e15bf88c123bb084e683f88966f6c7bb2066b90a20a289049b58e1",
   "corpus/CnHStdLib.cs v1.003": "778d509cccf841fd9b39b68074c37dcf7040780c8fd7adad1d996b313821a3e5",
   "corpus/HunterStdLib.cs": "da56ce2d85a61dd716d8aade46b73ebf64092300521089b6d30536816ab2625a",
   "corpus/MI_SandD_StdLib.cs": "1ccefbc382802bfce03818fe17884af54614e20e4b36df4f78a36b65aca33ddb",
@@ -8657,8 +8782,38 @@
   "corpus/ovcStdlib.cs 1.0.1": "31b694bf5bdd22e476332bf32af6d16c40dcb6973c086cddd4a4ab4a68b00c1b",
   "corpus/swarmStdLib.cs": "7a3b2990e1661eeae65ee428a66188858f62e8ba64035f27e97c7494a456bc8b",
   "tools/cs_command_reference.csv": "670433e0ab62915ed4333bbbf6fbd348c16c74dc9fe9bf4528418542ad7e46c7",
-  "tools/cs_lint.py (its tables)": "44c953405dbce31e8404c62da523351776dc7f096baa6bb2b79ebbf99d987ed6",
+  "tools/cs_lint.py (its tables)": "d884e646685a25ee674971bfe02453968e64a099bd340852a403890fdc6ca00a",
   "tools/dat_lint.py --dump-facts (the data files of the 1.004 scripts.vol)": "ac039e3644abdac1b7d805ac26071067f31987f70f939a70173e0cbe38d1a28e"
+ },
+ "squad_pilots": {
+  "DatPilot_cy.cs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "DatPilot_hu.cs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ]
  },
  "stock_maps": {
   "CTF_Balance_of_Power": {
@@ -8873,6 +9028,250 @@
    "team_play": true
   }
  },
+ "stock_scripts": [
+  "3dhardwarecard",
+  "action.strings",
+  "actiontable",
+  "addendum.strings",
+  "autoexec",
+  "ca0",
+  "ca1",
+  "ca2",
+  "ca3",
+  "ca4",
+  "campaign",
+  "cb1",
+  "cb3",
+  "cb4",
+  "cc1",
+  "cc2",
+  "cc3",
+  "cd1",
+  "cd3",
+  "cd4",
+  "cdaudiotracks",
+  "ce2",
+  "ce3",
+  "ce4",
+  "censor",
+  "cin_ca",
+  "cin_cb",
+  "cin_cc",
+  "cin_cd",
+  "cin_ce",
+  "cin_ha",
+  "cin_hb",
+  "cin_hb3",
+  "cin_hc",
+  "cin_hd",
+  "cin_he",
+  "cin_he2",
+  "commoneditor.strings",
+  "console",
+  "ctf_balance_of_power",
+  "ctf_circular_logic",
+  "ctf_city_on_the_edge",
+  "ctf_stab_n_grab",
+  "ctf_titanic_assault",
+  "ctf_winter_wasteland",
+  "ctfstdlib",
+  "cy_planet_init",
+  "darkstar.strings",
+  "datarmor",
+  "datdrone_cy_jamm",
+  "datdrone_cy_omni",
+  "datdrone_cy_prot",
+  "datdrone_rb_ammo",
+  "datdrone_rb_big",
+  "datdrone_rb_big_box",
+  "datdrone_rb_box",
+  "datdrone_rb_fltb",
+  "datdrone_rb_thum",
+  "datdrone_tr_ammo",
+  "datdrone_tr_big_ammo",
+  "datdrone_tr_big_personnel",
+  "datdrone_tr_fltb",
+  "datdrone_tr_fuel",
+  "datdrone_tr_mino",
+  "datdrone_tr_sove",
+  "datdrone_tr_star",
+  "datdrone_tr_surv",
+  "datdrone_tr_util",
+  "datdronegeneric",
+  "datengine",
+  "datflyer_cy_advo",
+  "datflyer_cy_cons",
+  "datflyer_cy_drop",
+  "datflyer_kn_bans",
+  "datflyer_kn_drop",
+  "datflyer_tr_bans",
+  "datflyer_tr_carg",
+  "datflyer_tr_conv",
+  "datflyer_tr_drac",
+  "datflyer_tr_drop",
+  "datflyer_tr_escape",
+  "datformation",
+  "datherc_ca_basl",
+  "datherc_cin_apoc",
+  "datherc_cin_basl",
+  "datherc_cy_adju",
+  "datherc_cy_exec",
+  "datherc_cy_goad",
+  "datherc_cy_prom",
+  "datherc_cy_seek",
+  "datherc_cy_shep",
+  "datherc_ha_apoc",
+  "datherc_kn_apoc",
+  "datherc_kn_basl",
+  "datherc_kn_gorg",
+  "datherc_kn_mino",
+  "datherc_kn_talo",
+  "datherc_mg_adju",
+  "datherc_mg_exec",
+  "datherc_mg_goad",
+  "datherc_mg_seek",
+  "datherc_mg_shep",
+  "datherc_pi_apoc",
+  "datherc_pi_eman",
+  "datherc_pl_adju",
+  "datherc_pl_adju2",
+  "datherc_pl_exec",
+  "datherc_pl_exec2",
+  "datherc_rb_eman",
+  "datherc_rb_oly",
+  "datherc_tr_apoc",
+  "datherc_tr_basl",
+  "datherc_tr_gorg",
+  "datherc_tr_mino",
+  "datherc_tr_talo",
+  "datintmounts",
+  "datirc",
+  "datload",
+  "datpilot_cy",
+  "datpilot_hu",
+  "datprojectile",
+  "datreactor",
+  "datsensor",
+  "datshield",
+  "dattank_cy_artl",
+  "dattank_cy_bolo",
+  "dattank_cy_recl",
+  "dattank_ha_pred",
+  "dattank_kn_disr",
+  "dattank_kn_myrm",
+  "dattank_kn_pala",
+  "dattank_pi_drea",
+  "dattank_rb_artl",
+  "dattank_rb_aven",
+  "dattank_rb_bike",
+  "dattank_rb_drea",
+  "dattank_ss_bus",
+  "dattank_superpred",
+  "dattank_tr_disr",
+  "dattank_tr_myrm",
+  "dattank_tr_nike",
+  "dattank_tr_pala",
+  "dattank_tr_supr",
+  "datturret",
+  "datvehicle",
+  "datweapon",
+  "deathmessages",
+  "defaultvehicles",
+  "dm_avalanche",
+  "dm_bloody_brunch",
+  "dm_city_on_the_edge",
+  "dm_cold_titan_night",
+  "dm_fear_in_isolation",
+  "dm_heavens_peak",
+  "dm_impact",
+  "dm_lunacy",
+  "dm_mercury_rising",
+  "dm_moonstrike",
+  "dm_requiem_for_gen_lanz",
+  "dm_sacrifice_to_bast",
+  "dm_state_of_confusion",
+  "dm_terran_conquest",
+  "dm_the_guardian",
+  "dm_twin_siege",
+  "dmstdlib",
+  "easycamera",
+  "editor",
+  "editor.strings",
+  "editorconfig",
+  "encyclopedia",
+  "esf.strings",
+  "gui.strings",
+  "ha0",
+  "ha1",
+  "ha2",
+  "ha3",
+  "ha4",
+  "ha5",
+  "ha6",
+  "hb1",
+  "hb3",
+  "hb4",
+  "hc1",
+  "hc2",
+  "hc3",
+  "hd1",
+  "hd2",
+  "he1",
+  "he2",
+  "he3",
+  "hu_planet_init",
+  "ircdefaults",
+  "itag.strings",
+  "keyboardsetup",
+  "loadshow",
+  "master",
+  "med",
+  "mission.strings",
+  "missionstdlib",
+  "missiontypes",
+  "motd",
+  "move",
+  "multiplayer.strings",
+  "multiplayerstdlib",
+  "newmission",
+  "prefs133",
+  "prefs166",
+  "prefs200",
+  "prefs233",
+  "prefs266",
+  "prefs300",
+  "prefs333",
+  "quickchat",
+  "registerobjects",
+  "repath",
+  "scanx",
+  "server",
+  "server_atr_dm",
+  "server_ctf",
+  "server_ctf_all",
+  "server_ctf_big",
+  "server_cvh_ctf",
+  "server_cvh_ctf_limited",
+  "server_dm_all",
+  "server_dm_tanks",
+  "server_football",
+  "server_tdm",
+  "server_tdm_all",
+  "server_war",
+  "serverlocation",
+  "sfx.strings",
+  "show",
+  "sim.strings",
+  "sound",
+  "squadactions",
+  "starsiege_football",
+  "stdlib",
+  "ted",
+  "terrains",
+  "war_martian_standoff",
+  "winmissioneditor",
+  "worlds"
+ ],
  "terms": "Free to use and share; not to be sold.",
  "weather_sounds": {
   "avalanche": "Ice",

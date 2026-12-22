@@ -1,0 +1,3 @@
+won_text: longer than 1334 characters (each < counts as two): no text of a known briefing is
+success_wav: named without sound_vol: every known mission that names this sound also names a sound volume (the stock sounds are in it)
+straight_on: true, but no mission follows this one: no known mission does this

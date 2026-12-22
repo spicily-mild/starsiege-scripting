@@ -1,0 +1,1081 @@
+{
+ "author": "cs_gen vectors",
+ "folder": "My Campaign",
+ "kind": "campaign_news",
+ "news": [
+  {
+   "date": 28300000,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 1"
+  },
+  {
+   "date": 28300001,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 2"
+  },
+  {
+   "date": 28300002,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 3"
+  },
+  {
+   "date": 28300003,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 4"
+  },
+  {
+   "date": 28300004,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 5"
+  },
+  {
+   "date": 28300005,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 6"
+  },
+  {
+   "date": 28300006,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 7"
+  },
+  {
+   "date": 28300007,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 8"
+  },
+  {
+   "date": 28300008,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 9"
+  },
+  {
+   "date": 28300009,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 10"
+  },
+  {
+   "date": 28300010,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 11"
+  },
+  {
+   "date": 28300011,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 12"
+  },
+  {
+   "date": 28300012,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 13"
+  },
+  {
+   "date": 28300013,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 14"
+  },
+  {
+   "date": 28300014,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 15"
+  },
+  {
+   "date": 28300015,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 16"
+  },
+  {
+   "date": 28300016,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 17"
+  },
+  {
+   "date": 28300017,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 18"
+  },
+  {
+   "date": 28300018,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 19"
+  },
+  {
+   "date": 28300019,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 20"
+  },
+  {
+   "date": 28300020,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 21"
+  },
+  {
+   "date": 28300021,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 22"
+  },
+  {
+   "date": 28300022,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 23"
+  },
+  {
+   "date": 28300023,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 24"
+  },
+  {
+   "date": 28300024,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 25"
+  },
+  {
+   "date": 28300025,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 26"
+  },
+  {
+   "date": 28300026,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 27"
+  },
+  {
+   "date": 28300027,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 28"
+  },
+  {
+   "date": 28300028,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 29"
+  },
+  {
+   "date": 28300029,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 30"
+  },
+  {
+   "date": 28300030,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 31"
+  },
+  {
+   "date": 28300031,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 32"
+  },
+  {
+   "date": 28300032,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 33"
+  },
+  {
+   "date": 28300033,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 34"
+  },
+  {
+   "date": 28300034,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 35"
+  },
+  {
+   "date": 28300035,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 36"
+  },
+  {
+   "date": 28300036,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 37"
+  },
+  {
+   "date": 28300037,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 38"
+  },
+  {
+   "date": 28300038,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 39"
+  },
+  {
+   "date": 28300039,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 40"
+  },
+  {
+   "date": 28300040,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 41"
+  },
+  {
+   "date": 28300041,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 42"
+  },
+  {
+   "date": 28300042,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 43"
+  },
+  {
+   "date": 28300043,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 44"
+  },
+  {
+   "date": 28300044,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 45"
+  },
+  {
+   "date": 28300045,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 46"
+  },
+  {
+   "date": 28300046,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 47"
+  },
+  {
+   "date": 28300047,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 48"
+  },
+  {
+   "date": 28300048,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 49"
+  },
+  {
+   "date": 28300049,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 50"
+  },
+  {
+   "date": 28300050,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 51"
+  },
+  {
+   "date": 28300051,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 52"
+  },
+  {
+   "date": 28300052,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 53"
+  },
+  {
+   "date": 28300053,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 54"
+  },
+  {
+   "date": 28300054,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 55"
+  },
+  {
+   "date": 28300055,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 56"
+  },
+  {
+   "date": 28300056,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 57"
+  },
+  {
+   "date": 28300057,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 58"
+  },
+  {
+   "date": 28300058,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 59"
+  },
+  {
+   "date": 28300059,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 60"
+  },
+  {
+   "date": 28300060,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 61"
+  },
+  {
+   "date": 28300061,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 62"
+  },
+  {
+   "date": 28300062,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 63"
+  },
+  {
+   "date": 28300063,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 64"
+  },
+  {
+   "date": 28300064,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 65"
+  },
+  {
+   "date": 28300065,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 66"
+  },
+  {
+   "date": 28300066,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 67"
+  },
+  {
+   "date": 28300067,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 68"
+  },
+  {
+   "date": 28300068,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 69"
+  },
+  {
+   "date": 28300069,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 70"
+  },
+  {
+   "date": 28300070,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 71"
+  },
+  {
+   "date": 28300071,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 72"
+  },
+  {
+   "date": 28300072,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 73"
+  },
+  {
+   "date": 28300073,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 74"
+  },
+  {
+   "date": 28300074,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 75"
+  },
+  {
+   "date": 28300075,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 76"
+  },
+  {
+   "date": 28300076,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 77"
+  },
+  {
+   "date": 28300077,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 78"
+  },
+  {
+   "date": 28300078,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 79"
+  },
+  {
+   "date": 28300079,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 80"
+  },
+  {
+   "date": 28300080,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 81"
+  },
+  {
+   "date": 28300081,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 82"
+  },
+  {
+   "date": 28300082,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 83"
+  },
+  {
+   "date": 28300083,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 84"
+  },
+  {
+   "date": 28300084,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 85"
+  },
+  {
+   "date": 28300085,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 86"
+  },
+  {
+   "date": 28300086,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 87"
+  },
+  {
+   "date": 28300087,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 88"
+  },
+  {
+   "date": 28300088,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 89"
+  },
+  {
+   "date": 28300089,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 90"
+  },
+  {
+   "date": 28300090,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 91"
+  },
+  {
+   "date": 28300091,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 92"
+  },
+  {
+   "date": 28300092,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 93"
+  },
+  {
+   "date": 28300093,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 94"
+  },
+  {
+   "date": 28300094,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 95"
+  },
+  {
+   "date": 28300095,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 96"
+  },
+  {
+   "date": 28300096,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 97"
+  },
+  {
+   "date": 28300097,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 98"
+  },
+  {
+   "date": 28300098,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 99"
+  },
+  {
+   "date": 28300099,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 100"
+  },
+  {
+   "date": 28300100,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 101"
+  },
+  {
+   "date": 28300101,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 102"
+  },
+  {
+   "date": 28300102,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 103"
+  },
+  {
+   "date": 28300103,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 104"
+  },
+  {
+   "date": 28300104,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 105"
+  },
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 106"
+  },
+  {
+   "date": 28300106,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 107"
+  },
+  {
+   "date": 28300107,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 108"
+  },
+  {
+   "date": 28300108,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 109"
+  },
+  {
+   "date": 28300109,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 110"
+  },
+  {
+   "date": 28300110,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 111"
+  },
+  {
+   "date": 28300111,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 112"
+  },
+  {
+   "date": 28300112,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 113"
+  },
+  {
+   "date": 28300113,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 114"
+  },
+  {
+   "date": 28300114,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 115"
+  },
+  {
+   "date": 28300115,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 116"
+  },
+  {
+   "date": 28300116,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 117"
+  },
+  {
+   "date": 28300117,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 118"
+  },
+  {
+   "date": 28300118,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 119"
+  },
+  {
+   "date": 28300119,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 120"
+  },
+  {
+   "date": 28300120,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 121"
+  },
+  {
+   "date": 28300121,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 122"
+  },
+  {
+   "date": 28300122,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 123"
+  },
+  {
+   "date": 28300123,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 124"
+  },
+  {
+   "date": 28300124,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 125"
+  },
+  {
+   "date": 28300125,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 126"
+  },
+  {
+   "date": 28300126,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 127"
+  },
+  {
+   "date": 28300127,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 128"
+  },
+  {
+   "date": 28300128,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 129"
+  },
+  {
+   "date": 28300129,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 130"
+  },
+  {
+   "date": 28300130,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 131"
+  },
+  {
+   "date": 28300131,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 132"
+  },
+  {
+   "date": 28300132,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 133"
+  },
+  {
+   "date": 28300133,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 134"
+  },
+  {
+   "date": 28300134,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 135"
+  },
+  {
+   "date": 28300135,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 136"
+  },
+  {
+   "date": 28300136,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 137"
+  },
+  {
+   "date": 28300137,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 138"
+  },
+  {
+   "date": 28300138,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 139"
+  },
+  {
+   "date": 28300139,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 140"
+  },
+  {
+   "date": 28300140,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 141"
+  },
+  {
+   "date": 28300141,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 142"
+  },
+  {
+   "date": 28300142,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 143"
+  },
+  {
+   "date": 28300143,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 144"
+  },
+  {
+   "date": 28300144,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 145"
+  },
+  {
+   "date": 28300145,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 146"
+  },
+  {
+   "date": 28300146,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 147"
+  },
+  {
+   "date": 28300147,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 148"
+  },
+  {
+   "date": 28300148,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 149"
+  },
+  {
+   "date": 28300149,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 150"
+  },
+  {
+   "date": 28300150,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 151"
+  },
+  {
+   "date": 28300151,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 152"
+  },
+  {
+   "date": 28300152,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 153"
+  },
+  {
+   "date": 28300153,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 154"
+  },
+  {
+   "date": 28300154,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 155"
+  },
+  {
+   "date": 28300155,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 156"
+  },
+  {
+   "date": 28300156,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 157"
+  },
+  {
+   "date": 28300157,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 158"
+  },
+  {
+   "date": 28300158,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 159"
+  },
+  {
+   "date": 28300159,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 160"
+  },
+  {
+   "date": 28300160,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 161"
+  },
+  {
+   "date": 28300161,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 162"
+  },
+  {
+   "date": 28300162,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 163"
+  },
+  {
+   "date": 28300163,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 164"
+  },
+  {
+   "date": 28300164,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 165"
+  },
+  {
+   "date": 28300165,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 166"
+  },
+  {
+   "date": 28300166,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 167"
+  },
+  {
+   "date": 28300167,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 168"
+  },
+  {
+   "date": 28300168,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 169"
+  },
+  {
+   "date": 28300169,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 170"
+  },
+  {
+   "date": 28300170,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 171"
+  },
+  {
+   "date": 28300171,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 172"
+  },
+  {
+   "date": 28300172,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 173"
+  },
+  {
+   "date": 28300173,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 174"
+  },
+  {
+   "date": 28300174,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 175"
+  },
+  {
+   "date": 28300175,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 176"
+  },
+  {
+   "date": 28300176,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 177"
+  },
+  {
+   "date": 28300177,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 178"
+  },
+  {
+   "date": 28300178,
+   "source": "news_net",
+   "text": "More.",
+   "ticker": "Item 179"
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+news item 1.text: must be at most 1481 characters with its first line: the longest that ever shipped (no limit of the game is known)

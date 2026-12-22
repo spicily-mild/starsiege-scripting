@@ -1,0 +1,88 @@
+{
+ "author": "cs_gen vectors",
+ "border": {
+  "center": "MissionGroup/NavPoints/NavAlpha",
+  "lost_at": 4200,
+  "voice": "human",
+  "warn_at": 3800
+ },
+ "drop_points": [
+  {
+   "desc": "North End",
+   "name": "MissionGroup\\DropPointGroup1\\north"
+  }
+ ],
+ "end_cinematic_rec": "cin_mc2.rec",
+ "end_cinematic_smk": "cin-2.smk",
+ "end_date": 28300110.0,
+ "exe": "1000",
+ "kind": "campaign_mission",
+ "line_end": "lf",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "media": "mc1_brief.bmp",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "First_Mission_1",
+ "next_mission": "mc2",
+ "objectives": [
+  {
+   "long": "Destroy the four Talons.",
+   "picture": "mc1_obj1.bmp",
+   "primary": true,
+   "short": "Clear the road",
+   "start": "active"
+  },
+  {
+   "primary": false,
+   "short": "Save the convoy",
+   "start": "ignore"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "temperate",
+ "rewards": {
+  "components": [
+   {
+    "count": 99,
+    "id": 202,
+    "planet": "temperate"
+   }
+  ],
+  "pilots": [
+   {
+    "id": 6,
+    "planet": "temperate"
+   }
+  ],
+  "tech_level": 10,
+  "vehicles": [
+   {
+    "count": 1,
+    "id": 1,
+    "planet": "temperate"
+   }
+  ],
+  "weapons": [
+   {
+    "count": 1,
+    "id": 150,
+    "planet": "stash"
+   },
+   {
+    "count": 4,
+    "id": 117.0,
+    "planet": "temperate"
+   }
+  ]
+ },
+ "short_brief": "Clear the road.",
+ "sound_vol": "mc1.vol",
+ "straight_on": true,
+ "success_wav": "mc1_won.wav",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

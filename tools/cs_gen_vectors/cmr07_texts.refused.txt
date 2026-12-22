@@ -1,0 +1,8 @@
+title: must not be empty or only spaces: every known mission has one
+operation: must not be empty or only spaces: every known mission has one
+location: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
+end_date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281131, or 7, as stock Cybrid 3584500; no point)
+short_brief: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
+long_brief: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter
+won_text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter
+lost_text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter

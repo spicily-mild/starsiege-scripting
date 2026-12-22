@@ -1,0 +1,20 @@
+{
+ "author": "cs_gen vectors",
+ "folder": "My Campaign",
+ "kind": "campaign_news",
+ "line_end": "crlf",
+ "news": [
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this text is counted. Every word of this .",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 28300107,
+   "source": "caanon",
+   "text": "Harabec, wait.",
+   "ticker": "Freighter reaches Earth."
+  }
+ ]
+}

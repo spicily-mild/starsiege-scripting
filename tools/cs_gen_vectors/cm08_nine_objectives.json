@@ -1,0 +1,90 @@
+{
+ "author": "cs_gen vectors",
+ "end_cinematic_rec": "",
+ "end_cinematic_smk": "",
+ "end_date": 99999999,
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "media": "",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "next_mission": "",
+ "objectives": [
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 1",
+   "start": "active"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 2",
+   "start": "ignore"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 3",
+   "start": "ignore"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": false,
+   "short": "Objective 4",
+   "start": "ignore"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 5",
+   "start": "ignore"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 6",
+   "start": "ignore"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 7",
+   "start": "ignore"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 8",
+   "start": "ignore"
+  },
+  {
+   "long": "",
+   "picture": "",
+   "primary": true,
+   "short": "Objective 9",
+   "start": "ignore"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "planet": "desert",
+ "short_brief": "Clear the road.",
+ "sound_vol": "",
+ "straight_on": false,
+ "success_wav": "",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

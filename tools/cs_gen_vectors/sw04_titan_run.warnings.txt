@@ -1,0 +1,1 @@
+library: movingSwarmStdLib.cs sets the Y of the centre to 0 at the first drop and then moves it along X only (movingSphere() writes moveY without its $): place MissionGroup\CenterPoint at Y = 0 in the .mis

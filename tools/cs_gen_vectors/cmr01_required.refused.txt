@@ -1,0 +1,19 @@
+mission_name: is not a key of this kind (see the manual for the keys)
+name: is required: the mission's file name, without .cs
+title: is required
+operation: is required
+planet: is required: one of desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+location: is required
+end_date: is required: the date the campaign has after this mission, 8 digits (stock Human 28281131) or 7 (stock Cybrid 3584500)
+short_brief: is required ("" for none)
+long_brief: is required ("" for none)
+won_text: is required ("" for none)
+lost_text: is required ("" for none)
+objectives item 1.short: is required
+drop_points item 1.name: is required: the path of the drop point in the .mis
+drop_points item 1.desc: is required
+music: is required: a list of at least one track name (every stock mission starts its music)
+border.center: is required: the path of the object in the .mis that the distances are measured from
+border.warn_at: is required: the distance of the warning, in metres
+border.lost_at: is required: the distance at which the mission is lost, in metres
+rewards: must give something: leave the key out for a mission without rewards

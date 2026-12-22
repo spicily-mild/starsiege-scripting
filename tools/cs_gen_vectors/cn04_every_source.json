@@ -1,0 +1,103 @@
+{
+ "author": "cs_gen vectors",
+ "folder": "My Campaign",
+ "kind": "campaign_news",
+ "news": [
+  {
+   "date": 28300200,
+   "source": "news_net",
+   "text": "Text 1.",
+   "ticker": "From news_net"
+  },
+  {
+   "date": 28300201,
+   "source": "mars_rebel",
+   "text": "Text 2.",
+   "ticker": "From mars_rebel"
+  },
+  {
+   "date": 28300202,
+   "source": "cybrid",
+   "text": "Text 3.",
+   "ticker": "From cybrid"
+  },
+  {
+   "date": 28300203,
+   "source": "alliance",
+   "text": "Text 4.",
+   "ticker": "From alliance"
+  },
+  {
+   "date": 28300204,
+   "source": "inquisitor",
+   "text": "Text 5.",
+   "ticker": "From inquisitor"
+  },
+  {
+   "date": 28300205,
+   "source": "machinator",
+   "text": "Text 6.",
+   "ticker": "From machinator"
+  },
+  {
+   "date": 28300206,
+   "source": "melanie",
+   "text": "Text 7.",
+   "ticker": "From melanie"
+  },
+  {
+   "date": 28300207,
+   "source": "imperial_navy",
+   "text": "Text 8.",
+   "ticker": "From imperial_navy"
+  },
+  {
+   "date": 28300208,
+   "source": "orbital_guard",
+   "text": "Text 9.",
+   "ticker": "From orbital_guard"
+  },
+  {
+   "date": 28300209,
+   "source": "venus_rebel",
+   "text": "Text 10.",
+   "ticker": "From venus_rebel"
+  },
+  {
+   "date": 28300210,
+   "source": "police",
+   "text": "Text 11.",
+   "ticker": "From police"
+  },
+  {
+   "date": 28300211,
+   "source": "provocateur",
+   "text": "Text 12.",
+   "ticker": "From provocateur"
+  },
+  {
+   "date": 28300212,
+   "source": "dystopian",
+   "text": "Text 13.",
+   "ticker": "From dystopian"
+  },
+  {
+   "date": 28300213,
+   "source": "cardinal_spear",
+   "text": "Text 14.",
+   "ticker": "From cardinal_spear"
+  },
+  {
+   "date": 28300214,
+   "source": "caanon",
+   "text": "Text 15.",
+   "ticker": "From caanon"
+  },
+  {
+   "date": 28300215,
+   "source": "harabec",
+   "text": "Text 16.",
+   "ticker": "From harabec"
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+rewards.vehicles: item 2 is a vehicle that no stock server config names and no finished campaign gives: check that it is not the number of a weapon or a component

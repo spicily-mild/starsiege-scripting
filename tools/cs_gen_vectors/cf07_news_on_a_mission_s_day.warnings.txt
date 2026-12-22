@@ -1,0 +1,1 @@
+news item 2.date: is the same date as missions[1].end_date: the ticker shows it before the next mission and once more after it (by reading, not by a test)

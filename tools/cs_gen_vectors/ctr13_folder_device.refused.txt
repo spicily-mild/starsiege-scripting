@@ -1,0 +1,1 @@
+folder: "Com1" is a name Windows keeps for a device: no folder can have it

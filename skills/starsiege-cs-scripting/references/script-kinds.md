@@ -68,6 +68,11 @@ function win()
 - **`nextMission` holds the next mission's file name without the `.cs`**: plain text (`nextMission = "ha2";`, `HA1.cs`)
   or a tag with that text (`IDSTR_HA0_NEXTMISSION = 00206621, "HA1";`, `mission.strings.cs`). A campaign's last mission
   has the empty text (`IDSTR_HE3_NEXTMISSION = 00202349, "";`) [S].
+- **The stock mission names are not all in one case.** Small: `ha0` (`campaign.cs`), `ha2` (`HA1.cs`), `hb1`, `hd1`,
+  and in the Cybrid campaign `ca4`, `cd4`, `ce4`; the others are capital (`HA1`, `HA3` ...) [S]. The campaign hands the
+  name to `loadMission()` [E, 1.004], which puts it into `$server::Mission` as it gets it [S], and `==` tells `ha2`
+  from `HA2` [R, 1.004]. So a script that asks which mission runs should allow for both:
+  `if ($server::Mission == "ha2" || $server::Mission == "HA2")` (a proposal, in no script of the corpus; not run).
 - **A field takes plain text where stock has a tag** (`title = "Convergence";`, dun_Starscaper's Post-Prometheus
   campaign); objectives too: `shortTxt = "Find patrol"; longTxt = "Go to Nav Alpha and look for the patrol.";`
   (Post-Prometheus `ab2.cs`) [C].
@@ -78,6 +83,12 @@ function win()
   mate's vehicle is repaired; weapons lost and squad members lost stay lost.
 - Objective status values: `*IDSTR_OBJ_ACTIVE`, `*IDSTR_OBJ_COMPLETED`, `*IDSTR_OBJ_FAILED`. A script sets a data-block
   field with `missionObjective1.status = …`.
+- **A choice of drop points is one `DropPoint` block for each:**
+  `DropPoint One { name = "MissionGroup\\DropPointGroup1\\001"; desc = "Drop Point 001"; };`
+  (`CC1.cs`; `CB1.cs` and `cd1.cs` have three too),
+  `name` the path of the drop point in the `.mis`. The player picks one in the briefing, and `$Client::DropPointName`
+  holds its `name` (`client-server.md`, section 5). A mission with one drop point needs no block (`HA5.cs` has none)
+  [S; E, retail 1.000]. Not run: a choice in a training mission; the four stock ones have one drop point each.
 - Every tag a mission uses must be defined in a `*.strings.cs` file; stock missions name a few that are not, and those
   show as blank text.
 
@@ -85,9 +96,15 @@ function win()
 - **The chain is shorter.** No campaign mission calls `exec()`: the game loads `stdlib.cs`, `missionStdLib.cs` and the
   mission (`loadMission()` runs for it too, and deletes `onSPClientInit` with the other callbacks). With no game-type
   library there is no scoreboard, no death message and no drop-in handling: each callback is the mission's own or
-  `missionStdLib.cs`'s empty one.
+  `missionStdLib.cs`'s empty one. For `vehicle::onDestroyed()` the library has not even an empty one: a mission's own
+  (26 of the 35 have a plain one) replaces nothing, so there is no body to copy. The library's
+  `vehicle::onDestroyedLog()`, which writes a kill to the mission log, is called by none of them.
 - **It starts in `onSPClientInit()`** (all 35 define it and set their actors up there); `onMissionStart()` (33) holds
-  little more than the music; none defines `onMissionLoad()`.
+  the music and, in some, the starting flags, the formations and the sides; none defines `onMissionLoad()`.
+- **`onMissionStart()` runs first, then the player's `vehicle::onAdd()`, then `onSPClientInit()`** [R, retail 1.000 and
+  1.003r]. So reset a flag in `onMissionStart()` and set it in `onSPClientInit()`, as `CA4.cs` does with
+  `$missionStart` (`false` in the first, `true` at the end of the set-up the second calls) [S]. The other way round the
+  reset wipes what was set.
 - **Many missions say their opening chat line from `onSPClientInit()` or a function it calls** [S]; in `HA3`, `HB3`,
   `HC2`, `CA4`, `CC1`, `CC2`, `CC3`, `CE3` and `ce4` nothing that `onSPClientInit()` calls says one. `HA1.cs` calls `actorTalks($rebel.harabec,
   IDSTR_HA1_HAR01, "HA1_HAR01.wav");` there; `hc1.cs` from `initPlayer()`, which its `onSPClientInit()` reaches through
@@ -99,18 +116,29 @@ function win()
   `if(%this == $playerNum.id) $playerNum.missionFailed = true;`, `HA1.cs`).
 - **The squad comes with him:** the set `PlayerSquad` (section 2), named by 29 missions; enemies are sent at it
   (`order(%group.lead, Attack, pick(playerSquad) );`).
-- **The sides are declared** in `onSPClientInit()`: `setHostile(*IDSTR_TEAM_YELLOW, *IDSTR_TEAM_RED);
-  setHostile(*IDSTR_TEAM_RED, *IDSTR_TEAM_YELLOW);` (9 missions). Only 4 call `setTeam()`: the teams are in the `.mis`.
+- **The sides are declared** by `setHostile()` in 9 missions, 8 of them in `onMissionStart()`, `HA1.cs` in
+  `onSPClientInit()`: `setHostile(*IDSTR_TEAM_YELLOW, *IDSTR_TEAM_RED); setHostile(*IDSTR_TEAM_RED,
+  *IDSTR_TEAM_YELLOW);` (`HA4.cs` and `HD1.cs` give only `setHostile( *IDSTR_TEAM_PURPLE );`; what one team alone
+  means: `commands.md`, the `setHostile` row). Only 4 call `setTeam()`: the teams are in the `.mis`.
 - **Every actor is in the `.mis`:** no stock campaign mission calls `newObject()`, `loadObject()`, `cloneVehicle()` or
   `deleteObject()`; they move what is there (`setPosition()` in 22, `dropPod()` in 15). Community campaigns do make
   vehicles in single player (dun_Starscaper's `NewObject("Dummy", Herc, 4 );`, the QSS library's `cloneVehicle()`) [C].
+- **What every one of the 35 `.mis` files holds** [S, counted]: `SimVolume`, `SimTerrain`, `SimSky`, `SimPlanet`,
+  `ESPalette`, at least one nav marker (`ESNavMarker`) and at least one drop point (`SimDropPoint`: one in 31 missions,
+  two in 1, three in 3). The drop point's name and group do not matter: the player takes the first one of the mission,
+  unless a `DropPoint` block's choice names another (above). The team groups `DropPointGroup1` to `4` of a multiplayer
+  map are not needed [E, 1.004]. Not known: whether a mission runs with no nav marker or no drop point.
+- **What none of them holds: a vehicle for the player, and `PlayerSquad`** [S]. The game makes both when the player drops
+  in: the group `PlayerSquad` with `player` and, for the places that are filled, `squadmate1` to `squadmate3` [E, 1.004;
+  not run]. So a script finds `PlayerSquad/squadmate1` only after the drop, and only if the player has that squad mate:
+  test it with `isObject()`.
 - **A vehicle a campaign script makes goes into MissionGroup** (`addToSet("MissionGroup", %v);`). Left out, it outlives
   the mission: the next mission's load never ended (1.003r) or its campaign screen was drawn broken (retail 1.000).
   Put in, it is gone in the next mission, and its id may be given to one of that mission's own vehicles, so test by
   path, not by `isObject(<old id>)` [R, 1.003r and 1.000]. Stock `CE2.cs` puts a vehicle into a MissionGroup subgroup
   the same way (`addToSet( myGetObjectId( "MissionGroup/Metagens" ), %vehicle );`) [S]. An enemy Herc made in
   `onSPClientInit()` (`newObject()`, `setTeam(..., *IDSTR_TEAM_RED)`, `setPilotId()`, `order(..., Attack,
-  pick(playerSquad))`) fought the player with the stock `setHostile()` pair and without it [R, 1.003r and 1.000].
+  pick(playerSquad))`) fought the player with the stock `setHostile()` pair and without it [R, 1.003r].
 - **It ends by `forceToDebrief()`** (all 35). Its argument is the heading of the debrief screen:
   - nothing (105 of the 146 stock calls; `win()` sets every objective completed, then `schedule("forceToDebrief();",
     3.0);`, `HA2.cs`);
@@ -124,6 +152,10 @@ function win()
   `missionFailed(caanonDied)`, which sets objective 8 `*IDSTR_OBJ_FAILED`, then `forceToDebrief();`. The player's own
   death is the flag `$playerNum.missionFailed` (above), which later code tests (`HA1.cs`'s `actorTalks()` stays silent
   after it).
+- **An objective set active during the mission may already be done.** `cb3.cs`'s `startConvoy()` and `hd2.cs`'s
+  `meetNTDF()` set one to `*IDSTR_OBJ_ACTIVE` without looking. If the player has destroyed its target before that, the
+  completed status is lost and the mission cannot be won [S, read; not run]. A test before the line avoids it (a
+  proposal): `if (missionObjective2.status != *IDSTR_OBJ_COMPLETED)`.
 - **The debriefing's body** is the block's `successDescRichText` or `failDescRichText`. A win first calls
   `updatePlanetInventory(<mission>)` (all 35; section 2). No mission calls `missionEndConditionMet()` or `messageBox()`.
   The reward function also writes the campaign's block from inside a mission: `campaignInfo.techlevel=4;` (14 lines of
@@ -143,6 +175,9 @@ function win()
     helpers;
   - each lesson's own `initTrainer()` starts it: the instructor's lines as a `schedule()` list, then the first task
     (`schedule("setNavAlpha();", 115);`, `training1.cs`);
+  - the instructor speaks through `training_fns.cs`'s `msay()`: `msay(0, 1234, *IDSTR_TR1_HNTR01, "TR01_HNTR01.WAV");`
+    is `say()` with the same arguments, silent once the lesson is passed or failed; `""` in place of the tag plays the
+    voice with no text;
   - a lesson ends by `TRForceToDebrief(text)`, the training form of `forceToDebrief()`, called through
     `training_fns.cs`'s `onForceToDebrief(%string)` from its `onMissionCompleted()` and `onMissionFailed()`, which also
     set `$Client::TrainingMissionStatus`.
@@ -164,6 +199,11 @@ function win()
 - **Across a save and a restart of the game** only the `$mission::` values come back: the save file holds the
   `$mission::` pairs and no other variable, and a plain `$global` was empty after the load [R, 1.003r]. Keep a
   campaign's state that must outlive a save in `$mission::` names.
+- **Set every `$global` flag a mission tests at that mission's own start:** within one session it still holds what the
+  last try, or an earlier mission, left in it. `CA1.cs` and `CE2.cs` never set `$missionEnd` back to false, and their
+  `boundCheck()` returns at its first line when it is true. So the check no longer works after a try that failed at the
+  boundary, nor in `CE2` when `CA2` was won in the same session (`CA2.cs` sets the flag true at its win; it resets it
+  only in its own `onMissionStart()`) [S, read; not run].
 - **A save made inside a mission** (the console command `gameSave("name")`; no script of the corpus calls it) holds the
   campaign as that mission began: the `$mission::` values as the previous debrief left them, not what the mission has
   set since. Its load starts that mission again [R, 1.003r]. A save made before the debrief therefore carries the
@@ -180,12 +220,68 @@ function win()
   Stock `stdlib.cs`'s `loadSinglePlayMission()` writes `campaignInfo.nextMission`, which the engine never reads, and
   the console command of that name does nothing on retail 1.000. A script's `campaignInfo.nextMission = "gcc";` prints
   `object: "campaignInfo" does not have a field: "nextMission"` [R, retail 1.000].
+- **The campaign's news and its War Timeline are two `.ddb` files, and `scanX.cs` and `encyclopedia.cs` are only their
+  source.** The `Campaign` block names the files (`scanX = "scanX.ddb";`, `encyclopedia = "encyclopedia.ddb";`) [S], and
+  the game reads those, never the two scripts [E, 1.004].
+  - **To change the news, change the script and run it once:** it writes its `.ddb` file again. From the console, in the
+    form Post-Prometheus's `campaign.cs` has for other files of its folder: `exec("campaign\\<folder>\\scanX.cs");` (not
+    run for these two).
+  - **In a copied campaign, change the last line first.** It names the folder it writes to (`campaign\\human\\`): a copy
+    run as it is overwrites the stock campaign's `.ddb` and leaves yours as it was [S, read from the script].
+  - **The folder:** stock names the `.ddb` alone, and the game looks for it in the campaign's own folder [E, 1.004; not
+    run]. The Haunts campaign (Mercurial, ShatteredStar) writes the folder too: `scanX = "campaign\\haunts\\scanX.ddb";`
+    [C].
+
+  Each script holds one block for each entry and, as its last line, the command that writes the file (stock
+  `campaign\Human`) [S]:
+
+  | Script | Block and its fields | Last line |
+  |---|---|---|
+  | `scanX.cs` | `ScanXEntry`: `shortTxt` (the ticker), `longTxt` (the news list), `date`, `type` (who sends it: `IDSTR_SCANX_NEWSNET` and others, listed at the head of stock's file) | `scanxWrite("campaign\\human\\ScanX.ddb");` |
+  | `encyclopedia.cs` | `EncyclopediaEntry`: `timelineTxt` (the list), `eventRichTxt` (the event's text), `date` | `encyclopediaWrite("campaign\\human\\Encyclopedia.ddb");` |
+
+  Write both texts into every block: one left out ends the game at the write [E, 1.004; not run].
+- **At most one `scanXWrite()` and one `encyclopediaWrite()` in one session of the game** [E, 1.004; not run]. The first
+  write throws its blocks away but leaves them listed, so a second write of the same kind gives wrong entries or a
+  crash; `scanXFlush()` does not mend that. Give every block a name no other file uses (capitals make no difference): a
+  name used again changes the first block, and one already used by the other kind is refused. The stock Human files have
+  89 names in common [S, counted], so run those two in separate sessions.
+- **Which entries the player sees depends on two dates** [E, 1.004; not run]: the present one, which starts as the
+  block's `curDate` and becomes the mission's `dateOnMissionEnd` at each debrief's accept, and the one before it (0 in a
+  new campaign).
+  - The news list and the War Timeline hold every entry dated up to the present date, that day included. They open at
+    the first entry of the previous date or later; the older ones stand above it.
+  - The ticker shows only the entries from the previous date to the present one, both days included. So an entry dated
+    on the day a mission ends is in the ticker after that mission and once more after the next.
+  - **Date at least one entry in each file at or before the campaign's starting `curDate`.** With none, the game reads
+    in front of the list. Stock Human has 12 of its 178 news and 100 of its 237 timeline entries there, stock Cybrid 13
+    of 119 and 44 of 95 [S, counted].
+  - A date is a whole number, compared as a number: use one length in a campaign. The screen puts the point in, after
+    the fourth digit (`28281002`, 2828.1002), or after the third where the block's `playerRace` is Cybrid (`3583860`,
+    358.3860).
+- **An empty `campaignEndSmk` leaves the old news loaded** [E, 1.004; not run]. After the last mission the game clears
+  the news and the timeline only on the way through the end film; without one it goes to the main menu at once, and the
+  next campaign shows the old one's entries. The debrief's button to the main menu leaves them too, in any campaign.
+  A way out (a proposal, in no `campaign.cs` of the corpus, not run): `scanXFlush();` and `encyclopediaFlush();` above
+  the `Campaign` block; both do nothing when nothing is loaded [E, 1.004]. The SSPDEV pack's `Mods\German.cs` and
+  `Mods\French.cs` call both, each before it loads another file (lines 35 and 38) [C]. Loading a saved game does not run
+  `campaign.cs`.
 - **The brief block takes script values:** its fields take `$globals` a previous mission set (`title = $my_gcTitle;`,
   an objective's `shortTxt = $my_gcObj;`), and `missionObjective1.shortTxt = "Destroy " @ 4 @ " vehicles";` written in
   `onSPClientInit()` shows in the debriefing's objectives [R, retail 1.000].
 - **A campaign of one's own** is a folder `campaign\<Folder>\` with its `campaign.cs` and missions; NEW GAME's
   CAMPAIGN list names it by the folder, not by the block's `name` [R, retail 1.000; Post-Prometheus installs so, C].
-  The campaign screen's START is greyed until BRIEFING has been opened [R, retail 1.000].
+  The campaign screen's START is greyed until BRIEFING has been opened [R, retail 1.000]. A library of the campaign's
+  own lies in the same folder and is run by its bare name, as each stock lesson runs `exec("training_fns.cs");` from
+  `training\`, a folder stock `repath.cs` does not list [S].
+- **`CampaignLoad("Human", "<player name>");`** loads a campaign from the console by its folder's name; given a path it
+  loads nothing and prints nothing [R, an improved 1.004 build; not run on a stock one]. No script of the corpus calls
+  it.
+- **A dedicated server does not find a campaign mission's files:** `campaign\<Folder>\` is not on stock `repath.cs`'s
+  search path [S]. Set `$consoleWorld::appendedSearchPath` to that folder, then call `appendSearchPath();`, before the
+  mission is loaded [R, an improved 1.004 build; not run on a stock one]. Nova's `Nova_Lib.cs` reads the variable as a
+  path from the game folder with no `\` at its end (`$consoleWorld::appendedSearchPath @ "\\" @ $temp @ ".cs"`) [C], so
+  write `"campaign\\Human"`. Retail 1.000 has no `appendSearchPath()`.
 - `campaign.cs` must define exactly one `Campaign` object (with none, the exe makes `Campaign campaignInfo {
   usePlanetInv = true; };`).
 
@@ -261,15 +357,22 @@ function win()
   landing point** when the pod lands; if it is deleted first the pod lands empty. It need not be a vehicle: the
   multiplayer library drops `MissionGroup\meteorite` this way. Stock campaign scripts call
   `setDropPodParams(0.25, 0.25, -0.935, getTerrainHeight(%x, %y) + 1000)` first, then `schedule("dropPod(...)", n)`
-  per pod.
+  per pod. **In the six-number form a pod falls at 400 m/s:** `multiplayerStdLib.cs` times its meteorite's blast by
+  distance / 400 [S]. Not known: whether a speed set by `setDropPodParams()` changes that. No callback tells that it
+  has landed: `schedule()` for that time; Rock's `RocksKlones.cs` drops from 3000 m (7.5 s) and gives the order 8 s
+  later [C]. The game draws the falling pod as a fireball with a trail, not as a solid pod (the pictures of
+  `fx_cyPod.dts`) [S].
 - **Campaign inventory.** A mission's `win()` calls the library's `updatePlanetInventory(key)`, the key a bare word,
   the mission's name (`updatePlanetInventory(ha1);`). The function is one `if (%key == ha0) { … }` block per stock
   mission, so a key with no block of its own grants nothing. A block grants rewards with
   `inventoryVehicleAdjust(planet, vehicleId, n)`, `inventoryWeaponAdjust(-1, weaponId, n)` and
   `inventoryComponentAdjust(planet, componentId, n)` (`-1` means the player's own stash), and can set data-block fields
-  (`campaignInfo.techlevel = 4;`). These work only with a saved game loaded. Planet start-up inventories
-  (`cy_planet_init.cs`) use the `…Set` forms: `InventoryComponentSet`, `InventoryWeaponSet`,
-  `InventoryPilotSet(planet, pilotId, bool)`.
+  (`campaignInfo.techlevel = 4;`). A campaign of your own makes the `...Adjust()` calls in the mission itself, as
+  Post-Prometheus does in a `doInventory()` called at the win (`ab1.cs`) [C]. These work only with a saved game
+  loaded. Planet start-up inventories (`cy_planet_init.cs`) use the `…Set` forms: `InventoryComponentSet`,
+  `InventoryWeaponSet`, `InventoryPilotSet(planet, pilotId, bool)`. To check a grant from the console,
+  `inventoryList(planet, id);` (`-1` for the stash) prints the component, weapon, vehicle and pilot entries of that
+  number [R, an improved 1.004 build]; it too needs a saved game loaded [R, retail 1.000].
 - **Salvage** [S]: nothing is salvaged automatically. A mission calls the library's `vehicle::salvage(%vehicle)` from a
   destroy callback (`ambush::vehicle::onDestroyed(%this, %who) { vehicle::salvage(%this); }`, sometimes only on
   `randomInt(1, 4) == 1`). It does nothing in multiplayer. Otherwise every component and weapon of the wreck goes to
@@ -323,6 +426,8 @@ Retail 1.000's configs make the `allow*` calls at the file's top level instead, 
   cycles maps made for those teams: stock `Server_WAR.cs` (TeamPlay, Red and Yellow `TRUE`, Blue and Purple `FALSE`),
   `Server_TDM_ALL.cs` and `Server_CTF.cs` set it true, `Server_DM_TANKS.cs` false [S]. A team the config does not set
   false is allowed.
+- **`AllowTeam<Colour> = false` closes a team to players, not to AI:** Overrun's `Server_OV.cs` allows Purple only,
+  and its AI attackers are Red (`setTeam(%vid, *IDSTR_TEAM_RED);`, `OVStdLib.cs`) [C].
 - **With team play off** every joining player is put on Red and every vehicle is hostile to every other, its own
   colour's included [E, retail 1.000 and 1.004; R, 1.003r, 1.000]. **With it on** a joining player is put on the allowed
   team with the fewest players (a tie goes to Yellow, then Blue, Red, Purple) [E, retail 1.000 and 1.004].
@@ -334,7 +439,8 @@ Retail 1.000's configs make the `allow*` calls at the file's top level instead, 
   picks the map; stock `loadMission()` never calls them, so on a dedicated server the config's values count [R, 1.004;
   E, retail 1.000 and 1.004].
 - **The map's `$server::TeamPlay` there picks the first choice of the screen's game-type list**; when the map does not
-  set it, the choice carries over from the map picked before [E, retail 1.000 and 1.004].
+  set it, the choice carries over from the map picked before [E, retail 1.000 and 1.004]. The list's two choices read
+  Death Match and Team Play [S]; a team deathmatch is started as Team Play.
 - **`$server::AllowDeathmatch` and `$server::AllowTeamPlay` are the modes the screen offers for the map;**
   `$server::TeamPlay` is the mode played. A map that may be played either way keeps both `true` (Dynamix's
   `DM_Template.cs`: "Do not edit") [S]. A team-only map sets `AllowDeathmatch` false, and the community's TDM maps say
@@ -375,7 +481,11 @@ Not known: a way to refuse a drop that keeps the player joined other than destro
 - A `$server::Mission` that is not in the list is played first, then `Stage0`.
 - **A stage naming a map that does not exist stops the cycle:** `exec: invalid script file <name>.cs.` and
   `loadObject: Error reading file`, then the server stays up with no mission and no fall-back to `Stage0`. Check every
-  stage's name. Community configs end the list with an empty stage, `$MissionCycling::Stage6 = "";` [C].
+  stage's name.
+- **An empty last stage, `$MissionCycling::Stage6 = "";`, is written as the end of the list,** not as a map: Dynamix's
+  beta server files and Rock's server files end so [S, beta; C]. It changes nothing: two maps and `Stage2 = "";`
+  played A, B, A, B, A, as two maps alone did. Leave it out, as every stock 1.004 config does [S]. Not run: an empty
+  stage with more maps after it.
 - **`$server::TimeLimit` counts in minutes from the first drop-in** (`onMissionStart`), not from the load; while
   nobody has dropped in (nobody joined, or a player joined who never pressed JOIN GAME) it ends nothing [R, retail
   1.000 server, 1.003r client]. Not run: whether it restarts at a later drop-in, or after everybody leaves.
@@ -388,7 +498,11 @@ Not known: a way to refuse a drop that keeps the player joined other than destro
   `missionStdLib.cs` writes it to the mission log when it is set [S]; the engine sends it to each joining client
   [E, retail 1.000]. The manual's spawn limit is how often a player comes back after being killed (below). Not run:
   what a server does when a player reaches it.
-- Seen in community configs [C]: `$TelnetPort`, `$TelnetPassword`, `$server::NoneDedicatedPlayerLimit`.
+- **`$TelnetPort = 15000;` and `$TelnetPassword = "mypass";` open a dedicated server's console to a telnet program,**
+  for whoever gives the password. Stock 1.004 `console.cs` has both in a comment ("suggest greater than 10000 and less
+  than 65000"), and Dynamix's lead programmer gave the two lines for `autoexec.cs` (his .plan page, 22 June 1999) [S];
+  community guides put them in the server file, and say that without them telnet is off [C]. Not run.
+- Seen in community configs [C]: `$server::NoneDedicatedPlayerLimit`.
 - `$CmdLineServer` is true on a dedicated server; server mods test it before doing server-only work.
 - A function a config defines stays defined at every mission change (only callbacks are deleted: section 7), so a
   server-wide function (a `remoteEval` target, say) can live in a file the config `exec`s
@@ -431,10 +545,13 @@ enabled, Cybrid vehicles are not allowed to use human components", reads the oth
   false); allowVehicle(30, true);` allows only Emancipators. Earlier it left the cheat vehicles allowed.
 - **`disallow.cs` is not run by the game in 1.003r or 1.004.** The 1.003 readme says it is "called on the server
   *after* the mission is setup and after any server scripts are called, so that it has the last word on what vehicles
-  are allowed", disallowing the cheat vehicles by default. No copy of it is in any volume or script of the corpus, no
-  stock script `exec`s it, and a loose `disallow.cs` (in the game folder or in `scripts\`) did not run at the first
-  load, at a mission change, or with a player joined and dropped in [R, 1.004 and 1.003r]. A script that wants one
-  `exec`s it, as the community map `DM_Prometheus.cs` (sshmaps) does [C].
+  are allowed", disallowing the cheat vehicles by default. The German disc's `scripts.vol` holds one: 47 lines such as
+  `allowVehicle( 9, false);`, under the note that some shipped maps call `allowVehicle(all,true);`, which undoes them;
+  a fresh 1.004 install has none [S]. Sierra's Starsiege Players site offered nearly the same list (its author is not
+  named). No stock script `exec`s it, and a loose `disallow.cs` (in the game folder or in `scripts\`) did not run at
+  the first load, at a mission change, or with a player joined and dropped in [R, 1.004 and 1.003r]. A script
+  that wants one `exec`s it: the community map `DM_Prometheus.cs` (NIFKIN) does, after `exec("defaultVehicles.cs");`,
+  but in its `setDefaultMissionOptions()`, which only the Create Game screen runs [C].
 - **1.004: "All vehicle data is now downloaded from the server".** A server admits only 1.004 clients unless
   `$allowOldClients = true;` (stock `console.cs` sets it `false`), which gives up that protection. Cheat commands such
   as `allowWeapon` no longer work from a multiplayer client; the server reaches them with `focusServer()` "for the
@@ -507,9 +624,18 @@ enabled, Cybrid vehicles are not allowed to use human components", reads the oth
   Console Stuff, under "Ban Inviso Predators" ("Kills on spawn if they have a Predator with Carlam armor"), walks
   `getComponentCount(%v)` and `getComponentId(%v,%i)` and for id 926 gives
   `healobject(%v,-50000);messagebox(%p,"Inviso-Predators are not allowed in this server.");` (as printed there, its
-  `while` loop lacks the `%i++`) [C]. `loadMission()` deletes `vehicle::` callbacks before each map (section 7), so
-  such a check is part of each map's chain, not of the config. Not known: a server-wide way that needs no line in the
-  map.
+  `while` loop lacks the `%i++`; his `CTF_Dark_Side.cs` has the loop whole, for the cloaks 830 and 831) [C]. Item checks
+  mostly kill at once in the handler; `DF_SkillTest-r.cs` does it 3 s later by `schedule()`, after a `messagebox()`.
+  Most delayed kills in `vehicle::onAdd()` are not item checks: they are for a player who joins late (1 s, Com.
+  Sentinal's `DED_Defend_Alexandria.cs`; 3 s, `OVStdLib.cs`, above) [C]. `loadMission()` deletes `vehicle::` callbacks
+  before each map (section 7), so such a check is part of each map's chain, not of the config. A server-wide way that
+  needs no line in the map: one more line at the end of `loadMission()` in a loose copy of stock `stdlib.cs`, as [OF]
+  Pincushion's InstantAI is installed (`exec("iai\\iai.cs");`) [C]. The file it names runs at every load, after the map
+  script and `onMissionLoad()`, so its `vehicle::onAdd()` replaces the map's: copy the lines you keep. An
+  `allowComponent(840, FALSE);` in it would come after the map's top-level calls (a proposal, not run). A map can still
+  make an allow call later than that: `onMissionStart()` runs at the first drop-in, after all of `loadMission()`, and
+  one map, Com. Sentinal's `IHI_Games.cs`, calls `allowvehicle(150,true);` there [C]. Not run: what such a late call
+  changes.
 
 ## 4. Settings files read at start-up [S]
 
@@ -555,8 +681,14 @@ scripts: a pack takes the addresses its community gives. Stock `console.cs` runs
 - Names are not case-sensitive (SKILL.md 1.1): the file writes `$Client::Camera` and `$client::Name` side by side.
 - It holds no `$pref::` value; two installers ship one (ATR 2's `Starsiege/playerPrefs.cs`, Nightfall 1.1's) [C].
 - Stock `stdlib.cs`'s `loadPlayerPref()` runs it, `if( isFile("playerPrefs.cs")) exec( "playerPrefs.cs" );`, at each
-  entry to the vehicle bay [S, R]; no other stock line runs it. Not known: whether `$client::name` already holds the
-  player's name when `master.cs` and `autoexec.cs` run at start-up.
+  entry to the vehicle bay [S, R]; no other stock line runs it. The game first calls it at the main menu, after
+  `master.cs` and `autoexec.cs` have run [R, 1.004, 1.003r and 1.000 clients]. So a line in those two files that needs
+  `$client::name` goes below an `exec("playerPrefs.cs");` of its own, as in Starsiege Nova's `Nova_start.cs`:
+  `if(isFile("defaultPrefs.cs")) { exec("defaultPrefs.cs"); exec("playerPrefs.cs"); ... }` [C]. Test for the file first,
+  as `loadPlayerPref()` does (above): before the game has written it once it is not there. The name read there is the
+  one last written to it, so a name changed in this session reaches such a line at the next start (a reading; not run,
+  nor what the name reads there without the `exec`). One run saw the game rewrite the file at the press of JOIN GAME [R,
+  1.003r client]; its other moments are not known.
 
 ### 4.1 `defaultPrefs.cs` and the detail presets
 
@@ -567,7 +699,8 @@ scripts: a pack takes the addresses its community gives. Stock `console.cs` runs
   Stock `stdlib.cs`'s `saveDefaultPrefs()` holds the same, `export("$pref::*","defaultPrefs.cs");
   export("$IRC::*", "defaultPrefs.cs", true);`; no script calls it [S].
 - **Who runs it:** `autoexec.cs`, at start-up, on a dedicated server too (section 7); on a client the engine also runs
-  it once at the splash screen [E, 1.004]. A client script sets a pref below `autoexec.cs`'s `exec` of it.
+  it once earlier, at the splash screen, before `master.cs` and `autoexec.cs` [R, 1.004, 1.003r and 1.000 clients]. A
+  client script sets a pref below `autoexec.cs`'s `exec` of it.
 - **Empty values take the engine's defaults:** a fresh stock folder's file sets `$pref::PacketRate = "";` and
   `$pref::PacketSize = "";` [R, retail 1.000 and 1.004], which the engine reads as 10 and 200 [E, 1.004].
 - **The detail presets:** on a start with no `defaultPrefs.cs` (the first start, or after the file was deleted) the exe
@@ -673,9 +806,9 @@ All client side: no map, server or mod script of the corpus reads or sets a `$IR
 
 Each is defined in one stock library and is there once that library has run [S]: `stdlib.cs`, loaded at start-up and
 kept all session, holds `kick` (`net::kick(%playerId, %reason);`); `missionStdLib.cs`, which `loadMission()` loads
-before every map, holds the ambient sound sets, `checkDistance`, `checkBoundary`, `cycleNavPoint`, `missionLog` and the
-nav helpers; `exec("multiplayerStdLib.cs")` adds `randomTransport` to `antiTeamKill`, the team-hit penalty and the
-`Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scoring functions (the last row):
+before every map, holds the ambient sound sets, the alarm sounds, `checkDistance`, `checkBoundary`, `cycleNavPoint`,
+`missionLog` and the nav helpers; `exec("multiplayerStdLib.cs")` adds `randomTransport` to `antiTeamKill`, the
+team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scoring functions (the last row):
 
 | Function | Use |
 |---|---|
@@ -687,10 +820,12 @@ nav helpers; `exec("multiplayerStdLib.cs")` adds `randomTransport` to `antiTeamK
 | `bigExplosion(%this)` | an effect |
 | `timeDifference(%t1, %t2)` | "1 minute, 32 seconds" text |
 | `getFullPath(%object)` | `MissionGroup\...\name` |
+| `saveMission("multiplayer\\<map>.mis")` | `stdlib.cs`, retail 1.000's too: writes `MissionGroup` as it stands, with what a script added to it, into that `.mis` [S, C]. On a hosted game's console: `focusServer();saveMission("multiplayer\\My_Map.mis");focusClient();` (the note at the head of Nightfall's `CTF_Balance_of_Power_Revision.cs`) [C; not run] |
 | `antiTeamKill(%offender)` | stock team-kill penalty |
 | team-hit penalty (`vehicle::onAttacked` in `multiplayerStdLib.cs`) | off by default: turn it on with `$enableTeamHittingPenalty = true;` (team play only). Each hit on a team-mate adds `$teamHitPenalty` (7) offence points, at most once per `$probeFrequency` (1.5 s); at `$allowableOffenses` (10) the library calls the engine's `violate(%attacker)` (its comment: the Herc shut down, reactor, shields and ammo drained, probation for a time) and tells the player. The library also sets `$teamHittingPenalty = False;`, a name nothing reads: two community maps set it, with no effect. A map that defines its own `vehicle::onAttacked` loses the penalty [S] |
 | `Zen::onEnter(%trigger, %obj, %message, %isReady, %countdown)`, `Zen::work(%trigger, %obj, %healRate, %ammoRate, %reset, %shutdown)`, `Zen::onLeave(%trigger, %obj)` | heal and reload pads (below) |
 | `desertSounds()`, `iceSounds()`, `marsSounds()`, `moonSounds()`, `mercurySounds()`, `venusSounds()`, `europaSounds()`, `titanSounds()`, `plutoSounds()`, `temperateSounds()`, `windSounds()`, `stormSounds()` | ambient sound sets |
+| `alarmSoundsOn(%object, %sound)`, `alarmSoundsOff(%object)` | a looping alarm at an object: `alarmSoundsOn( getObjectId( "MissionGroup/impBase/hq" ), "alarm2.wav" );` (`HA2.cs`). **Give both the object's id, not its path:** the sound plays on the channel of the id, and `alarmSoundsOff()` flushes the channel it is handed, so with a path (`HB4.CS`) it does not reach the sound [S, read; not run] |
 | `checkDistance(%obj1, %obj2, %distance, %callback, %time)` | calls `%callback()` at every check (every 5 s) while the two are within `%distance`, and never stops by itself; `%time` is ignored. It called back at every check while the objects stayed in range, stopped while one was out of range, and a second `checkDistance` with the same callback doubled the calls [R, 1.004 and 1.000]: the callback sets a flag and ignores later calls |
 | `checkBoundary("enter"\|"leave", %a, %b, %distance, %callback)` | the same for entering or leaving a range (it uses `getGroupDistance`); it calls back at every 5 s check like `checkDistance` [R, 1.004 and 1.000] |
 | `cycleNavPoint(%player, %nav, %next)` | switches from `%nav` to `%next` (and selects it) whenever the player is within 250 m, checking every 2 s, forever |
@@ -710,12 +845,19 @@ nav helpers; `exec("multiplayerStdLib.cs")` adds `randomTransport` to `antiTeamK
   the point hit (`%xEnd, %yEnd`); `focalStart` the landing box first, then the start point (`%xStart, %yStart`), while
   the code takes the start point from arguments 8 and 9 and still lands between (8, 9) and (10, 11), 0 when left out
   [S, read; not run: `focalStart` in the comment's order]. With `"vertical"` each meteorite falls at a random point of
-  the landing box. The corpus's calls use `"default"`, and `"verticle"` in SLaSh's `Playin'_God.cs`, so both take the
-  random path.
+  the landing box.
+- **To hit one point, use `"default"` and give the point as both corners of the second box** (`x, y, x, y`; four
+  zeros count as left out, so for the point 0, 0 write `1, 1, 1, 1`). The other words are safe
+  for the first meteorite only: each later one is a scheduled call with `%type` as a bare word, which can come back in
+  another case (SKILL.md 1.1) and then match none of the code's words [S, read; not run]. For a `"vertical"` shower
+  that goes on, ask for one meteorite at a time (a `%count` of 1) from a function of your own that schedules itself: a
+  proposal, in no script of the corpus, not run. The corpus's calls use `"default"`, and `"verticle"` in SLaSh's
+  `Playin'_God.cs`, so both take the random path.
 - `%rate` is the seconds before the next meteorite (negative: 0 to that many seconds, at random); `%count` how many
-  fall. The first falls at the call. The next is scheduled while `%count` is not 0, so a count below 0 never ends the
-  shower, and the library has no call to stop it (stock `DM_Impact.cs`: `dropMeteor("default", -40, -1, ...)`). A
-  dedicated server drops pending schedules at a mission change (`servers-and-lifecycle.md`).
+  fall. The first falls at the call. The count is lowered by 1, and the next is scheduled while it is not 0, so a count
+  of 0 or below never ends the shower, and the library has no call to stop it (stock `DM_Impact.cs`:
+  `dropMeteor("default", -40, -1, ...)`). A dedicated server drops pending schedules at a mission change
+  (`servers-and-lifecycle.md`).
 - **The map supplies the meteorite:** each one is `dropPod()` of the shape `MissionGroup\meteorite` from z 1800 to the
   ground, and `blast()` of 120 m and 7000 at its landing (the distance / 400 s later). Stock `DM_Impact.mis` holds a
   StaticShape `MissionGroup/Meteorite` [S]. A map can make it by script: `$meteorite=newObject("meteorite",staticshape,
@@ -757,6 +899,12 @@ and a trigger whose script class is `<color>FlagTrigger`. Settings come from the
 - A flag is shown at its base only while that team has a living player: `vehicle::onAdd`
   counts the player in and calls `setFlag(team, true)`; `vehicle::onDestroyed` counts them out
   and hides the flag when the team is empty.
+- **An AI's death in a CTF map takes a player off its team's count** [S, read; not run]: `vehicle::onAdd` counts by the
+  player number, which is 0 for an AI, so it adds nothing to the colour; `vehicle::onDestroyed` takes one off
+  `getTeam(%destroyed)`, the AI's colour. With one player on Red, the first Red AI to die hides the Red flag, which can
+  then not be stolen until a Red player drops in again. A map with AI needs one line above the `vehicle::onDestroyed`
+  body it copies from `CTFstdLib.cs` (a proposal, in no script of the corpus):
+  `if (playerManager::vehicleIdToPlayerNum(%destroyed) == 0) adjTeamCount(getTeam(%destroyed), 1);`
 - Entering a flag trigger: an enemy with no flag **steals** it (`checkFlagStolen`: hides the
   base flag, `setVehicleSpecialIdentity(vehicle, true, color)` glow, a HUD timer of `$flagTime`
   and a `carrierDeath` schedule, selects the thief's home `NavPoint` for them); a team member
@@ -772,6 +920,10 @@ and a trigger whose script class is `<color>FlagTrigger`. Settings come from the
 - Stock bug: `initFlagTrigger` stores `dataStore(0, %flagsCollected, 0)` with an unset local (the
   key variable is `%flagsCollectedKey`), so the per-colour capture count is not reset there;
   `initGlobalVars()` resets it at mission start anyway.
+- **A CTF map with its own `onMissionStart()` calls `initGlobalVars();` in it,** as the library's does; all six stock
+  CTF maps call it (`CTF_Stab_n_Grab.cs` in `onMissionLoad()`). Nothing else in the library clears `$scoringFreeze`,
+  which `winEvent()` sets true: without the call, nothing scores on the map that follows one won by flags. The call
+  also sets every flag and carrier count and finds the teams' nav points [S, read; not run].
 
 ## 6. Vehicle ids [S]
 
@@ -810,12 +962,14 @@ has worked at it with limited success.
   A map that lets players fly copies both the order and the reload.
 - **That `vehicle::onAdd()` and `allowVehicle(9, true);` at the map script's top level** (no `focusserver()`, on a
   dedicated server) let a player fly a Banshee: it climbed from the ground and flew on, also after the client posted
-  speed 0 and stop [R, 1.000 server, 1.003r client]. Not run: the order with the deathmatch chain's `vehicle::onAdd()`
-  body kept beside it.
+  speed 0 and stop [R, 1.000 server, 1.003r client]. The throttle does nothing because the server keeps the autopilot
+  on for every flyer; pitch and roll are taken, once the player has bound keys to them [E, 1.004]. Not run: the order
+  with the deathmatch chain's `vehicle::onAdd()` body kept beside it.
 - **A Flyer needs a computer in its loadout.** A vehicle file whose Banshee had none was refused in the wait room with
   "THIS VEHICLE IS UNPILOTABLE BECAUSE IT DOES NOT HAVE A COMPUTER." and nothing dropped; the same file with computer
-  801 in that mount flew [R, 1.000 server, 1.003r client]. The file was built from stock `HA1.mis`'s Banshee record,
-  as no stock or community loadout file of a Flyer is known. The stock Banshee 9 gives its computer mount nothing
+  801 in that mount flew [R, 1.000 server, 1.003r client]. The file was built from stock `HA1.mis`'s Banshee record.
+  Stock has no loadout file of a Flyer; the xj9 mod ships 46, 36 of them Banshees (`BANS_KN_Cloak_Carlam_Agile.veh`)
+  [C]. The stock Banshee 9 gives its computer mount nothing
   (`defaultMountables( 100, 200, 0, 926 )`, stock `datFlyer_tr_bans.cs`: the data skill, Weapons and projectiles,
   "Both stock Banshees") [S]. Stock `gui.strings.cs` has the same text for a missing reactor and a missing engine (`IDSTR_MISSING_REACTOR`, `_ENGINE`, `_COMPUTER`) [S]. Not run: computers
   other than 801.
@@ -829,12 +983,13 @@ has worked at it with limited success.
   (`patterns.md` 8; the data skill, `flyerColl`).
 - **The Banshee's two weapons (ids 10 and 11) are bombs** that no stock mission or multiplayer map uses, only partly
   implemented (stock `datProjectile.cs`: "launched with zero velocity and accelerate only due to gravity") [S; the data
-  skill, Weapons and projectiles, "The two bombs"]. **A player's Banshee can drop them:** a shot takes one from the
-  weapon panel's count; no bomb is drawn falling, from the cockpit or from the outside view (Ctrl+O,
-  `IDACTION_ORBIT_CAMERA`, as stock `keyMaps\EarthSiege2.cs` binds it), yet it reaches the ground and hits. Vehicles
-  below get `vehicle::onAttacked` calls naming the Banshee; a shielded Olympian lost no armor, a Talon with no shield
-  was destroyed [R, retail 1.000 server, 1.003r client]. Not known: what decides where a bomb lands (ahead along the
-  Banshee's motion or at the release point: both were seen). Not run: bombs on structures.
+  skill, Weapons and projectiles, "The two bombs"]. **A player's Banshee can drop them,** once its vehicle file
+  has them fitted (the stock loadout is two Sparrow packs): a shot takes one from the weapon panel's count; no bomb is
+  drawn falling, from the cockpit or from the outside view (Ctrl+O, `IDACTION_ORBIT_CAMERA`, as stock
+  `keyMaps\EarthSiege2.cs` binds it), yet it reaches the ground and hits. Vehicles below get `vehicle::onAttacked`
+  calls naming the Banshee; a shielded Olympian lost no armor, a Talon with no shield was destroyed [R, retail 1.000
+  server, 1.003r client]. Not known: what decides where a bomb lands (ahead along the Banshee's motion or at the
+  release point: both were seen). Not run: bombs on structures.
 
 ## 7. The order scripts load in [S]
 
@@ -860,16 +1015,18 @@ Read from the stock scripts themselves (`console.cs`, `datLoad.cs`, `stdlib.cs`,
    - **`exec(stdlib);`**: `stdlib.cs` is loaded once, here, and stays for the whole session. It holds `loadMission()`,
      which loads **every** mission, plus `kick`, `guiLoad`, `loadPlayerPref`, `loadServerPref`, the editor helpers;
    - the canvas, `sound.cs`, `quickchat.cs` (not on a dedicated server); the volumes (`patch.vol` if present, `Darkstar.vol`,
-     `Editor.vol`, `gameObjects.vol`, `shell.vol`); the splash screen (on a client the engine runs `defaultPrefs.cs` once
-     here [E, 1.004]); `master.cs`; `$pref::PacketRate = 10;`;
+     `Editor.vol`, `gameObjects.vol`, `shell.vol`); the splash screen (on a client the engine runs `defaultPrefs.cs`
+     once here [R, 1.004, 1.003r and 1.000 clients]); `master.cs`; `$pref::PacketRate = 10;`;
    - between the splash screen and `master.cs`, Dynamix's `console.cs` calls `regOk(...)`: in a game folder copied, not
-     installed, it plants a crash 4 to 7 minutes after the start, and the community comments it out (`patterns.md` 8);
+     installed, it plants a crash 4 to 7 minutes after the start; the community's "5-Min & Portable Crash Fix" `console.cs`
+     comments it out, the other copies in the corpus still call it (`patterns.md` 8);
    - **`exec("datLoad.cs");`** which runs the data scripts (`datProjectile`, `datWeapon`, `datTurret`, `datSensor`, `datReactor`,
      `datShield`, `datEngine`, `datIntMounts`, `datArmor`, `datVehicle`, which execs each `datHerc_*`, `datTank_*`, ... file),
      then **`exec("autoexec.cs");`** (the user's configuration file; it execs `defaultPrefs.cs`), then `datFormation.cs`, `datIRC.cs`.
      `defaultPrefs.cs` runs here on a dedicated server too, so its values replace `master.cs`'s and that `10`; the server
      file runs after it and is where a dedicated server sets `$pref::PacketRate` and `$pref::PacketSize` [S; R, 1.004].
-     1.004 runs `datLoad.cs` again (and so `defaultPrefs.cs`) when Single Player is chosen [E, 1.004];
+     1.004 runs `datLoad.cs` again when Single Player is chosen, and so `autoexec.cs` and `defaultPrefs.cs` [E,
+     1.004];
    - then either the dedicated server branch (`exec(<prefs file>)`, the server file of `-s`, then `exec("server.cs")`) or the client branch
      (`easyCamera.cs`, `actionTable.cs`, the client delegate, and an empty `function setAllowedItems() {}`).
    - **A script does not learn an engine default by reading its `$` name; it sets the value it wants.** Names the exe
@@ -996,14 +1153,16 @@ before a dot reaches the block's fields, to read and to write:
   read back by its bare name) but no vehicle takes it, whether `setPilotId()` ran before or after it was made; a name
   written on it shows nowhere. This is why a map's block on 16-24 does not name the pilot: stock `missionStdLib.cs`
   defines those ids first.
-- Not known: what a block's bare name reads when an object of the same name exists (a vehicle named like the block).
+- A vehicle with the block's name: once it is in MissionGroup, the bare name reads the block [R, 1.004, 1.000 and
+  1.003r] (`dot-operator-variables.md`, "What may stand before the dot").
 
 **setPilotId in the game** [R, 1.003r and 1.000]: it has no return value; the console prints that as `False` [E, R],
 so do not test it. With a map `Pilot` block it sets the pilot (`getHUDName` shows its `name`). On a vehicle that
-already had a pilot, an id with no block left the vehicle's HUD name as it was (only `getHUDName` was read). Not known:
-which pilot then flies it. A vehicle whose only pilot id names no block drives and obeys orders but never targets or
-fires [E, 1.004] (`starsiege-ai-pilots`, section 3). Only a vehicle takes a pilot (buildings, shapes, turrets,
-markers: no change, no harm). Which ids are whose:
+already had a pilot, an id with no block left the vehicle's HUD name as it was (only `getHUDName` was read). Read in
+the exe, an id of 0 or 16 and up that names no block keeps the earlier pilot, and a vehicle given no `setPilotId()`
+holds pilot 0, stock's `pilotAverageAggressive` [E, retail 1.000 and 1.004; not run]. Which vehicles have no pilot
+record and what they then do: `starsiege-ai-pilots`, section 3. Only a
+vehicle takes a pilot (buildings, shapes, turrets, markers: no change, no harm). Which ids are whose:
 
 - **0 and 16-24: Dynamix's default pilots**, defined at the top of stock `missionStdLib.cs` ("the default pilots --
   very important!"), which every mission loads [S]: `setPilotId(v, 21);` works with no block in the map. They have no
@@ -1049,6 +1208,12 @@ carries from one mission to the next: section 1.
   [R, 1.000]). After adding a map file: back to the main menu, Multiplayer again, then pick it. Otherwise `exec: invalid
   script file`, `loadObject: Error reading file`, and entering that empty world froze the game [R, 1.004]. The mission
   editor calls `appendSearchPath()` after writing new files [E].
+  - **`exec` typed into a running dedicated server's console is no different:** a file copied into the game folder
+    after start-up printed `exec: invalid script file roofdrop.cs.` [R, a 1.004-based improved build, not stock;
+    dedicated server]. A dedicated server has no main menu: type `appendSearchPath();` first, or restart it (not
+    run on a stock dedicated server). Statements typed one line at a
+    time work, and a `$global` set on one line is read on the next (`$v = ...;`, then `setPosition($v, x, y, z);`) [R,
+    the same build].
 - **Picking a map in Create Game runs its `.cs` at once** (section 7, step 2). An unchanged copy of a stock `.mis` under
   a new name, with a new `.cs`, is listed as a new map [R, 1.004].
 - **Attract mode:** left untouched at the main menu, the game plays the `.rec` files of its `Recordings` folder
@@ -1152,10 +1317,12 @@ line (`stdlib.cs`'s: `( 1 << 13 ); // from defs.h`), and it shows its window onl
   `ted()` too; `ME::init()`'s `exec("ted.cs")` comes later, so `ted.cs`'s is the one in effect [S, read from the order].
   A `$ME::` line at the top level of `editorconfig.cs` stands (`ME::init()` set those before it), a `$TED::` line is
   reset. The definition executed later wins, so a `ted()` defined in `editorconfig.cs`, copied from `ted.cs` with the
-  value changed, is the one `editor.cs` then calls. `exec("editorconfig.cs")` finds the file like any script, on the
-  search path of `repath.cs` (section 7: the game folder, `scripts` and the others) [S, read; not run]. Calling
-  `Ted::setAdjustVal()` and the like by hand after `ted()` has run is not shown by any script either. Names are not
-  case-sensitive: stock writes `$Ted::mainWindow` and `$TED::mainWindow` for one value.
+  value changed, is the one `editor.cs` then calls. A loose `editorconfig.cs` replaces the stock one (in
+  `scripts.vol`), which holds the editor's T, G and B keys (select, deselect, smooth while held): copy the stock file
+  and add `ted()` at its end [S]. `exec("editorconfig.cs")` finds the file like any script, on the search path of
+  `repath.cs` (section 7: the game folder, `scripts` and the others) [S, read; not run]. Calling `Ted::setAdjustVal()`
+  and the like by hand after `ted()` has run is not shown by any script either. Names are not case-sensitive: stock
+  writes `$Ted::mainWindow` and `$TED::mainWindow` for one value.
 - The `ted.vol` menu scripts (`new.cs`, `open.cs`, `sethval.cs` ...) are in the older console form and use `$Ted::`
   names of their own (`Ted::bW`, `Ted::undoLim`): the checker does not check that form (`fixing-scripts.md`).
 
@@ -1232,7 +1399,8 @@ function onMissionStart()
    $healRate = 100;                    // read only by pad triggers a map defines itself (DM_Cold_Titan_Night.cs);
                                        // multiplayerStdLib.cs's Zen pads use fixed numbers
    $ammoRate = 3;
-   $padWaitTime = 45;                  // these two: read by the team pads and the rules text (multiplayerStdLib.cs sets 40 and 70)
+   $padWaitTime = 45;                  // these two: read by the team pads (multiplayerStdLib.cs sets 40 and 70);
+                                       // set here they do not reach the rules text (below)
    $zenWaitTime = 90;
    marsSounds();                       // ambient sound set from the mission library
 }
@@ -1245,6 +1413,12 @@ function onMissionLoad()
    cdAudioCycle("Gnash", "Cloudburst", "Cyberntx");
 }
 ```
+
+**The pads' waiting times in the rules text.** `DMstdLib.cs` and `CTFstdLib.cs` write the rules text at their `exec`
+(`setRules();` at their top level), while the times are still 40 and 70. So a map that sets others in
+`onMissionStart()`, as stock `DM_Impact.cs` does (45 and 90), still shows 40 and 70 in its rules text.
+To show the map's own times, set the two at the top level under the `exec` lines and call `setRules();` after them
+("anything that redefines the rules needs to do this", `CTFstdLib.cs`) [S, read from the order; not run].
 
 **Dynamix's templates** [S]: `DM_Template.cs` and `CTF_Template.cs` (author "Youth in Asia", on the retail 1.02 disc
 in `EXTRAS\EDITOR\DOCO`, beside `STDLIBIN.DOC`, which says a DM or 4-team TDM map needs only `DM_Template.cs` renamed).
@@ -1271,7 +1445,8 @@ of each, so that a map's own version can keep them:
   (`say(%player, 0, *IDMULT_DM_WELCOME);`, `*IDMULT_TDM_WELCOME` in team play).
 - `vehicle::onAdd(%vehicle)`: only when `$server::TeamPlay` is not true, and only for a player's vehicle
   (`playerManager::vehicleIdToPlayerNum(%vehicle)` not 0): `setTeam(%vehicle, *IDSTR_TEAM_RED);`. For an AI vehicle, and
-  in team play, it does nothing.
+  in team play, it does nothing. The `return` for an AI stands inside the test for no team play, so lines appended to a
+  copy run for players only in deathmatch, but for AI too in team play: test the player number again before them.
 - `vehicle::onDestroyed(%destroyed, %destroyer)`, three steps: `vehicle::onDestroyedLog(%destroyed, %destroyer);`; then
   `%message = getFancyDeathMessage(getHUDName(%destroyed), getHUDName(%destroyer));` said to everyone (`say(0, 0,
   %message);`) when it is not empty; then, in team play only, a team kill is when `getTeam(%destroyed) ==
@@ -1298,7 +1473,7 @@ of each, so that a map's own version can keep them:
   (a prefix of the map's own, SKILL.md 1.2); plain text works as a header (community maps use up to 8 columns [C]).
   Where to reset a count and what the columns hold by game type: `patterns.md`, section 9.
 
-*Capture the flag, `CTFstdLib.cs`:* `player::onAdd` says the welcome line; `vehicle::onAdd` counts the vehicle into its
+*Capture the flag, `CTFstdLib.cs`:* `player::onAdd` says the welcome line; `vehicle::onAdd` counts a player's vehicle into its
 team (`adjTeamCount(%team, 1);`) and puts that team's flag back in play when it is the first; `vehicle::onDestroyed`
 counts it out, drops a flag the vehicle carried (with its message and sound) and scores a carrier kill;
 `getPlayerScore` is flags times `$flagValue` plus carriers killed times `$carrierValue` plus other kills times

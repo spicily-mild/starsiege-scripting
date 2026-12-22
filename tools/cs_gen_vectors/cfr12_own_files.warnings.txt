@@ -1,0 +1,3 @@
+missions[2].end_date: is the same date as missions[1].end_date: the player gets no new news between the two
+news: none: campaign.cs names the news file scanX.ddb all the same, and it will not be there; what the game does then is not known
+events: none: campaign.cs names the timeline file encyclopedia.ddb all the same, and it will not be there; what the game does then is not known (Traces shipped so)

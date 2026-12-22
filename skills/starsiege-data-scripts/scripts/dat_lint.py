@@ -114,6 +114,9 @@ def check_file(path, facts, stock, all_ids, msgs):
                                          "shifts every later column" % (c['name'], c['argc'], want)))
     for c in calls:                                            # references to ids
         n, a = c['name'].lower(), c.get('args') or []
+        if n in PROJECTILES and len(a) > 1 and as_int(a[1]) is not None and not 1 <= as_int(a[1]) <= 63:
+            msgs.append((c['line'], 'W', "%s: projectile id %d: use 1 to 63; the id is sent to the players in 6 bits [E, 1.004], and no "
+                                         "data script in the collection goes beyond 63 [C]" % (c['name'], as_int(a[1]))))
         refs = []
         if n in ('weaponenergy', 'weaponammo', 'armorinfospecial') and a: refs = [('projectile', a[0])]
         elif n == 'defaultweapons': refs = [('weapon', x) for x in a]

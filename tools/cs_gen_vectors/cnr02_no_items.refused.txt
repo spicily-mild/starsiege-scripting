@@ -1,0 +1,1 @@
+news: must be a list of at least one news item

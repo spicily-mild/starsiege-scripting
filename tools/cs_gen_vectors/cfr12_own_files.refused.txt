@@ -1,0 +1,2 @@
+campaign.pilot_file: has the name of a file this tool writes: give the script with the pilots a name of its own
+campaign.inventory_file: has the name of a file this tool writes: give the script with the planets' stores a name of its own

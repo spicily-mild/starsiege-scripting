@@ -32,7 +32,10 @@ statements tagged [R] have been seen in the game. This is a description of behav
   lists `Shield Amplifier On`); with a generator (e.g. the Standard Shield Generator, 300) and no Modulator, the ring
   and `SHIELDS: 100%` only, with no focus line and no numbers, and the focus and rotation keys change nothing; with the
   Modulator, the focus line and the two numbers (`50 / 50`), which the keys shift and turn. Not run: a generator or
-  Modulator destroyed in play. The keys (PgUp, Delete): `starsiege-cs-scripting`, `client-server.md` 4.
+  Modulator destroyed in play. The keys (PgUp, Delete): `starsiege-cs-scripting`, `client-server.md` 4. By default
+  only the Basilisks (5, 14), the Knight's Minotaur (11), the Goad (21), the Emancipator (30) and the Metagen Shepherd
+  (37) carry a Modulator, and only the Shepherd (22) a Shield Capacitor (845) [S, `defaultMountables`]: a vehicle
+  `newObject()` makes with any other stock id has neither.
 - **The lightest computers, 800 and 805, cannot select the closest enemy (the T key) nor the next enemy (the Y key),
   and give no lead indicator.
   Every computer selects the target under the aim reticle.** Each heavier computer of a tech also gives a longer zoom
@@ -111,10 +114,11 @@ order matters. `autoexec.cs` (the user's start-up file) runs `defaultPrefs.cs`, 
 there [S]; the whole start-up order: `starsiege-cs-scripting`, `script-kinds.md` section 7.
 
 `datVehicle.cs` defines helpers and then registers every vehicle: `buildHerc(id, techBase, "datHerc_xx.cs")`,
-`buildTank(id, techBase, file)`, `buildFlyer(id, file)`, `buildDrone(id, file)` (the stock ids with each vehicle's name
-and class: `starsiege-cs-scripting`, `script-kinds.md` section 6). Each helper calls `newHerc(id, techBase)` (or
-`newTank`, `newFlyer(id)`, `newDrone(id)`) and then `exec`s the vehicle's own file, whose commands apply to the vehicle
-just created. Drones are built on the tank record [E].
+`buildTank(id, techBase, file)`, `buildFlyer(id, file)`, `buildDrone(id, file)` (the stock ids with each vehicle's
+name and class: `starsiege-cs-scripting`, `script-kinds.md` section 6). `techBase` is `"H"` for every human vehicle,
+Knights and Rebels included (`buildHerc( 33, "H", "datHerc_rb_oly.cs" );`), and `"C"` for every Cybrid one. Each
+helper calls `newHerc(id, techBase)` (or `newTank`, `newFlyer(id)`, `newDrone(id)`) and then `exec`s the vehicle's own
+file, whose commands apply to the vehicle just created. Drones are built on the tank record [E].
 
 **A Herc id can also be defined while the game runs**, as `buildHerc` does it: `newHerc(id, "H"); exec(file);` with a
 vehicle data file. `newObject` with that id then makes the Herc, for a new id (46) or a stock one (33)
@@ -136,10 +140,10 @@ vehicle data file. `newObject` with that id then makes the Herc, for a new id (4
   server refuses it: "CONNECTION REJECTED. CLIENT AND SERVER DISAGREE ON THE NUMBER OF VEHICLE CHASSES AVAIALABLE"
   (stock `gui.strings.cs`, `IDSTR_CN_ERR_BAD_NUM_VEHICLES`) [S; R, 1.000 server, 1.003r and 1.000 clients]. So a new
   vehicle id goes into every client's data files too. Beside it stand `..._BAD_NUM_WEAPONS` and
-  `..._BAD_NUM_COMPONENTS`, the same refusal for weapons and components [S]; not run. Not run on a 1.004 server.
-  Every id, vehicle, weapon or component, is to match between server and client: a new one goes into every client's
-  files. What an existing vehicle or component does, the server may change, and its clients get the change. A
-  client may not add anything of its own: a server disallows that, as cheating.
+  `..._BAD_NUM_COMPONENTS`, the same refusal for weapons and components [S]; not run. A 1.004 server compares all
+  three numbers too [E, 1.004; not run]. Every id, vehicle, weapon or component, is to match between server and
+  client: a new one goes into every client's files. What an existing vehicle or component does, the server may change,
+  and its clients get the change. A client may not add anything of its own: a server disallows that, as cheating.
 - **A new id defined on both sides before the join works**: the client joined and drew the new Herc [R, retail 1.000
   server, 1.003r client]. There the server defined it at the top of the map's `.cs` (run at the map's load, before
   anyone joined) and the client ran the same two lines before `joinServer`. Defined on the server only, after a client
@@ -230,11 +234,13 @@ What the code does with these [E]:
   install with these short tags carries that mod, not Dynamix's files.
 - **Hard points** take weapons: sizes `S M L X`, sides `T B L R` (and `I` for internal); the X/Z rotation ranges stop a
   weapon firing into its own vehicle. When the damage parent is destroyed the weapon goes with it. Stock vehicles have
-  at most 6 hard points [S]. `hardPointSpecial(id)`, after a `newHardPoint`, gives that hard point a special weapon id
-  (stored, [E]). Stock gives it the vehicle's own special weapon [S]: the bombs 10 and 11 on the two Banshees'
-  wing hard points, 1 (the Nike siege gun) on `datTank_tr_nike.cs`, 3 on the Disrupter tanks, the artillery guns 20 and
-  21 on the artillery tanks, the bus and the Super Predator. Not known: whether it limits the hard point to that weapon
-  or only allows it there.
+  at most 6 hard points [S]. **A weapon with an id below 100 fits only a hard point whose
+  `hardPointSpecial(id)`, the line after its `newHardPoint`, names that id** (outside the campaign); a weapon with an id
+  of 100 or more is checked by size alone, on such a hard point too [E, 1.004; not run]. Stock names the vehicle's own
+  special weapon there [S]: the bombs 10 and 11 on the two Banshees' wing hard points, 1 (the Nike siege gun) on
+  `datTank_tr_nike.cs`, 3 on the Disrupter tanks, the artillery guns 20 and 21 on the artillery tanks, the bus and the
+  Super Predator. The Banshees and the Super Predator carry ordinary weapons by default on those same hard points (127
+  and 113) [S].
 - **Mount points** list the component types they accept (`Engine, Reactor, Computer, Shield, Armor, Sensors, ECM,
   ThermalDiffuser, LaserTargeting, NanoRepair, Battery, Cloak, FieldStabilizer, ammoPack, LifeSupport,
   ShieldModulator, ShieldCapacitor, ShieldAmplifier, Capacitor, AgravGenerator, TurbineBoost, RocketBooster`); the game
@@ -277,32 +283,53 @@ weaponAmmo(projectileId, maxAmmo, startAmmo, roundsPerVolley);     // ammunition
   to every missile and bomb weapon and to the Arachnitron packs 131–133, whose projectile 31 is a `newMine` [S]. A
   lock needs a selected target (T, or the target under the reticle: Components, Computers). The Pilot Guide calls the
   lock shown "a TA (Target Acquisition) box around the targeting crosshairs", and of a missile fired with no lock says
-  "your chance of scoring a hit is very low". Not known: whether a lock under way survives the target leaving the
-  reticle or being deselected. A lock forms with every computer, the lightest (800, 805) included. `converge`: Rules of the game.
-- **Several `weaponShot` lines make a burst**; `fireTime` is the delay after the trigger. Two stock weapons fire a burst:
-  103, the Compression Laser (CLAS, 3 lines: 0, 0.2, 0.4 s), and 104, the Twin Laser (TLAS, 2 lines: 0, 0.3 s); every
-  other stock weapon has 1 line [S]. Their recharge starts at the first shot of the burst. Their description texts
+  "your chance of scoring a hit is very low". The crosshair need not be on the selected target: it is enough that the
+  target is "inside a missile launcher's firing arc" (Pilot Guide). With no lock "the missiles will not track the
+  target" (Dynamix's `Herc Systems and Tactics`, Aug 1998) [S]. Not known: whether a lock under way survives the
+  target being deselected. A lock forms with every computer, the lightest (800, 805) included. `converge`: Rules of
+  the game.
+- **Several `weaponShot` lines make a burst**; `fireTime` is the delay after the trigger. Two stock weapons fire a
+  burst: 103, the Compression Laser (CLAS, 3 lines: 0, 0.2, 0.4 s), and 104, the Twin Laser (TLAS, 2 lines: 0, 0.3 s);
+  every other stock weapon has 1 line [S]. Their recharge starts at the first shot of the burst. Their description texts
   give `Reload/Lock Time` 1.9 and 1.8, the reload of 1.5 plus the last line's `fireTime` (`IDSPEC_WEA_CLAS`,
-  `IDSPEC_WEA_TLAS`, stock `Sim.Strings.cs`) [S]. The game keeps at most 3: a fourth line prints an error [E, retail 1.000]. The Shadow Army Mod's
-  `datWeapon.cs` gives weapons 158 (`IDWEA_HRNT`) and 159 (`IDWEA_LILP`) 5 lines each with `roundsPerVolley` 5 [C];
-  what the game fires for them: not run. Not known: which axis each `FireOffset` column is (the game's store of them
-  was not found [E]).
+  `IDSPEC_WEA_TLAS`, stock `Sim.Strings.cs`) [S].
+- **The game keeps a weapon's first 3 lines:** each further one prints `no room for more shots on this weapon` and is
+  left out; the rest of the weapon stays as written. **The first line's `fireTime` is not read:** that shot leaves at
+  the trigger, so a delay belongs on the second and third line [both E, retail 1.000 and 1.004; not run]. By this
+  reading the Shadow Army Mod's weapons 158 (`IDWEA_HRNT`) and 159 (`IDWEA_LILP`), 5 lines each with `roundsPerVolley` 5
+  [C], fire three projectiles and spend five rounds, and the 15 and 30 s on the first line of the Dark Lord mod's
+  weapons 1, 3 and 245 (`datWeaponDLord.cs`) [C] do nothing.
+- **The offset columns** are X, Y and Z in Dynamix's column comment. X is 0 on every stock line, Y 1 to 3.3 on the
+  weapons 101–150 and 11 to 18 on the big guns (1, 9, 12, 20, 21), Z 0 to 1.5 [S], so Y reads as the distance along the
+  barrel and Z as the height (a reading). Community mods also give missile weapons two or three lines, mostly with
+  `roundsPerVolley` equal to their number, and set tubes side by side with X: the Dark Lord mod's launcher 120 has
+  `weaponShot(0.00, 2.00, 1.00);` `weaponShot(0.50, 1.00, 1.00, 0.33);` `weaponShot(-0.50, 1.00, 1.00, 0.66);` and
+  `weaponAmmo(32, 60, 60, 3);` [C; not run].
+- **More than three shots in a row:** the reload counts from the trigger, for an ammunition weapon too, and a firing
+  takes all of `roundsPerVolley` at that moment; with fewer rounds left it still fires every line [E, retail 1.000; not
+  run]. So three lines at 0, 0.2 and 0.4 s, a `reloadTime` of 0.6, `roundsPerVolley` 3 and the trigger held should give
+  a shot about every 0.2 s (a proposal, in no script of the corpus, not run). A second weapon linked to the first cannot
+  start later than it: its first line's `fireTime` is not read. Two weapons fire on one press only when linked:
+  `starsiege-cs-scripting`, `commands.md` 4, "Fire".
 - **`roundsPerVolley` is the rounds one firing spends** [E, retail 1.000] (Rules of the game, held trigger), not the
   number of `weaponShot` lines: the stock Autocannon 116 has one line and `weaponAmmo(16, 9000, 9000, 31)` [S].
-- **An energy weapon fires when its charge is at least a quarter of `chargeLimit`, and spends all of it**; charge is
-  drawn from the vehicle's reactor pool [E]. The stock header says charge rate is half the charge limit over the reload
-  time [S].
+- **An energy weapon's shot does the projectile's `Damage` × charge / `chargeLimit`, and spends the whole charge.**
+  Once its reload time has passed it may fire from a charge of 0.25 units on (units, not a share of the limit), so a
+  lower `chargeRate` makes weaker shots, not only slower ones. Charge is drawn from the vehicle's reactor pool [E,
+  retail 1.000 and 1.004; not run]. The stock header says charge rate is half the charge limit over the reload time
+  [S].
 - **Weapon ids:** most stock weapons are 101–150; ids 1–4, 6–15, 20 and 21 are special or turret weapons (5 is
   commented out in the stock file): 1 Nike siege gun, 2 artillery missile launcher, 4 Electrohull, 10 laser-guided
   bomb, 11 Hades, 20/21 artillery guns. Electrohull exists twice: as weapon 4, an internal energy weapon fired
   automatically on collision, and as mountable 912 [S].
 - **The two bombs, 10 LGB and 11 Hades, are used in no stock mission or multiplayer map and are only partly
   implemented:** both use the railgun's shape `wc_rail.dts`, and every planet's stock `hu_planet_init.cs` /
-  `cy_planet_init.cs` sets them to 0 (`InventoryWeaponSet(mars, 10, 0);`) [S]. Both are size `M`,
-  `weaponGeneral(1.0, 2.0, F)` (a 2 s lock), `weaponAmmo(22, 5, 5, 1)` and `(23, 5, 5, 1)`, mass 1.00 and 3.00;
-  projectiles 22 `LGB` and 23 `HAD` are `newBomb` lines of `datProjectile.cs` [S]. A player's Banshee can fire them:
-  the count falls and no bomb is drawn, yet the drop hits the vehicle below [R, 1.000 server, 1.003r client; the runs:
-  `starsiege-cs-scripting`, `script-kinds.md` section 6].
+  `cy_planet_init.cs` sets them to 0 (`InventoryWeaponSet(mars, 10, 0);`: the campaign's inventories; a multiplayer
+  server goes by `allowWeapon()`) [S]. Both are size `M`, `weaponGeneral(1.0, 2.0, F)` (a 2 s lock),
+  `weaponAmmo(22, 5, 5, 1)` and `(23, 5, 5, 1)`, mass 1.00 and 3.00; projectiles 22 `LGB` and 23 `HAD` are `newBomb`
+  lines of `datProjectile.cs` [S]. A player's Banshee can fire them: the count falls and no bomb is drawn, yet the
+  drop hits the vehicle below [R, 1.000 server, 1.003r client; the runs: `starsiege-cs-scripting`, `script-kinds.md`
+  section 6].
 - **Both stock Banshees, 9 (`datFlyer_tr_bans.cs`) and 110 (`datFlyer_kn_bans.cs`), have no default computer** [S]:
   two `M` wing hard points, 0 with `hardPointSpecial( 10 )` and 1 with `hardPointSpecial( 11 )`;
   `defaultWeapons( 127, 127 )` (Sparrow Missile Pack 10 on both); `defaultMountables( 100, 200, 0, 926 )` (9: engine,
@@ -311,7 +338,11 @@ weaponAmmo(projectileId, maxAmmo, startAmmo, roundsPerVolley);     // ammunition
 - **Mods:** Com. Sentinal's SentMod (v14, `datWeapon.cs`) redefines weapon 11 as a second LGB ("second LGB for mod
   purposes, replaces Hades": shape, sound and tags of 10, projectile 22) and gives both `weaponAmmo(22, 15, 15, 1)`
   [C]. The Shadow Army Mod's `datWeapon.cs` adds weapon 5 (the Seismic Probe, commented out in stock) and 151–159,
-  and defines 157 twice (the second record replaces the first) [C]; retail has none of them [S].
+  and defines 157 twice (the second record replaces the first) [C]; retail has none of them [S]. To let vehicles mount
+  the turret weapons, PlagueDog's `ExampleMod_TurretWeapons.cs` (for Starsiege Nova) copies the stock blocks 20, 21, 6–9
+  and 13–15 unchanged, tags included, under the new ids 151–159, and leaves the originals to the turrets [C] (why the
+  id matters: A vehicle file, Hard points). Seven of them are size `X`, 154 is `S`, and 157, a copy of 13, is `I`, which
+  fits no stock hard point [C, S].
 
 Projectiles are defined first, one command per kind: `newBullet`, `newMissile`, `NewEnergy`, `NewBeam`, `newMine`,
 `newBomb`. Each starts with an abbreviation (never read [E, retail 1.000]) and the projectile id; the rest differs by
@@ -321,6 +352,17 @@ only); `NewBeam` with range and beam length. All carry `Damage`, the blast radiu
 (`Concussion_%`, `Elec_%`, `Therm_%`, `Spec_%`), `Passthru_Shield`, `Passthru_Armor`, `Effect_v_Shield`,
 `Effect_v_Armor`, then shapes (bitmaps for `NewBeam`) and impact ids. `references/fields.md` has each kind's columns.
 
+- **A `NewBeam` damages only the one object it hits:** its blast radius column is not used [E, 1.004; not run].
+- **Every `newMissile` tracks** ("missiles are tracking", `datProjectile.cs`) [S]. Its `Track Type` letter says by
+  what [S]: `H` thermal (Pit Viper 24, Shrike 28), `R` radar (Sparrow 25, Swarm 26, Minion 27, the artillery missile
+  41, Aphid 47); the depot texts say it in words ("Missile tracking type: Thermal", `Sim.Strings.cs`). An ECM jammer
+  can make a radar-guided missile in flight lose its target, a Thermal Diffuser a heat-seeker (Pilot Guide) [S].
+  `JammingChance` is tried once a second: the chance at distance 0, falling with the square of the distance
+  (`datIntMounts.cs`) [S]. It covers only the vehicle that carries it, not those beside it [E, 1.004]. Not known: whether
+  a jammer keeps a lock from forming before the shot.
+- **Mines and bombs are "potentially tracking"** (`datProjectile.cs`) [S]: the Arachnitron 31 ("Mines Seek Target",
+  `Sim.Strings.cs`) has `Turn Rate` 2.00 and the LGB 22 0.25, the Proximity 32 and the Hades 23 0.00 [S]. So 0 reads
+  as "does not track" (a reading of the rows; not run).
 - Projectiles 42 and 43 have effects of their own (Rules of the game).
 
 ## Components [S] with effects from the code [E]
@@ -400,9 +442,11 @@ mass:
   [R, same exes]. Not run: whether these sizes scale with the screen resolution.
 - **Each heavier computer of a tech gives a longer zoom distance.** Not known: how the `zoom` value sets it (801 and
   802 both have 1).
-- Not known: what `targetLabels` and `autoTarget` do in play. No script, comment or document says: the community
-  readmes only list them by name per computer (Ocean's Mod, the Community Balance Patch by Jammer), and stock has a key
-  action `IDACTION_AUTOTARGET`, "Autotarget on/off" (`action.strings.cs`), that no corpus key map binds.
+- **`autoTarget` (t on 802 and 807): when the player's target is lost, his own machine selects the nearest enemy**, as
+  long as the computer's health is above the column's value [E, 1.004; not run]. Their depot text promises it:
+  "Advanced computer with Automatic Target Selection" (`Sim.Strings.cs`) [S]. No key switches it: the action
+  `IDACTION_AUTOTARGET`, "Autotarget on/off" (`action.strings.cs`), has nothing behind it [E, 1.004].
+- Not known: what `targetLabels` does in play. No script, comment or document says.
 - A computer's whole block, stock 800 (`datintmounts.cs`; the second argument is the word `Computer` in all six) [S]:
 
   ```
@@ -419,8 +463,11 @@ mass:
 
 ### Effects traced in the code
 
-- **Reactor.** Supply each tick is the stored level plus `Output` × time, scaled by the reactor's health; when demand
-  exceeds supply every consumer is cut by the same proportion.
+- **Reactor.** Supply each tick is the stored level plus `Output` × time × 0.5 × (1 + the reactor's share of health),
+  so a wrecked reactor still gives half; when demand exceeds supply every consumer is cut by the same proportion.
+  **While the supply falls short the vehicle's computer is off:** the HUD meters go dark, missiles do not lock, guided
+  weapons fly unguided, and a shield still charging switches off [E, retail 1.000 and 1.004; not run]. So a mod whose
+  HUD goes dark may be asking too much of the reactor.
 - **Shield Modulator:** shield tracking, focus and rotation need it (Rules of the game).
 - **electroHull:** ramming damage dealt × up to 2.5 and collision damage taken × down to 0.5, scaled by its health.
   **ammoPack:** doubles every weapon's ammunition capacity. **LTADS:** lets the Spot action designate the current
@@ -430,9 +477,11 @@ mass:
 
 ## Adding a new weapon [C, checked against the stock files]
 
-1. `datProjectile.cs`: add a projectile under its kind with an unused id (copy a similar line).
-2. `datWeapon.cs`: add a block with an id above every existing one; point `weaponEnergy` or `weaponAmmo` at the new
-   projectile id.
+1. `datProjectile.cs`: add a projectile under its kind with an unused id from 1 to 63 (copy a similar line). The id
+   goes to the clients in 6 bits [E, 1.004; not run]; stock's highest is 60 [S], and no mod of the script collection
+   goes past 63 [C].
+2. `datWeapon.cs`: add a block with an id above every existing one, never below 100 (such a weapon fits no ordinary
+   hard point: A vehicle file, Hard points); point `weaponEnergy` or `weaponAmmo` at the new projectile id.
 3. Tags: `IDWEA_x` (short name), `IDWDESC_x` (long name) and `IDSPEC_WEA_x` (the depot text). Two ways [C]:
    - in a loose copy of the whole `sim.strings.cs` (the community guide's way): `IDWEA_x` and `IDWDESC_x` inside that
      weapon type's number range, `IDSPEC_WEA_x` at the end of the weapon specification group. Weapon tag ranges:
@@ -500,14 +549,14 @@ corpus define ids no stock file has). The steps:
    hosting]: that list is the `.fvh` files in `Vehicles\`. The mods ship a `.fvh` holding the new vehicle for that
    folder (modherc.txt: "If you use the fvh it will be in your default vehicle directory"; Shadow Army Mod,
    advanced_flyers, SS_Skin_Mod_V2, Krystal Mod) [C]. A script can write one: `storeObject(%v, "vehicles\\<name>
-   [ID-47].fvh")` on a vehicle made with `newObject` (path from the game folder, spaces and `[` `]` kept) puts the file
-   in `Vehicles\`. STANDARD lists it the next time the vehicle lab opens, under the file's name without `.fvh`
-   (`<name> [ID-47]`), not the vehicle's, as the stock entries are named [R, retail 1.000 client hosting]. Nova's
-   library (`Nova_LibExt.cs`) does the same for each new id into a folder of its own and points the list there with
-   `setVehicleDir()`, which is not a retail command (the `.cs` skill's command list has no such name; Nova's library
-   needs Memstar) [C]. On a client joined to a server the list comes from the client's own `Vehicles\`, not the
-   server's [R, retail 1.000 server and client]. Not run: whether the entry drops as the new id, and whether the server
-   accepts it from a client's `.fvh` it does not have.
+   [ID-47].fvh")` on a vehicle just made with `newObject` in the hosted map's `onMissionLoad()`, not placed (path from
+   the game folder, spaces and `[` `]` kept) puts the file in `Vehicles\`. STANDARD lists it the next time the
+   vehicle lab opens, under the file's name without `.fvh` (`<name> [ID-47]`), not the vehicle's, as the stock entries
+   are named [R, retail 1.000 client hosting]. Nova's library (`Nova_LibExt.cs`) does the same for each new id into a
+   folder of its own and points the list there with `setVehicleDir()`, which is not a retail command (the `.cs` skill's
+   command list has no such name; Nova's library needs Memstar) [C]. On a client joined to a server the list comes from
+   the client's own `Vehicles\`, not the server's [R, retail 1.000 server and client]. Not run: whether the entry drops
+   as the new id, and whether the server accepts it from a client's `.fvh` it does not have.
    **A vehicle file without a reactor, an engine or a computer is refused in the wait room** ("This vehicle is
    unpilotable because it does not have a computer.", stock `gui.strings.cs`) [S; R, 1.000, a Banshee]; the missing
    part is filled by any component of that type that fits the mount point (Mount points, above). A player in a Flyer:
@@ -533,8 +582,15 @@ corpus define ids no stock file has). The steps:
   turretVelocity checkFrequency teamIndex reArmable", a string in the 1.000 and 1.004 exes [E]; the community's "SS
   function.doc" lists it so [C]). Stock gives it 1 on the 13 missile turrets and on turrets 32–35, which sit under the
   comment "respawning turrets" and are turrets 27, 1, 10 and 26 again with only this argument changed from 0; 0 on the
-  other 17 [S]. Not run: what it does in play.
-- `sound.cs`: `sfxAdd2DProfile`, `sfxAdd3DProfile`, `sfxAddPair(id, profileId, "file.wav")`.
+  other 17 [S]. With 1, a turret whose weapons are all empty folds and has them back after an interval; with 0 it shuts
+  down [E, 1.004; not run]. **`xSection`, `activeDistance`, `turretVelocity` and `checkFrequency` are stored and never
+  read, so changing them changes nothing** [E, 1.004; not run]; all 34 stock lines have the same four values there
+  (1.0, 500.0, 1.0, 0.2) [S]. A turret starts with a reach of 200 m and a check every 0.2 s, and one placed in the
+  mission editor takes its reach from there [E, 1.004] ("Activation distance", `itag.strings.cs` [S]).
+- `sound.cs`: `sfxAdd2DProfile`, `sfxAdd3DProfile`, `sfxAddPair(id, profileId, "file.wav")`. Six stock pairs name a file
+  that 1.004 does not have [S]: `repair_complete.wav` and `cy_repair_complete.wav` (they ship as `repairs_complete.wav`
+  and `cy_repairs_complete.wav`), `hercsmall.wav`, `hercmed.wav` and `hercbig.wav` (they ship as `herc_small.wav`,
+  `herc_med.wav`, `herc_big.wav`), and `cy_yel_flag_sur.wav` (only the human `yel_flag_sur.wav` ships).
 - `*.strings.cs`: tag definitions, `IDNAME = number, "text";`. **A tag is defined once** (a second definition of its id
   is refused, the first text stays). To change a stock name or description, use a loose edited copy of the whole
   `sim.strings.cs` in the game folder, read at start-up; for a mod's own text, new tags and ids in a file of its own

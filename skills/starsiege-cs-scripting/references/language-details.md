@@ -39,7 +39,8 @@ tag.` (the id without its leading zeros: `09900001` printed `9900001`), and no c
   Tarazedi mod (`gseTarazedi.zip`) runs its tag files so, before its data files: `datGSE.cs` has `function
   initGhostsStarsiegeExpansionStrings(){ if( $initGSEstrings != true ){ $initGSEstrings = true; exec( "gse.Strings.cs"
   ); exec( "gsIM.Strings.cs" ); exec( "gseSound.cs" ); } }`, called before its `exec( "datWeaponTarazedi.cs" );` lines
-  [C].
+  [C]. Tag lines may also stand in an `if` block themselves: stock `gui.strings.cs` defines `IDSTR_CD_INSERT_1` in both
+  branches of an `if`/`else`, of which one runs [S].
 - **A stock tag's text changes only by being the first definition:** a loose `sim.strings.cs` in the game folder is
   executed by stock `console.cs` at start-up instead of the copy in `scripts.vol` (Tarazedi MOD, ShatteredStar;
   `cure.zip`) [S, C]. A mod's own text takes new tags of its own (Tarazedi's later `gSim.Strings.cs`) [C].

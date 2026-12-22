@@ -1,0 +1,3 @@
+mission_name: is not a key of this kind (see the manual for the keys)
+folder: is required
+news: is required: a list of at least one news item

@@ -1,0 +1,13 @@
+{
+ "author": "cs_gen vectors",
+ "folder": "Cybrid (Advanced)",
+ "kind": "campaign_news",
+ "news": [
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  }
+ ]
+}

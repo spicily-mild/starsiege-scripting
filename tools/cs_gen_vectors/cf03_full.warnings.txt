@@ -1,0 +1,5 @@
+missions[1].media: a file is named: a picture must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 bit); the stock films lie in data\movies
+missions[1].sound_vol: a sound volume is named: the file must lie beside the mission
+missions[1].objectives: a picture is named, first in item 1: the file must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 bit)
+news: none: campaign.cs names the news file scanX.ddb all the same, and it will not be there; what the game does then is not known
+events: dated after the start of the last mission, first in item 2: the player is shown only what is dated up to the end of the mission before, so nobody reads this one (by reading, not by a test)

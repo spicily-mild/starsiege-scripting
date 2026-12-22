@@ -1,0 +1,32 @@
+{
+ "author": "cs_gen vectors",
+ "folder": "My Campaign",
+ "kind": "campaign_news",
+ "news": [
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "NEWS NET:\nA freighter.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 2830106,
+   "signed": "",
+   "source": "news_net",
+   "text": "NEWS NET: a freighter.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 28300107,
+   "source": "news_net",
+   "text": "NEWS NETWORK news.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 2830108,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "author": "cs_gen vectors",
+ "end_date": 100000000,
+ "kind": "campaign_mission",
+ "location": "two\nlines",
+ "long_brief": "a\ttab",
+ "lost_text": "a\rb",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "short": "Clear the road"
+  }
+ ],
+ "operation": "  ",
+ "planet": "mars",
+ "short_brief": "two\nlines",
+ "title": "",
+ "won_text": "caf\u00e9"
+}

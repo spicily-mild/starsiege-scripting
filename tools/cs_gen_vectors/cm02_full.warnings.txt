@@ -1,0 +1,3 @@
+media: a file is named: a picture must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 bit); the stock films lie in data\movies
+sound_vol: a sound volume is named: the file must lie beside the mission
+objectives: a picture is named, first in item 1: the file must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 bit)

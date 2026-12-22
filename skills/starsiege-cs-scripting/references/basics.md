@@ -52,8 +52,10 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   sky. A dedicated server needs all four files.
 - A client whose `.ted.vol` differs from the server's by one byte is refused at the join (`Could not verify Terrain`)
   [R, 1.000 server, 1.003r client].
-- A file new to a running game needs `appendSearchPath();` (or Multiplayer from the main menu) before `exec`. Retail
-  1.000 has no such command: it returns `False` there and the file stays unfound [R, 1.003r and 1.000].
+- A file new to a running game needs `appendSearchPath();` (or Multiplayer from the main menu) before `exec`; an
+  `exec` typed into a dedicated server's console failed the same way [R, a 1.004-based improved build, not stock]
+  (`script-kinds.md` 9). Retail 1.000 has no such command: it returns
+  `False` there and the file stays unfound [R, 1.003r and 1.000].
 
 ## Variables and text
 
@@ -95,13 +97,13 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   make the vehicle, `setTeam`, `setPilotId`, `addToSet` into MissionGroup or a group in it, put it on the ground,
   then `order` it a second later: orders given in the same instant are often lost [C] (SKILL.md, section 8;
   `commands.md`). **On the ground: `reDrop(%v)` or `setPosition`, by the game type.** On a standard multiplayer
-  map (DM, TDM, CTF) and for every respawn, use `reDrop(%v)`: it puts the vehicle on the next drop point in turn (in
-  team play its team's group; it looks random in play) (`commands.md`, `redrop`). Use
+  map (DM, TDM, CTF), respawns included, use `reDrop(%v)`: it puts the vehicle on the next drop point in turn (in team
+  play its team's group; it looks random in play) (`commands.md`, `redrop`). Use
   `setPosition(%v, %x, %y, getTerrainHeight(%x, %y) + 5)` instead, slightly above the terrain, for a place of your
-  choosing (a guard post); for the first load of the AI at the map's start when there are more AI than drop points
-  (96 AI redropped onto 16 drop points all get stuck on top of each other: once every point is taken, `reDrop` uses
-  the last one it tried [E, 1.004]); and in novel game modes (Overrun and the community's other creative modes),
-  where the `.mis` does not tell you whom its drop points are meant for. Community scripts add 24 to
+  choosing (a guard post); for the first load of the AI at the map's start when there are more AI than drop points (96
+  AI redropped onto 16 drop points all get stuck on top of each other: once every point is taken, `reDrop` uses the
+  last one it tried [E, 1.004]); and in novel game modes (Overrun and the community's other creative modes), respawns
+  included, where the `.mis` does not tell you whom its drop points are meant for. Community scripts add 24 to
   `getTerrainHeight()` most often (also 150, 20, 5) [C]. They put vehicles into MissionGroup or a group in it, and
   rarely into MissionCleanup (36 of about 3,300 `addToSet` calls) [C]. In a function of your own:
 
@@ -116,12 +118,16 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
      return %v;                             // order it a second later
   }
   ```
+- **Make the AI a map starts with in `onMissionStart()`,** as 43 multiplayer map files do and none in
+  `onMissionLoad()` [C]. They stand still until the first drop-in either way. Respawns are made from
+  `vehicle::onDestroyed()` [C].
 - **The type id** in `newObject("Name", Herc, typeId)` comes from the table (`script-kinds.md`, section 6): a wrong
   one ends the server. `cloneVehicle(v)` copies a vehicle (it needs the `Temp` folder).
 - **Give the pilot your own id, 28 or more.** Ids 1-15 read only the campaign roster, which multiplayer leaves empty:
   a map's `Pilot` block for one is never used, and on 1.004 the vehicle gets no pilot (retail 1.000 ends the server)
-  [E, 1.004; R, 1.004 and 1.000]. A vehicle with no pilot still moves and shoots [R, 1.003r]. What AI do with their
-  pilots and orders: the skill `starsiege-ai-pilots`.
+  [E, 1.004; R, 1.004 and 1.000]. A vehicle given no `setPilotId()` still moves and shoots [R, 1.003r]: it flies
+  pilot 0, Dynamix's default [E, retail 1.000 and 1.004]. What AI do with their pilots and orders: the skill
+  `starsiege-ai-pilots`.
 - **A new vehicle starts at 0,0,0**, under the ground, and falls for ever there: place it above the ground. 5 m up
   is enough; from 20 m up a Herc took one `vehicle::onAttacked` with itself as attacker [R, 1.003r]. Its position
   reads 0,0,0 until a tick after it is placed (`servers-and-lifecycle.md`, section 5).

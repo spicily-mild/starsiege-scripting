@@ -1,8 +1,8 @@
 # cs_gen.py: a script generator for Starsiege
 
-Version 1.2. Free to use and share; not to be sold.
+Version 1.3. Free to use and share; not to be sold.
 
-`cs_gen.py` writes eleven kinds of Starsiege `.cs` script from a small JSON file (the *spec*):
+`cs_gen.py` writes fifteen kinds of Starsiege `.cs` script from a small JSON file (the *spec*):
 
 - **`server_config`**: a dedicated server config (`Server_*.cs`), started with `Starsiege.exe -s <file name>`;
 - **`map_script`**: the script of a multiplayer map (`<Map>.cs` beside `<Map>.mis`) for deathmatch, team deathmatch or
@@ -11,7 +11,15 @@ Version 1.2. Free to use and share; not to be sold.
   **`overrun_map`** (Overrun), **`swarm_map`** (Swarm), **`overrun_convoy_map`** (Overrun Convoy),
   **`mercs_sandd_map`** (Mercenaries, Inc. Seek and Destroy), **`paintball_map`** (Paintball), **`cnh_map`** (Capture
   and Hold), **`nasherc_map`** (NASHERC racing), **`hunter_map`** (Hunter and Team Hunter);
-- **`campaign_definition`**: the `campaign.cs` of a single-player campaign's folder (section 21).
+- **`campaign_definition`**: the `campaign.cs` of a single-player campaign's folder (section 21);
+- **`campaign_news`** and **`campaign_timeline`**: the news and the War Timeline of a campaign, `scanX.cs` and
+  `encyclopedia.cs` (sections 22 and 23);
+- **`campaign_mission`**: the script of a campaign's mission, with its briefing, its objectives and a marked place for your
+  own code (section 24). It is no finished mission;
+- **`campaign_folder`**: all of these campaign files at once, from one spec, with a `readme.txt` (section 25).
+
+The last four kinds are new in version 1.3. **If you used version 1.2, you have nothing to change:** every spec of 1.2 still
+works (section 26).
 
 A game-mode map script needs its library on the server, which is not included: the script's head names the library,
 its authors and the sha256 of the copy the kind was built against. Each mode was offered only where every map of it
@@ -31,7 +39,7 @@ that build showed, and `[E, exe]` a reading of that build's executable, not run.
 
 ## Contents
 
-Sections 1-7, 11 and 13-21 are for users; 8-10 are for maintainers and for porting the generator.
+Sections 1-7, 11 and 13-26 are for users; 8-10 are for maintainers and for porting the generator.
 
 1. Use
 2. What it writes
@@ -54,11 +62,17 @@ Sections 1-7, 11 and 13-21 are for users; 8-10 are for maintainers and for porti
 19. `nasherc_map`: NASHERC racing
 20. `hunter_map`: Hunter and Team Hunter
 21. `campaign_definition`: a campaign's definition file
+22. `campaign_news`: a campaign's news
+23. `campaign_timeline`: a campaign's War Timeline
+24. `campaign_mission`: a mission of a campaign, for you to finish
+25. `campaign_folder`: a whole campaign from one spec
+26. Versions
 
 ## 1. Use
 
 ```
 python3 -I tools/cs_gen.py build SPEC.json OUT.cs [--facts facts.json]
+python3 -I tools/cs_gen.py build SPEC.json OUTFOLDER [--facts facts.json]
 python3 -I tools/cs_gen.py check tools/cs_gen_vectors [--lint cs_lint.py | --no-lint]
 python3 -I tools/cs_gen.py facts OUT.json
 python3 -I tools/cs_gen.py vectors DIR
@@ -69,7 +83,11 @@ python3 -I tools/cs_gen.py vectors DIR
   - The facts come from `--facts FILE`, else from the `facts.json` of the test vectors (`cs_gen_vectors/` beside
     `cs_gen.py`), else from a `facts.json` beside `cs_gen.py`. With none of them it stops and says so.
   - Save a script under the name its head gives (`Save it as DM_My_Map.cs ...` for `"mission_name": "DM_My_Map"`;
-    `campaign.cs` for a campaign): the game finds it by that name, and `build` warns when `OUT.cs` has another.
+    `campaign.cs`, `scanX.cs`, `encyclopedia.cs` and `<mission name>.cs` for a campaign): the game finds it by that name,
+    and `build` warns when `OUT.cs` has another.
+  - A `campaign_folder` spec makes several files. Give a folder in the place of `OUT.cs`: the files go into
+    `OUTFOLDER/campaign/<Folder>/`. **A file that is there already and is different is never replaced:** it may hold your own
+    code. `build` then names it and writes nothing at all.
   - The spec is read as a browser reads JSON: a UTF-8 byte order mark (Notepad writes one) is dropped; `NaN` and
     `Infinity` are not JSON and refuse the file.
 - **`check`** rebuilds the test vectors of a folder and runs the checker `cs_lint.py` on every script (section 9). It
@@ -87,7 +105,7 @@ An example spec and what it gives:
 
 ```
 // Author: YourHandle
-// Made with cs_gen.py 1.2 (Starsiege scripting tools)
+// Made with cs_gen.py 1.3 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 //
@@ -135,7 +153,9 @@ function onMissionStart()
 
 The `// Author:` line keeps the maker's name with the file when it is shared or catalogued.
 
-**The bytes.** Plain ASCII only (every value the spec gives must be printable ASCII, so nothing else can get in). Line
+**The bytes.** Plain ASCII only (every value the spec gives must be printable ASCII, so nothing else can get in; the
+texts of a campaign may have line breaks, written `\n`; a timeline has the tabs of the stock file, and a mission has three tabs
+before each further piece of a long text). Line
 ends are LF unless the spec says `"line_end": "crlf"`; the game loads both (the stock scripts, retail 1.000's and the
 1.004 patch's alike, are CR LF). The file ends with exactly one line end, never with stray bytes after it. The same spec
 always gives the same bytes, whatever the order of its keys.
@@ -160,7 +180,17 @@ capture the flag one base per team with its flag and flag trigger, as the stock 
 spec's values: its head names the library it needs and quotes the library author's own lines on what a map must hold
 (a quoted form, not a checklist of this tool's: what the mode needs of the `.mis` is the library author's word, and
 the mission is not made here). **A campaign definition** (section 21) holds the three forms of every campaign's
-`campaign.cs`; the missions of the campaign are not made here.
+`campaign.cs`.
+
+**A campaign's news or War Timeline** (sections 22 and 23) holds one block for each item of the spec, and one last line
+that makes the file the game reads.
+
+**A campaign mission** (section 24) holds the briefing, the objectives, the drop points, the functions that are the same in
+every mission, and a marked place for your own code. It does nothing by itself: the enemies, their orders and the moment of
+victory are yours to write.
+
+**A campaign folder** (section 25) is those four kinds of file, made from one spec and joined: each mission names the next one,
+and `campaign.cs` names the first. A `readme.txt` says what is left to do by hand.
 
 ## 3. The spec: common keys
 
@@ -169,7 +199,7 @@ A spec is one JSON object. A key the kind does not know is refused (keys are cas
 
 | key | value | default | notes |
 |---|---|---|---|
-| `kind` | `"server_config"` or `"map_script"` | required | |
+| `kind` | the name of one of the fifteen kinds, as listed at the top of this page | required | |
 | `author` | text | required | your name or handle, written into the head; printable ASCII, one line, not empty |
 | `exe` | `"1000"` or `"1004"` | `"1004"` | the game build the script is for (a string). With `"1000"` (retail 1.000) a spec is refused what 1.000 does not have (`team_damage`) |
 | `line_end` | `"lf"` or `"crlf"` | `"lf"` | |
@@ -178,7 +208,8 @@ Values that are a fixed choice (`kind`, `exe`, `line_end`, `game_type`, `items_f
 names) must be written exactly as listed: `"DM"` for `"dm"` is refused with the right spelling in the message.
 
 Numbers must be whole numbers (`16`; `16.0` is read as 16). Text that is written inside `"..."` in the script
-(host name, password, map names) may not hold `"` or `\`.
+(host name, password, map names) may not hold `"` or `\`. The texts of a campaign's news, timeline and missions may: the
+tool writes them as the script needs them (section 22).
 
 ## 4. The spec: `server_config`
 
@@ -286,8 +317,10 @@ server config. The script says so in a comment.
 `onContact` for the three pads, which read them. `"pads"` writes exactly that: the four assignments, and the six pad
 functions copied from `DM_Cold_Titan_Night.cs`. `heal_rate` is the repair per contact, `ammo_rate` the percent of
 ammunition per contact, `pad_wait_time` the seconds a pad rests after use (the stock copies use it for all three pads);
-`zen_wait_time` is read by the library's rules text and by its team-coloured zen pads. Each 0-999999. The pads act only
-on triggers of those script classes in the mission. `ctf` maps are refused `pads`: no stock CTF map sets them.
+`zen_wait_time` is read by the library's team-coloured zen pads. Neither time reaches the rules text: the library writes
+it at its `exec`, before `onMissionStart()`, so it shows the library's 40 and 70, as on the four stock maps [S, read from
+the order; not run]. Each 0-999999. The pads act only on triggers of those script classes in the mission. `ctf` maps
+are refused `pads`: no stock CTF map sets them.
 
 ## 6. Refusals and warnings
 
@@ -295,7 +328,7 @@ A refused spec writes nothing. All refusals are listed at once, each as `key: me
 
 | refusal | why |
 |---|---|
-| the spec is not an object; `kind` missing or not one of the two | |
+| the spec is not an object; `kind` missing or not one of the fifteen | |
 | a key the kind does not know (also inside `vehicles`, `pads`, `ctf`, ...) | a misspelt key would be silently ignored |
 | a required key missing (`author`, `hostname`, `missions`, `game_type`, `mission_name`; `teams` with team play; all four `pads` values) | |
 | a fixed choice in the wrong case or not in the list | the message gives the right spelling |
@@ -326,8 +359,7 @@ after it has passed the plain-text test, so a port prints the same bytes.
 
 ## 7. Every form it writes, with its source
 
-For `server_config` and `map_script`; each game-mode kind and the campaign definition have their own table in their
-section (13-21).
+For `server_config` and `map_script`; each other kind has its own table in its section (13-25).
 
 | form | source |
 |---|---|
@@ -381,6 +413,10 @@ holds:
 | `cs_lint` | what the checker knows: order keywords and values, speeds, callback names per object kind, vehicle ids per class, team tags, key-bind words, the libraries a map must `exec` itself, the language's keywords, every rule with its severity and text, the commands only retail 1.000 has (`only_1000`: lower case name to `[as written, the 1.003 name or null]`) | `cs_lint.py`'s own tables |
 | `sources` | the sha256 of each stock script and table above; the 1.004 data files are represented by the sha256 of `dat_lint.py --dump-facts`'s output over them, not file by file, and `cs_lint.py` by the sha256 of its tables as `cs_lint` holds them, not of the whole file | |
 | `libraries` | per community library a kind needs (its file name as the maps `exec` it): `sha256` of the copy the kind was built against, `seen` (an archive or pack it was found in), `version`, `authors` and `date` as the file's own text gives them (`null` where the text names none: the script's head leaves it out and says so), and `functions` (`[name, number of parameters]` of every function it defines, which `check` gives `cs_lint.py`) | the library files of the scripts corpus, each found by its sha256; the functions by `cs_lint.py --list-functions` |
+| `stock_scripts` | the name of every script a campaign's mission could be mixed up with, lower case, without `.cs`; for the kinds that name a mission file | the 1.004 `scripts.vol`, main folder, `multiplayer`, `scripts` and the two campaign folders |
+| `community_missions` | the missions of Post-Prometheus, Haunts and Traces: name to a list of campaigns; for the same kinds | the campaigns' folders in the scripts corpus |
+| `squad_pilots` | the ids of the pilots a squad can have, for each of the two stock pilot files; for the pilots a mission gives as a reward | `DatPilot_hu.cs` and `DatPilot_cy.cs` of the stock 1.004 `scripts.vol` |
+| `inventory_planets` | the planets whose stores each of the two stock inventory files puts something into; for the warning of `campaign_folder` | `hu_planet_init.cs` and `cy_planet_init.cs` of the stock 1.004 `scripts.vol` |
 | `terms` | "Free to use and share; not to be sold." | |
 
 `facts_format` is 2 since version 1.2 (which added `libraries`). `commands` and `cs_lint` are not used by the kinds; they are there so that a page built on the facts and
@@ -393,12 +429,16 @@ are written again and the difference reviewed.
 
 `cs_gen.py vectors DIR` writes, for every vector: its spec (`NAME.json`), and either the script it gives (`NAME.cs`)
 or its refusal (`NAME.refused.txt`: one message per line, in order, LF, UTF-8), plus `NAME.warnings.txt` when it warns;
-and `facts.json` and `vectors.csv` (`file, sha256, note` for every file). Version 1.2 has 167 vectors, 62 that build and 105
-refused: for `server_config` 7 and 14, for `map_script` 12 and 15 (`s01`-`s07`, `m01`-`m12`, `r01`-`r32`, three of the
+for a `campaign_folder` spec, in the place of `NAME.cs`, the list of its files (`NAME.files.txt`: one path per line, in order)
+and each file below a folder of the vector's name (`NAME/campaign/<Folder>/campaign.cs`);
+and `facts.json`, a `README.md` that says what the folder holds, and `vectors.csv` (`file, sha256, note` for every
+other file). There are 252 vectors, 95 that build and 157
+refused (version 1.2 had 167): for `server_config` 7 and 14, for `map_script` 12 and 15 (`s01`-`s07`, `m01`-`m12`, `r01`-`r32`, three of the
 refusals for no kind or a spec that is not an object), and for the game-mode kinds, named `<prefix>NN_...` and
 `<prefix>rNN_...`: `ov` Overrun 7 and 6, `sw` Swarm 6 and 10, `oc` Overrun Convoy 4 and 6, `mi` Mercenaries, Inc. 4
 and 8, `pb` Paintball 6 and 13, `ch` Capture and Hold 3 and 4, `na` NASHERC 4 and 13, `hu` Hunter 4 and 7, `cp` campaign
-definition 5 and 6. A game-mode script is linted with its library's functions known (from `facts.json`'s
+definition 6 and 6, `cn` campaign news 8 and 14, `ct` campaign timeline 6 and 13, `cm` campaign mission 10 and 13, `cf`
+campaign folder 8 and 12. A game-mode script is linted with its library's functions known (from `facts.json`'s
 `libraries`, given to `cs_lint.py` as `--lib`). Every key is used by a vector that
 builds, so every form written is gated byte for byte; every refusal and every warning the code can give is given by
 at least one vector (`test_cs_gen.py` checks both: it finds each `c.err(...)` and `c.warn(...)` of the core and fails
@@ -415,7 +455,9 @@ only the explained finding `mission-log`, and that only on a map with `music` an
 a map leaves out the library's mission-log call, as the templates do). Without `cs_lint.py` beside `cs_gen.py` it
 fails unless given `--lint FILE` or `--no-lint`. `test_cs_gen.py` runs the check and tests every refusal and warning,
 the head, the line ends and that the output does not depend on key order; it needs only `cs_gen.py` and the vectors
-folder, and skips, saying so, the lint test without `cs_lint.py` and the rewrite of the vectors without the tables.
+folder. It skips, saying so, the lint tests without `cs_lint.py`, and without the tables the rewrite of the vectors and the tests
+that read the stock scripts and the libraries. It also builds the example specs of this manual and compares what the manual
+quotes of their output.
 
 ## 10. Porting `build()` to JavaScript, and the gate
 
@@ -436,19 +478,33 @@ What a port must get right:
 - **Types.** JSON object: `v !== null && typeof v === 'object' && !Array.isArray(v)`; array: `Array.isArray(v)`;
   `true`/`false`: `typeof v === 'boolean'` (test it before numbers: Python's `bool` is also an `int`); whole number:
   `typeof v === 'number' && Number.isInteger(v)`; text: `typeof v === 'string'`.
-- **Numbers** are written with `String(v)`; the ranges keep them whole and below 1,000,000. A refusal never repeats a
+- **Numbers** are written with `String(v)`; the ranges keep them whole and at most 99,999,999 (the dates
+  of the campaign kinds; every other number stays below 1,000,000). A refusal never repeats a
   number the spec gave (`r24` holds `1e21`, which JavaScript prints `1e+21`, and `9007199254740993`, which it reads as
   `9007199254740992`), so no number formatting can differ.
 - **`null` is not `false`.** A refused value comes back as `None` in Python, `null` in JavaScript, and later checks
   compare it only with `is True` / `is False` / `is None`: write `=== true`, `=== false`, `=== null`, never `!v` or
-  `if (v)`. With `"team_play": "yes"` (`r23`) team play is neither on nor off: `teams` is checked as given and a
+  `if (v)`. An objective's refused `primary` (`cmr09`) counts as primary, so no second message is given. With `"team_play": "yes"` (`r23`) team play is neither on nor off: `teams` is checked as given and a
   stock team map in the list is not refused, so the only refusal is `team_play: must be true or false`.
 - **JSON.** The page parses a spec with `JSON.parse`, which refuses `NaN` and `Infinity` (so does `cs_gen.py build`);
   a file read as text through the browser's UTF-8 decoder loses its byte order mark (so does `build`).
 - **`key in spec`** is `Object.prototype.hasOwnProperty.call(spec, key)`; the unknown-key check walks
   `Object.keys(spec).sort()` (the same order as Python's for ASCII keys).
+- **Several files: `build_files(spec, facts)`.** `build()` gives one text. `campaign_folder` makes several files, so it has
+  `build_files()` in the place of `build()`:
+  - It returns a list of `[path, text]`, in order. Each path is relative to the game's folder, with `/`:
+    `campaign/<Folder>/campaign.cs`.
+  - It cuts the spec into the specs of the four other campaign kinds, adds what it works out itself (the next mission, the
+    paths of the two `.ddb` files), and calls `build()` for each. The last file, `readme.txt`, is text of its own.
+  - It writes nothing. To save the files, or to pack them into a `.zip`, is the page's work.
+  - `build()` refuses this kind, and `build_files()` refuses every other. In `KIND_BUILD` this kind's entry is `None` (`null`).
+  - The kind's check runs the check of each part with a `Checker` of its own. `folder_take()` then puts the place in front of
+    each message, and `folder_without()` leaves one message out.
+- **`s.find(x)`** is `s.indexOf(x)`, and `s[a:b]` is `s.slice(a, b)`; the tool gives neither a negative number.
+- **Long texts** (`campaign_field()`, sections 22 to 24) are cut first and escaped afterwards, piece by piece. Cut the
+  spec's text, not the escaped one: a piece is 90 characters of the former.
 - **Text** is checked as printable ASCII (char codes 32-126) before its length is taken, so `length` counts the same in
-  both. `lower_ascii()` lowers A-Z only.
+  both. The texts of the campaign kinds may also hold line breaks (char code 10). `lower_ascii()` lowers A-Z only.
 - **Joining:** lines are joined with `"\n"` or `"\r\n"` and one more line end is added at the end.
 - **Errors:** `build()` throws with the messages; `check()` returns `{errors, warnings}` in the order the Python form
   gives them.
@@ -456,16 +512,18 @@ What a port must get right:
 **The gate.** The port passes when, for every row of `vectors.csv`:
 
 1. each `NAME.json` spec, given with `facts.json` to the port's `build()`, gives bytes whose SHA-256
-   (`crypto.subtle.digest('SHA-256', ...)` of the ASCII bytes) equals the row of `NAME.cs`;
+   (`crypto.subtle.digest('SHA-256', ...)` of the ASCII bytes) equals the row of `NAME.cs`. When the vector has a
+   `NAME.files.txt`, `build_files()` gives those paths in that order, and each text equals the row of `NAME/<path>`;
 2. each spec whose vector is `NAME.refused.txt` is refused, and the port's `check()` errors, joined with `"\n"` and
    one more `"\n"`, equal that file byte for byte (and `NAME.warnings.txt` likewise for the warnings);
 3. `facts.json` is the file the port loaded (its SHA-256 equals its row).
 
 Run the vectors in a headless browser the way the page will run them, compare every row, and report the count that
-pass; all 51 specs must.
+pass; all 252 specs must.
 
 **Running the gate from the release.** The gate needs the released files only: the vectors folder
-(`tools/cs_gen_vectors/`: the specs, outputs, refusals, warnings, `facts.json`, `vectors.csv`) for the port, and
+(`tools/cs_gen_vectors/`: the specs, outputs, refusals, warnings, `facts.json`, `vectors.csv`, and the folder's
+`README.md`, which the gate checks by its sha256 only) for the port, and
 `cs_gen.py`, `test_cs_gen.py` and `cs_lint.py` in the `tools/` folder above it for the Python side:
 
 ```
@@ -474,16 +532,17 @@ python3 -I tools/test_cs_gen.py
 ```
 
 `check` then says `facts.json checked by its sha256 in vectors.csv (the tables it is made from are not here)` and ends
-with `OK`; the tests end with `OK (skipped=1)` (the rewrite of the vectors, which needs the tables). Neither needs the
-stock scripts. When `cs_gen.py` changes, the vectors are written again (`vectors`, where the tables are) and checked,
+with `OK`; the tests end with `OK (skipped=11)` (the rewrite of the vectors and ten tests that read the stock scripts and the
+libraries). Neither needs the stock scripts. Each takes about a minute. When `cs_gen.py` changes, the vectors are written again (`vectors`, where the tables are) and checked,
 and the port is gated again on the new vectors. The Python checker `cs_lint.py` stays the offline check of what the
 port makes; it is not ported.
 
 ## 11. Not offered, and why
 
 - **The location file** (`exec(serverLocation);`): see the end of section 7.
-- **An empty last stage** (`$MissionCycling::Stage6 = "";`, written by some community configs): what the engine does
-  with an empty stage has not been run.
+- **An empty last stage** (`$MissionCycling::Stage6 = "";`, the end of the list in Dynamix's beta server files and some
+  community configs): stock 1.004's configs leave it out, and what the engine does with an empty stage has not been
+  run.
 - **The other allow keywords** (`all_hercs`, `all_tanks`, `all_human`, `all_cybrid`, `all_common`, `all_alien`,
   `all_ammo`, `all_energy`, `all_locking`): a handful of community maps use them, no stock or community config.
 - **`$server::AllowDeathmatch`, `$server::AllowTeamPlay`, `$server::disableTeam...` in a server config**: a dedicated
@@ -493,14 +552,17 @@ port makes; it is not ported.
   config: the stock `console.cs` sets `$pref::PacketRate = 10`, then runs `defaultPrefs.cs`, then the server file last
   [S, 1.004].
 - **Other game types**, read in the corpus of community and Dynamix scripts for version 1.2, each with the reason:
-  - **WAR, Football, the community's C&D:** each has its own library and needs more than options (not surveyed for
-    1.2).
-  - **A single campaign mission:** every stock mission (35) and every community campaign's mission read is its own
+  - **WAR, Football:** each has its own library and needs more than options (not surveyed for 1.2).
+  - **The community's C&D (Command & Destroy):** no library; all 28 scripts load only `multiplayerStdLib.cs` and
+    `DMstdLib.cs` and hold the whole mode themselves ([`mods/COMMAND_AND_DESTROY.md`](mods/COMMAND_AND_DESTROY.md)).
+  - **A finished campaign mission:** every stock mission (35) and every community campaign's mission read is its own
     code: its `onSPClientInit()`, its triggers and the code that decides the win or the loss, 317 to 1,385 lines, with
-    paths into its own `.mis`. Only the campaign's `campaign.cs` is one form (section 21).
-  - **King of the Hill:** three unrelated versions of `KOTHstdLib.cs` (two on Dynamix's 1998-99 Players Council and
-    beta discs, one community `KOTH_02`), each with one map at most; Dynamix's own `KOTH_Death_Valley` maps hold the
-    game in the map itself. No shape shared by two maps.
+    paths into its own `.mis`. What they do share, the briefing, the objectives and a few functions, is `campaign_mission`
+    (section 24).
+  - **King of the Hill:** two separate libraries share the file name `KOTHstdLib.cs`. Dynamix's is known in an older and
+    a newer version (the Players Council disc of December 1998, the beta disc of January 1999); RedPhoenix's 1.6 (the
+    community's `KOTH_02`) is a script of its own. Each has one map at most, and Dynamix's own `KOTH_Death_Valley` maps
+    hold the game in the map itself. No shape shared by two maps ([`mods/KING_OF_THE_HILL.md`](mods/KING_OF_THE_HILL.md)).
   - **Find and Retrieve** (`FnRStdLib.cs`, Orogogus): two maps, one of which (`Lumberjack.cs`) is custom code.
   - **Multi-Team Campaign** (`multiCampaignStdlib.cs`, Dungat): the library calls functions every map must write
     (`setIndividualSettings`, `initVehicles`, `vehicleOnAddSpecial`, ...); each map holds 40 or more functions of
@@ -510,7 +572,10 @@ port makes; it is not ported.
   - **The maps of an offered mode that add code of their own** (a teleport, an elevator, a welcome text, a vote):
     each kind's section names them; the kind writes the shared form only.
   - **Dynamix's beta Swarm** (`SWARMstdlib.cs` of the January 1999 beta disc): another design, with code in the map.
-- **The community's server-only variables** (`$TelnetPort`, `$TelnetPassword`, `$server::NoneDedicatedPlayerLimit`).
+- **For a campaign:** the `.mis` files, the two `.ddb` files, a pilot file, an inventory file, a campaign that branches. Sections
+  21 to 25 each have a list with the reasons.
+- **Server variables no stock config sets** (`$TelnetPort`, `$TelnetPassword`: the game's own, for reaching the console
+  over telnet; `$server::NoneDedicatedPlayerLimit`: seen in community configs).
 
 ## 12. Proposals (not built)
 
@@ -535,7 +600,7 @@ Each of these is a proposal, in no version of the tool, and each would need its 
 
 **What it is.** The script of an Overrun map (`<Map>.cs` beside `<Map>.mis`): a few human players on the purple team
 hold a base against waves of AI attackers. The game mode is the community library `OVStdLib.cs`; the map script only
-names the map, loads the library and sets four kinds of value.
+names the map, loads the library and sets four kinds of value. The mode itself: [`mods/OVERRUN.md`](mods/OVERRUN.md).
 
 **What the script needs.** `OVStdLib.cs` version 3.5 (by Orogogus, [OF] Pincushion and SDS Dolf Kooz, Mar 17, 2000) in
 the server's `multiplayer` folder (the maps' own head: "It requires multiplayer/OVStdLib.cs"). It is **not included**
@@ -562,7 +627,7 @@ writes it: Orogogus and [OF] Pincushion's `OV_Venus.cs` (and `OV_01011101.cs`, `
 |---|---|---|---|
 | `mission_name` | text, not empty, not spaces only | required | `$missionName`, the map's title: the library's `setRules()` shows it on the rules screen, and its log writes it. Any plain text (printable ASCII, no `"` or `\`); every Overrun map writes its file name (`"OV_Venus"`), and `OV_Final_Battle.cs` carries another map's. It is written **before** `exec("OVStdLib.cs")`: the library runs `setRules()` while it loads, which reads it (`OVStdLib.cs` lines 267 and 277) |
 | `attacker_tech` | 1, 2 or 3 | 1 | `$OVattackerTech`, the attackers' side: the maps' comment, "1 = Cybrid, 2 = Human, 3 = mixed". 15 of the 19 maps write 1, four write 2, none 3 (the library and the comment allow it). Any other value makes `OVMissionLoad()` print "invalid tech" and count no attacker type, so it is refused. A server's `$OVforceAttackerTech` (in `Server_OV.cs`; 0 = "map defaults") overrides it |
-| `drop_zones` | a list of eight whole numbers, 0-99999 | eight 1s | `$OVdz[0]` to `$OVdz[7]`, the relative frequency of drops from N, NE, E, SE, S, SW, W, NW (the maps' comment: "Set an entry to 0 to disable drops from that direction. Non-zero integer values indicate relative frequency"). 16 of the 19 maps write eight 1s; `OV_EaglesNest.cs` 0,0,1,3,6,3,1,0, `OV_TitanDusk.cs` 2,2,2,2,1,0,1,2, `OV_Becks_Last_Stand.cs` 0,3,0,0,0,3,0,0. Always all eight: the library never resets them, so an entry a map leaves out keeps the last map's value. With direction posts in the `.mis`, a player who scans one during play sets that direction's entry to 0, or back to 1, and the diagonals beside it to 0 or 1 by their other neighbour, so the map's weights then no longer hold (`eSpawn::structure::onScan` and the other three). The library adds the eight up; 99999 keeps the sum below 1,000,000 (see section 6) |
+| `drop_zones` | a list of eight whole numbers, 0-99999 | eight 1s | `$OVdz[0]` to `$OVdz[7]`, the relative frequency of drops from N, NE, E, SE, S, SW, W, NW (the maps' comment: "Set an entry to 0 to disable drops from that direction. Non-zero integer values indicate relative frequency"). 16 of the 19 maps write eight 1s; `OV_EaglesNest.cs` 0,0,1,3,6,3,1,0, `OV_TitanDusk.cs` 2,2,2,2,1,0,1,2, `OV_Becks_Last_Stand.cs` 0,3,0,0,0,3,0,0. Always all eight: the library never resets them, so an entry a map leaves out keeps the last map's value. With direction posts in the `.mis`, a player who scans one before the game starts (the library deletes them when the countdown ends) sets that direction's entry to 0, or back to 1, and the diagonals beside it to 0 or 1 by their other neighbour, so the map's weights then no longer hold (`eSpawn::structure::onScan` and the other three). The library adds the eight up; 99999 keeps the sum below 1,000,000 (see section 6) |
 | `music` | list of track names, one or more | not written | `cdAudioCycle(...)` first in `onMissionLoad()`. Every Overrun map of the shape names three. The names and their check are those of `map_script` (section 5): the 12 the stock 1.004 `cdAudioTracks.cs` registers, in any case, written as given (`"NewTech"`, `"YouGot"`) |
 | `planet_sound` | as `map_script` | not written | `venusSounds();` etc. first in `onMissionStart()`, as the maps write it (titan 5 maps, pluto 3, venus 3, ice 2, temperate, mercury, desert, mars one each) |
 | `weather_sound` | as `map_script` | not written | `windSounds();` (`OV_Rebel_Hideaway.cs` writes it alone); with a planet sound it comes first, as stock `CTF_Winter_Wasteland.cs` |
@@ -646,7 +711,7 @@ Reactivating all drop zones.").
   trigger), `OV_Permafrost.cs` (beams stopped by a `target::structure::onAttacked`), `OV_City_on_the_Edge.cs` (four
   placed guards with `Pilot` blocks and orders), and one copy of `OV_Venus.cs` that replaces the library's
   `player::onAdd` with greetings of its own, so players who join are not entered in the library's player list
-  (`$OVplayers`, with `OVstate` and `OVscore`). Each is custom to its map.
+  (`$OVplayers`, with `OVstate` and `OVscore`) and the library's `vehicle::onAdd()` destroys their vehicle after 3 s. Each is custom to its map.
 - **The library's other values** (`$OVmaxAttackers`, `$OVsecToStart`, `$OVmaxRange`, `$OVdropRadius`, ...): no map
   sets them. Most are set by the library at every load, so a map could change them only after the `exec`, and
   `$OVchickenRange` is worked out from `$OVmaxRange` and `$OVdropRadius` at that moment. `$OVmaxAttackers` and
@@ -662,7 +727,7 @@ Reactivating all drop zones.").
 **The mode.** Swarm is a game of tag for Hercs: every player hunts the one who is "IT" (shown purple), and IT scores
 more for its own kills; the first to `$winScore` points wins. The kind writes the map script of a community Swarm map,
 in the one shape of the seven maps by NTDF-Vyper[Squad Leader] in `swarm scripts and maps.zip`: 23-27 lines, values
-only, no function.
+only, no function. The mode itself, and what its `.mis` must hold: [`mods/SWARM.md`](mods/SWARM.md).
 
 **What the script needs.** One of the two community libraries of that zip, on the server, where the maps' own files go
 (the zip ships it beside them). It is **not included** with the generated file; the script's head names it and the
@@ -671,13 +736,15 @@ sha256 of the copy the kind was built against:
 | `library` | sha256 | used by | what it adds |
 |---|---|---|---|
 | `swarmStdLib.cs` (the default) | `7a3b2990e1661eeae65ee428a66188858f62e8ba64035f27e97c7494a456bc8b` | six maps (`SWARM arena.cs`, `SWARM Frozen Spires.cs`, `SWARM Kick the Can.cs`, `SWARM Mai Lay Dan.cs`, `SWARM Red Cauldron.cs`, `SWARM Titan Monument.cs`) | the game: IT, the kill values by player count, the scoreboard, a random drop near the centre, the boundary that destroys an IT who runs, heal and reload triggers |
-| `movingSwarmStdLib.cs` | `becee525776e68b8bd23287c8f8a95e455bad42db20c6e2a19d44662d60747a0` | `SWARM Titan Run.cs` | the same file with a centre that moves at every drop (`movingSphere()`), a `healammo` trigger in place of the heal and reload ones, `$dropRadius` 400 |
+| `movingSwarmStdLib.cs` | `becee525776e68b8bd23287c8f8a95e455bad42db20c6e2a19d44662d60747a0` | `SWARM Titan Run.cs` | the same file with a centre that moves along X at every drop (`movingSphere()`; its Y becomes 0), a `healammo` trigger (repair and reload in one) beside the heal and reload ones, `$dropRadius` 400. Its one map uses `healammo` alone |
 
 Neither file names an author, a version or a date: each opens with the banner `//==== SWARM standard library ======`,
 and the head says that the file names none. The maps beside them are headed `AUTHORS: NTDF-Vyper[Squad Leader]`. The library's code is
 Dynamix's: the Swarm maps on Dynamix's 1998 Players Council and ATR 2 discs (`SWARM_Mai_Lay_Dan.cs`, which opens
 `// tagStdlib.cs`) hold the same functions inside the map, `setKillValues()` line for line; the community file is that
-code in a library of its own, changed (`$winScore` 150, the random drop, the boundary check).
+code in a library of its own, changed (`$winScore` 150, the random drop, the boundary check). Dynamix's maps have a
+`boundryCheck()` too, at a fixed 2000 metres, which takes a runaway's snuffs, sacks and the IT part; the community's adds
+the two settable distances and the warnings, and destroys the vehicle.
 
 The library defines every callback a Swarm map has (`setDefaultMissionOptions()`, `onMissionStart()`,
 `player::onAdd`, `vehicle::onAdd`, `vehicle::onDestroyed`, `initScoreBoard()`, the trigger handlers), so the map only
@@ -711,7 +778,7 @@ game does not depend on it; what the file held is unknown. Left out, nothing is 
 | `drop_radius` | 1-999999 | 300 (`movingSwarmStdLib.cs`: 400) | `$dropRadius`: a player drops at a random point within this many metres of `MissionGroup\CenterPoint`; a point that fails a test is drawn again every 0.05 seconds, among them `CheckForObjects()`: any mission object with an id from 8195 to 8249 within 120 metres of the point (`getDistance(%i, $marker)/3 <= 40`). Below the library's own value, a warning: a small radius may leave no point to find. Whether `getDistance()` counts height (the point is drawn 100 metres above the terrain) is not recorded, so the smallest radius that works is not known; no map uses less than 300. Maps: 300 (four), 400 (two) |
 | `warning_distance` | 1-999999 | 750 | `$warningDistance`: from this distance from the centre IT hears a warning (checked every 10 seconds; at the sixth check there it is destroyed). With `warning_buffer` it must reach past `drop_radius` (refused otherwise); not past `drop_radius` alone, a warning. Maps: 750, 550 (four), 600: always at least `drop_radius` + 150 |
 | `warning_buffer` | 0-999999 | 250 | `$warningBuffer`: at `warning_distance` + this, IT is destroyed and loses its snuffs and sacks. Maps: 150, 200 (two), 250 (three) |
-| `moving_sphere_speed` | 0-999999 | 100 | `movingSwarmStdLib.cs` only: `$movingSphereSpeed`, the most metres the centre moves on each axis at a drop (0: it stays). `SWARM Titan Run.cs`: 100 |
+| `moving_sphere_speed` | 0-999999 | 100 | `movingSwarmStdLib.cs` only: `$movingSphereSpeed`, the most metres the centre moves along X at a drop (0: it does not move along X). `SWARM Titan Run.cs`: 100. **Put the `.mis`'s `CenterPoint` at Y = 0:** the library sets the centre's Y to 0 at the first drop, whatever this value is (see the end of this section) |
 | `hud_map_offset_x`, `hud_map_offset_y` | -999999 to 999999, both or neither | 0 and 0, with a warning | `$server::HudMapViewOffsetX/Y`, the centre of the overhead map: the X and Y of the map's centre. Whole numbers, as the stock maps write them (`DM_Mercury_Rising.cs`: 500 and 4000); the Swarm maps write decimals (`161.497`), which are refused here: round them |
 
 With `swarmStdLib.cs` the script writes all four values (`$winScore`, `$dropRadius`, `$warningDistance`,
@@ -785,6 +852,9 @@ Warnings:
 - `drop_radius` below the library's own value: `CheckForObjects()` draws again near any mission object, see the spec;
 - `warning_distance` not past `drop_radius` (the boundary is): IT can drop where the library warns it every 10 seconds
   and destroys it after five warnings (`boundryCheck()`);
+- every spec with `"library": "movingSwarmStdLib.cs"`: the library sets the Y of the centre to 0 at the first drop and
+  then moves it along X only, so `MissionGroup\CenterPoint` must stand at Y = 0 in the `.mis` (the evidence is at the
+  end of this section);
 - `warning_distance` or `warning_buffer` given with `movingSwarmStdLib.cs`: that library tells every player who drops
   "Mission boundary is 800m from the beam, and it moves with each respawn!" (`vehicle::onAdd`), fixed text, whatever
   the two values are.
@@ -823,17 +893,37 @@ Warnings:
   the map, about 600 lines of functions; not a map on a library.
 - **Map names with spaces and decimal map offsets**, as the community maps write them: see the spec.
 
-What the map inherits from the library and cannot change: the library prints `checkCenter()` and `checkSpawn()` to every
-player at each drop it tries (a leftover debug line); on a host that is not a dedicated server each mission starts
-another 10-second boundary check beside the earlier ones; and `movingSwarmStdLib.cs` tells each player who drops that the
-boundary is 800 metres from the beam, fixed text, though its own values put it at 750 + 250.
+### What the map inherits from the library and cannot change
+
+Read in the code, not run; more on each in [`mods/SWARM.md`](mods/SWARM.md), "Known problems".
+
+In both libraries:
+
+- The library prints `checkCenter()` and `checkSpawn()` to every player at each drop it tries (a leftover debug line).
+- On a host that is not a dedicated server, each mission starts another 10-second boundary check beside the earlier ones.
+- The count of boundary warnings (`$warnCount`) is not cleared when IT comes back or changes: the sixth check in the
+  warning zone destroys IT, however long ago the first five were.
+- After a player leaves, the kill values are those for one player too many, until the next join or mission: the leaving
+  player is still counted when `player::onRemove()` sets them [R, 1.003r].
+- The rules text gives a choke as -4 points with 7 or more players; `setKillValues()` sets 2.
+
+In `movingSwarmStdLib.cs` only:
+
+- **The centre goes to Y = 0 at the first drop, and then moves along X only.** `movingSphere()` writes `moveY` without
+  its `$` in all seven `setPosition()` calls (lines 1003-1009), and such a text counts as 0. `SWARM Titan Run` has its
+  centre at Y = 0, so it does not show there.
+- The `healammo` pad is made ready again only when the player who used it is still IT as the wait ends
+  (`resetHealAmmoTrigger()`). Otherwise it serves only vehicles that are shut down, until the mission is loaded again.
+- Each player who drops is told that the boundary is 800 metres from the beam, fixed text, though the library's own
+  values put it at 750 + 250.
 <!-- ==== kind swarm_map: end ==== -->
 
 <!-- ==== kind overrun_convoy_map: start ==== -->
 ## 15. `overrun_convoy_map`: Overrun Convoy
 
 A map script for Overrun Convoy: the human players, all on Yellow, guard an AI convoy from a start nav point to an end
-nav point, while AI attackers on Red try to destroy it.
+nav point, while AI attackers on Red try to destroy it. The mode itself, and what its `.mis` must hold:
+[`mods/OVERRUN_CONVOY.md`](mods/OVERRUN_CONVOY.md).
 
 **What the script needs.** The community library `ovcStdlib.cs` version 1.0.1 (its `$libVersion`; the only version
 known), written by dolf (Dolf Kooz: "mods to ovstdlib by dolf"), with code taken from the Overrun library `OVStdLib.cs`
@@ -866,7 +956,7 @@ doesn't have the OVC ion front of it"). Five of the seven are only that.
 | `convoy_tech` | 1, 2 or 3 | 2 | `$OVconvoyTech`: the convoy's side, by the same comment. Behind its Omni Crawler lead the library makes a Utility Truck and a Starfield for 2, a Jammer and a Protector for 1, a Starfield and a Jammer for 3, then two guards of that side. Five maps write 2, two write 1 |
 | `rocks` | list of shape file names (may be empty) | `[]` | `$rock1 = "...";` and on, then `$numRocks = N;` (always written, 0 without rocks: the library never sets it, and a global keeps its value from the previous mission). The library places nine rocks within 300 m east-west and north-south of the start nav point (a square, so up to about 424 m away), each a random one of the list (`makeRocks()`, `placeRocks()`: `newObject("Rock", StaticShape, $rockN)`). A name is letters, digits and `_` then `.dts`, as the stock `RegisterObjects.cs` names its shapes (`xSnowRock1.dts`, `xMarsrock1.dts`: the maps use these two sets of three). The tool cannot check that the shape is in the game |
 | `ai_to_human_ratio` | whole number, 0-999999 | not written (the library's 2) | `$AItoHumanRatio`, written after the `exec()` with the library's own comment ("e.g.; a setting of 2 would give 2 AI for each human player"). The library: "library Variables - can be modified for each mission", "move to the main CS script if they need to be modified". Set before the `exec()`, the library's own line would set it back. No map of the seven sets it |
-| `extra_ai` | whole number, 0-999999 | not written (the library's 3) | `$extraAI` ("extra AI, more than the ratio"), the same way. The library keeps (players x `$AItoHumanRatio`) + `$extraAI` attackers in play (`checkAICount()`, which drops the missing ones one every 5 seconds). The library caps neither count, and each attacker is a whole AI vehicle: keep them to what a server holds (the AI pilots skill, "how many AI a server holds"). No map of the seven sets it |
+| `extra_ai` | whole number, 0-999999 | not written (the library's 3) | `$extraAI` ("extra AI, more than the ratio"), the same way. The library aims at (players x `$AItoHumanRatio`) + `$extraAI` attackers in play (`checkAICount()`, which drops the missing ones one every 5 seconds); after the first losses the number is off, see "The library's own flaws" below. The library caps neither count, and each attacker is a whole AI vehicle: keep them to what a server holds (the AI pilots skill, "how many AI a server holds"). No map of the seven sets it |
 
 Example spec (`oc01_minimal`):
 
@@ -887,6 +977,7 @@ What it writes, after the four head lines:
 // A dedicated server keeps its config's TeamPlay and teams: set TeamPlay TRUE with Yellow and Blue there.
 // ovcStdlib.cs says:
 // create the drop group DropPointGroup2 near the pad and start nav
+// (This tool: the players are yellow, whose group is DropPointGroup1. Use that name, not DropPointGroup2.)
 // create a zen pad and trigger, name them:
 // trigger ->  $OVCtriggerText = "MissionGroup/Starter";
 // zenpad ->   $OVCzenPadText  = "MissionGroup/StarterPad";
@@ -924,8 +1015,15 @@ function onMissionLoad()
 }
 ```
 
-The lines under "ovcStdlib.cs says:" are the library's own instructions, quoted as it writes them. The library makes
-the `Convoy` and `AI` groups itself (`OVConMissionLoad()` deletes and makes them again), so the `.mis` needs neither. Its code reads no drop group by name: "DropPointGroup2" is named only in that comment.
+The lines under "ovcStdlib.cs says:" are the library's own instructions, quoted as it writes them, except the second,
+in parentheses, which is this tool's. The library makes
+the `Convoy` and `AI` groups itself (`OVConMissionLoad()` deletes and makes them again), so the `.mis` needs neither.
+
+**Name the drop point group `DropPointGroup1`, not `DropPointGroup2` as the quoted line says.** Group 2 is the blue
+team's, and the players of this mode are yellow. The library's code reads no drop group by name: "DropPointGroup2"
+stands only in that comment. In the script's head, a line of this tool's under the quoted one gives the right name. A
+map without group 1 works as long as all its drop points lie near the pad, since the game then uses any of them [E,
+1.004]; `OVC_Avalanche` and `ovc_City_on_the_Edge` are made so, with group 2 only.
 
 **Refusals** (besides those of section 6 for the common keys and a key of another kind):
 
@@ -947,6 +1045,7 @@ Its only warning is `map_script`'s for a track the stock `cdAudioTracks.cs` does
 |---|---|
 | the library lines of the head | this tool's own lines (from the facts: the library's version, credit line and sha256) |
 | the lines under "ovcStdlib.cs says:" | `ovcStdlib.cs`'s "Instructions", lines 18-36, the empty comment lines left out |
+| `// (This tool: the players are yellow, ...)` under the first of them | this tool's: yellow drops at `DropPointGroup1`, blue at `DropPointGroup2` [E, 1.004]. The library puts every player on yellow |
 | the comment on the server's teams | `ovcStdlib.cs` (`$server::TeamPlay = true;`, `AllowTeamYellow`, `AllowTeamBlue` at its top level) and `Server_overrun_Convoy.cs` (`$server::TeamPlay = TRUE;` with Yellow and Blue) |
 | `$missionName = "...";` | every map of the seven |
 | `$rock1 = "xSnowRock1.dts";` ... `$numRocks = 3;` before the `exec()` lines | `OVC_Avalanche.cs`, `OVC_siberia.cs`, `ovc_City_on_the_Edge.cs`; `$numRocks = 0;` in `OVC_Fog.cs`, `OVC_Cybrid_Setback.cs`, `ovconvoy.cs` |
@@ -969,9 +1068,21 @@ Its only warning is `map_script`'s for a track the stock `cdAudioTracks.cs` does
   (`checkConvoyArrive()`), and `$OVdropRadius` is read nowhere.
 - **`$server::HudMapViewOffsetX/Y`** (one map, `OVC_siberia.cs`), **`$gameType = "Multiplayer";`** (`ovconvoy.cs`; no
   part of this mode reads it), weather sounds (no map of the seven) and the mission log call.
-- **The library's own flaws** are not mended by the map: its scoreboard columns "Convoy Destroyed" and "Convoy
-  Remaining" read `$convoyVehiclesDestroyed` and `$NUMBER_OF_CONVOY`, which nothing sets, so they do not count the
-  convoy.
+- **The library's own flaws** are not mended by the map. Read in the code, not run; more on each, and a mended loop for
+  the first, in [`mods/OVERRUN_CONVOY.md`](mods/OVERRUN_CONVOY.md), "Known problems":
+  - `reportConvoyDistance()` (lines 1239-1250) can loop without end and hang the server: when the first convoy vehicle it
+    finds is a wreck, it never goes on to the next.
+  - The number of attackers is off. `checkAICount()` does not count attackers still on their way, so a loss in that time
+    orders the missing ones a second time. `countAI()` starts at 1, so later the library keeps one fewer than the
+    settings say.
+  - The scoreboard columns "Convoy Destroyed" and "Convoy Remaining" read `$convoyVehiclesDestroyed` and
+    `$NUMBER_OF_CONVOY`, which nothing sets, so they do not count the convoy.
+  - Yellow's "Total Kills" stays at 0: `$yellowKills` is raised only for a destroyed blue vehicle, and the attackers are
+    red.
+  - `$OVstarters`, the count of vehicles on the starting pad, is never set back to 0: on a second convoy map, leaving the
+    pad may not stop the countdown.
+  - Its `getKills()` and `getTeamKills()` stay defined on later maps and hide the game's own commands of those names, so
+    keep other modes out of the same map cycle.
 <!-- ==== kind overrun_convoy_map: end ==== -->
 
 <!-- ==== kind mercs_sandd_map: start ==== -->
@@ -979,6 +1090,7 @@ Its only warning is `map_script`'s for a track the stock `cdAudioTracks.cs` does
 
 **What it is.** The script of one Seek and Destroy mission of the community mod Mercenaries, Inc. (by Orogogus, 2001):
 players log in from the mod's lobby, are sent to the mission, hunt groups of AI enemies, and are sent back to the lobby.
+The mod itself: [`mods/MERCENARIES_INC.md`](mods/MERCENARIES_INC.md).
 
 **What the script needs.** The mod's library `MI_SandD_StdLib.cs`, on the server, beside the mod's other files (it
 execs `MercsIncMultiplayerStdLib.cs`, `MIConfigCosts.cs`, `MercsIncAIList.cs` and `MercsIncUnitList.cs`); it is not
@@ -1095,9 +1207,10 @@ first player, which its random draws almost never give: the server can hang.
 <!-- ==== kind paintball_map: start ==== -->
 ## 17. `paintball_map`: Paintball (PB)
 
-**What it is.** The script of a Paintball map: a deathmatch on red and blue in which every hit takes 50000 points of
-health from the vehicle hit (one hit, one kill), with the vehicles, weapons and components limited by the library's
-`setAllowedItems()`.
+**What it is.** The script of a Paintball map: a deathmatch in which every hit takes 50000 points of health from the
+vehicle hit (one hit, one kill), with the vehicles, weapons and components limited by the library's `setAllowedItems()`.
+There are no teams unless the host or the server's config chooses team play; the library then offers red and blue.
+The mode itself: [`mods/PAINTBALL.md`](mods/PAINTBALL.md).
 
 **What it needs.** The community library `PBstdLib.cs` by :e: PyRo (Paintball itself "was created by MaNiaK", its
 readme says), in the server's `multiplayer` folder beside the map, as it is shipped in `PB pyros map.zip` with six PB
@@ -1116,10 +1229,11 @@ it. The library itself execs the stock `multiplayerStdLib.cs` and `DMstdLib.cs` 
 - `setAllowedItems()`: the bans, by id: `allowVehicle( all, false );` then the vehicles allowed, `allowWeapon( all,
   FALSE );` then the weapons allowed, and components (the shields among them) one by one (its comment: "It is very useful in banning waeapons and components that cause
   lag ... you dont have to set it in the Server Setup part"). The stock 1.004 `stdlib.cs` calls `setAllowedItems()`
-  just before it execs a map's script, so the library's list is not the one in force for the first PB map a server
-  loads: it applies from the next mission on, and stays (a function survives a mission change) until another file
-  defines `setAllowedItems()` again [S]. Retail 1.000's `loadMission()` never calls `setAllowedItems()`, so on 1.000
-  the bans do not run.
+  just before it execs a map's script, so on a dedicated server the library's list is not the one in force for the first
+  PB map: it applies from the next mission on, and stays (a function survives a mission change) until another file
+  defines `setAllowedItems()` again [S]. In a hosted game the Create Game screen execs the map's script when the map
+  is picked [E, 1.000 and 1.004], so the list should be in force from the first map on; not run. Retail 1.000's
+  `loadMission()` never calls `setAllowedItems()`, so on 1.000 the bans do not run.
 
 Each of these is in effect in a map that execs the library unless the map defines the same function after its
 `exec()` lines. The stock `loadMission()` deletes every `vehicle::` callback before each map [S], and the library
@@ -1128,13 +1242,18 @@ the generator does not copy it into the map.
 
 **The two forms.** `"form": "minimal"` (the default) is what the readme asks for: "PB Maps are pretty simple to make
 expecially with the PBstdLib.cs file. All you do under exec("DMstdLib.cs"); is add exec("PBstdLib.cs); and you are set."
-It writes `$missionName` and the three `exec()` lines; everything else is the library's. `"form": "full"` is the form
-of `PB_Indoor_Arena.cs`: the same lines, then the library's `setDefaultMissionOptions()` copied with `TeamPlay` as a
-value (`PB_MaNiaK_City.cs` writes `true`), `onMissionStart()` with `marsSounds();` (all six PB maps), and
-`onMissionLoad()` with the map's tracks and, unless `"game_info": false`, the library's `setGameInfo()` text with the
-mission's name written in, as `PB_Indoor_Arena.cs` does. A map's own `onMissionLoad()` replaces the library's whole:
-without `setGameInfo()` (the form of the other five PB maps) the info screen keeps the text `DMstdLib.cs` set when it
-was exec'd, not the Paintball rules.
+(The readme's own line lacks the quote after `.cs`, a syntax error if you copy it by hand. The head of the script
+quotes it as it stands, in a comment, and says so in the line below it; the script's own `exec()` line is whole.)
+It writes `$missionName` and the three `exec()` lines; everything else is the library's. That includes the info text: it
+names :e: PyRo as the mission's creator and shows the word `$missionname` for its name, and the tool warns of it. For
+your own name there, use the full form.
+
+`"form": "full"` is the form of `PB_Indoor_Arena.cs`: the same lines, then the library's `setDefaultMissionOptions()`
+copied with `TeamPlay` as a value (`PB_MaNiaK_City.cs` writes `true`), `onMissionStart()` with `marsSounds();` (all
+six PB maps), and `onMissionLoad()` with the map's tracks and, unless `"game_info": false`, the library's
+`setGameInfo()` text with the mission's name written in, as `PB_Indoor_Arena.cs` does. A map's own `onMissionLoad()`
+replaces the library's whole: without `setGameInfo()` (the form of the other five PB maps) the info screen keeps the
+text `DMstdLib.cs` set when it was exec'd, not the Paintball rules.
 
 The `.mis` is not made here: a PB map is a deathmatch map, and the six PB maps use the terrain of the stock
 `DM_City_on_the_Edge`.
@@ -1199,9 +1318,10 @@ function onMissionLoad()
 ```
 
 The head (after the four standard lines) names the library (`// Needs PBstdLib.cs (:e: PyRo),`; the library names no version or
-date, and a line of the head says so), its sha256, where to save the script, the readme's three lines quoted, the
-library's comment over its `setAllowedItems()` quoted, when the bans start (on 1.004) or that they do not run (on
-1.000), and that the library's `vehicle::onAttacked()` is in effect.
+date, and a line of the head says so), its sha256, where to save the script, the readme's three lines quoted, a
+line on the quote its `exec` line lacks, the library's comment over its `setAllowedItems()` quoted, when the bans start
+(on 1.004: on a dedicated server and in a hosted game) or that they do not run (on 1.000), and that the library's
+`vehicle::onAttacked()` is in effect.
 
 The readme asks, of :e: PyRo's own maps: "You can distribute them all you want but please dont remove the Creator or
 Webaddy thanks." A map made here is your own; its creator line is `mission_creator`. Without `download_info` the
@@ -1212,17 +1332,19 @@ Webaddy thanks." A map made here is your own; its creator line is `mission_creat
 `PB_`, or `PB_` alone; `form` not one of the two (case matters); a `full` key in the minimal form; `full` without
 `music`; an empty track list or one that is not a list, or a track name that is not plain text (one the stock `cdAudioTracks.cs` does not register is warned, section 5); `team_play` or `game_info` neither true nor false; a `setGameInfo()` value with `"game_info": false`; an
 empty title, creator or download text, one of spaces only, or one holding `"` or `\`; no `mission_creator` while
-`author` holds `"` or `\`. **Warnings:** `"exe": "1000"`: retail 1.000's `loadMission()` never calls
+`author` holds `"` or `\`. **Warnings:** the minimal form (`form` not given, or `"minimal"`): the info screen names :e:
+PyRo as the creator and shows the word `$missionname`; `"exe": "1000"`: retail 1.000's `loadMission()` never calls
 `setAllowedItems()`, so the library's vehicle, weapon and component bans do not run; a `mission_name` that is one of
 the six PB maps' names (any case): the script would replace that map's own `.cs` in the `multiplayer` folder.
 
 | form | source |
 |---|---|
 | the head's explanation lines (where to save the script, the TeamPlay line for a dedicated server, what the library's version and date slots hold, the `vehicle::onAttacked()` line) | this tool's, as the `map_script` head's |
+| `// (The readme's second exec lacks the quote after .cs. ...)` | this tool's; `PB Readme.txt` has `exec("PBstdLib.cs);` |
 | the head's library lines | this tool's (the file's name, its `AUTHORS:` line, the game type and web address of its `setGameInfo()` text, its sha256) |
 | `// PB Readme.txt says:` and its three lines | `PB Readme.txt` (:e: PyRo), in `PB pyros map.zip` |
 | `// PBstdLib.cs says ...` and its two lines | `PBstdLib.cs`, the comment over `setAllowedItems()` |
-| the lines on when the bans start | stock 1.004 `stdlib.cs` (`setAllowedItems();` then `exec( strcat( %mission, ".cs" ) );`) |
+| the lines on when the bans start | stock 1.004 `stdlib.cs` (`setAllowedItems();` then `exec( strcat( %mission, ".cs" ) );`); for a hosted game, the Create Game screen execs the map's script when the map is picked [E, 1.000 and 1.004], not run |
 | `$missionName = "PB_...";` and `exec("multiplayerStdLib.cs"); exec("DMstdLib.cs"); exec("PBstdLib.cs");` | all six PB maps (`PB_Indoor_Arena.cs`, `PB_City_on_the_Edge.cs`, `PB_Guardian_Walkway.cs`, `PB_Hot_Stuff.cs`, `PB_Land_Down_under.cs`, `PB_MaNiaK_City.cs`, by :e: PyRo); `PB Readme.txt` |
 | `setDefaultMissionOptions()` with its two comments | `PBstdLib.cs`, copied in all six PB maps; `TeamPlay = true` in `PB_MaNiaK_City.cs` (indented with spaces here, tabs there) |
 | `function onMissionStart() { marsSounds(); }` | all six PB maps; `PBstdLib.cs` |
@@ -1250,6 +1372,7 @@ the six PB maps' names (any case): the script would replace that map's own `.cs`
 ## 18. `cnh_map`: Capture and Hold
 
 A map script for Capture and Hold: teams seize bases by powering down on a base's pad, and score while they hold it.
+The mode itself, and what its `.mis` must hold: [`mods/CAPTURE_AND_HOLD.md`](mods/CAPTURE_AND_HOLD.md).
 
 **What the script needs.** The community library `CnHStdLib.cs` v1.003 by Orogogus (C&H itself is credited to
 Orogogus, Kore and Buckaroo Banzai in the maps' heads), in the server's `multiplayer` folder beside the map. It is not
@@ -1374,7 +1497,7 @@ an empty name in it (`\\`, or `\` at the end); a trigger named by an earlier bas
 | `$missionName = "...";` before `exec("multiplayerStdLib.cs");` `exec("CnHStdLib.cs");` | every map of `cnhpack.zip` (`CnH_Mercury.cs`, Killin is fun; `CnH_Battlefield_Earth_2.cs`, Orogogus, Kore and Buckaroo Banzai) |
 | `function setDefaultMissionOptions()` with `TeamPlay = true`, `AllowDeathmatch`, `AllowTeamPlay = true`, the `AllowTeam...` and opposite `disableTeam...` lines | every map of `cnhpack.zip` (`CnH_Mercury.cs`; red and blue: `CnH_Stonehenge.cs`, Ditto; `AllowDeathmatch = false`: `CnH_Grassy_Canyon.cs`); written by `map_script`'s team deathmatch form |
 | the block: `%captureN = getObjectId("...");` and the eleven fields, in that order | `CnH_Mercury.cs`, `CnH_Battlefield_Earth_2.cs`; the fields and their meaning: the library's header ("Instructions for mapmakers") |
-| `.spoils` the number of the `.spoil[...]` lines | `CnH_Mercury.cs` (each block) |
+| `.spoils` the number of the `.spoil[...]` lines | `CnH_Mercury.cs` (each block). Not so in every map: the count is higher than the lines in blocks of `CnH_Battlefield_Earth_2.cs`, `CnH_City_on_the_Edge_2.cs`, `CnH_Circular_Logic.cs` and `CnH_Grassy_Canyon.cs`, and `CnH_Icy_Front.cs` writes a spoil of its second base as `%capture1.spoil[2]`. The tool counts the list itself |
 | `temperateSounds(); stormSounds(); windSounds();` at the end of `onMissionStart()` | `CnH_Battlefield_Earth_2.cs`; the functions are the stock `missionStdLib.cs`'s |
 | `function onMissionLoad() { cdAudioCycle("...", ...); }` | every map of `cnhpack.zip` |
 
@@ -1382,7 +1505,9 @@ an empty name in it (`\\`, or `\` at the end); a trigger named by an earlier bas
 - **The maps with code of their own**: `CnH_City_on_the_Edge_2.cs` (a restart vote on `BailOut` triggers),
   `CnH_Stonehenge.cs` (its own `player::onAdd` and `vehicle::onAdd`, which replace the library's, and teleport pads)
   and `CnH_Testbed.cs` (a teleporter network and chat commands): each is a script of its own, not options. A map's own
-  `vehicle::onAdd`, `player::onAdd` or `vehicle::onDestroyed` replaces the library's, which the scoring needs.
+  `vehicle::onAdd`, `player::onAdd` or `vehicle::onDestroyed` replaces the library's, which the scoring needs:
+  `CnH_Stonehenge.cs`'s `vehicle::onAdd` never sets `%player.color`, so by the code no team there is paid for a base or
+  for a player's kill (unless a colour is left over from an earlier Capture and Hold map on the same server).
 - **A base owned by a team at the start** (`.owner`): the library's header allows it, but its `giveSpoils()` returns
   before it starts the scoring when the seizing team already owns the pad, so a preset pad never scores for its owner
   until another team has taken it. No map presets one; `.owner` is always 0.
@@ -1402,7 +1527,7 @@ an empty name in it (`\\`, or `\` at the end); a trigger named by an earlier bas
 ## 19. `nasherc_map`: NASHERC racing
 
 A race track's script for NASHERC Racing: the players race 5 laps round a closed track with a pit road; the first to
-finish wins.
+finish wins. The mode itself: [`mods/NASHERC_RACING.md`](mods/NASHERC_RACING.md).
 
 **What it needs.** The race is the community library `NASHERCstdLib.cs`, version 2.0, scripted by Com. Sentinal
 [M.I.B.] (its head: "NASHERC Racing Standard Library (version 2.0)"; it gives no date, and the script's head says so). It is shipped with the M.I.B. Map Packs (6 and 6.1) and the NASHERC Racing Fan
@@ -1558,17 +1683,22 @@ Its only warning is `map_script`'s for a track the stock `cdAudioTracks.cs` does
 **What it is.** The map script of a Hunter map: every vehicle that dies drops a flag, and players score by carrying
 flags through the Nexus in the middle of the map; the more flags carried, the more each is worth. Team Hunter is the
 same with teams. The mode is dun_Starscaper's port of the Tribes 2 game type ("Game type imported from Tribes 2").
+The mode itself, and what its `.mis` must hold: [`mods/HUNTER.md`](mods/HUNTER.md).
 
 **What the script needs.** The community library `HunterStdLib.cs` by dun_Starscaper ("Code by dun_Starscaper",
 "Last modified 08/13/2005"; it has no version line, so the script's head names it by its first header line, "Hunter &
 Team Hunter"), shipped in `hunter.zip` with six maps, their missions, two server configs (`Server_Hunt_FFA.cs`,
-`Server_Hunt_Team_Hoard.cs`) and `Hunter_Readme.txt`. It goes in the game's `multiplayer` folder beside the maps, as
-the zip lays it out. The library itself runs `exec("trigonometryStdLib.cs");` (its line 30), which `hunter.zip` does
-not ship: that is `TrigonometryStdLib.cs` "(version 2.1)" by Com. Sentinal [M.I.B.] (the M.I.B. Map Pack v6 and
-`TrigonometryStdLib.zip`; the same text with LF line ends is in cmd276's mapping tool kits; a copy without a
-version is in MIB_MapPack5). Neither file is included with the generated script; its head names both, with the sha256
-of the copy the kind was built against. The whole game is in the library, `onMissionStart()` included: the map gives
-values and the stock callbacks only.
+`Server_Hunt_Team_Hoard.cs`) and `Hunter_Readme.txt`. It goes in the game's `multiplayer` folder beside the maps; the
+zip has no folders, so you sort its files yourself ([`mods/HUNTER.md`](mods/HUNTER.md), "The files"). The library itself runs
+`exec("trigonometryStdLib.cs");` (its line 30), which `hunter.zip` does not ship: that is `TrigonometryStdLib.cs`
+"(version 2.1)" by Com. Sentinal [M.I.B.] (the M.I.B. Map Pack v6 and `TrigonometryStdLib.zip`; the same text with LF
+line ends is in cmd276's mapping tool kits; a copy without a version is in MIB_MapPack5). Neither file is included
+with the generated script; its head names both, with the sha256 of the copy the kind was built against. The whole game
+is in the library, `onMissionStart()` included: the map gives values and the stock callbacks only.
+
+**Do not build on `HUNT_Broadside.mis`.** It has neither the `Nexus` nor the `Templates` group, so there are no flags to
+drop and no place to score. This section cites `HUNT_Broadside.cs` for the form of its script only, which is sound. Take
+the `.mis` of one of the other five maps as your model.
 
 **The spec** (besides the common keys of section 3; `"kind": "hunter_map"`):
 
@@ -1580,7 +1710,7 @@ values and the stock callbacks only.
 | `teams` | list of `red`, `blue`, `yellow`, `purple`, two or more (three are accepted; no Hunter map has three) | all four | the `$server::AllowTeam...` lines. Every Hunter map lets the Create Game menu offer team play (`AllowTeamPlay = true`), and the maps allow four teams (four maps) or two (`HUNT_Broadside.cs`: red and blue; `HUNT_Circular_Logic.cs`: blue and purple). With fewer than four the `$server::disableTeam...` lines are written too, each the opposite of its `AllowTeam`, with `HUNT_Broadside.cs`'s two comments |
 | `planet_sound` | `desert`, `europa`, `ice`, `mars`, `mercury`, `moon`, `pluto`, `temperate`, `titan`, `venus` | required | `temperateSounds();` etc., the stock `missionStdLib.cs` functions, in `onMissionLoad()`: every Hunter map calls one there (temperate 2, titan 2, pluto 1, ice 1), since the library has its own `onMissionStart()` (the stock maps call them in `onMissionStart()`) |
 | `music` | list of track names, one or more | required | `cdAudioCycle(...)` in `onMissionLoad()`; the Hunter maps name 3 or 4. The names of the stock `cdAudioTracks.cs`, in any case, as `map_script` |
-| `pads` | `{"heal_rate", "ammo_rate", "pad_wait_time", "zen_wait_time"}`, all four, each 0-999999 | not written | the four values of `HUNT_Heavens_Peak.cs` (100, 3, 45, 90 there) with its comments, and the six pad functions it copies from stock `DM_Heavens_Peak.cs` (heal, ammo and all-in-one pads: triggers of script class `ZenHeal`, `ZenAmmo`, `ZenAll`). All three pads heal and reload by `heal_rate` and `ammo_rate` and recharge after `pad_wait_time`, as those functions are written (`ZenAll` too). None of them reads `zen_wait_time`: `$zenWaitTime` is the recharge time the library's rules text shows on the Game Info tab, and the one the coloured team Zen pads of the stock `multiplayerStdLib.cs` use (`YellowZen`, `BlueZen`, `RedZen`, `PurpleZen`). The values are written after the two `exec()` lines: the stock `multiplayerStdLib.cs` sets `$padWaitTime = 40;` and `$zenWaitTime = 70;` when it is run (1.004 lines 701-702), so `HUNT_Heavens_Peak.cs` and `HUNT_Cold_Titan_Night.cs`, which set 45 and 90 above the `exec()` lines, run with 40 and 70. The library's rules text, made when it is run, shows `$zenWaitTime`'s value from before; it is made again when a player joins an empty server |
+| `pads` | `{"heal_rate", "ammo_rate", "pad_wait_time", "zen_wait_time"}`, all four, each 0-999999 | not written | the four values of `HUNT_Heavens_Peak.cs` (100, 3, 45, 90 there) with its comments, and the six pad functions it copies from stock `DM_Heavens_Peak.cs` (heal, ammo and all-in-one pads: triggers of script class `ZenHeal`, `ZenAmmo`, `ZenAll`). **Your `.mis` needs triggers of those classes**, or the six functions are never called; with `pads` the script's head says so. `HUNT_Heavens_Peak.mis` itself has none: its pads are the coloured ones (`RedZen`, `YellowZen`, `BlueHeal`, `BlueAmmo`, `PurpleHeal`, `PurpleAmmo`). All three pads heal and reload by `heal_rate` and `ammo_rate` and recharge after `pad_wait_time`, as those functions are written (`ZenAll` too). None of them reads `zen_wait_time`: `$zenWaitTime` is the recharge time the library's rules text shows on the Game Info tab, and the one the coloured team Zen pads of the stock `multiplayerStdLib.cs` use (`YellowZen`, `BlueZen`, `RedZen`, `PurpleZen`). The values are written after the two `exec()` lines: the stock `multiplayerStdLib.cs` sets `$padWaitTime = 40;` and `$zenWaitTime = 70;` when it is run (1.004 lines 701-702), so `HUNT_Heavens_Peak.cs` and `HUNT_Cold_Titan_Night.cs`, which set 45 and 90 above the `exec()` lines, run with 40 and 70. The library's rules text, made when it is run, shows `$zenWaitTime`'s value from before; it is made again when a player joins an empty server |
 
 Fixed, as in all six maps: `setDefaultMissionOptions()` with `$server::TeamPlay = false;`,
 `$server::AllowDeathmatch = true;`, `$server::AllowTeamPlay = true;`; the order `exec("multiplayerStdLib.cs");` then
@@ -1596,8 +1726,8 @@ Hunter or Team Hunter (section 5: a dedicated server does not run `setDefaultMis
 ```
 
 gives, after the head (the four standard lines; where to save it; the two libraries with their sha256; the dedicated
-server note; and the library's own lines 14-16 and 18-27, each block under `// HunterStdLib.cs says:`, which tell
-what the switches do and what the `.mis` must hold):
+server note; with `pads`, that the `.mis` needs their triggers; and the library's own lines 14-16 and 18-27, each block
+under `// HunterStdLib.cs says:`, which tell what the switches do and what the `.mis` must hold):
 
 ```
 $missionName = "HUNT_My_Map";
@@ -1650,7 +1780,7 @@ warning is `map_script`'s for a track the stock `cdAudioTracks.cs` does not regi
 | `$healRate = 100;            //Amount of healing per pad tick` and the three other pad lines | `HUNT_Heavens_Peak.cs` lines 8-11 (also `HUNT_Cold_Titan_Night.cs`), written after the `exec()` lines instead of before them, where the stock library overwrote two of them |
 | the six `ZenHeal`/`ZenAmmo`/`ZenAll` `::trigger::onEnter` and `onContact` functions | `HUNT_Heavens_Peak.cs`, copied from stock `DM_Heavens_Peak.cs` (Chupie Doll & Youth in Asia) |
 | the lines under `// HunterStdLib.cs says:` | `HunterStdLib.cs` lines 14-16 and 18-27, quoted whole |
-| the other head lines (what to save, the libraries, the dedicated server note) | this tool's |
+| the other head lines (what to save, the libraries, the dedicated server note, with `pads` the line on the triggers) | this tool's |
 
 **Not offered, and why.**
 
@@ -1676,7 +1806,7 @@ warning is `map_script`'s for a track the stock `cdAudioTracks.cs` does not regi
 
 **What it is.** `campaign.cs`, the file that defines a single-player campaign: its name, the mission it starts on, its
 date, the player's team, race and tech level, its cinematics, and the pilot and planet inventory scripts it runs. It is
-not a mission: the missions of the campaign are not made by this tool (see "Not offered" below).
+not a mission: each mission is a file of its own, whose frame `campaign_mission` writes (section 24).
 
 **What it needs.** No community library. The file goes into the campaign's own folder, `campaign\<Folder>\` in the
 game's folder (the stock campaigns are `campaign\Human\` and `campaign\Cybrid (Advanced)\`; dun_Starscaper's
@@ -1718,6 +1848,7 @@ stock files carry over the block (each field with Dynamix's description of it).
 | `name` | text, printable ASCII, no `"` or `\` | required (the key; its text may be empty, with a warning) | `name = "...";`, the campaign's name ("string: name of the campaign", the stock head). Empty is the stock training folder's form (`name = "";`): written, with a warning. Written as plain text, as Post-Prometheus does (`name = "Post-Prometheus (Alliance)";`); the stock campaigns name a string tag (`*IDCMP_NAME_HUMAN`), which needs a strings file (see "Not offered") |
 | `use_planet_inv` | true/false | true | `usePlanetInv = true;` ("bool: otherwise, infinite amounts of all components"). All five campaigns write `true`; the stock training folder's `campaign.cs` writes `false` |
 | `scan_x` | a file name ending `.ddb` (any case), with `\` between folders, or empty | `"scanX.ddb"` | `scanX = "...";` ("string: scanX file to use"), the compiled news file. Stock, Post-Prometheus and Traces write `"scanX.ddb"`; Haunts writes a path, `"campaign\\haunts\\scanX.ddb"`; the NOVA client pack's copy of the stock Human file (PlagueDog) writes `".\\campaign\\Human\\scanX.ddb"`. Give one `\` between folders: the tool writes `\\` inside the quotes. Empty is the stock training folder's form (`scanX = "";`): written, with a warning, since every campaign names its file |
+| `flush_old_news` | true/false | false | the two lines `scanXFlush();` and `encyclopediaFlush();` above the block (new in version 1.3). They take the news and the timeline of a campaign played before out of the game's memory: see "The news of another campaign" below |
 | `encyclopedia` | as `scan_x` | `"encyclopedia.ddb"` | `encyclopedia = "...";` ("string: encyclopedia to use"); Haunts: `"campaign\\haunts\\encyclopedia.ddb"`. Empty as for `scan_x` (training: `encyclopedia = "";`), with a warning |
 | `cur_mission` | letters, digits and `_` | required | `curMission = "...";` ("string: mission to start on the campaign"): the first mission's file name without `.cs` or `.mis` (stock `"ha0"`, `"CA0"`; Post-Prometheus `"aa1"`; Haunts `"GL0"`; Traces `"TA0"`) |
 | `cur_date` | whole number, 0 to 99999999 | required | `curDate = ...;`, the campaign's date at its start. Stock Human writes 8 digits, `28281002` (Dynamix's December 1998 Players Council copy wrote it `2828.1002`), stock Cybrid (Advanced) 7, `3583860`. Dynamix's two `scanX.cs` files say of the news dates: Human, "use 8-digt number for the date. A decimal will be automatically placed into the date after the 4th digit"; Cybrid (Advanced), "use 7-digit number for the date. A decimal will be automatically placed into the date after the 3rd digit". Fewer than 7 digits is written with a warning. The upper bound is 8 digits; the lower bound 0 and whole numbers only (training writes `9999.0`) are the tool's own choice |
@@ -1771,11 +1902,18 @@ exec("hu_planet_init.cs");
 }
 ```
 
+**The news of another campaign.** (By reading, not by a test.) A campaign's news can stay in the game's memory. It does when the
+campaign ends without a film (`campaign_end_smk` empty), or when the player goes to the main menu from the debriefing. A campaign
+started after it in the same session then shows that news instead of its own.
+
+With `"flush_old_news": true` the script first clears it. This is a proposal: no known `campaign.cs` has the two lines. They do
+not help a saved game, since loading one does not run `campaign.cs`.
+
 **Refusals.** `name`, `cur_mission` or `cur_date` missing; a key the block does not have (`nextMission`: the `Campaign`
 block has no such field, the next mission is named in each mission's `MissionBriefInfo` block); text that is not
 printable ASCII on one line, or holds `"` (and `\` outside the file keys); an empty `cur_mission`, one ending in `.cs`
 or `.mis`, or with characters other than letters, digits and `_`; `cur_date` not a whole number from 0 to 99999999;
-`tech_level` not from 1 to 10; a team or race not in the lists (or in the wrong case); `use_planet_inv` not true or
+`tech_level` not from 1 to 10; a team or race not in the lists (or in the wrong case); `use_planet_inv` or `flush_old_news` not true or
 false; an empty `pilot_file` or `inventory_file` (`exec()` runs the file it names; `scan_x`, `encyclopedia` and the
 cinematics may be empty); a file key that does not end with its suffix (`.ddb`, `.rec`, `.smk`, `.cs`), or is only
 the suffix (`.ddb`), holds `/` or another character than letters, digits, space and `_ . - ( )`, has two `\` in a row
@@ -1792,6 +1930,7 @@ above); a `player_team` other than yellow; `player_race` `cybrid` with the Human
 |---|---|
 | the comment lines saying where the file goes | this tool's own, from the stock campaign folders |
 | the comment block over the block (each field's description) | stock `campaign\Human\campaign.cs` and `campaign\Cybrid (Advanced)\campaign.cs`, as they have it (their trailing spaces left out) |
+| `scanXFlush();`, `encyclopediaFlush();` | `Mods\German.cs` of the community's SSPDEV pack (Dynamix, Jenetrix, PlagueDog), which loads other news after them; to write them into a `campaign.cs` is this tool's proposal |
 | `Campaign campaignInfo { ... };`, the fields in that order | stock `campaign\Human\campaign.cs` (Cybrid (Advanced) the same) |
 | `name = "...";` as plain text | Post-Prometheus's `campaign.cs` (dun_Starscaper) |
 | `usePlanetInv = false;` | stock `training\campaign.cs` |
@@ -1807,12 +1946,14 @@ above); a `player_team` other than yellow; `player_race` `cybrid` with the Human
 | `function campaignInitInventories() { exec("hu_planet_init.cs"); }`, its line not indented | stock `campaign\Human\campaign.cs` |
 
 **Not offered, and why.**
-- **The missions** (a `single_mission` kind): every stock and community campaign mission is code of its own. Each of
+- **Finished missions.** `campaign_mission` (section 24) writes a mission's briefing, objectives and fixed functions; the rest
+  of every stock and community campaign mission is code of its own. Each of
   the 35 stock missions sets its actors up in its own `onSPClientInit()` (14 to 75 more functions, 317 to 1385 lines,
   paths into its own `.mis`) and ends through a function of its own (stock `win()` is called by none of them but
   `HE2.cs`); Post-Prometheus's missions start in their own `onMissionStart()` on top of its library; the Ghost SS
-  Expansion's missions give their own sequence functions and replace the library's callbacks. No library turns
-  "win when this group is destroyed" into a value, so there is no shape to fill in.
+  Expansion's missions give their own sequence functions and replace the library's callbacks. That expansion's library does turn
+  "destroy N of these" into a value (`$Sim::count1goal = 4;` and `.DFlag = "count1"` on each target). But it needs the whole
+  expansion around it, so it is of no use to a campaign on a stock install.
 - **A name by string tag** (`name = *IDCMP_NAME_HUMAN;`): a tag shows as blank text unless a strings file the game
   loads defines it, and this tool writes no strings file. Plain text works, as Post-Prometheus shows.
 - **Other races** (Haunts' `*IDSTR_RACE_HUMAN_GHOST`): defined by that expansion's strings, not by the game.
@@ -1820,9 +1961,927 @@ above); a `player_team` other than yellow; `player_race` `cybrid` with the Human
   lesson, for the game's own `training\` folder only.
 - **The mod loaders' `campaign.cs`**: community packs pick a `Campaign` block per language in a loop over the loaded
   mods, or call a mod loader's function after the pilot file; that is logic of their own, not values.
-- **The news and encyclopedia files themselves**: `scanX` and `encyclopedia` name compiled `.ddb` files. The stock
-  folders ship `scanX.cs` and `encyclopedia.cs`, whose last lines write the `.ddb` (`scanxWrite("campaign\\human\\ScanX.ddb");`, `encyclopediaWrite(...)`);
-  Post-Prometheus ships only the `.ddb`. This tool writes neither.
+- **The news and encyclopedia files themselves**: they are kinds of their own, `campaign_news` (section 22) and
+  `campaign_timeline` (section 23). `scanX` and `encyclopedia` name compiled `.ddb` files, which those two scripts make in
+  the game. Post-Prometheus ships only the `.ddb`.
 - **The pilot and inventory scripts**: a campaign of its own may ship its own (`DatPilot_pp.cs`, `pp_planet_init.cs`);
   their forms are data blocks and the inventory commands, not made here.
 <!-- ==== kind campaign_definition: end ==== -->
+
+<!-- ==== kind campaign_news: start ==== -->
+## 22. `campaign_news`: a campaign's news
+
+**What it is.** The file `scanX.cs` of a single-player campaign. It holds the news the player reads between the
+missions. The game has a file like it for each of its own two campaigns.
+
+This kind is new in version 1.3. What it writes was not run in the game.
+
+### Words used here
+
+| word | what it means |
+|---|---|
+| campaign folder | the folder of one campaign, `campaign\<Folder>\` in the game's folder. The game's own are `campaign\Human\` and `campaign\Cybrid (Advanced)\` |
+| ticker | the line of headlines on the campaign screen |
+| OmniWeb | the campaign's screen with the news in full (its Scannex button) and the War Timeline (its button of that name) |
+| Scannex | the game's name for the news. The file is called `scanX` after it |
+| `.ddb` file | the finished news file the game reads. Your script makes it |
+| block | one entry of the script, from its first line to `};` |
+
+### Example
+
+The spec:
+
+```json
+{"kind": "campaign_news", "author": "me", "folder": "My Campaign",
+ "news": [{"date": 28300105, "source": "news_net", "ticker": "Freighter reaches Earth.",
+           "text": "A freighter reached Nova Alexandria this morning."}]}
+```
+
+gives, after the head:
+
+```
+ScanXEntry aa1
+{
+   shortTxt = "Freighter reaches Earth.";
+   longTxt = "NEWS NET:\nA freighter reached Nova Alexandria this morning.";
+   date = 28300105;
+   type = IDSTR_SCANX_NEWSNET;
+};
+
+ scanxWrite("campaign\\My Campaign\\ScanX.ddb");
+```
+
+Each item of `news` becomes one block, in the order of your list. The last line makes the `.ddb` file.
+
+### From the script to the game
+
+**The game does not read `scanX.cs`.** It reads `ScanX.ddb`, and the script makes that file when it is run once. **These
+steps are a proposal.** They follow from the forms of the scripts, and nobody has tried them in the game for this manual.
+
+1. Build the script with the name `scanX.cs` and put it into the campaign folder.
+2. Start the game. It finds new files only when it starts.
+3. At the main menu, before you open any campaign, turn the console on: click the small white mark under the version
+   number. Press `~` to open it.
+4. Type `exec("campaign\\My Campaign\\scanX.cs");` with your folder's name, and press Enter. The script's head has the
+   line ready to copy.
+5. Look for `ScanX.ddb` in the campaign folder, and close the game.
+
+If the campaign has a timeline too (section 23), start the game again before you make its `.ddb`.
+
+**Make one `.ddb` file in each start of the game, never two.** By reading, not by a test: after the first one the game still looks for entries it has already
+thrown away, so a second one may come out wrong or stop the game. The same goes for the files of another campaign.
+
+The campaign's `campaign.cs` names the `.ddb` file. In `campaign_definition` (section 21) that is the key `scan_x`. **Write it
+with the folder:**
+
+`"scan_x": "campaign\\My Campaign\\scanX.ddb"`
+
+Do not leave it at the default, the name alone. Where an install's search path lists the game's own campaign folders, the
+name alone may open the news of the Human campaign. (By reading, not by a test. Haunts writes its folder too.)
+
+### The spec keys
+
+Besides `kind`, `author`, `exe` and `line_end` (section 3). `exe` changes nothing here.
+
+| key | value | default |
+|---|---|---|
+| `folder` | the campaign folder's name alone: letters, digits, spaces and `_ - ( )`, 1 to 31 characters | required |
+| `news` | a list of at least one item | required |
+
+Each item:
+
+| key | value | default |
+|---|---|---|
+| `date` | a whole number, 0 to 99999999 | required |
+| `source` | who the news is from: one of the 16 names below | required |
+| `ticker` | the headline: one line, 1 to 215 characters | required |
+| `text` | the news itself; `\n` in the JSON is a line break | required |
+| `signed` | the first line of the news, such as `"NEWS NET (Mars):"`; `""` for none | the source's own line |
+
+**Texts** are plain ASCII: no tab and no accented letter. Quotes and `\` are allowed; the tool writes them as the
+script needs them. A long text is cut into pieces of at most 90 characters, joined with `@`, as Dynamix's files are.
+
+**Do not repeat the sender's line in `text`.** The tool writes it: see `signed`. A text copied from one of Dynamix's files has
+it already, so take it out, or write `"signed": ""`.
+
+### The date
+
+Write the year and four digits more, without the point. Campaigns with a human player use 8 digits: `28300105` is shown
+as `2830.0105`. Campaigns with a Cybrid player use 7: `3583858` is shown as `358.3858`.
+
+**Which news a player sees** (by reading, not by a test):
+
+- **The OmniWeb's list** holds everything dated up to the campaign's present date. It opens at the last date the player saw;
+  the older news stands above.
+- **The ticker** shows only what is new: from the last date up to the present one.
+
+The present date is the campaign's start date (`cur_date`, section 21) before the first mission. After each mission it is the
+date that mission ended on (`dateOnMissionEnd` in its script).
+
+**So date the news for mission 3 between the end of mission 1 and the end of mission 2.** Both ends count: an item dated on the
+very day mission 1 ends is in the ticker before mission 2, and once more before mission 3.
+
+**Date at least one item at or before the campaign's start.** With none, the game looks for an entry in front of the list (by
+reading, not by a test). Every known campaign has some. This kind does not know the start date and cannot check it;
+`campaign_folder` (section 25) does, and it checks the digits of the dates too.
+
+### The 16 sources
+
+The source says who sends the news. The game has a name and a pair of pictures for each; how it picks the picture is not
+known. The last column is the first line the tool writes when
+`signed` is left out: the one Dynamix's two news files write most for that source.
+
+| `source` | the name the game has for it | first line |
+|---|---|---|
+| `news_net` | News Net | `NEWS NET:` |
+| `mars_rebel` | Mars Rebel | `VOICE OF FREE MARS:` |
+| `cybrid` | Cybrid | `<EXEMPLAR SECT>:` |
+| `alliance` | Alliance | `VOICE OF THE ALLIANCE:` |
+| `inquisitor` | Inquisitor Sect | `<INQUISITOR SECT>:` |
+| `machinator` | Machinator Sect | `<MACHINATOR SECT>:` |
+| `melanie` | Melanie | `MELANIE:` |
+| `imperial_navy` | Imperial Navy | `IMPERIAL NAVY:` |
+| `orbital_guard` | Orbital Guard | `ORBITAL GUARD:` |
+| `venus_rebel` | Venus Rebel | `UMBRAL THORN:` |
+| `police` | Police | `IMPERIAL POLICE (Mars):` |
+| `provocateur` | Provocateur Sect | `<PROVOCATEUR SECT>:` |
+| `dystopian` | Dystopian Sno-men | `DYSTOPIAN SNO-MEN:` |
+| `cardinal_spear` | Cardinal Spear | `CARDINAL SPEAR:` |
+| `caanon` | Caanon | `ICEHAWK:` |
+| `harabec` | Harabec | `PHOENIX:` |
+
+- **`police` names Mars.** For another place write your own, such as `"signed": "IMPERIAL POLICE (Titan):"`.
+- In the Human campaign Cybrid news often opens with `<cybrid transmission>:` instead.
+- The stock Cybrid campaign starts each text with two spaces after that first line. Put them into `text` if you want them.
+
+### Refusals
+
+| refused | why |
+|---|---|
+| no `folder`, no `news`, an empty list, an item without `date`, `source`, `ticker` or `text` | each is needed |
+| a key that is not listed above | a misspelt key would be ignored without a word |
+| a folder name with other characters, with a path, over 31 characters, or with a space at either end | the set and the limit are this tool's own |
+| the folders `Human` and `Cybrid (Advanced)`, in any case | your file would replace the game's own |
+| a name Windows keeps for devices (`con`, `nul`, `com1`, ...) | no folder can have it |
+| a date that is not a whole number from 0 to 99999999 | the game stores a whole number; write no point |
+| an empty text, or one of spaces only | no news of the known campaigns is empty |
+| a line break in `ticker` or `signed` | each is one line; the tool writes the break after `signed` |
+| a ticker over 215 characters, a text over 1481 with its first line | the longest that ever shipped; the game's own limit is not known |
+
+### Warnings
+
+The script is still written.
+
+- The folder's name is over 17 characters. No longer one ever shipped.
+- A ticker over 75 characters. No English headline that shipped is longer.
+- A text over 524 characters with its first line. No news of the stock campaigns is longer.
+- A text that begins with the very line the tool puts before it. The news would have it twice.
+- A date of fewer than 7 digits. It is given once, for the first such item.
+- Dates of 7 and of 8 digits in one list. A digit may be missing, and the item would come before all others.
+- Two items with the same date. The game sorts by date, and which of the two comes first is not sure.
+- More than 178 items. The largest file that shipped, the stock Human one, has 178.
+
+### Not offered
+
+- **Accented letters and tabs.** Dynamix's French and German files have them. This tool writes ASCII only.
+- **Senders of your own.** dun_Starscaper tried three for Post-Prometheus and noted "dont work yet" in his file.
+- **The `.ddb` file itself.** Only the game makes it.
+- **Notes between the blocks**, such as Dynamix's `//HA1 entries`. The spec does not know your missions.
+
+<details>
+<summary>Where each form comes from</summary>
+
+Read for this kind: 12 news files with 1200 blocks. They are the two stock ones, five of Dynamix's 1998/99 copies, the French
+and German sets, and Maestro's news of Traces. Every block has the same four fields in the same order.
+
+| form | source |
+|---|---|
+| `ScanXEntry aa1` and its block, the fields and their order | stock `campaign\Human\scanX.cs` |
+| 11 spaces and `@ "` before each further piece of `longTxt` | the same file |
+| the same for a ticker over 90 characters | `longTxt`'s form; no news file cuts a ticker (the longest stands in one piece) |
+| `\n`, `\"` and `\\` in a text | the same file |
+| the bare constant after `type =` | all 1200 blocks; the 16 are defined in stock `Gui.Strings.cs` |
+| the first line, then `\n` | 293 of the 297 news of the two stock files have such a line |
+| ` scanxWrite("campaign\\<Folder>\\ScanX.ddb");`, with its leading space | the last line of stock `campaign\Human\scanX.cs` |
+| `exec("campaign\\<Folder>\\scanX.cs");` in the head | the form of Post-Prometheus's `campaign.cs` for a file in its folder; for a `scanX.cs`, in no known script |
+
+- The longest ticker of 215 characters is in the French Human file, the longest text of 1481 in Traces.
+- Equal dates: in 8 of 13 shipped `.ddb` files, such a pair stands the other way round than in the script.
+- Names: no name may stand twice in one file, and the game refuses a name in the timeline that the news has used. The tool counts
+  them up itself, `aa1`, `aa2` and so on. The timeline's start with `cc`, as in the stock Cybrid campaign, so the two files never
+  share a name.
+- Which news is shown when: a reading of the engine, and the stock files are grouped the same way ("HA1 entries - after
+  2828.1002, before 2828.1131"). It was not tested by a run made for it.
+- News dated at or before the campaign's start: 12 in stock Human, 13 in stock Cybrid, 42 in Post-Prometheus, 24 in Traces.
+
+</details>
+<!-- ==== kind campaign_news: end ==== -->
+
+<!-- ==== kind campaign_timeline: start ==== -->
+## 23. `campaign_timeline`: a campaign's War Timeline
+
+**What it is.** The file `encyclopedia.cs` of a single-player campaign. It holds the events of the War Timeline: the
+history the player reads on the OmniWeb screen, behind the War Timeline button.
+
+It is the twin of `campaign_news` (section 22): the same folder, the same dates, the same way into the game. This
+kind is new in version 1.3. What it writes was not run in the game.
+
+### Example
+
+The spec:
+
+```json
+{"kind": "campaign_timeline", "author": "me", "folder": "My Campaign",
+ "events": [{"date": 28290412, "title": "The first ship lands on Mars",
+             "text": "It came down near Tharsis at dawn."}]}
+```
+
+gives, after the head:
+
+```
+EncyclopediaEntry cc1
+{
+	timelineTxt = "The first ship lands on Mars";
+   eventRichTxt = "It came down near Tharsis at dawn.";
+	date = 28290412;
+};
+
+encyclopediaWrite("campaign\\My Campaign\\Encyclopedia.ddb");
+```
+
+The uneven indents are Dynamix's own.
+
+### From the script to the game
+
+**The game does not read `encyclopedia.cs`.** It reads `Encyclopedia.ddb`, which the script makes when it is run once.
+The steps are those of section 22, with this line in the console:
+
+`exec("campaign\\My Campaign\\encyclopedia.cs");`
+
+Like those steps, it is a proposal and was not tried. Start the game afresh for each of the two files, for the reason section 22 gives.
+
+In `campaign_definition` (section 21) the key `encyclopedia` names the `.ddb` file. Write it with the folder, for the reason
+section 22 gives:
+
+`"encyclopedia": "campaign\\My Campaign\\Encyclopedia.ddb"`
+
+### The spec keys
+
+Besides `kind`, `author`, `exe` and `line_end` (section 3). `exe` changes nothing here.
+
+| key | value | default |
+|---|---|---|
+| `folder` | as in section 22 | required |
+| `events` | a list of at least one event | required |
+
+Each event:
+
+| key | value | default |
+|---|---|---|
+| `date` | a whole number, 0 to 99999999, written as in section 22 | required |
+| `title` | the line in the list of events: one line, 1 to 142 characters | required |
+| `text` | the event itself, 1 to 1069 characters; `\n` in the JSON is a line break | required |
+
+**`<` in an event's text.** The game takes `<` in this text for the start of a layout command. To show the sign itself,
+the script must have `<<`. **Write one `<` in the spec: the tool doubles it.** In the title it stays as it is.
+
+**Which events a player sees** (by reading, not by a test): everything dated up to the campaign's present date, as in the
+OmniWeb's news (section 22). An event dated later appears when the campaign has come that far.
+
+Date at least one event at or before the campaign's start, for the reason section 22 gives. The stock Human campaign has 100 such events, the Cybrid one 44.
+
+### Refusals
+
+As in section 22 for the folder, the dates, unknown keys and texts that are empty or not plain. Besides:
+
+| refused | why |
+|---|---|
+| no `events`, an empty list, an event without `date`, `title` or `text` | each is needed |
+| a line break in `title` | a title is one line; one title of the stock files has a break, all others have none |
+| a title over 142 characters, a text over 1069 (each `<` counts as two) | the longest that ever shipped; the game's own limit is not known |
+
+### Warnings
+
+The script is still written.
+
+- The folder's name is over 17 characters, a date has fewer than 7 digits, dates of 7 and of 8 digits stand in one list, or
+  two events have the same date: as in section 22. The oldest events of the stock Cybrid campaign do have such short dates (`0008870`).
+- A title over 108 characters. No English title that shipped is longer.
+- A text over 857 characters. No event of the stock campaigns is longer.
+- More than 237 events. The largest file that shipped, the stock Human one, has 237.
+
+### Not offered
+
+- **Accented letters and tabs**, as in section 22.
+- **Layout commands** in the text (fonts, colours). No known timeline uses one.
+
+<details>
+<summary>Where each form comes from</summary>
+
+Read for this kind: 11 timeline files with 1261 blocks. They are the two stock ones, four of Dynamix's 1998 and 1999 copies,
+the French and German sets, and ShatteredStar's timeline of Haunts.
+
+| form | source |
+|---|---|
+| the block, its three fields and their order, a tab before `timelineTxt` and `date` | stock `campaign\Human\encyclopedia.cs` |
+| the names `cc1`, `cc2`, ... | stock `campaign\Cybrid (Advanced)\encyclopedia.cs` |
+| three tabs and `@ "` before each further piece, in a title too | the same two files |
+| `<<` for `<` in the text | stock `campaign\Cybrid (Advanced)\encyclopedia.cs`, 37 times; its titles have one `<` |
+| `encyclopediaWrite("campaign\\<Folder>\\Encyclopedia.ddb");` | the last line of stock `campaign\Human\encyclopedia.cs` |
+
+The stock Human file has `<<` once too (`<<units>`). It also has one single `<`, in the event `bb208`, and the German Human
+file has several. They look like slips.
+
+The longest title of 142 characters is in the French Cybrid file. The longest text of 1069 is in the `.ddb`
+file of dun_Starscaper's Post-Prometheus.
+
+</details>
+<!-- ==== kind campaign_timeline: end ==== -->
+
+<!-- ==== kind campaign_mission: start ==== -->
+## 24. `campaign_mission`: a mission of a campaign, for you to finish
+
+**What it is.** The script of one mission of a single-player campaign: `<name>.cs`, beside the map file `<name>.mis`.
+
+**It is no finished mission.** The tool writes what is the same in every mission: the briefing, the objectives and a few
+fixed functions. Nothing in the file makes an enemy, gives an order or notices a victory. That is your own code, and the
+file has a marked place for it.
+
+This kind is new in version 1.3. No mission it wrote was run in the game.
+
+### Words used here
+
+| word | what it means |
+|---|---|
+| `.mis` file | the map file of a mission: the ground and every object on it. You make it in the game's mission editor |
+| objective | one line of the player's list of tasks. A primary one decides the mission, a secondary one does not |
+| debriefing | the screen after the mission: won or lost |
+| drop point | a place of the `.mis` where the player's vehicle can start |
+| path | the place of an object in the tree of the `.mis`, such as `MissionGroup/NavPoints/NavAlpha` |
+| `$playerId` | the player's vehicle, as a number your code can use |
+
+### Example
+
+The spec:
+
+```json
+{"kind": "campaign_mission", "author": "me", "name": "mc1", "title": "First Light",
+ "operation": "Dawn Patrol", "planet": "mars", "location": "Tharsis", "end_date": 28300110,
+ "short_brief": "Clear the road.", "long_brief": "Go to Nav Alpha and clear the road.",
+ "won_text": "The road is open.", "lost_text": "The road stays closed.",
+ "music": ["SS3", "Cyberntx"], "objectives": [{"short": "Clear the road"}]}
+```
+
+gives `mc1.cs`. Its first block is the briefing:
+
+```
+MissionBriefInfo missionBriefInfo
+{
+   campaign             = "Dawn Patrol";
+   title                = "First Light";
+   planet               = *IDSTR_PLANET_MARS;
+   location             = "Tharsis";
+   dateOnMissionEnd     = 28300110;
+   shortDesc            = "Clear the road.";
+   longDescRichText     = "Go to Nav Alpha and clear the road.";
+   media                = "";
+   successDescRichText  = "The road is open.";
+   failDescRichText     = "The road stays closed.";
+   nextMission          = "";
+   soundVol             = "";
+   successWavFile       = "";
+};
+```
+
+One block for each objective follows, then the functions. This is the last of them:
+
+```
+// Your own code calls this when the player has won. Call it once.
+function win()
+{
+   missionObjective1.status = *IDSTR_OBJ_COMPLETED;
+   schedule("forceToDebrief();", 3.0);
+}
+```
+
+### How you finish it
+
+1. Make the `.mis` with the same name, and put both files into the campaign's folder, `campaign\<Folder>\`.
+2. Write your own functions under the line `YOUR OWN CODE STARTS HERE`.
+3. Start them: add a line to `onSPClientInit()`. The game calls that function when the mission is ready.
+4. Call `win();` where the player has won. **Call it once.** Each call gives the rewards again. A trigger that is entered twice, or a
+   check that repeats, must not call it a second time.
+
+**What the `.mis` needs.** Counted over Dynamix's 35 campaign missions:
+
+- a drop point, where the player starts. Each mission has one, and 31 have exactly one;
+- at least one nav marker;
+- every enemy and every friend, placed in the mission editor;
+- **no** vehicle for the player, and no group named `PlayerSquad`. No stock mission has either: the game makes both when the player drops
+  in.
+
+**Do not write a function again that the file already has.** The game keeps only the last one, so yours would silently
+replace the tool's.
+
+This is from a hidden duel in Dynamix's `HE2.cs`, the only stock script that calls `win()`:
+
+```
+function DrAwkward::vehicle::onDestroyed(%destroyed, %destroyer)
+{
+    if(%destroyer == $playerId)
+        win();
+}
+```
+
+The word before `::vehicle` is the vehicle's script class. It is a field of the vehicle, and you fill it in in the mission
+editor. This function wins only when the player himself destroys that vehicle, not when a squad mate does.
+
+### Won or lost
+
+By reading, not by a test:
+
+**The primary objectives decide.** The mission is won when each of them is completed at the end. It is lost when one is still
+active, or failed. One that stands on `ignore` does not count, and neither does a secondary one.
+
+- **Won:** `win();` completes every objective, gives the rewards and ends the mission three seconds later.
+- **Lost:** your code sets a primary objective to failed, then calls `forceToDebrief();`. So do Dynamix's missions (`HB4.CS`):
+
+```
+   missionObjective1.status = *IDSTR_OBJ_FAILED;
+   forceToDebrief();
+```
+
+- **The player's vehicle is destroyed:** the game ends the mission itself.
+
+### The spec keys
+
+Besides `kind`, `author`, `exe` and `line_end` (section 3). `exe` changes nothing here.
+
+| key | value | default |
+|---|---|---|
+| `name` | the mission's file name without `.cs`: letters, digits and `_`, 1 to 31 characters | required |
+| `title` | the mission's name on the screen, one line | required |
+| `operation` | the name of the chapter, such as `Yoke Offensive`; the same for several missions | required |
+| `planet` | `desert`, `europa`, `ice`, `mars`, `mercury`, `moon`, `pluto`, `temperate`, `titan` or `venus` | required |
+| `location` | the place, one line | required |
+| `end_date` | the campaign's date after this mission, a whole number, 0 to 99999999 | required |
+| `short_brief` | the mission in one line | required |
+| `long_brief` | the briefing; `\n` in the JSON is a line break | required |
+| `won_text`, `lost_text` | the debriefing of a won and of a lost mission | required |
+| `music` | a list of at least one track name (section 5) | required |
+| `objectives` | a list of 1 to 9 objectives, below | required |
+
+### The keys you may leave out
+
+| key | value | default |
+|---|---|---|
+| `next_mission` | the file name of the next mission, without `.cs` | `""`: the last mission |
+| `straight_on` | `true`: after the debriefing the next mission follows at once | `false` |
+| `drop_points` | a list of at most 3 drop points, below | none |
+| `border` | the edge of the mission area, below | none |
+| `rewards` | what a win brings, below | none |
+| `media` | the picture (`.bmp`) or the film (`.smk`) of the briefing | `""` |
+| `sound_vol` | the mission's own sound volume (`.vol`) | `""` |
+| `success_wav` | the sound of the won debriefing (`.wav`), inside that volume | `""` |
+| `end_cinematic_rec`, `end_cinematic_smk` | the recorded scene (`.rec`) and the film (`.smk`) that open the next chapter | not written |
+
+### The texts and the date
+
+- **Texts** are plain ASCII: no tab and no accented letter. Quotes and `\` are allowed; the tool writes them as the script
+  needs them. Long texts are cut into pieces, as in section 22.
+- **`<` in `long_brief`, `won_text` and `lost_text`:** write one `<` in the spec, and the tool doubles it. In these three
+  texts a single `<` starts a layout command. Everywhere else it stays as it is.
+- **`end_date`** has the form of the dates in section 22. The dates rise from mission to mission. The last missions of the
+  stock campaigns have `99999999` (Human) and `9999999` (Cybrid).
+- **`straight_on`** leaves out the campaign's main screen, so there is no change of vehicle and no saving between the two
+  missions.
+- **How long is usual?** In the campaigns known a title has up to 30 characters, a location 41, a short briefing 85 and an
+  objective's short line 77.
+
+### An objective
+
+| key | value | default |
+|---|---|---|
+| `short` | the line in the list, one line | required |
+| `long` | the explanation; may have line breaks | `""` |
+| `primary` | `true` or `false`. At least one must be primary | `true` |
+| `start` | `active`, or `ignore` for one that comes up later; your code then sets it active | `active` |
+| `picture` | the picture's file name (`.bmp`) | `""` |
+
+The first objective is `missionObjective1` in the script, the second `missionObjective2`, and so on. To complete one alone,
+your code writes `missionObjective1.status = *IDSTR_OBJ_COMPLETED;`.
+
+### A drop point
+
+It has a `name`, its path in the `.mis`, and a `desc`, the text the player chooses by. Leave the list out when
+there is only one place to start: about half of the known missions do.
+
+### The border
+
+`border` ends the mission when the player goes too far away. He is warned once before that.
+
+| key | value | default |
+|---|---|---|
+| `center` | the path of the object in the `.mis` from which the distance is measured | required |
+| `warn_at` | the distance of the warning: 1000 to 8500 metres | required |
+| `lost_at` | the distance at which the mission is lost: 2000 to 9000 metres, more than `warn_at` | required |
+| `voice` | who speaks: `human` (the pilot's TAC-COM) or `cybrid` (the Nexus) | `human` |
+
+The distance is looked at every five seconds, not at every moment. The object must be in the `.mis`.
+
+If every primary objective is completed by then, the result is not known. So call `win();` as soon as the last one is done.
+
+### The rewards
+
+They are given by `win()`, before the debriefing:
+
+| key | value |
+|---|---|
+| `tech_level` | the campaign's new tech level, 1 to 10 |
+| `vehicles`, `weapons`, `components` | lists of `{"planet": ..., "id": ..., "count": ...}` |
+| `pilots` | a list of `{"planet": ..., "id": ...}`: squad pilots the player can then choose on that planet |
+
+- `planet` is one of the ten planets: its stores get the item. With `stash` the player's own stores get it, which belong to no
+  planet. A pilot cannot go to `stash`.
+- `id` is the number from the game's data files, `count` is 1 to 99.
+- Give a vehicle's parts too. Dynamix's missions give its weapons, engine, reactor and so on beside it, each as an item.
+
+```json
+"rewards": {"tech_level": 4, "vehicles": [{"planet": "mars", "id": 30, "count": 1}],
+            "weapons": [{"planet": "stash", "id": 150, "count": 1}], "pilots": [{"planet": "mars", "id": 8}]}
+```
+
+### What the functions do
+
+| function | what it does |
+|---|---|
+| `player::onAdd()` | keeps the player's number in `$playerNum` |
+| `vehicle::onAdd()` | keeps his vehicle in `$playerId` |
+| `onMissionStart()` | stops the repeating checks of the mission before, and starts the music |
+| `onSPClientInit()` | starts the planet's sounds and the border |
+| `leavingArea()`, `leftArea()` | the warning at the border, and the end (only with `border`) |
+| `doInventory()` | gives the rewards (only with `rewards`) |
+| `win()` | ends the mission as won |
+
+The planet's sounds need the terrain at `MissionGroup\World\terrain` in the `.mis`, where the stock missions have it.
+
+### Refusals
+
+| refused | why |
+|---|---|
+| a required key that is missing, or a key that is not listed above | a misspelt key would be ignored without a word |
+| an empty `title`, `operation` or `location` | every known mission has them; without them the screen showed filler words |
+| a `name` or `next_mission` with `.cs`, `.mis`, a path or another character | it is a file name alone |
+| the name of a script that comes with the game (`HA1`), of another file of the folder (`campaign`), or of a device (`con`) | the game may run the wrong file |
+| `next_mission` that is the mission itself | it would be played again and again |
+| no primary objective, or more than 9 objectives | the primary ones decide the mission; no known mission has more than 9 |
+| a path that does not start with `MissionGroup`, or has an empty name in it | the game would not find the object |
+| a border whose `lost_at` is not above `warn_at`, or a distance outside the ranges | the ranges are this tool's own |
+| an `id` that no stock data file has | a mistyped number |
+| `rewards` that give nothing | leave the key out |
+| a file name with a folder, or with another ending | the game looks for the name alone |
+
+### Warnings
+
+The script is still written.
+
+- An empty briefing or debriefing, or one of more than 1334 characters. No known text is longer.
+- A one-line text of more than 90 characters (a title, a location, a short briefing, an objective's `short`, a drop point's `desc`). No
+  known mission has one so long, and how much of it the screen shows is not known.
+- A mission name that Post-Prometheus, Haunts or Traces has too.
+- `planet` is `europa`. No stock campaign goes there, and no stock file fills its stores.
+- `end_date` has fewer than 7 digits.
+- A picture, a film or a sound volume is named. The file must be there. The shipped pictures are 235 x 212 pixels, 8 bit.
+- `success_wav` without `sound_vol`, or `straight_on` without `next_mission`. No known mission does this.
+- No primary objective starts active.
+- A track the stock game does not have.
+- A vehicle as a reward that no known campaign gives. Its number may be meant for a weapon: 150 is the SMART gun as a weapon, and
+  something else as a vehicle.
+- A pilot the two stock pilot files do not have. The campaign's own pilot file must have him.
+
+### Not offered
+
+- **Enemies, orders, triggers, talk and `Pilot` blocks.** In every mission read they are the mission's own.
+- **"Won when this group is destroyed".** The lines for it exist in several missions, but no two missions have the same
+  function, and the vehicles need a script class in the `.mis`. It needs a test in the game first.
+- **The stock rewards**, `updatePlanetInventory()`. It knows the names of the stock missions only.
+- **The `.mis` file.**
+
+<details>
+<summary>Where each form comes from</summary>
+
+Read for this kind: 63 campaign missions. They are the 35 stock ones, the 12 of dun_Starscaper's Post-Prometheus, and the 16 of
+Haunts and Traces (the Ghost SS Expansion by Mercurial, ShatteredStar and SoMeOnE).
+
+| form | source |
+|---|---|
+| the block `MissionBriefInfo missionBriefInfo`, its order and its plain texts | Post-Prometheus, `aa6.cs` |
+| three tabs and `@"` before each further piece | the same file, `failDescRichText` |
+| the same for a one-line text over 90 characters | the same form; no known mission cuts one |
+| `<<` in the three long texts | the same file |
+| `scrambleNextMission  = true;` | Post-Prometheus, `aa1.cs`; stock `HE1.cs`, `HE2.cs` |
+| `endCinematicRec`, then `endCinematicSmk` | Post-Prometheus, `ab5.cs`; stock `ha6.cs` |
+| the objective's block, with `""` for no text and no picture | Post-Prometheus, `ab4.cs` |
+| the `DropPoint` block with real paths | stock `CB1.cs`; Post-Prometheus, `ab6.cs` |
+| `player::onAdd()` | stock `HA2.cs` |
+| `vehicle::onAdd()` | stock `HE2.cs` |
+| `flushConsoleScheduler();` as the first line of `onMissionStart()` | Post-Prometheus, `ab4.cs` and `ab5.cs` |
+| `cdAudioCycle(...)` in `onMissionStart()` | stock `HA0.cs`; the names in quotes as in stock `DM_Avalanche.cs` |
+| the planet's sounds in `onSPClientInit()` | stock `HA0.cs`, `ca3.cs`, `CC3.cs`, `CB4.cs`, `HE3.cs`, `cd3.cs`, `ce4.cs`, `hc1.cs`; Titan's in `hd2.cs`'s `onMissionStart()` |
+| the two `checkBoundary()` lines, `leavingArea()`, `leftArea()` | stock `HA2.cs` |
+| the Nexus's two lines | stock `CB1.cs` |
+| `doInventory()` and its lines | Post-Prometheus, `ab1.cs`, `aa4.cs`, `aa6.cs` |
+| `win()` | stock `HA0.cs`, `HA2.cs`; `doInventory();` in it as in Post-Prometheus's `ab2.cs` |
+
+- **A plain text in `longDescRichText` and `successDescRichText`** is in no campaign that shipped: they name string tags there.
+  A test mission had both as plain text, and the screens showed them (retail 1.000).
+- **The order of the calls.** `onMissionStart()` comes first, then the player's `vehicle::onAdd()`, then `onSPClientInit()`
+  (seen on retail 1.000 and 1.003r). So the flush does not stop the border's checks, and `$playerId` is set when they start.
+- **Why the flush.** `checkBoundary()` repeats for ever, and in single player the stock scripts stop nothing between two
+  missions. dun_Starscaper's comment: "To prevent self-scheduling functions from ghosting over". That the old checks do run
+  on in single player was not tested.
+- **The missing `campaign` and `location`.** A test mission without them showed "Yoke Offensive" and "Mole Deep", the filler
+  text of the game's screens (retail 1.000).
+- **The planet and the stores.** That the briefing's planet picks the stores of the vehicle bay is a reading of the engine.
+- **The border's ranges** are the smallest and the largest that shipped: a warning at 1000 to 8500 m, the end at 2000 to 9000 m.
+- **The objectives and the result:** by what the missions rely on. A test with the only primary objective completed showed
+  "Mission Successful" (retail 1.000).
+
+</details>
+<!-- ==== kind campaign_mission: end ==== -->
+
+<!-- ==== kind campaign_folder: start ==== -->
+## 25. `campaign_folder`: a whole campaign from one spec
+
+**What it is.** Every script of a single-player campaign, made in one go: `campaign.cs`, one script for each mission, the news
+and the War Timeline. A `readme.txt` comes with them and says what is left to do.
+
+**It is no finished campaign.** The maps, the enemies and the moment of victory are yours to make, as in section 24.
+
+This kind joins the four kinds of sections 21 to 24. Each file is the one its own kind writes; nothing is added to a script. It
+is new in version 1.3, and no campaign it wrote was run in the game.
+
+**What you gain by it.** You write no file name twice. The tool puts the missions in a chain, gives `campaign.cs` the first one,
+and checks the dates against each other.
+
+### Example: three missions, with news and events
+
+**1. The spec.** Save it as `dustroad.json`:
+
+```json
+{"kind": "campaign_folder", "author": "me", "folder": "Dust Road",
+ "campaign": {"start_date": 28300101},
+ "missions": [
+   {"name": "dr1", "title": "First Light", "operation": "Dust Road", "planet": "mars", "location": "Tharsis",
+    "end_date": 28300110, "short_brief": "Clear the road.",
+    "long_brief": "Go to Nav Alpha and clear the road.", "won_text": "The road is open.",
+    "lost_text": "The road stays closed.", "music": ["SS3"], "objectives": [{"short": "Clear the road"}]},
+   {"name": "dr2", "title": "The Convoy", "operation": "Dust Road", "planet": "mars", "location": "Tharsis",
+    "end_date": 28300205, "short_brief": "Bring the convoy through.",
+    "long_brief": "Three trucks must reach Nav Bravo.", "won_text": "The trucks are through.",
+    "lost_text": "The trucks are lost.", "music": ["SS4"],
+    "objectives": [{"short": "Protect the trucks"}, {"short": "Lose no truck at all", "primary": false}],
+    "border": {"center": "MissionGroup/NavPoints/NavBravo", "warn_at": 3800, "lost_at": 4200}},
+   {"name": "dr3", "title": "Road's End", "operation": "Dust Road", "planet": "venus",
+    "location": "Beta Regio", "short_brief": "Take the gate.",
+    "long_brief": "The road ends at the gate. Take it.", "won_text": "The gate is ours.",
+    "lost_text": "The gate holds.", "music": ["Cyberntx"],
+    "objectives": [{"short": "Take the gate", "picture": "dr3_obj1.bmp"}]}],
+ "news": [
+   {"date": 28291230, "source": "news_net", "ticker": "Road to Tharsis closed.",
+    "text": "Nobody has passed the road for a week."},
+   {"date": 28300108, "source": "mars_rebel", "ticker": "The road is open again.",
+    "text": "A lone pilot cleared the road to Tharsis."},
+   {"date": 28300203, "source": "police", "ticker": "Convoy reaches the city.",
+    "text": "Three trucks came in last night."}],
+ "events": [
+   {"date": 28290412, "title": "The road is built", "text": "It joins Tharsis and the mines."}]}
+```
+
+The third mission has no `end_date`: only the last one may leave it out.
+
+**2. The command:**
+
+```
+python3 -I tools/cs_gen.py build dustroad.json myfolder
+```
+
+It prints one warning, since the spec names a picture that you must bring yourself, and writes seven files:
+
+```
+myfolder/campaign/Dust Road/campaign.cs
+myfolder/campaign/Dust Road/dr1.cs
+myfolder/campaign/Dust Road/dr2.cs
+myfolder/campaign/Dust Road/dr3.cs
+myfolder/campaign/Dust Road/scanX.cs
+myfolder/campaign/Dust Road/encyclopedia.cs
+myfolder/campaign/Dust Road/readme.txt
+```
+
+**3. What the tool filled in.** `campaign.cs` starts with the first mission and knows its two files:
+
+```
+   scanX = "campaign\\Dust Road\\scanX.ddb";
+   encyclopedia = "campaign\\Dust Road\\encyclopedia.ddb";
+   curMission = "dr1";
+   curDate = 28300101;
+```
+
+Each mission names the next one, and the last one names none:
+
+| file | `nextMission` | `dateOnMissionEnd` |
+|---|---|---|
+| `dr1.cs` | `"dr2"` | 28300110 |
+| `dr2.cs` | `"dr3"` | 28300205 |
+| `dr3.cs` | `""` | 99999999 |
+
+**4. Which news the ticker shows, and when** (by reading, not by a test):
+
+| before mission | the campaign's date | the news |
+|---|---|---|
+| 1 | 28300101 | of 28291230: "Road to Tharsis closed." |
+| 2 | 28300110 | of 28300108: "The road is open again." |
+| 3 | 28300205 | of 28300203: "Convoy reaches the city." |
+
+The OmniWeb's list keeps the older ones too.
+
+**5. What you still do by hand.** `readme.txt` has these steps in full:
+
+1. Make `dr1.mis`, `dr2.mis` and `dr3.mis` with their terrain, in the game's mission editor. Section 24 says what each one needs.
+   `dr2.mis` must have the object `MissionGroup/NavPoints/NavBravo`, since the border in `dr2.cs` is measured from it.
+2. Write your own code into each mission's script. It calls `win();` once, when the player has won.
+3. Bring the picture `dr3_obj1.bmp`.
+4. Put the folder `campaign\Dust Road\` into the game's folder, with all these files in it.
+5. Make `ScanX.ddb` and `Encyclopedia.ddb` in the game (section 22), one in each start of the game.
+6. Start the game. Choose NEW GAME, then CAMPAIGN, then Dust Road.
+
+### You have changed the spec
+
+**The tool never replaces a file that is different.** After you have written your own code into `dr1.cs`, the same command stops,
+names that file and writes nothing. Build into a new, empty folder instead, and copy over only the files you need.
+
+**Example: new news.** Copy `scanX.cs`. Then make `ScanX.ddb` again, as in section 22: the game reads only that file. Changed events
+go the same way, with `encyclopedia.cs` and `Encyclopedia.ddb`.
+
+**Never copy a new script over one that holds your own code.** Change the line by hand instead. These lines are in the scripts of the
+missions:
+
+| what you changed | the line to change |
+|---|---|
+| a mission added, renamed, moved or taken out | `nextMission` in the mission before it, and in the new or moved mission itself |
+| the date a mission ends on | `dateOnMissionEnd` in that mission |
+
+If you gave a mission another name, its `.mis` needs that name too.
+
+`campaign.cs` has no place for code of your own, so copy the new one over the old one, unless you changed it by hand. You need it when
+another mission comes first, and after every change under `campaign` in the spec.
+
+A file you have deleted is written again, as long as the others are unchanged.
+
+### The spec keys
+
+Besides `kind`, `author`, `exe` and `line_end` (section 3). They count for every file. If your text editor shows `readme.txt` as one
+long line, build with `"line_end": "crlf"`.
+
+| key | value | default |
+|---|---|---|
+| `folder` | the campaign folder's name, as in section 22. The game's list of campaigns shows it | required |
+| `campaign` | the campaign itself, below | required |
+| `missions` | a list of at least one mission, in the order they are played | required |
+| `news` | a list of news items, as in section 22 | no `scanX.cs` |
+| `events` | a list of events, as in section 23 | no `encyclopedia.cs` |
+
+### The keys of `campaign`
+
+All but the first may be left out.
+
+| key | value | default |
+|---|---|---|
+| `start_date` | the campaign's date before the first mission | required |
+| `name` | the campaign's name | the folder's name |
+| `player_race` | `human_rebel`, `human_imperial` or `cybrid` | `human_rebel` |
+| `player_team` | `yellow`, `blue`, `red` or `purple` | `yellow` |
+| `tech_level` | 1 to 10 | 3 |
+| `use_planet_inv` | `false`: endless stores on every planet | `true` |
+| `pilot_file` | the script with the pilots | the stock one of the player's race |
+| `inventory_file` | the script with the planets' stores | the stock one of the player's race |
+| `cinematic_rec` | the opening scene (`.rec`) | `""` |
+| `campaign_end_smk` | the film at the end (`.smk`) | `""` |
+
+They are the keys of section 21, where each is explained. `start_date` is called `cur_date` there.
+
+**A scene of the game's own campaigns**, such as `cinHA.rec`, lies in `campaign\Human\` or `campaign\Cybrid (Advanced)\`. Copy it into
+your folder: your campaign does not look there (by reading, not by a test).
+
+**A mission** has the keys of section 24, but not `next_mission`: the order of the list says it.
+
+**For a pilot or inventory file of your own**, name it with its folder: `"campaign\\Dust Road\\my_pilots.cs"`. So does
+Post-Prometheus. It may not have the name of a file the tool writes.
+
+### The dates
+
+- **One length.** A human player's campaign has dates of 8 digits, a Cybrid player's of 7. That goes for the news and the events
+  too. The game compares dates as whole numbers, so a date with a digit too few counts as older than all the others.
+- **The exception:** a very old event may be shorter, as `0008870` in the stock Cybrid timeline. The tool warns of it.
+- **They rise.** No mission ends before the one before it, and none before `start_date`.
+- **The last mission** needs no `end_date`. Left out, it is 99999999 (Cybrid: 9999999), as in the stock campaigns.
+- **News for mission 3** is dated after the end of mission 1 and not later than the end of mission 2.
+- **Something old.** At least one news item and at least one event is dated at or before `start_date`. Section 22 says why.
+
+### What happens after the last mission
+
+By reading, not by a test: the empty `nextMission` ends the campaign. With `campaign_end_smk` the game plays the film, then the
+credits, then goes to the main menu. Without it the main menu comes at once.
+
+The news stays in the game's memory in that case. So this kind always writes the two lines of `flush_old_news` (section 21) into
+`campaign.cs`, for a campaign started after another one.
+
+### Refusals
+
+**Each message says where the fault is.** `missions[2].title: ...` is the title of the second mission. What section 21, 22, 23 or 24
+refuses is refused here too. Besides:
+
+| refused | why |
+|---|---|
+| no `campaign`, no `missions`, or an empty list | each is needed |
+| `next_mission` in a mission | the tool writes it from the order of the list |
+| two missions with one name, in any case | they would be one file, and the campaign would go round in a circle |
+| a mission without `end_date`, other than the last | the next briefing would have no date and no news |
+| an end date before `start_date` or before the end of the mission before | the campaign's date would go back |
+| a start or end date without 8 digits (Cybrid 7) | the game compares dates as whole numbers |
+| a news item or an event dated with 7 digits for a human player, or with 8 for a Cybrid | the same. The message names the first one |
+| a pilot or inventory file with the name of a file this tool writes, such as `campaign.cs` or `dr1.cs` | `campaign.cs` would run itself, or a mission too early |
+| news, or events, that are all dated after `start_date` | the game would look in front of the list (by reading, not by a test) |
+
+### Warnings
+
+The files are still written. The warnings of sections 21 to 24 come with their place in front. Besides:
+
+- No `news`, or no `events`. `campaign.cs` names the `.ddb` file all the same. What the game does when it is not there is not known; Traces
+  shipped without its timeline.
+- Two dates that are the same: the player gets no new news between the two.
+- A news item dated on the day the campaign starts or a mission ends. The ticker shows it twice.
+- News or an event dated after the start of the last mission. Nobody reads it.
+- A planet that the stock inventory file does not fill. Its stores have nothing for the player. The Human file fills Mars, Pluto, Titan and
+  Venus, the Cybrid one Desert, Ice, Mercury, Moon and Temperate. No warning comes, for Europa either, when the campaign names an
+  inventory file of its own or has `"use_planet_inv": false`.
+- `straight_on` in the last mission.
+
+### Not offered
+
+- **The `.mis` files, the terrain, pictures and sounds.**
+- **The two `.ddb` files.** The game makes them from the scripts.
+- **A pilot file and an inventory file of your own.** Section 21 says why.
+- **A campaign that branches.** All known campaigns are straight lines: each mission has one that follows.
+
+<details>
+<summary>Where this comes from</summary>
+
+Read for this kind: the five known campaigns as wholes. They are the stock Human and Cybrid (Advanced) ones, dun_Starscaper's
+Post-Prometheus, and Haunts and Traces of the Ghost SS Expansion (Mercurial, ShatteredStar, SoMeOnE, Velax, Maestro).
+
+| what | source |
+|---|---|
+| each script | the kind of its own section, 21 to 24 |
+| the chain: `curMission`, then `nextMission` from file to file | all five campaigns |
+| `scanX` and `encyclopedia` with their folder | Haunts' `campaign.cs` |
+| `DatPilot_cy.cs`, `cy_planet_init.cs` for a Cybrid player | stock `campaign\Cybrid (Advanced)\campaign.cs` |
+| 99999999 and 9999999 as the last date | stock `Mission.Strings.cs`: "the date after last mission is infinite" |
+| the planets an inventory file fills | stock `hu_planet_init.cs`, `cy_planet_init.cs` |
+| `readme.txt` | this tool's own text |
+
+- **A campaign of this shape works.** A small one made by hand was listed under NEW GAME, started, and went from mission to
+  mission (retail 1.000): a `campaign.cs`, the missions, a terrain and two `.ddb` files. It was not made by this tool.
+- **A mission without an end date.** In that campaign the next briefing said `DATE: 0000.0000`, and the ticker was empty.
+- **`campaign.cs` and saved games.** It runs when a new game starts, and not when a saved one is loaded (retail 1.003r).
+- **START is grey until BRIEFING was opened** (retail 1.000).
+- **News at or before the start:** 12 items in stock Human, 13 in stock Cybrid, 42 in Post-Prometheus, 24 in Traces. Events: 100, 44,
+  188, and 32 in Haunts.
+
+</details>
+<!-- ==== kind campaign_folder: end ==== -->
+
+## 26. Versions
+
+- **1.3** Four more kinds for single-player campaigns, and one more key. **A user of 1.2 has nothing to change:** every spec of 1.2 is
+  read as before and gives the same script lines. Only comments in the head differ, and the version in them.
+  - The new kinds: `campaign_news` (section 22), `campaign_timeline` (section 23), `campaign_mission` (section 24) and
+    `campaign_folder` (section 25).
+  - `campaign_folder` makes several files. So `build` takes a folder in the place of `OUT.cs`, and the code has `build_files()`
+    beside `build()`.
+  - `campaign_definition` has the new key `flush_old_news`. Left out, the script is as before.
+  - `facts.json` has four more keys: `stock_scripts`, `community_missions`, `squad_pilots` and `inventory_planets`. Its part `cs_lint`
+    holds the checker's two new rules, `team-in-text` and `no-effect`.
+  - There are 85 more vectors: 84 for the new kinds, and `cp06` for the new key. Every old script has the new version
+    in its head. The six mends below also changed comment lines in the heads of `hu02`, `hu04`, `oc01` to `oc04` and `pb01`
+    to `pb06`, the warnings of `pb04`, `pb06` and `sw02`, and the refusal `swr08`. The refusal `r02` lists all kinds.
+  - Six mends in the head comments and the warnings of four kinds:
+    - `overrun_convoy_map`: the head says that the players' drop group is `DropPointGroup1`, under the library's quoted line
+      that names `DropPointGroup2`.
+    - `swarm_map`: a warning with `movingSwarmStdLib.cs` that the centre must stand at Y = 0; the refusal of a wrong
+      `moving_sphere_speed` says that the centre moves along X.
+    - `paintball_map`: the head says when the bans start on a dedicated server and in a hosted game (it gave the first for
+      both); a line on the quote missing in the readme's quoted `exec` line; the minimal form warns that the info screen
+      names :e: PyRo and shows the word `$missionname`.
+    - `hunter_map`: with `pads`, the head says which triggers the `.mis` needs.
+- **1.2** Nine more kinds: eight game-mode maps and the campaign definition.

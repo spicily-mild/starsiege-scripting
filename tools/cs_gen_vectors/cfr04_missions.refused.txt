@@ -1,0 +1,23 @@
+missions[1]: must be an object with the keys of a mission (name, title, ...)
+missions[2].name: is required: the mission's file name, without .cs
+missions[2].title: is required
+missions[2].operation: is required
+missions[2].planet: is required: one of desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+missions[2].location: is required
+missions[2].end_date: is required: the date the campaign has after this mission, 8 digits (stock Human 28281131) or 7 (stock Cybrid 3584500)
+missions[2].short_brief: is required ("" for none)
+missions[2].long_brief: is required ("" for none)
+missions[2].won_text: is required ("" for none)
+missions[2].lost_text: is required ("" for none)
+missions[2].objectives: is required: a list of 1 to 9 objectives
+missions[2].music: is required: a list of at least one track name (every stock mission starts its music)
+missions[3].next_mission: must not be given: the tool writes it, from the order of the list
+missions[3].mission_name: is not a key of this kind (see the manual for the keys)
+missions[3].title: must not be empty or only spaces: every known mission has one
+missions[4].name: is the name of missions[3] too: each mission has files of its own, and is played once
+missions[5].name: must be the mission's file name alone, with no .cs or .mis (stock "HA1", whose files are HA1.cs and HA1.mis)
+missions[5].objectives item 1.short: must be text
+missions[6].name: "ha1" is the name of a script that comes with the game: the game may run that one instead
+missions[7].name: "Ha1" is the name of a script that comes with the game: the game may run that one instead
+missions[7].planet: must be one of: desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+missions[7].name: is the name of missions[6] too: each mission has files of its own, and is played once

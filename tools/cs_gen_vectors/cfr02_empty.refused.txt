@@ -1,0 +1,4 @@
+campaign.start_date: is required: the campaign's starting date, 8 digits (stock Human 28281002) or 7 (stock Cybrid 3583860)
+missions: must be a list of at least one mission, in the order they are played
+news: must be a list of at least one news item
+events: must be a list of at least one event

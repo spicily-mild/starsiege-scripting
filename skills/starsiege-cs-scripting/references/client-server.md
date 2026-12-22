@@ -192,9 +192,11 @@ Read in the exe's input code and checked against the 18 stock key maps [E, S].
 
 **Which file runs.** The exe's options screen and in-game preferences box (F11) run the key map named in
 `$client::InputConfig` (saved in `playerPrefs.cs`), as if by `exec(strcat("keymaps\\", $client::InputConfig));`; the
-options screen chooses it among the `.cs` files of `keyMaps\` [E]. No script line does it, so an edited key map runs again when it is chosen there [E]. Not known: whether the game
-also runs it at start-up or at a join. `_newKeyMap.cs` is the starting point for a new one; the stock
-maps `exec("_defKeyboard.cs")`, `"_defCamera.cs"` and `"_gameActions.cs"` for shared bindings. `console.cs` runs
+options screen chooses it among the `.cs` files of `keyMaps\` [E]. No script line does it, so an edited key map runs
+again when it is chosen there [E]. The game also runs it by itself at the main menu, right after `playerPrefs.cs`, at
+every start and on the way back from a server, but not at a join [R, 1.004, 1.003r and 1.000 clients; the way back,
+1.003r]: an edited key map counts after a restart. `_newKeyMap.cs` is the starting point for a new one; the stock maps
+`exec("_defKeyboard.cs")`, `"_defCamera.cs"` and `"_gameActions.cs"` for shared bindings. `console.cs` runs
 `keyboardSetup.cs`, which names the keys with `defineKey`.
 
 **Action maps.** `newActionMap(name)` starts a map and empties it if it already exists;
@@ -212,7 +214,9 @@ its `bindAction`/`bindCommand` lines, and printed `False` (no return value) [R, 
 - **A file of its own opens with `editActionMap(herc);`,** so the map is added to, not emptied, and is run by an
   `exec` line at the end of the key map, as stock does: `keyMaps\Keyboard_Mouse.cs` runs `exec( "_defKeyboard.cs" );`
   (line 16, whose line 9 is `newActionMap( Herc );`), then `exec( "_defJoystick.cs" );` (line 22, whose line 9 is
-  `editActionMap( Herc );`), then binds its own keys after `editActionMap( Herc );` (line 27).
+  `editActionMap( Herc );`), then binds the mouse after `editActionMap( Herc );` (line 27): the left button fires, the
+  right one is `IDACTION_TARGET_SELECTED`, the middle one `IDACTION_TARGET_CLOSEST_ENEMY` (lines 31-34) [S], so a
+  player on this map needs no line of his own for them.
 - **A key bound twice: on the left mouse button the line run last decided what a press did** [R, 1.000 server, 1.003r
   client]. Not run: other keys. Stock `WingmanLight.cs`
   binds `bindAction( mouse0, make, shift, button0, TO, IDACTION_FIRE, -1.0 );` with its `break` at 0.0 (lines 29-30):
@@ -251,9 +255,10 @@ bindCommand(keyboard0, make, control, "u", TO, "say(\"Everybody\", 1, \"gg\");")
 The stock way needs no bind: stock `_gameActions.cs` binds Ctrl+F1 to Ctrl+F9 to `IDACTION_QUICKCHAT` 1 to 9 (lines
 29-37), and stock `quickchat.cs` defines `QuickChat1()` to `QuickChat9()` ("valid quick chat numbers are 1-9"), e.g.
 `Say( "TargetTeam", 1, "You panic easily.", "M1_DM_youpanic.WAV" );` in `QuickChat5()` [S]. By the names, the action's
-value n runs `QuickChat<n>()`; that link is not read in the exe. Key maps differ: `EarthSiege2.cs` binds Ctrl+F5 to
-`IDACTION_TOGGLE_CHAT_DISPLAY` instead (`stock-key-maps.md`). Plain F5 is the chat display in `gameActions` and Scan
-Target in `herc`.
+value n runs `QuickChat<n>()`; that link is not read in the exe. Key maps differ: `EarthSiege2.cs`, the one
+stock map a player can choose that does not `exec` `_gameActions.cs`, has quick chats 1 to 9 on Ctrl and the number
+pad's 1 to 9, and Ctrl+F5 is `IDACTION_TOGGLE_CHAT_DISPLAY` there (`stock-key-maps.md`) [S]. Plain F5 is the chat
+display in `gameActions` and Scan Target in `herc`.
 
 **`bindAction(device, event, [modifiers…,] key, TO, IDACTION_X [, value] [, options…])`**
 
@@ -272,6 +277,10 @@ A wrong device or event part prints "malformed 'Device section'"; a bad word aft
 (`icDefaultButtonAction`, `icDefaultAxialAction`) and says which actions each map type allows
 (`icNewActionMapType`, `icActionAllowed`), which is what the options screen offers.
 
+**Two named actions do nothing:** `IDACTION_USE_PROJECTILE_CAM` ("Use Projectile Camera") and `IDACTION_AUTOTARGET`
+("Autotarget on/off") have a name and a default row [S] but no code behind them [E, 1.004]. Some community key maps
+bind the first (to `o`, Ctrl+P or F10) [C]: a dead key there is no fault of the map.
+
 Stock patterns:
 
 ```
@@ -285,8 +294,8 @@ bindAction(joystick, yaxis, TO, IDACTION_PITCH, deadzone, 0.1, center, square);
 | Other command | Use |
 |---|---|
 | `bindCommand(device, make\|break, [mods,] key, TO, "script text;")` | run script text on a key (same device and key words) |
-| `bind(...)`, `unbind(device, make\|break, [mods,] key)` | the older form; remove a binding |
-| `defineKey(KEY_NAME, "lower", "upper", "name")` | name a key; hex values must be quoted (`"0x1b"`); 1.004, not in retail 1.000 |
+| `bind(...)`, `unbind(device, make\|break, [mods,] key)` | the older form; remove a binding. To learn which number a joystick button has, bind each one to an `echo`: `bind(joystick0, make, button12, TO, "echo(button12);");` (PlagueDog's `Nova_GamepadLib.cs`) [C] |
+| `defineKey(KEY_NAME, "lower", "upper", "name")` | name a key; hex values must be quoted (`"0x1b"`); since 1.003, not in retail 1.000 |
 | `postAction(vehicle, IDACTION_X, value)` | send an action from script, to a vehicle that exists, never the player (`commands.md`, `postAction`) |
 | `inputActivate(joystick0)` / `inputDeactivate(...)` | switch input devices on and off |
 
@@ -311,7 +320,7 @@ Bound text runs on the client; community scripts reach the server with `remoteEv
 | `GuiPushDialog(simCanvas, "file.dlg")` / `GuiPopDialog(simCanvas, 0)` | open and close a dialog |
 | `Control::setText(ctrl, text)`, `Control::getText`, `Control::setValue`, `Control::getValue`, `Control::setVisible(ctrl, bool)`, `Control::setActive(ctrl, bool)`, `Control::performClick` | named controls |
 | `TextList::clear(ctrl)`, `TextList::addLine(ctrl, text)` | list controls |
-| `Popup::clear(ctrl)`, `Popup::addLine(ctrl, text, id)`, `Popup::setSelected(ctrl, id)`, `Popup::getSelected(ctrl)` | pop-up lists [E: registered when a pop-up control is added]; 1.004, not in retail 1.000 |
+| `Popup::clear(ctrl)`, `Popup::addLine(ctrl, text, id)`, `Popup::setSelected(ctrl, id)`, `Popup::getSelected(ctrl)` | pop-up lists [E: registered when a pop-up control is added]; since 1.003, not in retail 1.000 |
 | `clientCursorOn()`, `clientCursorOff()`, `setCursor(simCanvas, "file.bmp")` | mouse cursor |
 | `localMessageBox(text)`, `screenShot(simCanvas)`, `setFSResolution(simCanvas, "640x480")` | `setFSResolution` in play changes the drawn size at once and prints `False` (no return value); the HUD meters keep one size in game pixels (shield meter 116x94, radar 241x137, reticle 64x64 at 640x480, 1024x768 and 1440x960), only their places move. The Options screen's FULL SCREEN RESOLUTION, OK, is saved to `defaultPrefs.cs` (`$pref::GWC::SIM_FS_WIDTH`, `$pref::GWC::SIM_FS_HEIGHT`) at the quit [R, 1.003r client, 1.000 server]. `screenShot` writes `Temp\sshot0000.bmp`, then the next number (24-bit, the drawn size) [R, retail 1.000 client] |
 | `isGfxDriver(simCanvas, Glide)`, `setFullscreenDevice(simCanvas, Glide)`, `isFullscreenMode(simCanvas)` | The display devices are named `Software`, `Glide` and `OpenGL`, the values `$pref::GWC::SIM_FS_DEVICE` takes. **`isGfxDriver()` says whether the canvas has a device of that name, not which one is drawing:** on a client drawing with OpenGL, a Glide wrapper's `glide2x.dll` in the game folder, it read `True` for all three names [R, retail 1.000 client]. Starsiege Nova lists its "Detected Graphic Renderers" with it and picks the device to set (`if(isGfxDriver(simcanvas,OpenGL)) { $pref::GWC::SIM_FS_DEVICE = "OpenGL"; setFullscreenDevice( simCanvas, OpenGL ); } else if(isGfxDriver(simcanvas,Glide)) ...`, `Nova_start.cs`) [C]. **`setFullscreenDevice()` sets the device:** stock `console.cs` calls `setFullscreenDevice( simCanvas, Glide );` where it starts up the GUI, at every start that is not a command-line server [S]; the pref alone, set by a script at the main menu before a join, left the game drawing with the device it had (the `defaultPrefs.cs` row of `script-kinds.md`, section 4) [R, retail 1.000 client]. `isFullscreenMode(simCanvas)` read `TRUE` in play, the game shown in a window by the DxWnd wrapper [R, the same run] |
@@ -349,9 +358,9 @@ once a second.
 
 | Variable | What it holds or does | Source |
 |---|---|---|
-| `$Client::InMapView` | true while the map view is open. Compare it with `true` or `false`: `training2.cs`'s `checkForMapUp(%arg)` compares `$Client::InMapView == %arg`, called as `schedule("checkForMapUp(true);", 4);`, once a second (a `schedule` of itself), and after ten checks with no change calls `enterMap()` (or `exitMap()`) again, which repeats the instructor's prompt and schedules the check anew | [S] |
+| `$Client::InMapView` | true while the map view is open. Compare it with `true` or `false`: `training2.cs`'s `checkForMapUp(%arg)` compares `$Client::InMapView == %arg`, called as `schedule("checkForMapUp(true);", 4);`, once a second (a `schedule` of itself), and after ten checks with no change calls `enterMap()` (or `exitMap()`) again, which repeats the instructor's prompt and schedules the check anew. The prompt goes through `training_fns.cs`'s `msay()`: `script-kinds.md`, section 1, "Training missions" | [S] |
 | `$Client::InCommandMenu` | true while the command menu is open; `training4.cs`'s `checkForCommandMenu(%arg)` waits for it the same way | [S] |
-| `$Client::DropPointName` | the full path of the drop point the player starts at, set by the time `onSPClientInit()` runs: `CC1.cs` compares it there with `"MissionGroup\\DropPointGroup1\\001"` (backslashes, doubled inside the quotes) and lights that nav marker (`setNavMarker($nav001, true, -1);`, `$nav001` from `getObjectId("MissionGroup\\NavPoints\\001")` through a wrapper). Not known: whether the case or slash form can differ from that one comparison | [S] |
+| `$Client::DropPointName` | the `name` text of the `DropPoint` block the player picked in the briefing, as the script wrote it (`script-kinds.md`, section 1, "The brief blocks"), set by the time `onSPClientInit()` runs: `CC1.cs` compares it there with `"MissionGroup\\DropPointGroup1\\001"`, then with `...\\002` and `...\\003` (backslashes, doubled inside the quotes), and lights the nav marker of that number (`setNavMarker($nav001, true, -1);`, `$nav001` from `getObjectId("MissionGroup\\NavPoints\\001")` through a wrapper) | [S; E, retail 1.000] |
 | `$Client::TrainingMissionStatus` | set by the training scripts (`training_fns.cs`: `"IN_PROGRESS"`, `"ALL_COMPLETED"`, `"ONE_OR_MORE_FAILED"`); no script reads it, the engine does | [S, E] |
 | `$muteComputer` | `true` mutes, by its name, the computer's voice; set at the top of campaign `HE1.cs` and in `ca0.cs`'s start-up; the HUD reads it | [S, E] |
 | `$Gui::ServerCreated` | set by `server.cs` (and `newmission.cs`): true when `serverDelegate` was made, false when no port could be had; then a hosted game runs `eval($Gui::OnErrScreen);` and sends the error message `110004` to the canvas, and a dedicated one echoes "Could not obtain port number" | [S] |
@@ -371,7 +380,8 @@ server with nobody joined calls it too, about 21.6 times a second [R, retail 1.0
   `function game::endframe(){}` [C].
 - To print a line once a second from it, compare `getSimTime()` with the time of the last line (a proposal, in no
   script of the corpus). A client's line to its own chat is a `say()` to its own player ID (`getConnectedClient()`;
-  SQCGen's `qcx::sayself()`) [C]; a line on the HUD needs Memstar (section 6).
+  SQCGen's `qcx::sayself()`) [C]; a line on the HUD is `setHudLabel()` (`commands.md` 1) [C]; free drawing there needs
+  Memstar (section 6).
 
 The counters a client script can read [R, retail 1.000 client, OpenGL, unless named]:
 
@@ -402,9 +412,17 @@ which adds commands the stock game does not have:
   `glGetStringDimensions`, with `ScriptGL::playGui::onPreDraw()` / `onPostDraw()` hooks;
 - `memstar::dumpaddons()`, used as the "is Memstar present" test.
 
-Do not use these unless the user says the add-on is installed on every machine that runs the
+**A script written for Starsiege Nova** (PlagueDog; seen up to beta 0.6) names things the stock game does not have [C]:
+
+- the head lines `$mod::modName`, `$mod::version`, `$mod::description` and `$mod::author`, read by Nova's mod loader;
+- functions of Nova's own script libraries: `Nova::...`, `repath::append()`, `_(%value, %default)`;
+- `addReplacementDirectory()`, `setVehicleDir()`, `client::sendKeyInput()` and `initXinputCursor()`, which Nova's
+  scripts call and none defines: they are no commands of the stock game (`command-index.md`), so Nova adds them.
+
+Do not use any of these unless the user says the add-on is installed on every machine that runs the
 script; say so when a script depends on it. When checking such a script, pass
-`--allow "String::*" --allow "gl*" --allow "memstar::*"` to `cs_lint.py`.
+`--allow "String::*" --allow "gl*" --allow "memstar::*"` to `cs_lint.py`, and for Nova `--allow "Nova::*"` with the
+other names above.
 
 ## 7. Joining, spawning and the drop hook
 

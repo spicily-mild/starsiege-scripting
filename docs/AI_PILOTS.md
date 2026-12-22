@@ -7,13 +7,13 @@ vehicles with no pilot, what an AI can target, how many AI a server holds, and h
 **What a script has to type is not here.** The `Pilot` block's syntax, the pilot ids that are safe, `setPilotId()`,
 the `order` keywords and the words they take, the callbacks an AI fires and the checker that catches the mistakes are
 in the skill `starsiege-cs-scripting` (its section 8, "AI vehicles: the script side", and
-`starsiege-cs-scripting/references/script-kinds.md`, section 8) and in the reference (`STARSIEGE_SCRIPTING.md`,
+[`starsiege-cs-scripting/references/script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 8) and in the reference ([`STARSIEGE_SCRIPTING.md`](STARSIEGE_SCRIPTING.md),
 section 6). Read that first when writing or reviewing a script; come here for what the AI then does. Each fact has
 one home: a line here that only names a rule of the other side says where its detail is.
 
-**This file holds the rules; `references/cases.md` holds the cases behind them**: the measured values, Dynamix's and
+**This file holds the rules; [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md) holds the cases behind them**: the measured values, Dynamix's and
 the community's worked forms (Rock's scripts whole, the retarget handlers, the shield loops) and the exe readings in
-detail. A rule here names the section there ("`references/cases.md`, section 6").
+detail. A rule here names the section there ("[`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6").
 
 Evidence, in the order of trust: no mark, a rule of the game as experienced scripters teach it; **[S]** the stock
 scripts Dynamix shipped; **[C]** community scripts and documents, credited by handle; **[R, exe]** seen in a game run,
@@ -25,7 +25,7 @@ never overrules the others). "Believed" marks what experienced scripters expect 
 
 - **AI do nothing until the first player has dropped in**, and then run until the next mission load, players or not;
   no script starts them [R, 1.003r and 1.000]. Turrets wait too: they pick no target before it [E, 1.004]. Detail:
-  `servers-and-lifecycle.md`, section 2 (in the scripting skill).
+  [`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 2 (in the scripting skill).
 - **An AI is driven by its orders, not by `postAction()`.** Given an order, the pilot works the throttle and stops by
   itself; nothing needs posting. The stock missions move their AI with `order()` alone and post no `IDACTION_` to a
   vehicle [S].
@@ -38,22 +38,23 @@ never overrules the others). "Believed" marks what experienced scripters expect 
   not follow the target as a player's tracking does. So a script posts it again on a loop: each post aims the focus
   anew (it is not a switch the next post turns off). A SCAP posted too often fails (the "scap pop" of community death
   messages, `deathmessages_rated_r.txt` [C]); AI servers set the SCAP's `selfDamage` to 0 on the server and post it
-  often (the data skill, rule 5). The community's forms of the loop: section 8.
-- **A vehicle with no pilot of its own still moves and fires** [R, 1.003r]: leaving out `setPilotId()` does not make a
-  still target (section 3).
+  often (the data skill, rule 5). The community's forms of the loop: section 8. Most stock vehicles carry neither part
+  by default: `starsiege-data-scripts`, Rules of the game.
+- **A vehicle given no `setPilotId()` still moves and fires** [R, 1.003r]: it flies pilot 0, Dynamix's default
+  [E, retail 1.000 and 1.004], so leaving the pilot out does not make a still target (section 3).
 - **A pilot is ten numbers and a name, attached by id.** Ids 0 and 16-24 are Dynamix's ten default pilots, ready to use
   with no block of your own [S]; ids 1-15 belong to the single-player squad; your own blocks start at 28 (section 2).
 - **Slow-reacting AI on a server that has run long is the server, not the `Pilot` block:** rewriting the `…Freq`
   values does not cure it (section 6).
 - **Every AI vehicle a script makes stays after a mission change unless the script removes it** [R, 1.003r and
-  1.000]: the clean-up is in `servers-and-lifecycle.md`, section 3.
+  1.000]: the clean-up is in [`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 3.
 
 ## When AI misbehave: where the cause is
 
 - **AI never move, in the order to check:**
   1. No player has dropped in since the mission loaded (the rules above).
   2. The vehicle was never placed: one made by `newObject` starts at 0,0,0, under the ground on most maps, and falls
-     there; `reDrop` it or place it (`servers-and-lifecycle.md`, section 5).
+     there; `reDrop` it or place it ([`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 5).
   3. The order was given in the tick the vehicle or its nav marker was made. A `Guard` order to a marker made in that
      tick sends the guard to the map's origin, where it stays [R, 1.003r] (section 4); an order given in the tick
      `newObject` made the vehicle is often lost [C]. Give the order from `schedule()` a second later
@@ -63,17 +64,17 @@ never overrules the others). "Believed" marks what experienced scripters expect 
      id or its full path (`starsiege-cs-scripting`, section 8).
   5. A `HoldPosition` is still on, which `Clear` does not end (section 4).
   6. It is a drone: a drone does only what it is ordered (section 5).
-- **AI move but never fire:** the pilot id names no `Pilot` block that is loaded (check that the file holding the
-  block is loaded), or is one of 1-15 in multiplayer (section 3); the vehicle is neutral (section 5); `HoldFire` is on
-  (section 4).
+- **AI move but never fire:** the vehicle has no pilot record: it was placed in the editor with pilot "None" or with
+  an id whose block was not loaded when the `.mis` loaded, or was given one of 1-15 in multiplayer on 1.004 (section 3;
+  check that the file holding the block is loaded); the vehicle is neutral (section 5); `HoldFire` is on (section 4).
 - **AI ignore a player:** the player is beyond the pilot's `activateDist` (section 1) or does not show on the AI's
   sensor, as a low-RCS stealth vehicle does not (section 5); the AI keeps the enemy it is fighting (section 4); the
   player is on the AI's team with team play on (section 5); the AI has no sensor (section 5).
 - **AI fight each other:** team play is off (the rules above; section 5).
 - **AI ignore buildings:** AI pick no structure but a turret as a target of their own; an `Attack` order on one is
   carried out (section 5).
-- **AI will not hold still:** a vehicle with no pilot still moves and fires; hold it with `HoldPosition` (sections 3
-  and 4); a guard chases an enemy that is alive (section 4).
+- **AI will not hold still:** a vehicle given no `setPilotId()` flies pilot 0 and moves and fires; hold it with
+  `HoldPosition` (sections 3 and 4); a guard chases an enemy that is alive (section 4).
 - **AI react slowly:** large `…Freq` values (section 1); a server that has run long or holds many AI (section 6); many
   AI on one target (section 4).
 
@@ -82,7 +83,7 @@ never overrules the others). "Believed" marks what experienced scripters expect 
 1. Pick the pilot: one of Dynamix's ten by id (section 2), or a block of your own (its fields: section 1; its id: 28 or
    more).
 2. Make or find the vehicle, give it its team, pilot and group, and place it: the order of those calls and the
-   skeleton are in `starsiege-cs-scripting` (section 8 and `starsiege-cs-scripting/references/patterns.md`, 1 and 4).
+   skeleton are in `starsiege-cs-scripting` (section 8 and [`starsiege-cs-scripting/references/patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md), 1 and 4).
 3. Give it an order (section 4). Expect nothing to move before a player has dropped in.
 4. Cap the number and remove what the script makes (section 6).
 5. Say what is believed and what a run has shown; the list at the end names what nobody has run yet.
@@ -120,11 +121,11 @@ stock values and medians are of the 136 stock blocks.
   AI retreats, with a radio message, only while it has a target and only when its weapons together hold less than
   about one weapon's worth; never an artillery vehicle. Of the maneuvers only Snipe and Ram read it. The retreat
   table, the maneuver weights, and Rock's pilots at 0.1 ("won't take such wide swings when it turns") [C]:
-  `references/cases.md`, section 1.
+  [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 1.
 - **Every `…Freq` value is the time between two polls**: 0.1 polls ten times as often as 1.0, so lower is faster, and
   costs more (section 6). Two community uses do not fit that rule and are not explained: Rock set `targetFreq` and
   `trackFreq` to 0 meaning "off" (section 5, team play) [C], and Killer Klones gives `targetFreq = 1200.0` to AI it
-  orders onto a target itself (`references/cases.md`, section 6) [C]. Not known: what 0 does; the one run of Rock's
+  orders onto a target itself ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6) [C]. Not known: what 0 does; the one run of Rock's
   zeros also took out the sensor (section 5).
 - **Ranges:** Dynamix gives `skill`, `accuracy` and `aggressiveness` 0.0 to 1.0, 1.0 the high end, and never goes
   above 1.0 in `accuracy` [S]; the M.I.B. tutorial gives all three "a number between 0.1 and 2.0" [C], and community
@@ -135,9 +136,9 @@ stock values and medians are of the 136 stock blocks.
   `accuracy`, at 1.0 (below). Not run: what a value above 1.0 in any of the three does in play.
 - **A multiplayer block keeps the values the script gives it.** The campaign's saved pilots change with experience
   [E, retail 1.000; not run]: rank points per drop and kill raise `skill` and `accuracy` and lower the `…Freq` values
-  (the steps and floors: `references/cases.md`, section 1).
+  (the steps and floors: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 1).
 - The campaign's squad-mate records (about 380 blocks) add a person to the numbers: `callsign`, `race`, voice lines and
-  more [S]. A multiplayer AI needs none of them (the fields: `references/cases.md`, section 1).
+  more [S]. A multiplayer AI needs none of them (the fields: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 1).
 
 ## 2. Dynamix's default pilots [S]
 
@@ -161,40 +162,54 @@ default pilots -- very important!". None has a `name`. Use one by its id, with n
 - **Easier or harder AI:** Dynamix's ladder runs from Weak (16, 17) through Average (0, 18), Good (19, 20) and
   Excellent (21, 22) to Elite (23, 24), with `skill` and `accuracy` from 0.2 to 1.0 [S]; the weaker pilots also have
   larger `…Freq` values, so they poll less often [S]. `accuracy` decides the aim: each 0.1 less is drastically worse
-  (section 1). Community maps use them by id the same way [C] (`references/cases.md`, section 1).
+  (section 1). Community maps use them by id the same way [C] ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 1).
 - **A map's own block on one of these ids is never used:** the first block defined on an id is the pilot, and stock's
-  come first [R, 1.004, 1.000 and 1.003r] (`starsiege-cs-scripting/references/script-kinds.md`, section 8). Stock
+  come first [R, 1.004, 1.000 and 1.003r] ([`starsiege-cs-scripting/references/script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 8). Stock
   does it once itself: the campaign mission `HB4.CS` has its own `Pilot recluse` with `id = 21` and
   `activateDist = 1.0` [S].
-- Ids 1-15 are the single-player campaign's: in multiplayer they give the vehicle no pilot (section 3). Your own
-  blocks: 28 and up (`starsiege-cs-scripting`, section 8).
+- Ids 1-15 are the single-player campaign's: in multiplayer on 1.004 (and 1.003r) they give the vehicle no
+  pilot (section 3); on retail 1.000 they end the server. Your
+  own blocks: 28 and up (`starsiege-cs-scripting`, section 8).
 
-## 3. A vehicle with no pilot
+## 3. Which pilot a vehicle flies, and a vehicle with none
 
-- **A vehicle never given `setPilotId()` still fights:** after the first drop-in, Hercs made with no `setPilotId()`
-  and no order closed in on a player's vehicle and hit it, and hit each other [R, 1.003r]. Read in the exe, a vehicle
-  with no pilot record is not weighed at all: no target choice, no maneuver, no retreat, and no default values stand
-  in [E, retail 1.000 and 1.004; not run]. Both hold if those Hercs had a pilot record from somewhere. Not known:
-  what record a vehicle given no `setPilotId()` holds (stock calls pilot 0 "the original default" [S]; that it is
-  pilot 0 is not shown); the run shows that it fights.
+- **A vehicle never given `setPilotId()` flies pilot 0 and fights:** after the first drop-in, Hercs made with no
+  `setPilotId()` and no order closed in on a player's vehicle and hit it, and hit each other [R, 1.003r]; held Herc 33
+  given no `setPilotId()` targeted and shot each other [R, retail 1.000 server]. The exe reading explains it [E, retail
+  1.000 and 1.004; not run]: every vehicle starts with pilot id 0, which `newObject()` leaves as it is, and when it
+  spawns on the server it takes the first `Pilot` block with the id it holds then. Stock `missionStdLib.cs`, loaded
+  before the map's script, defines id 0 first: `pilotAverageAggressive`, "the original default" (section 2) [S]. So a
+  vehicle a script makes flies `pilotAverageAggressive` until a `setPilotId()` finds a block. The runs and the reading
+  agree.
 - **To keep a vehicle still, hold it with an order** (section 4), not by leaving the pilot out.
-- **A vehicle whose only pilot id names no `Pilot` block drives and obeys its orders but never looks for a target
-  and never fires** [E, 1.004; seen in a modified 1.004 build, on AI whose pilot id 28 named a block in a file that
-  was not loaded]. So when AI move but "will not fight", check first that the file holding the block with that id is
-  loaded. On 1.004 ids 1-15 in multiplayer are the same case: they read only the campaign's roster, which multiplayer
-  never fills [E, 1.004] (on retail 1.000 such an id ends the server:
-  `starsiege-cs-scripting/references/script-kinds.md`, section 8).
-- **`setPilotId()` with an id that has no block of the map's left the vehicle's HUD name as it was** [R, 1.003r and
-  1.000; only `getHUDName()` was read] (`starsiege-cs-scripting/references/script-kinds.md`, section 8). The HUD
-  name shows only a block's `name`, so this does not show which pilot then flies the vehicle. Not known: whether an
-  earlier pilot stays in place; which other script-made vehicle is left with no record.
+- **A vehicle with no pilot record is not weighed at all:** no target choice, no maneuver, no retreat, and no default
+  values stand in [E, retail 1.000 and 1.004; not run]. It drives and obeys its orders but never looks for a target
+  and never fires. Read in the exe, a vehicle a map meets is left with no record in these cases [E, retail 1.000 and
+  1.004; not run]:
+  - it was placed in the mission editor with pilot "None" (-1), or saved with an id whose block is not loaded when the
+    `.mis` loads (an editor vehicle takes the pilot id saved in its `.mis` record; see the stock bullet below);
+  - it spawned while no block with id 0 was loaded and held id 0 (made before stock `missionStdLib.cs` was loaded,
+    or in a mission that does not load it);
+  - on 1.004 it was given an id of 1-15 in multiplayer: those ids read only the campaign's roster, which multiplayer
+    never fills, and a miss clears the record [E, 1.004] (on retail 1.000 such an id ends the server:
+    [`starsiege-cs-scripting/references/script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 8).
+  Such a vehicle stays so until a `setPilotId()` finds a block. So when AI move but "will not fight", check first that
+  the file holding the block with that id is loaded.
+- **`setPilotId()` with an id of 0 or 16 and up that names no block keeps the earlier pilot** [E, retail 1.000 and
+  1.004; not run]: a script-made vehicle so given goes on flying pilot 0. This fits the runs: an id with no block of
+  the map's left the vehicle's HUD name as it was [R, 1.003r and 1.000; only `getHUDName()` was read]
+  ([`starsiege-cs-scripting/references/script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 8). AI whose pilot id 28 named a block in a file that
+  was not loaded drove and obeyed orders but never looked for a target and never fired [R, a modified 1.004
+  build with an AI layer of its own, not stock]; in stock code such a vehicle, made by script, keeps pilot 0 [E, retail 1.000 and 1.004; not run]. Both
+  can hold: the sighting was not on a stock exe.
 - **A player's vehicle:** `setPilotId()` on it makes the player's own aim jitter when a target is tracked, and
   `setPilotId(%v, -1)` does not undo it [E, 1.004] (`starsiege-cs-scripting`, section 8).
 - **Stock never calls `setPilotId()`** (over 300 community scripts do): Dynamix's AI get their pilot in the mission
   editor, which saves a pilot id in each vehicle's record of the `.mis` [S for the scripts; E for the record: of the
-  755 vehicles in the stock missions 462 hold 0, 273 hold 16 to 30, 9 hold 50 to 52, 11 hold -1]. Id 0 is
-  `pilotAverageAggressive`, "the original default" (section 2) [S]. Believed, not run: a vehicle placed in the editor
-  and left at 0 flies on that default pilot.
+  755 vehicles in the stock missions 462 hold 0, 273 hold 16 to 30, 9 hold 50 to 52, 11 hold -1]. The vehicle takes
+  that id when it spawns, as above, so a vehicle placed in the editor and left at 0 flies `pilotAverageAggressive`,
+  "the original default" (section 2), and one set to "None" (-1) has no pilot [E, retail 1.000 and 1.004; not run].
+  Records saved before the pilot id was stored read 0.
 - Only a vehicle takes a pilot: `setPilotId()` on a building, a shape, a turret or a marker changes nothing [R, 1.003r]
   (`starsiege-cs-scripting`, section 8).
 
@@ -202,7 +217,7 @@ default pilots -- very important!". None has a `name`. Use one by its id, with n
 
 The keywords, their value words and the mistakes the game hides (only `true`, `on` and `set` switch a yes/no order on;
 a `Speed` word other than `low`, `medium`, `high`) are in `starsiege-cs-scripting`, section 8. Here is what the AI does
-under each. The measured values behind these rules: `references/cases.md`, section 2.
+under each. The measured values behind these rules: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2.
 
 - **`Guard`** an object, a place or a group of path markers: the AI drives there and stops there under its own
   throttle; no `postAction()` and no `HoldPosition` is needed to end the drive. On one nav marker, with no enemy near,
@@ -210,7 +225,7 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   (`HA3.cs`: `order( $olympian, Guard, "MissionGroup/NavPoints/NavBravo" );`) [S], or by its id (the `.cs` skill's
   order table). A group of markers is patrolled in a loop [C]: the closest marker first, then the next in the group,
   after the last back to the first [S, Mission Editor readme]. To stop or re-order the AI at the last marker, a script
-  tests `%where` in `vehicle::onArrived()`: `starsiege-cs-scripting`, `patterns.md` 14.
+  tests `%where` in `vehicle::onArrived()`: `starsiege-cs-scripting`, [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 14.
 - **`Guard` on a vehicle:** the stock campaign gives it on the player's vehicle (`HA1.cs`:
   `order($patrolA.leader, Guard, $playerNum.id);`) [S]. Believed, not run: the guard goes to it and follows it when it
   moves away. A nav marker is different: one moved by `setPosition()` is followed only after a new `Guard` order on
@@ -225,7 +240,7 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   to x, y and arrives as one ordered to a nav marker there does, whatever the z; a flyer takes its height from the z,
   passes over the point without stopping and circles back, where one ordered to a nav marker stops over it [R, retail
   1.000 server, flat ground]. Not run: a z under the ground on a slope; a flyer other than the Terran Dropship. What
-  `vehicle::onArrived()` is told then: `starsiege-cs-scripting/references/handlers.md`, "What vehicle::onArrived is
+  `vehicle::onArrived()` is told then: [`starsiege-cs-scripting/references/handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md), "What vehicle::onArrived is
   told".
 - **To keep a guard at its point whatever comes, give `HoldPosition` true as well:** stock `HA3.cs` does so in
   `vehicle::onArrived()` at the path's end (`order( $olympian, Guard, "MissionGroup/NavPoints/NavBravo" );
@@ -233,7 +248,7 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   `HoldPosition` keeps the vehicle where it is when the pilot takes the order up, so a guard held in
   `vehicle::onArrived()` stays where it stopped, within about 8 m of a nav marker [R, 1.003r]. It still fires; add
   `HoldFire` only to stop the fire. `HoldFire` does not stop a guard driving: Rock's Four Horsemen go to their nav
-  points with `holdfire` on [C], and they patrolled in a run [R, retail 1.000 server] (`references/cases.md`,
+  points with `holdfire` on [C], and they patrolled in a run [R, retail 1.000 server] ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md),
   section 6).
 - **A guard takes a first target only inside its pilot's `activateDist`** [R, 1.003r]. Of two enemies inside it, it
   took the nearer and only that one [R, 1.003r]. An AI with no sensor takes no target by itself (section 5).
@@ -243,26 +258,28 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   guard back (below: `Clear`, `Attack, 0`).
 - **A guard holding a target switches to a nearer enemy while its own target is still inside `activateDist` +
   `deactivateBuff`, and keeps its target when that lies beyond the sum** [R, 1.003r]. Not every case fits the exe
-  reading of section 5 (`references/cases.md`, section 2).
+  reading of section 5 ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2).
 - **A second enemy coming in while a guard fights a first can take it over** [R, 1.003r], at distances that differed
-  for an unarmed and an armed, piloted enemy; the guard stayed near its place (the values: `references/cases.md`,
+  for an unarmed and an armed, piloted enemy; the guard stayed near its place (the values: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md),
   section 2). Not known: why the two differ; more than two enemies.
 - **Once its only enemy is gone, a guard walks back to its guard point and stays there**, whether the enemy was
   destroyed (by the guard or by the script), deleted, or its wreck deleted; it does not fire at the wreck [R, 1.003r
-  and 1.004; one guard and one unarmed enemy with no pilot].
+  and 1.004; one guard and one unarmed enemy given no `setPilotId()`].
 - **Many AI on one target re-pick slowly.** With 3 AI the next target after a kill is chosen quickly; with 30 or 40 on
-  one target it takes visibly longer: the server's AI load (section 6). Some may take none: a target's score falls
-  for each other AI already on it [E, retail 1.000], and a third of 30 held AI had no target a minute after their
-  one target was lost and a new one put beyond it [R, retail 1.000 server] (`references/cases.md`, section 2). A
-  script that retargets every attacker at the kill: section 5, "Scripts that want a certain target". Not known:
-  whether script-chosen targets spread many AI better than their own choice.
+  one target it takes visibly longer: the server's AI load (section 6). Some may take none: a target's score falls for
+  each other AI already on it [E, retail 1.000], and a third of 30 held AI had no target a minute after their one target
+  was lost and a new one put beyond it [R, retail 1.000 server] ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2). A script that
+  retargets every attacker at the kill: section 5, "Scripts that want a certain target". Rock's Four Horsemen script
+  shares the players out among its four AI, nearest first, mostly one each while there are players enough [C]
+  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6). Not known: whether script-chosen targets spread many AI better than their own
+  choice.
 - **An order ends the chase:** `order(%ai, Clear);` stops a chasing guard where it stands, and it does not fire again;
   `order(%ai, Guard, %G);` given again sends it straight back to its marker, where it stays [R, 1.003r]. So a script
   that wants a guard home orders it home. Not run: the enemy near when the order is given, or coming back after it.
 - **Dynamix's campaign scripts bound a chase with a new order** rather than leave the end of a fight to the pilot
   [S; not run]: a timer that re-orders while a distance holds, `Retreat` then a scheduled `Guard`, targets chosen by
   the script, `Attack` with `HoldPosition`, `HoldFire` to end a fight, far vehicles destroyed (the files:
-  `references/cases.md`, section 3).
+  [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 3).
 - **`Clear`** drops the vehicle's `Attack`, `Guard`, `Formation` and `Retreat` orders. It does not switch off
   `HoldPosition`, `HoldFire`, `Speed`, `ZigZag` or `Cloak` [E]; a held vehicle stays held after `Clear`
   [R, 1.003r, 1.004, 1.000].
@@ -271,37 +288,45 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   back (`starsiege-cs-scripting`, section 8). The AI never targets or fires for a player's vehicle [E, 1.004; seen
   once in a run].
 - **`order(%v, Attack, 0);` empties the AI's target at once; what follows is the AI's own choice** [R, retail 1.000
-  server, 1.003r client]. A guard whose target is beyond its pilot's `activateDist` goes back to its guard point and
-  stays there; one whose target is inside `activateDist` takes it again within about 1 s and fights on. An AI with no
-  standing order takes a target again within 1-2 s, its earlier one rather than a nearer vehicle in the runs. So
-  `Attack, 0` does not end a fight by itself; to end a chase, `Clear` and a new `Guard` [R, 1.003r] (a `Formation`
-  order there: not run). Scripts that give it: `references/cases.md`, section 2.
+  server, 1.003r client]. A guard whose target is beyond its pilot's `activateDist` when the order is given goes back to
+  its guard point and stays there; one whose target is inside `activateDist` by then takes it again within about 1 s and
+  fights on ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2). An AI with no standing order takes a target again within 1-2 s, its
+  earlier one rather than a nearer vehicle in the runs. So `Attack, 0` does not end a fight by itself; to end a chase,
+  `Clear` and a new `Guard` [R, 1.003r] (a `Formation` order there: not run). Scripts that give it:
+  [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2.
 - **`HoldPosition`** on keeps the vehicle where it is, and its body does not turn; it still fires at what it targets
   [R, 1.003r and 1.004]. So the order holds the vehicle, not its fire: use `HoldFire` for that. A held tank's weapons
   are on its turret, which turns [R, retail 1.000 server]. Not known: whether a held Herc's torso turns, and at which
-  bearings a held Herc hits (`references/cases.md`, section 2).
-- **A new order releases a held vehicle;** switching the hold off is not reliable by itself. `Attack` sets held Hercs
+  bearings a held Herc hits ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2).
+- **Stock also gives `HoldPosition` true to vehicles that are to move:** beside a `Guard` on a path (`HA1.cs`, the
+  convoy and Harabec; `HA2.cs`, two patrols; `HA3.cs`, the Olympian, whose arrival the script then waits for), right
+  after an `Attack` (`HB1.cs`, the patrols; `hc3.cs`) and after the squad menu's `Formation` (`missionStdLib.cs`,
+  `onJoinOnMe()`) [S]. So it reads as "carry out the order, and do not leave it for a target", which fits section 5:
+  the pilot of a held vehicle makes no `Attack` order of its own (a reading). Against it, `HB4.CS` halts a convoy on
+  its path with `HoldPosition` true and lets it go 3 s later with false [S]. Not run: a held vehicle with a path order.
+- **An `Attack` order releases a held vehicle;** switching the hold off is not reliable by itself. It sets held Hercs
   moving, with the hold switched off first or still on; `Clear` alone, or `HoldPosition` off alone, leaves them still
   [R, 1.003r, 1.004; retail 1.000 server, 1.003r client]. The stock campaign releases with `HoldPosition` false and an
-  order beside it (`HA4.cs`, `CA1.cs`) or a standing one (`HB4.CS`) [S].
+  order beside it (`HA4.cs`) or one already standing (`CA1.cs`, `HB4.CS`) [S]: write both. Not run: a `Guard` order to a
+  vehicle still held.
 - **`HoldFire`** on keeps a shooter from firing, and off turns its fire back on [R, 1.003r]; with the word `on` it did
   not always hold [R, 1.003r]. It holds the fire, not the target: AI that have targeted each other and hold their fire
   keep closing on each other or circle each other. A proposal, in no script of the corpus, to part them:
   `order(%v, Attack, 0);` and at once a `Guard` or formation order, then `HoldFire` true again. An `Attack` order ends
   an earlier `HoldFire`, and a `HoldFire` given after it does not hold for good [R, retail 1.000]
-  (`references/cases.md`, section 2). Unarmed AI on an `Attack` order ram their targets [R, retail 1.000].
+  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2). Unarmed AI on an `Attack` order ram their targets [R, retail 1.000].
 - **`Cloak`**: `order(%v, Cloak, true)` and `false` cloak and uncloak an AI vehicle; the stock campaign gives it on
   vehicles the mission placed (`ce4.cs`: `order($harabec,Cloak,true);`) [S]. In the campaign the squadmates chosen on
   the campaign screen also cloak when the player cloaks. Not known: whether a vehicle owned through `setHercOwner()`,
   as a script's wingman is, cloaks when its owner does. No engine callback for a player's cloak is in the corpus: stock
   `training4.cs` polls `isCloaked($playerId)` from a scheduled check [S], and Orogogus's player presses a key bound to
-  `remoteEval(2048, CloakOrder);`, on which the server orders the wingman's cloak (the `.cs` skill's `patterns.md` 11)
+  `remoteEval(2048, CloakOrder);`, on which the server orders the wingman's cloak (the `.cs` skill's [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 11)
   [C]. Not run: `isCloaked()` on a joined player's vehicle, read by the server; a `Cloak` order to a vehicle with no
-  cloaking device (the community scans the components first: `patterns.md` 11).
+  cloaking device (the community scans the components first: [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 11).
 - **`Formation`**: the slots come from `newFormation(name, x,y,z, …)`, and the group's leader assigns them;
   `MakeLeader` makes a vehicle its group's leader [E]. Stock sets a formation up in three calls: make the leader, set
   its speed, give the group the formation [S]. How the scripts keep and lead a squad: `starsiege-cs-scripting`,
-  `patterns.md` 15. Not run: whether the members take the leader's `Attack` target, and whether the engine names a new
+  [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 15. Not run: whether the members take the leader's `Attack` target, and whether the engine names a new
   leader when the leader is destroyed. A follower out of every client's view can lose its steering mode when it comes
   back into view and stand for good, with no task (seen most on Talons, only with a client joined) [E, 1.003; seen in
   a modified 1.003 build, not run on a retail exe]. Rock found the order unreliable and sent his Horsemen to positions
@@ -311,6 +336,14 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   `fast`) or no word runs as `low`, and case and quotes do not matter (`Medium`, `"high"`) [R, 1.004]. So stock's
   `slow` (`CE3.cs`) is `low`.
 - **`Height`**, **`FlyThrough`**: flyers only [E].
+- **`ShutDown` to a flyer in the air drops it:** "IF YOU SHUTDOWN THE FLYER, IT SMACKS INTO THE GROUND" (Dynamix's
+  comment in `HA3.cs`, over a line switched off) [S]. Stock gives it to a ship in `vehicle::onArrived()`, at its landing
+  marker (`CE3.cs`, `CA1.cs`); to leave, `CE3.cs` gives `ShutDown` false, then `Guard` to another marker [S]. Not run:
+  what the fall does to the ship.
+- **`Rotation`** (a number or `true`) deals the formation slots of the group out again, as the leader's `Formation`
+  does [E, 1.004; not run]; no script of the corpus uses it. **`Acknowledge`** only plays the acknowledging radio
+  message [E, 1.004; not run]: stock `missionStdLib.cs` gives it to the campaign's squadmates, after the squad
+  menu's `Guard` on the player's target and after its halt (`orderSquadMate($Order::Recipient, Acknowledge, True );`) [S].
 - **An order is taken up at the pilot's next `orderFreq` check**, not when `order()` is called, and the pilot weighs
   its possible targets again every `targetFreq` seconds, so a new target after a kill is a `targetFreq` matter
   (Dynamix's field comments [S]). Not shown in a run: a large `orderFreq` did not slow target picks after a swap or a
@@ -337,10 +370,10 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   `%X` also wins; on `HoldPosition` it only becomes the target, with no order. With no target and no `HoldPosition`,
   the first hostile within 40 m is attacked at once. The vehicle's class, the damage it has taken and who hit it last
   are not in the choice. One run the reading does not explain: a guard that kept its old target (section 4;
-  `references/cases.md`, section 2).
+  [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2).
 - **The maneuver it flies at its target** is weighed each pass from circle, flank, snipe, ram and straffe, with fixed
   rules after: no ram on a target that is not a vehicle, a ram when it has no ammunition and no charge left, and an
-  artillery vehicle always snipes [E, drafts of retail 1.000's code; not run] (the inputs: `references/cases.md`,
+  artillery vehicle always snipes [E, drafts of retail 1.000's code; not run] (the inputs: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md),
   section 1).
 - **A drone never picks a target by itself** [E, 1.004; seen in a modified 1.004 build's logs]: a vehicle whose
   definition is a drone (`newDrone`) skips the sensor update on the server, so it does only what it is ordered, or
@@ -355,18 +388,18 @@ under each. The measured values behind these rules: `references/cases.md`, secti
 - **A target that has the pilot as its target is taken first** [R, retail 1.000 server]: the one whose
   `vehicle::onTargeted` had named the pilot's vehicle, at equal distance.
 - **Fewer others on a target, perhaps; being hit first is not a rule for the pick** [R, retail 1.000 server]
-  (`references/cases.md`, section 2).
+  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2).
 - **AI change targets in mid-fight** when the choice favours another enemy [R, 1.003r]. A script that wants an AI to
   keep one target orders it again (next item); a 2002 admin stopped the change by zeroing pilot fields, removing the
   sensors and choosing targets by script [C] (the team-play item below).
 - **Scripts that want a certain target order it again** [C]: every AI whose target is destroyed gets `TargetDestroyed`
   in `vehicle::onMessage`, whoever destroyed it, so one handler retargets all the attackers of one victim. The next
   target is the script's own choice: Dolf Kooz's `pickPlayer()` (random players; his handler whole:
-  `starsiege-cs-scripting/references/patterns.md` 12), Orogogus's `findNearestFoe()` (the nearest of the other
-  team), stock `CC3.cs` [S] (the forms: `references/cases.md`, section 4).
+  [`starsiege-cs-scripting/references/patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 12), Orogogus's `findNearestFoe()` (the nearest of the other
+  team), stock `CC3.cs` [S] (the forms: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 4).
 - **Re-ordering the same target did not help idle attackers** [C]: the OV authors found it did not, and their later
   `OVStdLib.cs` chose a fresh target instead and named a cause, structures with Script Class "target" that are not
-  Targetable (`references/cases.md`, section 4).
+  Targetable ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 4).
 - **AI pick no structure but a turret as their own target.** In the stock WAR maps, whose win is destroying the
   buildings, the AI ignore every structure besides turrets (stock `WAR_Martian_Standoff.cs` orders its six AI Hercs to
   `guard` paths and gives no `Attack` order) [S], as the reading above has it. A turret is the exception because it
@@ -382,12 +415,15 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   `order( "MissionGroup/redBase/t1", shutdown, True );` (`WAR_Martian_Standoff.cs`; its rules text: "Destroy nearby
   power generators to bring the turrets off-line", `IDMULT_WAR_TURRETS`) [S]. Not known: whether the engine links a
   generator to a turret by itself; a map that wants the link writes it so.
-- **An `Attack` order on a structure is carried out**, and the structure's handlers see the AI [R, retail 1.000
-  server, 1.003r client]: `structure::onAttacked` and `structure::onDestroyed` name it as attacker and destroyer. It
-  gets no `TargetDestroyed` in `vehicle::onMessage` then, and takes another vehicle as its target by itself at once.
-  So attackers of structures get their next target from the structure's handler (`OVStdLib.cs` 3.5's form [C]:
-  `references/cases.md`, section 4). Not run: a turret target; a structure with Targetable off (which leaves the AI
-  idle by the OV authors' finding [C]).
+- **An `Attack` order on a structure is carried out**, and the structure's handlers see the AI [R, retail 1.000 server,
+  1.003r client]: `structure::onAttacked` and `structure::onDestroyed` name it as attacker and destroyer. It gets no
+  `TargetDestroyed` in `vehicle::onMessage` then, and takes another vehicle as its target by itself at once. The order
+  held while it was tested: for about 20 s, until the generator fell in one run and until the AI itself was destroyed in
+  the other, an Olympian kept the generator as its target, though a hostile one 400 to 570 m off, inside its
+  `activateDist`, was hitting it [R, the same]. So attackers of structures get their next target from the structure's
+  handler, the order given there at once, as stock `HA4.cs` does [S] and `OVStdLib.cs` 3.5 [C] ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md),
+  section 4). Not run: a turret target; a structure with Targetable off (which leaves the AI idle by the OV authors'
+  finding [C]).
 - `vehicle::onTargeted` fired once for each target taken, not again while the AI kept firing at the same one
   [R, 1.003r; seen in one run, not shown as a rule]; a guard flipping between two targets fired it at each flip
   [R, 1.003r]. When it fires for an ordered target: section 7.
@@ -398,7 +434,7 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   [R, 1.003r] and Purple [R, retail 1.000], and two Red AI that fought in deathmatch did not with
   `$server::TeamPlay` true in the server file [R, 1.003r]. Red is the colour `DMstdLib.cs` gives every player's
   vehicle; a script's AI keeps its own (`starsiege-cs-scripting`, section 3). Whether team-mates' hits do full damage
-  is the server setting `$server::TeamDamage` (`starsiege-cs-scripting/references/script-kinds.md`, section 3).
+  is the server setting `$server::TeamDamage` ([`starsiege-cs-scripting/references/script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 3).
 - **A script that chooses the targets also decides what the AI do when it has none** [R, retail 1.000 server, 1.003r
   client]. Pilot fields at 0 and no sensor alone did not keep one colour's AI apart in deathmatch: such AI took no
   target for minutes, then each other. With the script ordering `Attack` on its chosen target each round, the AI took
@@ -413,11 +449,11 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   `HA4.cs`, `setArtilleryTarget(%target)` in `ha6.cs` and `CA4.cs`) [S]. For "has it picked a target", use
   `vehicle::onTargeted` (section 7).
 - **A ram is reported the other way round:** when AI Hercs ran into a standing Herc, `vehicle::onAttacked` named the
-  one that rammed as attacked. Detail: `starsiege-cs-scripting/references/script-kinds.md`, section 8.
+  one that rammed as attacked. Detail: [`starsiege-cs-scripting/references/script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md), section 8.
 
 ## 6. How many AI a server holds
 
-The measured values and the server admins' reports behind this section: `references/cases.md`, section 5.
+The measured values and the server admins' reports behind this section: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 5.
 
 - **Usually the game becomes unplayable at around 30 AI.** The load comes from the number of objects in the map and
   from the `…Freq` values of the pilots.
@@ -425,7 +461,7 @@ The measured values and the server admins' reports behind this section: `referen
   joined to it ended at about 60 [R, 1.003r]; an OpenGL client went further [R, 1.003r client, retail 1.000 server].
 - **The terrain in view sets a client's frame rate more than the AI do** [R, retail 1.000 server, 1.003r OpenGL
   client]: fights in front of the client gave no step in its frame rate; a large crowd 1 km off lowered it. SCENERY
-  DETAIL: the `.cs` skill's `script-kinds.md` 9.
+  DETAIL: the `.cs` skill's [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md) 9.
 - **With more AI each one does less:** they fire less often and change heading and speed less often [R, retail 1.000
   server, 1.003r client: their mean speed fell with the count, and the hits per AI fell past about 24 AI].
 - Many AI on one target re-pick more slowly: section 4, "Many AI on one target".
@@ -435,36 +471,37 @@ The measured values and the server admins' reports behind this section: `referen
 - **A freeze of about 30 s every 2 minutes is not AI load:** a server whose file leaves `$Server::HostPublicGame` and
   `$ServerHeartBeat` unset (both true by default; no stock server file sets them) looks the master servers up on its
   main thread, and joined clients freeze meanwhile [R, 1.004; E, 1.004]. Set both false
-  (`servers-and-lifecycle.md`, section 7).
+  ([`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 7).
 - **Under load the clients go out of step with the server**, in more ways than network lag: a hit effect plays on a
   shot that missed; a shot drawn going on into the horizon does damage, most of all on fast vehicles and on shots at a
   Herc's legs (they swing like a lever, so the feet of a slow Herc still move fast); AI move in bursts, slow down and
   fire less; the client stops responding. A server with nobody joined keeps exact time [R, 1.003r]: this shows only
   with clients joined. Not known: which load, or how many AI, brings each on.
 - **Cap the number:** community AI servers cap it with a fixed `$maxAI` or a ratio to the player count [C]
-  (`references/cases.md`, section 5).
+  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 5).
 - Reported by server admins [C]: large numbers of AI make servers unstable after a few map cycles; AI flyers only
   behave on a server that is not dedicated; AI get lost in cities and behind steep hills (Rock). Crash causes, an
   `order()` given after a held AI's target was deleted (stock 1.004) among them:
-  `starsiege-cs-scripting/references/patterns.md`, section 8.
+  [`starsiege-cs-scripting/references/patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md), section 8.
 - **The "Error allocating virtual memory ... 120 MB free disk swapfile space" box on a server with about 200 AI** is
   not memory running out but a full allocation table [E, 1.003; seen in a modified 1.003 build]; swap space and RAM
-  play no part (`references/cases.md`, section 5).
+  play no part ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 5).
 - Believed, not seen in a run: Hercs with more weapon mounts and pilots with lower `…Freq` values weigh more, on the
   server and on the clients in different ways.
 - **AI the script makes must be removed by the script** (the rules above): vehicles left behind cost memory at every
-  mission change, never given back [R, 1.003r and 1.000]. The ways that work: `servers-and-lifecycle.md`, section 3.
+  mission change, never given back [R, 1.003r and 1.000]. The ways that work: [`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 3.
 
 ## 7. Testing AI
 
 - **One player's drop-in per mission starts the AI;** the player may leave after it. It must be a player's drop: a
-  scripted `drop()` does not count (`servers-and-lifecycle.md`, section 2).
+  scripted `drop()` does not count ([`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 2).
 - **A shooting test:** give the shooter high `accuracy` so the shots connect; spawn the vehicles facing each other,
   within the Herc's radar or weapon range, never below the map. The weapons are not hitscan: a projectile has a speed
   and a range (`datProjectile.cs`: the Olympian's EMP 700 m/s and 1000 m, its Blaster 500 m/s and 1200 m [S]). Slow
   the vehicles so that they do not dodge: `order(%v, Speed, low)`, `order(%v, ZigZag, false)`, and for a target
   `order(%v, HoldPosition, true)`; or use a heavy Herc with the smallest engine, built in the game and copied with
-  `cloneVehicle()` (no command sets a live vehicle's loadout). A target with no pilot is not a still one (section 3).
+  `cloneVehicle()` (no command sets a live vehicle's loadout). A target given no `setPilotId()` is not a still one
+  (section 3).
 - **Counting hits:** each projectile that hits is one `vehicle::onAttacked` [R, 1.003r].
 - **Seeing whether an AI is aware of a vehicle:** `vehicle::onTargeted(%targeted, %targeter)` fires on the server when
   an AI targets a vehicle, even when it does not attack [R, 1.003r]. For an ordered target it is not reliable: an
@@ -484,7 +521,7 @@ The measured values and the server admins' reports behind this section: `referen
 ## 8. Script-driven AI: Rock's two surviving scripts [C]
 
 A script can take the target choice and the shields off the pilot. The oldest surviving scripts that do so are Rock's
-(rockshq.com), and their whole account is in `references/cases.md`, section 6; the other community shield loops are in
+(rockshq.com), and their whole account is in [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6; the other community shield loops are in
 section 7 there.
 
 - **How a script reaches AI vehicles in a deathmatch chain:** stock `DMstdLib.cs`'s `vehicle::onAdd` returns early for
@@ -495,31 +532,41 @@ section 7 there.
   It moves them in a line of its own, `order(%horseman, guard, x, y, 0)` to positions it plots, because the
   `Formation` order "doesn't work well". It runs as written [R, retail 1.000 server, 1.003r client].
 - **Killer Klones v2.0** (2001-2002): clones of each player's vehicle, ordered to attack that player, whose shields the
-  script runs. At the vehicle's add it posts `IDACTION_SHIELD_FOCUS_ADJ` 1 to a vehicle with a SMOD (840). A loop
-  every 250 ms posts `IDACTION_SHIELD_TRACK` 1 to each such vehicle, and posts `IDACTION_USE_SHIELD_CAPACITOR` to a
-  vehicle with a SCAP (845) when an estimate of its shield, lowered at each `vehicle::onAttacked`, reaches 0. Rock's
-  per-shield estimate table: `references/cases.md`, section 6.
+  script runs. At the vehicle's add it posts `IDACTION_SHIELD_FOCUS_ADJ` 1 to a vehicle with a SMOD (840). A loop every
+  250 ms posts `IDACTION_SHIELD_TRACK` 1 to each such vehicle, and raises an estimate of the shield of each vehicle with
+  a SCAP (845). Each `vehicle::onAttacked` lowers that estimate and, when it reaches 0, posts
+  `IDACTION_USE_SHIELD_CAPACITOR`. Rock's per-shield estimate table: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6.
 - **A pilot's `name` is shared by every vehicle on its id** [C]: Rock found that "you can't set a unique name on a
   clone"; the next vehicle given that pilot id renames them all.
 - **Rock's rule for a linked list of vehicles** [C]: "make sure you create objects BEFORE you link them, and then
   unlink objects BEFORE you delete them"; a nonexistent object corrupts the list. A `for` loop over slot arrays did
-  the same work about ten times as fast (`references/cases.md`, section 7).
-- **Other forms** [C]: Drake's `smodFocus()` in `duelStdLib.cs` posts focus six times and track once, right after
+  the same work about ten times as fast ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 7).
+- **Other forms** [C]: Drake's `smodFocus()` in `duelStdLib.cs` posts focus six times and track once, soon after
   `setPilotId()`; the no-scap-pop data mod sets the SCAP's `selfDamage` to 0; a map may ban the parts with
-  `allowComponent()` instead (`references/cases.md`, section 7). No script of the corpus posts
-  `IDACTION_SHIELD_ROTATION_SET` or `_ADJ`.
-- Not known: the SCAP rate the AI servers with the no-scap-pop mod used; whether shield posts to AI are safe before a
-  player has joined (Rock's AI are all made after a player's vehicle is added).
+  `allowComponent()` instead ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 7).
+- **The shield's direction:** the AI scripts above aim with `IDACTION_SHIELD_TRACK`; none of them posts a direction.
+  `IDACTION_SHIELD_ROTATION_SET` sets one and `..._ADJ` adds to it, in parts of a turn, growing to the left: stock
+  `keyMaps\HG.cs` binds `..._SET` 0 to numpad8 (ahead), 0.25 to numpad4 (left), 0.5 to numpad2 (behind) and 0.75 to
+  numpad6 (right) [S], and a player's key with `..._ADJ` 0.125 turned the focus 45 degrees to the left [R, retail 1.000
+  server, 1.003r client]. {GotLag?}'s `GLClient.cs` posts `..._ADJ` -0.2 once a second to its own player's vehicle [C].
+  A posted 0.25 needs a sign, `"+0.25"`; without it the value arrives as whole turns, which is straight ahead [E, 1.004]
+  (`starsiege-cs-scripting`, [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 4, `postAction`). Not run: a direction posted to an AI.
+- Not known: how fast a stock SCAP may be posted before it fails (its depot text: "Increasing risk of damage with each
+  use.", `Sim.Strings.cs` [S]), though Rock's script posts it about once in 34 to 50 quick hits (17 with one shield)
+  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6); the SCAP rate the AI servers with the no-scap-pop mod used; whether shield posts
+  to AI are safe before a player has joined (Rock's AI are all made after a player's vehicle is added).
 
 ## Not known yet
 
-No run or script has settled these; say so when a script depends on one:
-whether the retreat and maneuver choices read in the code (section 1, `aggressiveness`; section 5) show so in play;
-whether the target choice read in the exe (section 5) holds in play term by term (two runs it does not explain:
-`references/cases.md`, section 2); whether a guard called home by an order fights again when the enemy comes near;
-whether an AI with no sensor attacks on an `Attack` order or fires back when attacked; whether a held Herc's torso
-turns; whether a vehicle left at pilot 0 in the mission editor flies as the default pilot 0 (section 3); what a
-`skill`, `accuracy` or `aggressiveness` above 1.0 does in play (Dynamix's range ends at 1.0); what a `…Freq` of 0 does
-(section 1); whether a vehicle owned through `setHercOwner()` cloaks when its owner does, and what `Cloak` does on a
-vehicle with no cloaking device (section 4, `Cloak`); whether a guard ordered onto a vehicle follows it when it moves
-away (section 4); which pilot flies a vehicle given `setPilotId()` with an id that names no block (section 3).
+No run or script has settled these; say so when a script depends on one: whether the retreat and maneuver choices read
+in the code (section 1, `aggressiveness`; section 5) show so in play; whether the target choice read in the exe
+(section 5) holds in play term by term (two runs it does not explain: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2); whether a
+guard called home by an order fights again when the enemy comes near; whether an AI with no sensor attacks on an
+`Attack` order or fires back when attacked; whether a held Herc's torso turns; whether a held vehicle drives a path it
+is ordered to guard (section 4); what a `skill`, `accuracy` or `aggressiveness` above 1.0 does in play (Dynamix's
+range ends at 1.0); what a `…Freq` of 0 does (section 1); whether a vehicle owned through `setHercOwner()` cloaks when
+its owner does, and what `Cloak` does on a vehicle with no cloaking device (section 4, `Cloak`); whether a guard
+ordered onto a vehicle follows it when it moves away (section 4); whether the pilot the exe reading gives a vehicle
+with no `setPilotId()`, one given an id that names no block, and an editor vehicle left at 0 or set to "None" is the
+one that flies it in play (section 3; the runs show only that a vehicle given no `setPilotId()` fights); which pilot
+flies a vehicle kept over a mission change until a `setPilotId()` finds a block (the exe reading did not trace it).

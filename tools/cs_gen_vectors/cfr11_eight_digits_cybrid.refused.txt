@@ -1,0 +1,2 @@
+news: must have dates of 7 digits, first wrong in item 1: the player is a Cybrid (stock Cybrid 3583858)
+events: must have dates of 7 digits, first wrong in item 2: the player is a Cybrid (stock Cybrid 3583858)

@@ -1,0 +1,2 @@
+news: must have at least one item dated at or before campaign.start_date, as every known campaign has: the game opens the list there, and with none it looks in front of the list (by reading, not by a test). Add something older, such as what led to this campaign
+events: must have at least one item dated at or before campaign.start_date, as every known campaign has: the game opens the list there, and with none it looks in front of the list (by reading, not by a test). Add something older, such as what led to this campaign

@@ -1,0 +1,2 @@
+news item 2.text: longer than 524 characters with its first line: no news of the stock campaigns is
+news: items 1 and 2 have the same date: the game sorts by date, and which of the two comes first is not sure (in the shipped .ddb files such pairs often stand the other way round)

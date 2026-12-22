@@ -1,0 +1,1 @@
+next_mission: must not be this mission itself: it would be played again and again

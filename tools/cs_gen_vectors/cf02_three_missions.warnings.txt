@@ -1,0 +1,1 @@
+missions[3].objectives: a picture is named, first in item 1: the file must lie beside the mission (the shipped ones are 235 x 212 pixels, 8 bit)

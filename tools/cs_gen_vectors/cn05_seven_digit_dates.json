@@ -1,0 +1,19 @@
+{
+ "author": "cs_gen vectors",
+ "folder": "Cybrid Too",
+ "kind": "campaign_news",
+ "news": [
+  {
+   "date": 3583858,
+   "source": "machinator",
+   "text": "  Surrender//submit. Alert >>Platinum Guard<<.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 3583878,
+   "source": "inquisitor",
+   "text": "  <units> are ready.",
+   "ticker": "Freighter reaches Earth."
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+name: must be 1 to 31 characters (this tool's own limit)
+next_mission: must be the mission's file name alone, with no .cs or .mis (stock "HA1", whose files are HA1.cs and HA1.mis)

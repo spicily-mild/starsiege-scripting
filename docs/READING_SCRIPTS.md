@@ -2,8 +2,8 @@
 
 **Home of:** how to read a Starsiege script before changing, reviewing or describing it: the fixed steps, the tool
 that does them (`scripts/cs_read.py`), and a worked reading. **Not here:** the rules the steps rest on (SKILL.md, the
-two fundamental rules and sections 1.7, 2.0 and 4; `handlers.md`); what each game type's maps are made of
-(`corpus-map-scripts.md`).
+two fundamental rules and sections 1.7, 2.0 and 4; [`handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md)); what each game type's maps are made of
+([`corpus-map-scripts.md`](../skills/starsiege-cs-scripting/references/corpus-map-scripts.md)).
 
 The scripts are plain: their names say what things are, their authors wrote comments, and a handful of fixed rules
 decide what is loaded. Decades of working maps and libraries are written this way, so a working script is the reference
@@ -21,7 +21,7 @@ from a search hit, a count, a file of the same name, or one function read alone.
 2. **What is the order of execution?** It is one chain, and it decides everything: `console.cs` at game start (on a
    dedicated server the server's own file and `server.cs` come last), then for every mission `loadMission()` in
    `stdlib.cs` (`missionStdLib.cs`, `setAllowedItems()`, the map script, the `.mis`, `onMissionPreLoad()`,
-   `initScoreBoard()`, `onMissionLoad()`). Each step and what it loads: SKILL.md 2.0 and `script-kinds.md` section 7;
+   `initScoreBoard()`, `onMissionLoad()`). Each step and what it loads: SKILL.md 2.0 and [`script-kinds.md`](../skills/starsiege-cs-scripting/references/script-kinds.md) section 7;
    `cs_read.py` prints it for a map. While reading: the map's top-level statements run in the order they are written,
    each `exec()` loading its library at that point; an unpacked file beside a volume is the one loaded; an `exec()`
    inside a function loads only when that function runs; an exec'd file you do not have is unknown: say so, do not
@@ -58,6 +58,7 @@ from a search hit, a count, a file of the same name, or one function read alone.
 
 ```
 python3 -I scripts/cs_read.py MAP.cs                      # add --lib <folder with the game's unpacked scripts>
+python3 -I scripts/cs_read.py MAP.cs --lib other/MyLib.cs # one library that is not in the map's folder
 python3 -I scripts/cs_read.py MAP.cs --function getKills  # every definition of one function, the one in effect, its body,
                                                           # and whether anything the game runs calls it at all
 ```
@@ -67,8 +68,10 @@ It does steps 1 to 7 from the files and prints seven parts: what the map is mean
 `console.cs` to the calls `loadMission()` makes; what the map inherits, library by library; the map's own functions
 with what each replaces (and which are lost to a later `exec()` or a syntax error); the callbacks in effect, each
 with its file; the scoreboard with every column's function, its body and where its values change; and what is
-outside the chain. `--server Server_X.cs` puts a dedicated server's own file into the chain. A library is looked for in the map's folder, then in the `--lib` folders;
-a stock library that is not at hand is known by its function names only. It reads; `cs_lint.py` checks.
+outside the chain. `--server Server_X.cs` puts a dedicated server's own file into the chain. A library is looked for in the map's folder, then among the `--lib` files
+(`--lib MyLib.cs`: read where the map execs it, as one of the map's own), then in the `--lib` folders; a stock library
+that is not at hand is known by its function names only. The callbacks part lists every `<kind>::onX` event the
+engine calls (section 4 of the skill), `turret::onAttacked()` and `trigger::onAdd()` among them. It reads; `cs_lint.py` checks.
 
 ## A worked reading: what does the Kills column of stock `WAR_Martian_Standoff.cs` count?
 
@@ -100,4 +103,4 @@ player's own team never. Every part of that answer is a line of the script; none
 | "Only 42 of the map files define this function, so most maps lack it." | A map is not its file: over 800 maps of the corpus have `initScoreBoard()` because `DMstdLib.cs`, which they exec, defines it. Count by chain, never by file. | 2, 3 |
 | "No file of this map's chain defines the function: a gap." | Nothing the map runs calls that function: it needs none. | 7 |
 | "A `C&D_` map is a deathmatch map with extras." | Its prefix and its GAME TYPE line ("Command & Destroy") name a game type of its own, with its own rules in the script. | 1 |
-| "To count only some kills in a `C&D_` map, add this condition." (worked out, not read) | The 28 Command & Destroy maps (Gen. Raven's and Com. Sentinal's, M.I.B.) already count kills their way: their Kills column's `getAllKills()` returns `getKills(%player) + %player.extraKills` (`corpus-map-scripts.md`, "Command & Destroy"). | all: read the scripts that do it first |
+| "To count only some kills in a `C&D_` map, add this condition." (worked out, not read) | The 28 Command & Destroy maps (Gen. Raven's, M.I.B.; seven of them changed by Ghost Velax or the Tarazedi Alliance) already count kills their way: their Kills column's `getAllKills()` returns `getKills(%player) + %player.extraKills` ([`corpus-map-scripts.md`](../skills/starsiege-cs-scripting/references/corpus-map-scripts.md), "Command & Destroy"). | all: read the scripts that do it first |

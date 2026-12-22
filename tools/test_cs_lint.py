@@ -7,7 +7,7 @@ checker that breaks one of them needs a reason. Run it after every change to cs_
 with OK. It runs in the checker's own folder (the tables and the manual beside it); one test runs the
 checker over the stock scripts when game_scripts/ is present and compares the totals with the recorded ones.
 """
-import io, os, re, sys, tempfile, unittest, contextlib
+import io, json, os, re, struct, sys, tempfile, unittest, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cs_lint
@@ -15,7 +15,7 @@ import cs_lint
 ROOT = os.path.dirname(HERE)
 CMDS = cs_lint.find_default(['cs_command_reference.csv'])     # beside the checker, or in ../docs
 MANUAL = next((p for p in (os.path.join(ROOT, 'docs', 'CS_LINT.md'), os.path.join(HERE, 'README.md')) if os.path.isfile(p)), None)
-N_RETAIL_WITH_FINDINGS = 32   # files of game_scripts/retail with a finding, hand-checked (test_retail_totals: 1 E, 67 W)
+N_RETAIL_WITH_FINDINGS = 33   # files of game_scripts/retail with a finding, hand-checked (test_retail_totals: 1 E, 69 W)
 
 
 def lint(text, *opts, name='t.cs'):
@@ -431,6 +431,109 @@ class RulesAndOptions(unittest.TestCase):
         self.assertFalse(has(lint(probe, '--no-defaults'), '[vehicle-unplaced]'))
         self.assertTrue(has(lint(probe.replace('   deleteObject(%v);\n', ''), '--no-defaults'), '[vehicle-unplaced]'))
 
+    def test_team_name_in_script_text(self):                  # "Blue Team" has a space: f(Blue Team); is a syntax error
+        def t(set_, piece): return lint('function a(%%v)\n{\n   %s\n   schedule("b(" @ %s @ ");", 5);\n}\nfunction b(%%x) {}\n' % (set_, piece), '--no-defaults')
+        for set_, piece in (('%team = getTeam(%v);', '%team'), ('%team = *IDSTR_TEAM_RED;', '%team'), ('', 'getTeam(%v)'), ('', '*IDSTR_TEAM_BLUE')):
+            self.assertTrue(has(t(set_, piece), '[team-in-text]'), (set_, piece))
+        for set_, piece in (('%team = getTeam(%v);', '"\\"" @ %team @ "\\""'), ('%team = getTeam(%v); %team = "red";', '%team'), ('%team = getTeam(%v) == 1;', '%team'),
+                            ('// %team = getTeam(%v);', '%team'), ('%team = getTeam(%v);', '%v')):
+            self.assertFalse(has(t(set_, piece), '[team-in-text]'), (set_, piece))
+
+    def test_command_with_nothing_behind_it(self):
+        self.assertTrue(has(lint('nightVision(true);\n'), '[no-effect]'))
+        self.assertFalse(has(lint('function playVoice(%x) { echo(%x); }\nplayVoice(1);\n'), '[no-effect]'))      # the script's own
+
+    def test_player_number_against_2048(self):                # the January 1999 build's scripts; stock 1.004 has 0 there
+        def t(body): return has(lint('function f(%v, %p)\n{\n' + body + '\n}\n', '--no-defaults'), '[player-2048]')
+        get = 'playerManager::vehicleIdToPlayerNum(%v)'
+        for body in ('%q = ' + get + ';\nif(%q == 2048)\n   return;',                      # multiplayerStdLib.cs antiTeamKill()
+                     'if (' + get + ' == 2048)\n   { return; }',                           # CTFstdLib.cs checkFlagStolen()
+                     'if(2048 != PlayerManager::VehicleIdToPlayerNum( %v )) return;',
+                     '%q = ' + get + '; if(%v != "" && %q != 2048) { say(%q, 0, "x"); }',
+                     '%p = ' + get + '; if(%p == "2048") return;',                         # the parameter's own value is gone
+                     '%q = 1; %q = ' + get + '; if(%v) { if(%q == 2048) return; }'):
+            self.assertTrue(t(body), body)
+        for body in ('%q = ' + get + ';\nif((%q > 2048)&&(%q.Disabled < 1)) return;',       # SS_Mega_Arena.cs: true for a player only
+                     '%q = ' + get + ';\nif(%q == 0)\n   return;  // 2048 is the server',   # stock 1.004
+                     'if(%p == 2048) return;\n%q = ' + get + ';',                            # another value
+                     '%q = 2048; if(%v) %q = ' + get + '; if(%q == 2048) return;',           # may still be the 2048 given
+                     '%q = ' + get + '; if(%q == 0) %q = 2048; if(%q == 2048) return;',
+                     'if(%v) %q = ' + get + '; else %q = 2048; if(%q == 2048) return;',
+                     '%q = ' + get + '; if(%q.owner == 2048) return;',
+                     '%q = ' + get + ' + 2048; if(%q == 2048) return;',
+                     '%q = getOwner(' + get + '); if(%q == 2048) return;',
+                     '%q = ' + get + '; remoteEval(2048, Admin, %q);'):                      # PlayerAdmin.cs names both
+            self.assertFalse(t(body), body)
+
+    def test_pilot_set_on_a_timer(self):
+        def t(text): return has(lint(text, '--no-defaults'), '[pilot-timer]')
+        # Ghost's QSS_libSequence_Haunts.cs, shortened: the same vehicle at every pass
+        haunt = ('function Q::fire(){\n $Sim::veh.lastFire = $Sim::veh.lastFire - 1;\n if($Sim::veh.lastFire <= 0){\n  setPilotID( $Sim::sandal3, 35 );\n'
+                 '  schedule( "Q::fire();", 5);\n  return; }\n setPilotID( $Sim::sandal3, 30 );\n schedule( "Q::fire();", 1); }\n')
+        self.assertEqual(sum('[pilot-timer]' in l for l in lint(haunt, '--no-defaults')), 2)
+        for text in ('function f(%v) { setPilotId(%v, 28); order(%v, attack, $e); schedule("f(" @ %v @ ");", 5); }',
+                     'function f(%v, %n) { if(%n > 0) { setPilotId(%v, 28); schedule(strcat("f(", %v, ",", %n - 1, ");"), 5); } }',
+                     'function f(%v) { setPilotId(%v, 28); if(isObject(%v)) schedule("f(\\"" @ %v @ "\\");", 5); }',
+                     'function f() { for(%v = getNextObject($g, 0); %v != 0; %v = getNextObject($g, %v)) { setPilotId(%v, 28); } schedule("f();", 5); }',
+                     'function f() { setPilotId(8290, 28); schedule("f();", 5); }'):
+            self.assertTrue(t(text), text)
+        for text in (
+                # a wave: each pass makes the vehicle it gives the pilot (DED_Covert_Strike.cs, C&D Microgravity.cs, WAR_City_on_the_Edge.cs)
+                'function drop(%n, %r) { if(%n > 0) { %n--; %h = newObject("extraHerc", $vehType, $vehId); if(%r == "big") { setPilotId(%h, 28); }\n'
+                ' else { setPilotId(%h, 29); } schedule("drop(" @ %n @ ", " @ %r @ ");", 5); } }',
+                'function act(){\n %veh = loadobject( "glitch", "cybrid"@$c@".gse" ); setpilotid(%veh, 29); $c++;\n if($c != 10){ schedule("act();", 0.1); } }',
+                'function guards() { %p = pickPlayer (); if (%p > 1000) { %h = cloneVehicle(%p); SetPilotId( %h, 29); $redHerc1 = %h; }\n'
+                ' else { schedule ("guards();", 40); } }',
+                # made by a function: MI_SandD_StdLib.cs; a $global that a function of the script sets anew
+                'function g(%left) { %h = UnitList::Generator($p); setPilotId(%h, 28); schedule("g(" @ %left - 1 @ ");", 9); }',
+                'function boss() { $b = newObject("b", Herc, 20); }\nfunction g() { boss(); setPilotId($b, 28); schedule("g();", 60); }',
+                'function g() { spawnBoss(); setPilotId($b, 28); schedule("g();", 60); }',
+                'function g() { $b = $next; setPilotId($b, 28); schedule("g();", 60); }',
+                # a respawn that is not on a timer of its own, and one that schedules another function
+                'function vehicle::onDestroyed(%v, %w) { %h = cloneVehicle(%v); setPilotId(%h, 28); schedule("reDrop(" @ %h @ ");", 5); }',
+                'function f(%v) { setPilotId(%v, 28); schedule("g(" @ %v @ ");", 5); }',
+                # another vehicle at every pass
+                'function f(%i) { setPilotId(%i, 28); if(%i < 8300) schedule("f(" @ %i + 1 @ ");", 1); }',
+                'function f() { setPilotId($h[$n], 28); $n++; schedule("f();", 1); }',
+                # once: under a condition, or in a branch that closes itself
+                'function f(%v) { if(getDistance(%v, $nav) < 200 && !%v.angry) { %v.angry = true; setPilotId(%v, 30); } schedule("f(" @ %v @ ");", 5); }',
+                'function f() { if($stage == 1) { $stage = 2; setPilotId($b, 31); schedule("f();", 30); } }',
+                # Mirror_Dance.cs: a group, and only a vehicle takes a pilot
+                'function loopidy()\n{\n    setPilotId("MissionGroup/RedHercs",52);\n    schedule( "loopidy();" , 15 );\n}'):
+            self.assertFalse(t(text), text)
+
+    def test_timer_that_loses_an_argument(self):
+        def t(text): return has(lint(text, '--no-defaults'), '[timer-args]')
+        # stock cb3.cs and cd3.cs
+        dist = ('function distCheck(%id1, %id2, %maxDist, %callBack, %time, %dir, %params)\n{\n    %dist = getDistance(%id1,%id2);\n    if(%dir == close) %op = "<";\n'
+                '    if(compare(%dist,%maxDist,%op)) schedule(%callBack @ "("@%params@");",1.0);\n    else\n'
+                '         schedule("distCheck(" @ %id1 @ "," @ %id2 @ "," @ %maxDist @ "," @ %callBack @ "," @ %time @ "," @ %dir @PARAMS ");", %time);\n}\n')
+        self.assertTrue(has(lint(dist.replace('PARAMS', ''), '--no-defaults'), '6 of its 7 arguments: %params is left out'))
+        self.assertFalse(t(dist.replace('PARAMS', ' ", \\"" @ %params @ "\\"" @')))
+        for text in ('function f(%v) { if(getDistance(%v, $nav) < 100) echo("in"); schedule("f();", 5); }',
+                     'function f(%v, %max) { if(getDistance(%v, $nav) < %max) echo("in"); schedule(strcat("f(", %v, ");"), 5); }',
+                     'function f(%v, %n) { %n++; echo(%n); schedule("f(" @ %v @ ");", 5); }'):
+            self.assertTrue(t(text), text)
+        for text in (
+                # an argument that may be missing, or marks the first call: DM_Burst_Arena.cs, HC3_CAGE.cs, Harvest_StdLib.cs
+                'function AIwar(%period)\n{\n   if(%period)\n      $AIWar::Period = %period;\n   if($AIWar::Period)\n      schedule("AIWar();", $AIWar::Period);\n}',
+                'function check(%arg)\n{\n   if(%arg == wait && $s != 1) { echo(%arg); }\n   schedule("check();", 25.0);\n}',
+                'function g(%v, %what, %y) { if(!%y) order(%v, guard, %what); else order(%v, guard, %what, %y);\n'
+                ' if(!%y) schedule("g(" @ %v @ ", " @ %what @ ");", 10); else schedule("g(" @ %v @ ", " @ %what @ ", " @ %y @ ");", 10); }',
+                'function g(%v, %t) { if(%t == "") %t = 5; schedule("g(" @ %v @ ");", %t); }',
+                'function g(%v, %by) { if(isObject(%by)) echo(%by); schedule("g(" @ %v @ ");", 5); }',
+                # set before it is read (Desolation.cs), or never read (stock checkDistance()'s %time)
+                'function b(%this) { %this = playerManager::playerNumToVehicleId($p); if(getdistance(%this, $c) > 150) return; schedule("b();", 15); }',
+                'function c(%a, %b, %time) { echo(getDistance(%a, %b)); schedule("c( " @ %a @ ", " @ %b @ ");", 5 ); }',
+                # used by code that runs once
+                'function f(%m) { if(!$ready) { $ready = true; echo(%m); } schedule("f();", 5); }',
+                # text that cannot be counted for sure: a value that may hold a list, a name from a value
+                'function f(%a, %b) { echo(%a, %b); schedule("f(" @ %a @ %rest @ ");", 5); }',
+                'function f(%a, %b) { echo(%a, %b); schedule(%fn @ "(" @ %a @ ");", 5); }',
+                # another function
+                'function f(%a, %b) { echo(%a, %b); schedule("g(" @ %a @ ");", 5); }'):
+            self.assertFalse(t(text), text)
+
     def test_wildcard(self):
         with tempfile.TemporaryDirectory() as d:
             for n in ('a.cs', 'b.cs'):
@@ -451,7 +554,7 @@ class Stock(unittest.TestCase):
                           '--mis-dir', os.path.join(ROOT, 'game_missions'), os.path.join(ROOT, 'game_scripts', 'retail')])
         lines = out.getvalue().splitlines()
         self.assertEqual(sum(': E ' in l for l in lines), 1, 'retail has exactly one real syntax error (cin_CE.cs:106)')
-        self.assertEqual(sum(": W " in l for l in lines), 67)   # each read by hand
+        self.assertEqual(sum(": W " in l for l in lines), 69)   # each read by hand
         self.assertTrue(lines[-1].startswith('130 file(s) checked, %d with findings' % N_RETAIL_WITH_FINDINGS), lines[-1])
 
 
@@ -533,6 +636,153 @@ class ChainBody(unittest.TestCase):
         self.HEAD, keep = '', self.HEAD
         try: self.assertFalse(has(self.run_map('function onMissionEnd()\n{\n   $x = 1;\n}\n'), self.MSG))
         finally: self.HEAD = keep
+
+
+class OnDestroyedChain(unittest.TestCase):
+    """[ondestroyed-steps] follows the map's chain as cs_read.py reads it: a vehicle::onDestroyed moved into a library the
+    map execs after DMstdLib.cs replaces DMstdLib's there, and once passed with no warning. The finding is given at the
+    library's line, whether the map, the library or both are checked."""
+    STOCK = {'DMstdLib.cs': 'function vehicle::onDestroyed(%destroyed, %destroyer)\n{\n   vehicle::onDestroyedLog(%destroyed, %destroyer);\n}\n',
+             'multiplayerStdLib.cs': 'function vehicle::onDestroyedLog(%d, %k) { }\n'}
+    BARE = '// my library\nfunction vehicle::onDestroyed(%destroyed, %destroyer)\n{\n   say(0, 1, "boom");\n}\n'
+    KEPT = '// my library\nfunction vehicle::onDestroyed(%destroyed, %destroyer)\n{\n   vehicle::onDestroyedLog(%destroyed, %destroyer);\n}\n'
+    MAP = 'exec("multiplayerStdLib.cs");\nexec("DMstdLib.cs");\nexec("myDmLib.cs");\n'
+
+    def lint_tree(self, files, check, extra=()):
+        """files: {relative path: text}; check: the relative paths to check. -> the printed finding lines, paths made relative."""
+        with tempfile.TemporaryDirectory() as d:
+            os.mkdir(os.path.join(d, 'stock'))
+            for n, t in self.STOCK.items(): write_file(os.path.join(d, 'stock', n), t)
+            for n, t in files.items():
+                os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True); write_file(os.path.join(d, n), t)
+            out = io.StringIO()
+            args = ['--no-defaults', '--quiet', '--only', 'ondestroyed-steps', '--lib', os.path.join(d, 'stock')]
+            args += [a.replace('{d}', d) for a in extra] + [os.path.join(d, c) for c in check]
+            with contextlib.redirect_stdout(out): cs_lint.main(args)
+            return [l.replace(d + os.sep, '').replace(os.sep, '/') for l in out.getvalue().splitlines()]
+
+    def test_the_map_checked_gives_the_librarys_line(self):
+        lines = self.lint_tree({'m/DM_T.cs': self.MAP, 'm/myDmLib.cs': self.BARE}, ['m/DM_T.cs'])
+        self.assertEqual(len(lines), 1, lines)
+        self.assertTrue(lines[0].startswith('m/myDmLib.cs:2: W this vehicle::onDestroyed, in effect on the chain of DM_T.cs'), lines)
+
+    def test_the_library_checked_alone(self):
+        lines = self.lint_tree({'m/DM_T.cs': self.MAP, 'm/myDmLib.cs': self.BARE}, ['m/myDmLib.cs'])
+        self.assertEqual(len(lines), 1, lines); self.assertTrue(lines[0].startswith('m/myDmLib.cs:2: W'), lines)
+
+    def test_both_checked_give_it_once(self):
+        lines = self.lint_tree({'m/DM_T.cs': self.MAP, 'm/myDmLib.cs': self.BARE}, ['m/DM_T.cs', 'm/myDmLib.cs'])
+        self.assertEqual(len(lines), 1, lines)
+
+    def test_a_lib_file_on_the_chain(self):
+        lines = self.lint_tree({'m/DM_T.cs': self.MAP, 'l/myDmLib.cs': self.BARE}, ['m/DM_T.cs'], ['--lib', '{d}/l/myDmLib.cs'])
+        self.assertEqual(len(lines), 1, lines); self.assertTrue(lines[0].startswith('l/myDmLib.cs:2: W'), lines)
+
+    def test_no_finding_when_kept_replaced_or_passed(self):
+        self.assertEqual(self.lint_tree({'m/DM_T.cs': self.MAP, 'm/myDmLib.cs': self.KEPT}, ['m/DM_T.cs', 'm/myDmLib.cs']), [])
+        before = 'exec("multiplayerStdLib.cs");\nexec("myDmLib.cs");\nexec("DMstdLib.cs");\n'   # DMstdLib's is the one in effect
+        self.assertEqual(self.lint_tree({'m/DM_T.cs': before, 'm/myDmLib.cs': self.BARE}, ['m/DM_T.cs', 'm/myDmLib.cs']), [])
+        ok = self.BARE.replace('function vehicle::onDestroyed(%destroyed, %destroyer)', 'function vehicle::onDestroyed(%destroyed, %destroyer)   // cs_lint: ok')
+        self.assertEqual(self.lint_tree({'m/DM_T.cs': self.MAP, 'm/myDmLib.cs': ok}, ['m/DM_T.cs']), [])
+
+    def test_the_map_itself_as_before(self):
+        lines = self.lint_tree({'m/DM_T.cs': 'exec("DMstdLib.cs");\nfunction vehicle::onDestroyed(%d, %k)\n{\n   say(0, 1, "boom");\n}\n'}, ['m/DM_T.cs'])
+        self.assertEqual(len(lines), 1, lines); self.assertTrue(lines[0].startswith('m/DM_T.cs:2: W this vehicle::onDestroyed replaces'), lines)
+
+
+    def test_the_map_itself_with_dmstdlib_exec_d_indirectly(self):   # the map execs myDm.cs, which execs DMstdLib.cs
+        own = 'exec("myDm.cs");\nfunction vehicle::onDestroyed(%d, %k)\n{\n   say(0, 1, "boom");\n}\n'
+        lines = self.lint_tree({'m/DM_T.cs': own, 'm/myDm.cs': 'exec("multiplayerStdLib.cs");\nexec("DMstdLib.cs");\n'}, ['m/DM_T.cs'])
+        self.assertEqual(len(lines), 1, lines); self.assertTrue(lines[0].startswith('m/DM_T.cs:2: W this vehicle::onDestroyed replaces'), lines)
+
+    def test_a_replaced_definition_of_the_map_is_not_judged(self):   # only the definition in effect is
+        dead = self.MAP.replace('exec("myDmLib.cs");\n', 'function vehicle::onDestroyed(%d, %k)\n{\n   say(0, 1, "boom");\n}\nexec("myDmLib.cs");\n')
+        self.assertEqual(self.lint_tree({'m/DM_T.cs': dead, 'm/myDmLib.cs': self.KEPT}, ['m/DM_T.cs']), [])
+        lines = self.lint_tree({'m/DM_T.cs': dead, 'm/myDmLib.cs': self.BARE}, ['m/DM_T.cs'])
+        self.assertEqual(len(lines), 1, lines); self.assertTrue(lines[0].startswith('m/myDmLib.cs:2: W'), lines)
+
+
+    def test_steps_in_a_helper_or_a_comment(self):            # the steps through the map's own function count; a commented one does not
+        helper = ('exec("DMstdLib.cs");\nfunction vehicle::onDestroyed(%v, %w)\n{ my_dest(%v, %w); }\n'
+                  'function my_dest(%d, %k)\n{\n   vehicle::onDestroyedLog(%d, %k);\n}\n')
+        self.assertEqual(self.lint_tree({'m/DM_T.cs': helper}, ['m/DM_T.cs']), [])
+        commented = 'exec("DMstdLib.cs");\nfunction vehicle::onDestroyed(%d, %k)\n{\n//   vehicle::onDestroyedLog(%d, %k);\n   $x = 1;\n}\n'
+        lines = self.lint_tree({'m/DM_T.cs': commented}, ['m/DM_T.cs'])
+        self.assertEqual(len(lines), 1, lines)
+
+    def test_a_library_not_checked_is_counted_apart(self):      # the summary and the JSON do not count it as a script checked
+        files = {'m/DM_T.cs': self.MAP, 'l/myDmLib.cs': self.BARE}
+        with tempfile.TemporaryDirectory() as d:
+            os.mkdir(os.path.join(d, 'stock'))
+            for n, t in list(self.STOCK.items()): write_file(os.path.join(d, 'stock', n), t)
+            for n, t in files.items():
+                os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True); write_file(os.path.join(d, n), t)
+            args = ['--no-defaults', '--only', 'ondestroyed-steps', '--lib', os.path.join(d, 'stock'),
+                    '--lib', os.path.join(d, 'l', 'myDmLib.cs'), os.path.join(d, 'm', 'DM_T.cs')]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out): cs_lint.main(args)
+            self.assertIn("1 file(s) checked, 0 with findings: 0 syntax error(s), 1 warning(s); and 1 library file(s) on a "
+                          "checked map's chain", out.getvalue())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out): cs_lint.main(['--json'] + args)
+            rep = json.loads(out.getvalue())
+            lib = rep[os.path.join(d, 'l', 'myDmLib.cs')]
+            self.assertTrue(lib.get('library')); self.assertEqual(len(lib['messages']), 1)
+            self.assertFalse(rep[os.path.join(d, 'm', 'DM_T.cs')].get('library'))
+
+
+class MisTree(unittest.TestCase):
+    """mis_tree.py: each object's position, rotation, script class, shape or interior file and a trigger's volume, so a
+    pad's trigger can be matched to its pad from the .mis (once it printed paths and classes only)."""
+    @staticmethod
+    def obj(tag, data, version=0):
+        size = 4 + len(data)
+        return tag + struct.pack('<II', size, version) + data + (b'\0' if size & 1 else b'')
+
+    def one_trigger(self, sphere):
+        cls = b'RedHeal'
+        data = (struct.pack('<II', 0, 0x300) + bytes(12) + bytes([len(cls)]) + cls + bytes([1, sphere])
+                + struct.pack('<fI', 0.25, 0x280) + struct.pack('<i9f3f', 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, -20, 100)
+                + struct.pack('<3f3f', -20, -20, -20, 20, 20, 30))
+        group = struct.pack('<I', 1) + self.obj(b'trgr', data) + bytes([3]) + b'pad'
+        d = tempfile.mkdtemp(); p = os.path.join(d, 't.mis')
+        with open(p, 'wb') as f: f.write(self.obj(b'SIMG', group))
+        return p
+
+    def run_tree(self, *argv):
+        import mis_tree
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out): mis_tree.main(list(argv))
+        return out.getvalue().splitlines()
+
+    def test_a_trigger_record(self):
+        import mis_tree
+        p = self.one_trigger(1)
+        self.assertEqual(self.run_tree(p)[1], 'MissionGroup/pad\tSimTrigger\tpos 10.5 -20 100; script class RedHeal; sphere radius 40')
+        self.assertEqual(self.run_tree('--plain', p)[1], 'MissionGroup/pad\tSimTrigger')             # the old two columns
+        self.assertEqual(mis_tree.tree(p), [('MissionGroup', 'SIMG'), ('MissionGroup/pad', 'trgr')])  # what cs_lint reads
+        self.assertIn('box -20 -20 -20 to 20 20 30', self.run_tree(self.one_trigger(0))[1])
+
+    def test_rare_class_twins_and_unread(self):                # OV_DullWR.mis: a magnet (class 133) hid the whole map, with no word
+        import mis_tree
+        kids = self.obj(struct.pack('<I', 133), bytes(8)) + self.obj(b'mark', bytes(8)) + self.obj(b'mark', bytes(8))
+        d = tempfile.mkdtemp(); p = os.path.join(d, 't.mis')
+        with open(p, 'wb') as f: f.write(self.obj(b'SIMG', struct.pack('<I', 3) + kids + b'\x03mag\x02wp\x02WP'))
+        self.assertEqual(self.run_tree('--plain', p), ['MissionGroup\tSimGroup', 'MissionGroup/mag\tSimMagnet', 'MissionGroup/wp\tSimMarker', 'MissionGroup/WP\tSimMarker'])
+        self.assertEqual(self.run_tree('--plain', '--twice', p), ['MissionGroup/wp\tSimMarker', 'MissionGroup/WP\tSimMarker'])
+        with open(p, 'wb') as f: f.write(self.obj(b'SIMG', b'\x02\0\0\0junk'))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err): self.assertEqual(self.run_tree(p), [])
+        self.assertIn('no object listed', err.getvalue())
+
+    @unittest.skipUnless(os.path.isdir(os.path.join(ROOT, 'game_missions', 'retail')), 'stock missions not present')
+    def test_a_stock_pad_and_its_trigger(self):
+        p = os.path.join(ROOT, 'game_missions', 'retail', 'multiplayer', 'DM_City_on_the_Edge.mis')
+        lines = self.run_tree(p)
+        self.assertIn('MissionGroup/Triggers/RedHeal\tSimTrigger\tpos -142.14 740.02 100; script class RedHeal; sphere radius 30', lines)
+        self.assertIn('MissionGroup/City/hBigHealing1\tStaticInterior\tpos -143.07 739.84 100; rot 0 0 0; interior hBigHealing.dis; team bits 4', lines)
+        self.assertIn('MissionGroup/redBase/hPolicefin1\tStaticShape\tpos -337.02 543.57 100; rot 0 0 0; script class RedStructures; '
+                      'shape hPolicefin.dts', lines)
 
 
 class DotOnNonObject(unittest.TestCase):

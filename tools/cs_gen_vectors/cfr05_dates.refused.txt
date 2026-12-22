@@ -1,0 +1,5 @@
+missions[1].end_date: is earlier than campaign.start_date: the campaign's date cannot go back
+missions[3].end_date: is earlier than missions[2].end_date: the campaign's date cannot go back
+missions[4].end_date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281131, or 7, as stock Cybrid 3584500; no point)
+missions[5].end_date: is required: the date the campaign has after this mission, 8 digits (stock Human 28281131) or 7 (stock Cybrid 3584500)
+missions[6].end_date: is earlier than missions[3].end_date: the campaign's date cannot go back

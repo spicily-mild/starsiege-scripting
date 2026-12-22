@@ -1,0 +1,30 @@
+{
+ "author": "cs_gen vectors",
+ "border": 5000,
+ "drop_points": "x",
+ "end_cinematic_rec": 9,
+ "end_cinematic_smk": 10,
+ "end_date": "28300110",
+ "kind": "campaign_mission",
+ "location": [
+  "x"
+ ],
+ "long_brief": {},
+ "lost_text": true,
+ "media": 6,
+ "music": "SS3",
+ "name": 1,
+ "next_mission": 5,
+ "objectives": {},
+ "operation": null,
+ "planet": "Mars",
+ "rewards": [
+  1
+ ],
+ "short_brief": 3,
+ "sound_vol": 7,
+ "straight_on": "yes",
+ "success_wav": 8,
+ "title": 2,
+ "won_text": 4
+}
