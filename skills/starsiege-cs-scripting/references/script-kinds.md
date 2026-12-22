@@ -139,19 +139,30 @@ function win()
   the same way (`addToSet( myGetObjectId( "MissionGroup/Metagens" ), %vehicle );`) [S]. An enemy Herc made in
   `onSPClientInit()` (`newObject()`, `setTeam(..., *IDSTR_TEAM_RED)`, `setPilotId()`, `order(..., Attack,
   pick(playerSquad))`) fought the player with the stock `setHostile()` pair and without it [R, 1.003r].
-- **It ends by `forceToDebrief()`** (all 35). Its argument is the heading of the debrief screen:
-  - nothing (105 of the 146 stock calls; `win()` sets every objective completed, then `schedule("forceToDebrief();",
-    3.0);`, `HA2.cs`);
-  - the screen's own strings, `*IDSTR_MISSION_FAILED` "MISSION FAILED" (22) or `*IDSTR_MISSION_SUCCESSFUL` "MISSION
-    SUCCESSFUL" (18), both in `gui.strings.cs`;
-  - text of its own (1: `forceToDebrief("Mission scrubbed");`, `HD1.cs` `fail()`).
-- **Which way it went is written into the primary objectives.** `win()` sets every one `*IDSTR_OBJ_COMPLETED` before its
-  bare call. A loss is the event the objective names: `HA1.cs`'s objective 4, "Harabec Storm must survive.", is failed
-  by its `rebel::vehicle::onDestroyed()` for Harabec (`$playerNum.missionFailed = true;` then
-  `schedule("forceToDebrief();", 5.0);`); `HE1.cs`'s `caanon::structure::onDestroyed()` calls
-  `missionFailed(caanonDied)`, which sets objective 8 `*IDSTR_OBJ_FAILED`, then `forceToDebrief();`. The player's own
-  death is the flag `$playerNum.missionFailed` (above), which later code tests (`HA1.cs`'s `actorTalks()` stays silent
-  after it).
+- **It ends by `forceToDebrief()`** (all 35), **and the primary objectives decide whether it is won.** So set them
+  first: `win()` sets every one `*IDSTR_OBJ_COMPLETED`, then runs `schedule("forceToDebrief();", 3.0);` (`HA2.cs`) [S].
+  - **Won:** every primary objective is Completed (or Ignore) and the player is alive. Anything else is not won: one
+    Failed, one still Active, the player dead, no primary objective at all. Secondary objectives do not count [E,
+    1.004; the stock missions fit it, S].
+  - **First comes a small box,** "Current Mission Status", then the DEBRIEFING screen [R, retail 1.000]. When the
+    mission is not won the box has the buttons RETRY and ABORT CAMPAIGN. Left alone, it ends the mission after 20 s.
+    The objectives are asked again when it closes, so what happens meanwhile can still change the result [E, 1.004;
+    not run]; an enemy went on hitting the player while the box was up [R, 1.003r].
+  - **The argument is only the text in that box.** With none (105 of the 146 stock calls) the box says "Mission
+    Successful" or "Mission Failed" by the objectives. 22 calls pass `*IDSTR_MISSION_FAILED`, 18
+    `*IDSTR_MISSION_SUCCESSFUL`, one its own words, `forceToDebrief("Mission scrubbed");` (`HD1.cs` `fail()`) [S]. The
+    text changes nothing else: "MISSION SUCCESSFUL" with an objective still open ends in a failed debriefing [E, 1.004;
+    not run].
+  - **To show the player why he lost,** pass the reason: `forceToDebrief("Uplink Destroyed");`, as Dynamix's December
+    1998 beta of `HD1.cs` does [S, beta]. The retail `HB3.cs`, `HC2.cs`, `CC1.cs`, `CC2.cs` and `CA4.cs` still put such
+    a text into `%msg` (`"Player Left Mission Area"`), but call `forceToDebrief();` without it, so it is never shown
+    [S].
+- **A loss is an objective set to failed, or left open.** `HE1.cs`'s `caanon::structure::onDestroyed()` calls the
+  mission's own `missionFailed(caanonDied)`, which sets objective 8 `*IDSTR_OBJ_FAILED`, then `forceToDebrief();`.
+  `HA1.cs`'s objective 4, "Harabec Storm must survive.", is only left Active when he dies:
+  `rebel::vehicle::onDestroyed()` sets `$playerNum.missionFailed = true;` and calls
+  `schedule("forceToDebrief();", 5.0);` [S]. That flag is the script's own, for its later code (`actorTalks()` stays
+  silent after it); the game does not read it, and sees the player's death by itself [E, 1.004].
 - **An objective set active during the mission may already be done.** `cb3.cs`'s `startConvoy()` and `hd2.cs`'s
   `meetNTDF()` set one to `*IDSTR_OBJ_ACTIVE` without looking. If the player has destroyed its target before that, the
   completed status is lost and the mission cannot be won [S, read; not run]. A test before the line avoids it (a
@@ -488,7 +499,9 @@ Not known: a way to refuse a drop that keeps the player joined other than destro
   stage with more maps after it.
 - **`$server::TimeLimit` counts in minutes from the first drop-in** (`onMissionStart`), not from the load; while
   nobody has dropped in (nobody joined, or a player joined who never pressed JOIN GAME) it ends nothing [R, retail
-  1.000 server, 1.003r client]. Not run: whether it restarts at a later drop-in, or after everybody leaves.
+  1.000 server, 1.003r client]. It does not start again at a later drop-in or when everybody leaves, and it is read
+  once, when the server starts, so a map cannot change it [E, 1.004; not run]. An example and the limits:
+  `servers-and-lifecycle.md`, section 4, "The time limit".
 
 **Other `$server::` variables:**
 - In stock configs: `MassLimit`, `CombatValueLimit`, `TeamMassLimit`, `TeamCombatValueLimit`, `TechLevelLimit`
@@ -539,7 +552,8 @@ enabled, Cybrid vehicles are not allowed to use human components", reads the oth
 - **`$server::TeamDamage = false;` turns off damage between team-mates.** 1.003 has team damage on by default, 1.004
   off. Set it at the top of the `Server_*.cs` config (dedicated) or the map script (hosted), or in `autoexec.cs` for
   every mission. In the 1.004 code "off" cuts friendly damage in multiplayer to 1 percent, not to none, unless
-  `$server::TeamDamage` is true [E, 1.004]. Retail 1.000 has no such variable [E]; no stock script sets it [S]; about
+  `$server::TeamDamage` is true, and it cuts what a script's `damageArea()` does to a structure in the same way [E,
+  1.004; not run] (`commands.md` 2). Retail 1.000 has no such variable [E]; no stock script sets it [S]; about
   200 community scripts set it [C].
 - **Since 1.003 `allowVehicle(all, false)` acts on every vehicle,** cheat vehicles included, so `allowVehicle(all,
   false); allowVehicle(30, true);` allows only Emancipators. Earlier it left the cheat vehicles allowed.
@@ -815,7 +829,7 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
 | `randomTransport(%obj, %x1, %y1, %x2, %y2)` | teleport to a random spot in the rectangle, with sound and fade: `setPosition()` 1 s later at `getTerrainHeight(%x, %y) + 60`. Its comment and Dynamix's `STDLIBIN.DOC` say 40 m; the code, which is what runs, adds 60 [S] |
 | `warp(%obj1, %obj2)` | move obj1 to obj2's position |
 | `withinDistance(%obj1, %obj2, %distance)` | true/false |
-| `blast(%exploder, %range, %damage [, %exclude])` | damage players' vehicles within `%range` of an object, falling off linearly to 0 at `%range`; vehicles only (use `damageArea` for structures); it calls `resetLastHitBy()` before each `damageObject()`, so a vehicle it destroys has no `%destroyer` [S] |
+| `blast(%exploder, %range, %damage [, %exclude])` | damage players' vehicles within `%range` of an object, falling off linearly to 0 at `%range`; vehicles only (use `damageArea` for structures); it calls `resetLastHitBy()` before each `damageObject()`, so nobody is credited [S]: a vehicle it destroys is its own `%destroyer` [E, 1.004; not run] |
 | `dropMeteor(%type, %rate, %count, %xHigh1, %yHigh1, %xHigh2, %yHigh2, %xLow1, %yLow1, %xLow2, %yLow2)` | a meteor shower (below) |
 | `bigExplosion(%this)` | an effect |
 | `timeDifference(%t1, %t2)` | "1 minute, 32 seconds" text |

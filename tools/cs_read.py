@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """Read a Starsiege script the way the game loads it, and print what is in effect. Standard library only.
 
-usage:  python -I cs_read.py MAP.cs [--lib DIR|FILE.cs]... [--server Server_X.cs] [--function NAME] [--all] [--no-defaults]
+usage:  python -I cs_read.py FILE.cs [--lib DIR|FILE.cs]... [--server Server_X.cs] [--function NAME] [--all] [--as KIND]
+                             [--no-defaults]
 
-Run it before changing, reviewing or describing a script. It answers from the files themselves:
+Run it before changing, reviewing or describing a script. Most scripts it is given are map scripts, and the seven parts
+below are written for one. The kind of the file is told first, from its content and its name, because it decides when the
+game runs it. A file that is no map or mission script gets a KIND line under its title, and is read where that kind runs:
+a server file (Server_*.cs) once at the start of a dedicated server, before server.cs and before every map; a start-up
+script, a data file, a string table where console.cs and datLoad.cs exec it; a key map, a client script, a campaign.cs
+after the start of the game, on no mission's chain. "KIND: not known" says that the file does not tell: it is then read
+as if loadMission() exec'd it, and the reading says so. It answers from the files themselves:
 
   1. What the map is meant for: the beginning of its file name, the author's comments at its head, its own
      setGameInfo("... GAME TYPE: ...") and welcome lines, its team settings.
@@ -35,6 +42,7 @@ Run it before changing, reviewing or describing a script. It answers from the fi
                     file of the map's own (a file with a stock script's name is read as that stock script); may be
                     repeated. The stock folder is still found beside this script unless a --lib DIR is given
   --server FILE     a dedicated server's own file (Server_*.cs): loaded at game start, before any mission
+  --as KIND         read the file as this kind, whatever its content says: map, server, library or client
   --no-defaults     do not look for the tables and the stock folder beside this script
 
 It reads; it judges nothing. cs_lint.py is the checker.
@@ -79,11 +87,115 @@ PLAIN_CALLBACKS = ('setDefaultMissionOptions', 'setAllowedItems', 'onMissionPreL
                    'turret::onEnabled', 'trigger::onEnter', 'trigger::onContact', 'trigger::onLeave', 'trigger::onAdd',
                    'trigger::onEnabled', 'trigger::onDisabled')
 NOT_ROOTS = ('setRules', 'getPlayerScore', 'getTeamScore')   # listed with the callbacks for the reader's eye; the game does not call them
+# What loadMission() deletes before every mission (stdlib.cs: deleteFunctions("vehicle::*"), "*::vehicle::*", the same for
+# structure, turret and trigger, and "onSPClientInit") [S]: such a function of a file run at game start answers on no map.
+DELETED = re.compile(r'^(.+::)?(vehicle|structure|turret|trigger)::|^onspclientinit$', re.I)
 HANDLER = re.compile(r'^(.+)::(vehicle|structure|turret|trigger)::(on\w+)$', re.I)
 
 
 def base(name):
     return re.split(r'[\\/]', name.strip())[-1]
+
+
+# --- the kind of a file -----------------------------------------------------------------------------------------------
+# The kinds of the .cs skill's section 2 and references/script-kinds.md, as far as a file tells its own. ON_CHAIN: read with
+# loadMission()'s part of the chain. A map script and a single-player mission are one kind here: loadMission() runs both.
+KINDS = {'map': 'a map or mission script', 'server': 'a server file: the settings of a dedicated server (starsiege.exe -s FILE)',
+         'library': 'a library: a map script, or another library, execs it', 'client': 'a client script: it binds keys, on a player\'s machine',
+         'start': 'a start-up script: console.cs, or a file it execs, runs it when the game starts', 'keymap': 'a key map: a player\'s keys and joystick',
+         'campaign': 'a campaign\'s own file: its Campaign block', 'news': 'the source of a campaign\'s news or War Timeline (.ddb)',
+         'data': 'a data file: vehicles, weapons or components', 'strings': 'a string table: IDSTR_... tags and their texts',
+         'settings': 'a settings file with a name the game or a stock script knows', 'unknown': 'not known'}
+ON_CHAIN = ('map', 'server', 'library', 'unknown')
+WHEN = {
+    'client': 'no mission and no server start runs it by itself: another script on the player\'s machine execs it (autoexec.cs, '
+              'quickchat.cs, a key map, or a file one of them execs). Which one, this file does not tell',
+    'start': 'no file of the start-up at hand execs it by this name',
+    'keymap': 'the game runs the key map named in $client::InputConfig, chosen in the Options screen among keyMaps\\*.cs [E]; one '
+              'whose name begins with "_" is a part that other key maps exec [S]',
+    'campaign': 'the game runs a campaign folder\'s campaign.cs when that campaign is begun, before its first mission; loading a saved '
+                'game does not run it [E]',
+    'news': 'the game never runs it: it is exec\'d once by hand, and its last line writes the .ddb file the game reads [S; E, 1.004]',
+    'data': 'data files run when the game starts (datLoad.cs and datVehicle.cs exec them) [S], but none of the start-up files at hand '
+            'execs this one by its name: another script has to',
+    'strings': 'string tables run when the game starts (console.cs execs the stock ones) [S], but none of the start-up files at hand '
+               'execs this one by its name: another script has to'}
+# Files that hold only settings, by name: when each is run (the .cs skill's references/script-kinds.md, sections 3, 4 and 7)
+SETTINGS = {
+    'motd.cs': 'the server execs it each time a player joins, before player::onAdd()',
+    'defaultvehicles.cs': 'the Create Game screen execs it, and a server file\'s setAllowedItems() that names it [S]',
+    'serverprefs.cs': 'written by the game; the Create Game screen execs it (loadServerPref() in stdlib.cs) [S]',
+    'playerprefs.cs': 'written by the game; loadPlayerPref() in stdlib.cs execs it at each entry to the vehicle bay [S, R]',
+    'defaultprefs.cs': 'written by the game; autoexec.cs execs it when the game starts [S]',
+    'serverlocation.cs': 'the stock server files exec it on a line of their own, exec(serverLocation); [S]',
+    'ircdefaults.cs': 'the game runs it on a start with no defaultPrefs.cs, and for the Options screen\'s DEFAULT button [E, retail 1.000]',
+    'disallow.cs': 'retail 1.003 and 1.004 do not run it [R]: a script that wants it execs it'}
+CONSOLE_STRINGS = {n + '.strings.cs' for n in ('editor', 'darkstar', 'gui', 'addendum', 'esf', 'commoneditor', 'mission', 'sim', 'itag', 'sfx',
+                                               'action', 'multiplayer')}                                      # [S, console.cs]
+START_NAMES = ({n.lower() for n in START} | CONSOLE_STRINGS | {'console.cs', 'autoexec.cs', 'datformation.cs', 'datirc.cs', 'datvehicle.cs'}
+               | {'dat%s.cs' % n for n in ('projectile', 'weapon', 'turret', 'sensor', 'reactor', 'shield', 'engine', 'intmounts', 'armor')})
+# A function that only a map, a mission or a library for one defines (stdlib.cs has its own empty two)
+MISSION_FUNCTIONS = {'setdefaultmissionoptions', 'setdefaultmissionitems', 'onspclientinit', 'oncinematicstart'}
+MISSION_EVENTS = {'onmissionstart', 'onmissionload', 'onmissionend', 'onmissionpreload'}
+DATA_CALLS = re.compile(r'(?<![\w:.%$])(new(?:Weapon|Component|Configuration|Bullet|Missile|Energy|Beam|Mine|Bomb|Armor|Sensor|Reactor|Shield|Engine|Turret|'
+                        r'Mountable|MountPoint|HardPoint)|(?:herc|tank|flyer|drone|turret)Base)\s*\(', re.I)
+
+
+def tell_kind(f, mission_beside=False):
+    """(kind, [what tells it]) of a File: a key of KINDS. The content decides; a name decides only where the game or a stock
+    script knows the file by that name, or where nothing in the content speaks against it. 'unknown' when neither tells.
+    mission_beside: a .mis of the same name lies beside the file."""
+    name = f.name.lower(); top = f.top(); funcs = {n.lower() for n, _, _, _ in f.funcs}
+    def seen(rx, flags=re.I):
+        m = re.search(rx, top, flags)
+        return (re.sub(r'\s+', ' ', m.group(0)).strip(), f.line(m.start() + len(m.group(0)) - len(m.group(0).lstrip()))) if m else None
+    def say(hit): return '%s (line %d)' % (hit[0].rstrip(' =({,'), hit[1])
+    brief = seen(r'\bMissionBriefInfo\s+\w+')
+    lib = seen(r'\bexec\s*\(\s*"?(?!missionstdlib)[^")\s]*[^")\s\\/]stdlib[^")]*"?\s*\)') or seen(r'\bexec\s*\(\s*"?training_fns(\.cs)?"?\s*\)')
+    amap = seen(r'\bexec\s*\(\s*"?(?:dm|ctf|war|tdm)_\w+(?:\.cs)?"?\s*\)')
+    settings = seen(r'\$server::\w+\s*=(?!=)'); host = seen(r'\$server::hostname\s*=(?!=)'); stage = seen(r'\$missioncycling::stage\w*\s*=(?!=)')
+    # 1. a mission of its own, for certain
+    if brief: return 'map', [say(brief)]
+    if mission_beside and not (name.startswith('server_') and (host or stage)): return 'map', ['a .mis of the same name beside it']
+    # 2. a dedicated server's file. A script that execs server.cs itself starts a server from inside a running game: no -s file
+    own_server = seen(r'\bexec\s*\(\s*"?server(?:\.cs)?"?\s*\)')
+    if name not in SETTINGS and name not in START_NAMES and not own_server:
+        hints = [say(h) for h in (host, stage, seen(r'\$server::mission\s*=(?!=)')) if h]
+        if name.startswith('server_') and settings: return 'server', ['its name'] + (hints or [say(settings)])
+        if hints and (host or stage) and not (lib or amap or funcs & MISSION_FUNCTIONS): return 'server', hints
+    # 3. a library or a start-up script the game knows by its name
+    if name in START_NAMES and not lib: return 'start', ['its name, which the stock start-up scripts exec [S]' if name != 'console.cs' else
+                                                          'its name: the game itself runs console.cs first [S]']
+    if 'stdlib' in name: return 'library', ['its name']
+    # 4. a map or mission script
+    if lib or amap: return 'map', [say(lib or amap)]
+    own = funcs & (MISSION_FUNCTIONS | MISSION_EVENTS)
+    if own and re.search(r'(^|_)lib|lib\d*\.cs$|_fns\.cs$', name): return 'library', ['its name and its mission functions']
+    if funcs & MISSION_FUNCTIONS or own and re.fullmatch(r'training\d+\.cs', name): return 'map', ['its mission functions']
+    m = re.match(r'([a-z&]+)[_ ]', name); execs = seen(r'\bexec\s*\(')
+    if m and m.group(1) in PREFIXES:                       # DM_Avalanche.cs; TDM_Arena_rules.cs may be a part of a map, so a name alone is not enough
+        if funcs & MISSION_EVENTS: return 'map', ['its prefix and its mission function']
+        if execs: return 'map', ['its prefix and the file it execs, %s' % say(execs)]
+    # 5. files of settings, blocks and calls: each by what it holds, and only when it holds no other's
+    if name in SETTINGS and not f.funcs: return 'settings', ['its name']
+    if re.fullmatch(r'prefs\d+\.cs', name) and seen(r'\$pref::\w+') and not f.funcs: return 'settings', ['its name', say(seen(r'\$pref::\w+'))]
+    found = []
+    keys = seen(r'\b(?:new|edit)ActionMap\s*\(') or seen(r'\bbindAction\s*\('); bind = seen(r'(?<![\w:.%$])bind(?:Command)?\s*\(')
+    camp = seen(r'^\s*Campaign\s+\w+\s*\{', re.I | re.M); news = seen(r'\b(?:scanXWrite|encyclopediaWrite)\s*\(')
+    m = DATA_CALLS.search(top); data = (m.group(1) + '()', f.line(m.start())) if m else None
+    tags = seen(r'^[ \t]*ID\w+\s*=\s*\d+\s*,', re.I | re.M)
+    if camp: found.append(('campaign', camp))
+    if news: found.append(('news', news))
+    if data and not f.funcs: found.append(('data', data))
+    if keys and not f.funcs: found.append(('keymap', keys))
+    elif keys or bind: found.append(('client', keys or bind))
+    if tags and not data and not f.funcs: found.append(('strings', tags))
+    if own_server or seen(r'\bexec\s*\(\s*"?(?:stdlib|datload)(?:\.cs)?"?\s*\)'):
+        found = [('unknown', own_server)] if own_server else []       # a console.cs under another name, or a script that starts a server
+    if len(found) == 1 and found[0][0] != 'unknown': return found[0][0], [say(found[0][1])]
+    if own_server: return 'unknown', ['it starts a server itself, %s' % say(own_server)]
+    if len(found) > 1: return 'unknown', ['it holds what several kinds hold: ' + ', '.join('%s: %s' % (k, say(h)) for k, h in found)]
+    return 'unknown', []
 
 
 class File:
@@ -109,6 +221,14 @@ class File:
         return self._facts
 
     def line(self, pos): return self.text.count('\n', 0, pos) + 1
+
+    def top(self):
+        """The top level of the file: its text without comments, every function blanked out (positions and lines kept)."""
+        out, at = [], 0
+        for _, start, _, end in self.funcs:
+            if start < at: continue                         # a function written inside another
+            out.append(self.clean[at:start]); out.append(re.sub(r'[^\n]', ' ', self.clean[start:end])); at = end
+        return ''.join(out) + self.clean[at:]
 
     def enclosing(self, pos):
         inner = None
@@ -208,9 +328,10 @@ class File:
 
 
 class Reading:
-    def __init__(self, main, libdirs, table, commands, siblings=None, server=None, main_name=None, libfiles=()):
+    def __init__(self, main, libdirs, table, commands, siblings=None, server=None, main_name=None, libfiles=(), kind=None):
         """siblings: {lower-case file name: (path, name)} to use in place of the map's folder (a corpus file's neighbours).
-        libfiles: single library files (--lib FILE.cs), looked for after the map's folder and before the libdirs."""
+        libfiles: single library files (--lib FILE.cs), looked for after the map's folder and before the libdirs.
+        kind: a key of KINDS, to read the file as that; None tells it from the file (tell_kind)."""
         self.main = os.path.abspath(main); self.folder = None if siblings is not None else os.path.dirname(self.main)
         self.siblings = siblings or {}
         self.libfiles = {os.path.basename(p).lower(): os.path.abspath(p) for p in libfiles}
@@ -220,9 +341,20 @@ class Reading:
         self._stocknames = None
         self._reach = None
         self.server, self.server_done, self.at_start = server, False, True
+        self.deleted, self.main_end, self.main_arg = [], None, main_name
+        f = CACHE[(self.main, 'map', main_name)] = CACHE.get((self.main, 'map', main_name)) or File(self.main, 'map', main_name)
+        self.main_name = f.name
+        if kind: self.kind, self.told = kind, ['given with --as']
+        else:
+            beside = os.path.splitext(self.main)[0]
+            self.kind, self.told = tell_kind(f, self.folder is not None and any(os.path.isfile(beside + e) for e in ('.mis', '.MIS', '.Mis')))
+        if self.kind == 'server':
+            if server and os.path.abspath(server) != self.main:
+                self.log.append((-1, 'NOTE: the file read is itself a server file, and a server has one: --server %s is not used' % os.path.basename(server)))
+            self.server = server = self.main
         # 1. game start
         self.log.append((-1, 'AT GAME START: console.cs, top to bottom' + (' (a dedicated server: the branch only a client runs is left out)' if server else '')))
-        console = None
+        console = self.main if self.kind == 'start' and self.main_name.lower() == 'console.cs' else None
         for d in self.libdirs:                         # the first --lib folder that holds a console.cs gives it
             for f in (sorted(os.listdir(d)) if os.path.isdir(d) else []):
                 if f.lower() == 'console.cs' and not console: console = os.path.join(d, f)
@@ -230,7 +362,7 @@ class Reading:
             import hashlib
             with open(console, 'rb') as fh: note = NOT_STOCK_CONSOLE.get(hashlib.sha256(fh.read()).hexdigest())
             if note: self.log.append((0, 'NOTE: this console.cs is ' + note))
-            self.load(console, 0, 'stock')
+            self.load(console, 0, 'map' if console == self.main else 'stock', '', self.main_arg if console == self.main else None)
         else:
             self.log.append((0, 'NOTE: no console.cs at hand: the stock 1.004 start order is assumed, and a stock library that is '
                                 'not at hand is known by its function names only. For the exact chain give --lib DIR with '
@@ -241,10 +373,18 @@ class Reading:
                 self.exec_name(name, 1, 'console.cs')
         if server and not self.server_done:
             self.log.append((-1, 'A DEDICATED SERVER\'S OWN FILE (console.cs execs it at game start, before server.cs)'))
-            self.load(server, 0, 'folder'); self.server_done = True
+            self.load(server, 0, 'map' if self.kind == 'server' else 'folder', '', main_name if self.kind == 'server' else None); self.server_done = True
         self.at_start = False
+        if self.main in self.parsed and self.kind == 'unknown':     # a file the start-up at hand execs by this name
+            self.kind, self.told = 'start', ['a file of the start-up execs it by this name']
+        if self.kind not in ON_CHAIN:
+            if self.main not in self.parsed:
+                self.log.append((-1, 'THIS FILE: ' + (SETTINGS.get(self.main_name.lower()) or WHEN.get(self.kind) or 'when it runs, its name does not tell')))
+                self.load(self.main, 0, 'map', '', main_name)
+            return
         # 2. every mission
         self.log.append((-1, 'FOR EVERY MISSION: loadMission() in stdlib.cs'))
+        self.delete_handlers()
         self.exec_name('missionStdLib.cs', 0, 'loadMission()')
         # stdlib.cs loadMission(): exec("missionStdLib.cs"); ... setAllowedItems(); exec(strcat(%mission, ".cs")) [S]: the call
         # comes before the map is loaded, so the definition that answers it is one loaded before the map
@@ -252,9 +392,20 @@ class Reading:
         self.log.append((0, 'loadMission() calls setAllowedItems() before it execs the map [%s]' % (
             self.where(self.allowed_before) if self.allowed_before else
             'not defined before the map: the call fails ("setAllowedItems: Unknown command.") unless an earlier mission\'s script defined it')))
-        self.load(self.main, 0, 'map', 'the map script, exec\'d by loadMission()', main_name)
-        self.log.append((0, 'then loadMission() loads the .mis and calls, in this order: ' + ', '.join(
-            '%s() [%s]' % (n, self.where(self.effect(n)) if self.effect(n) else 'not defined') for n in ('onMissionPreLoad', 'initScoreBoard', 'onMissionLoad'))))
+        calls = lambda none: ', '.join('%s() [%s]' % (n, self.where(self.effect(n)) if self.effect(n) else none)
+                                       for n in ('onMissionPreLoad', 'initScoreBoard', 'onMissionLoad'))
+        if self.kind == 'server':
+            self.log.append((0, 'then loadMission() execs the mission\'s own script, which execs its libraries: NOT PART OF THIS READING. For a map with this '
+                                'file on its chain: cs_read.py MAP.cs --server %s' % self.main_name))
+            self.log.append((0, 'then it loads the .mis and calls, in this order (each as it stands before the map: where the map or one of its libraries '
+                                'defines it again, that one is called): ' + calls('not defined before the map')))
+            return
+        if self.main in self.parsed: pass                      # missionStdLib.cs itself: loaded above, not a second time
+        else: self.load(self.main, 0, 'map', {
+            'map': 'the map script, exec\'d by loadMission()',
+            'library': 'a library: read at the place where a map script execs it',
+            'unknown': 'its kind is not known: read here AS IF loadMission() exec\'d it, or a map script did'}[self.kind], main_name)
+        self.log.append((0, 'then loadMission() loads the .mis and calls, in this order: ' + calls('not defined')))
 
     # --- loading ------------------------------------------------------------------------------------------------------
     def find(self, name):
@@ -278,6 +429,22 @@ class Reading:
                         return os.path.join(folder, f), kind
         return None, None
 
+    def kind_text(self):
+        if self.main_name.lower() == 'missionstdlib.cs' and self.kind == 'library': return 'the mission library: loadMission() execs it before every map or mission script [S]'
+        return KINDS[self.kind]
+
+    def delete_handlers(self):
+        """loadMission()'s first step: the vehicle::, structure::, turret:: and trigger:: functions and onSPClientInit() of the
+        files run at game start are gone before a map loads (stock's squadActions.cs is exec'd again by missionStdLib.cs)."""
+        for lname in [n for n in self.defs if DELETED.search(n)]:
+            gone = [d for d in self.defs[lname] if isinstance(d['file'], File) and d['file'].kind != 'stock']
+            if not gone: continue
+            self.deleted += gone; self.defs[lname] = [d for d in self.defs[lname] if d not in gone]
+            if not self.defs[lname]: del self.defs[lname]
+        if self.deleted:
+            self.log.append((0, 'loadMission() first deletes the vehicle::, structure::, turret:: and trigger:: functions and onSPClientInit(): of the files above, ' +
+                             ', '.join('%s() [%s]' % (d['name'], self.where(d)) for d in self.deleted[:8]) + (' ...' if len(self.deleted) > 8 else '')))
+
     def is_stock(self, lname):
         """A stock script's name: in the function table, or a file of that name in a --lib folder."""
         if lname in self.table or lname in STOCK_NAMES: return True
@@ -298,7 +465,8 @@ class Reading:
         key = b.lower() if b.lower().endswith('.cs') else b.lower() + '.cs'
         if path:
             if os.path.abspath(path) in self.stack: self.log.append((depth, '%s (%s): already being loaded, not followed again' % (b, why))); return
-            if kind == 'stock-here': kind, why = 'stock', why + '; the copy in the map\'s folder is the one read'
+            if self.kind != 'map' and os.path.abspath(path) == self.main: kind, shown = 'map', self.main_arg
+            if kind == 'stock-here': kind, why = 'stock', why + '; the copy in the %s\'s folder is the one read' % ('map' if self.kind == 'map' else 'file')
             self.load(path, depth, kind, why, shown)
         elif key in self.table:
             self.log.append((depth, '%s (%s): a stock script, not at hand; its %d functions are known by name only' % (b, why, len(self.table[key]))))
@@ -309,11 +477,19 @@ class Reading:
             self.log.append((depth, 'autoexec.cs (%s): the player\'s or the server\'s own start-up file, not at hand: whatever it defines or execs is in effect '
                                     'for every map. The stock one execs defaultPrefs.cs (the saved $pref:: and $IRC:: values), sets $AccessKey, '
                                     'console prefs and the alt-key camera binds, and defines no function' % why))
+        elif key == 'serverlocation.cs':
+            self.log.append((depth, 'serverLocation.cs (%s): not at hand; the stock one is a single line that sets $location, the place the stock server '
+                                    'files put before the server\'s name, and defines no function' % why))
         else:
-            self.log.append((depth, '%s (%s): NOT AT HAND (not in the map\'s folder, not a stock script): what it defines is unknown' % (b, why)))
+            self.log.append((depth, '%s (%s): NOT AT HAND (not in the %s): what it defines is unknown' % (
+                b, why, 'map\'s folder, not a stock script' if self.kind == 'map' else 'file\'s folder, nor among the stock scripts at hand')))
             self.missing.append((b, why))
 
     def load_server(self, depth):
+        if self.kind == 'server':
+            self.log.append((depth, '%s   <-- THIS FILE: console.cs execs it once, at the start of the server, before server.cs, which loads the first mission' % self.main_name))
+            self.load(self.server, depth, 'map', '', self.main_arg, quiet_head=True); self.server_done = True
+            return
         self.log.append((depth, '%s (the dedicated server\'s own file, given with --server: console.cs execs it before server.cs)' % os.path.basename(self.server)))
         self.load(self.server, depth, 'folder', '', None, quiet_head=True); self.server_done = True
 
@@ -337,7 +513,7 @@ class Reading:
         if err: events = [ev for ev in events if ev[0] < cut]      # the statement holding the error is lost whole, and all below it
         if kind == 'stock' and not events and not err: self.quiet.append(f.name); return     # a string table, a settings file
         if not quiet_head:
-            self.log.append((depth, '%s%s' % (f.name, (' (%s)' % why) if why else '') +
+            self.log.append((depth, '%s%s' % (f.name, (' (%s)' % why) if why else '') + ('   <-- THIS FILE' if path == self.main and self.kind != 'map' else '') +
                              (('   <-- SYNTAX ERROR at line %s%s: the game runs nothing of this file from line %s on' % (
                                  err[0], ', inside the statement that begins at line %d' % cut if cut and cut < err[0] else '', cut or err[0])) if err else '')))
         elif err:
@@ -380,7 +556,7 @@ class Reading:
             for name, start, _, _ in f.funcs:
                 if f.line(start) >= cut and not f.inside_function(start): self.lost.append((f, f.line(start), name, err[0]))
         self.stack.pop()
-
+        if path == self.main: self.main_end = self.seq
 
     # --- questions ----------------------------------------------------------------------------------------------------
     def reach(self):
@@ -400,7 +576,12 @@ class Reading:
         for f in dict.fromkeys(self.order):
             for c in f.facts['calls']:
                 if not c.get('fn'): add(c['name'], 'the top level of %s (line %d)' % (f.name, c['line']))
-        while queue:
+        # A file that is no map: a map, a key, the console or another machine may call its functions, and none of them is in
+        # this reading. So each is taken as called, once what the reading does show has been followed.
+        rest = [] if self.kind in ('map', 'unknown') else [d['name'] for ds in self.defs.values() for d in ds[-1:]
+                                                           if isinstance(d['file'], File) and d['file'].kind != 'stock']
+        while queue or rest:
+            if not queue: add(rest.pop(0), NOT_TOLD); continue
             low = queue.pop(0); d = self.effect(low)
             if not d or not isinstance(d['file'], File): continue
             direct, instr, cols = d['file'].calls_of(d['name'], d['line'])
@@ -425,6 +606,8 @@ class Reading:
         if d: return self.where(d)
         if name.lower() in self.commands: return 'no file of the chain defines it; it is in the command list'
         lost = [l for l in self.lost if l[2].lower() == name.lower()]
+        gone = [d for d in self.deleted if d['name'].lower() == name.lower()]
+        if gone: return 'NOT IN EFFECT ON ANY MAP: %s, and loadMission() deletes it before every mission' % self.where(gone[-1])
         if lost: return 'OUTSIDE THE CHAIN: written at %s:%d, in or below the statement that holds the syntax error at line %d, so never defined' % (lost[0][0].name, lost[0][1], lost[0][3])
         return 'OUTSIDE THE CHAIN: no loaded file defines it and it is no command'
 
@@ -469,6 +652,7 @@ class Reading:
 
 
 # An array element is a name too ($Kills[*IDSTR_TEAM_BLUE], $t4Slot[1]): a change to one is a change to the array's name
+NOT_TOLD = 'nothing in this reading'
 INDEX = r'(?:\s*\[[^\]\n]*\])?'
 
 
@@ -538,16 +722,42 @@ def scoreboard(r, out):
     return named
 
 
+def server_settings(f, out):
+    """A server file's name for the server and its mission list, from its top level."""
+    top = f.top(); value = lambda v: re.sub(r'\s+', ' ', v).strip()
+    for rx in (r'\$server::hostname\s*=(?!=)\s*([^;\n]+);', r'\$server::mission\s*=(?!=)\s*([^;\n]+);'):
+        for m in re.finditer(rx, top, re.I): out.append('   %s = %s   (line %d)' % (m.group(0).split('=')[0].strip(), value(m.group(1)), f.line(m.start())))
+    stages = {}
+    for m in re.finditer(r'\$missioncycling::stage(\d+)\s*=(?!=)\s*([^;\n]+);', top, re.I): stages[int(m.group(1))] = value(m.group(2)).strip('"')
+    names = [stages[n] or '(empty)' for n in sorted(stages)]
+    if names: out.append('   the missions it runs in turn ($MissionCycling::Stage%s): %s%s' % (
+        '%d to %d' % (min(stages), max(stages)) if len(stages) > 1 else min(stages), ', '.join(names[:12]), ' ... and %d more' % (len(names) - 12) if len(names) > 12 else ''))
+
+
+def replaced_by_libraries(r, mine, out):
+    """The functions of a server file that a stock game-type library defines too: on a map that execs it, the library's answer."""
+    for lib in ('multiplayerStdLib.cs', 'DMstdLib.cs', 'CTFstdLib.cs'):
+        have = {n.lower() for n, _ in r.table.get(lib.lower(), [])}
+        names = [d['name'] for d in mine if d['name'].lower() in have]
+        if names: out.append('     on a map that execs %s, that library\'s own replace%s: %s' % (lib, 's' if len(names) == 1 else '', ', '.join(n + '()' for n in names)))
+
+
 def report(r, show_all=False):
     out, main = [], r.parsed[r.main]
     own = [f for f in dict.fromkeys(r.order) if f.kind != 'stock']
-    out.append('READING OF %s' % main.name); out.append('')
+    out.append('READING OF %s' % main.name); K = r.kind; a_map = K == 'map'
+    if not a_map:
+        out.append('KIND: %s%s' % (r.kind_text(), '   (%s%s)' % ('' if K == 'unknown' else 'told from: ', '; '.join(r.told)) if r.told else ''))
+        if K == 'unknown': out.append('      ' + ('' if r.told else 'Neither its content nor its name tells. ') + 'It is read below as if loadMission() exec\'d it; if another script execs it, what '
+                                      'comes before it is what that script\'s chain has (--as map, server, library or client reads it as that)')
+    out.append('')
     # 1
     out.append('1. WHAT IT IS MEANT FOR')
-    m = re.match(r'^([A-Za-z&]+)[_ ]', main.name)
+    if K not in ('map', 'library', 'unknown'): m, named = None, False              # a prefix is a map's: the KIND line says what this is
+    else: named = True; m = re.match(r'^([A-Za-z&]+)[_ ]', main.name)
     if m and m.group(1).lower() in PREFIXES: out.append('   prefix %s_: %s' % (m.group(1), PREFIXES[m.group(1).lower()]))
     elif m: out.append('   the file name begins "%s_"; if that is a game-type prefix, it is not a common one: the author\'s words below say what the map is' % m.group(1))
-    else: out.append('   no prefix in the file name')
+    elif named: out.append('   no prefix in the file name')
     head = []
     for ln in main.text.splitlines()[:40]:
         s = ln.strip()
@@ -563,6 +773,7 @@ def report(r, show_all=False):
     for g in re.finditer(r'\$server::(TeamPlay|AllowDeathmatch|AllowTeamPlay|AllowTeam(?:Red|Blue|Yellow|Purple)|disableTeam(?:Red|Blue|Yellow|Purple))'
                          r'\s*=(?!=)\s*([^;\n]+);', main.clean, re.I):
         out.append('   $server::%s = %s   (line %d)' % (g.group(1), g.group(2).strip(), main.line(g.start())))
+    if K == 'server': server_settings(main, out)
     out.append('')
     # 2
     out.append('2. THE ORDER OF EXECUTION (it decides everything: a later definition replaces an earlier one of the same name)')
@@ -572,26 +783,33 @@ def report(r, show_all=False):
     if r.quiet:
         q = list(dict.fromkeys(r.quiet))
         out.append('   also loaded at game start, defining no function known here: %s%s' % (', '.join(q[:8]), ' and %d more' % (len(q) - 8) if len(q) > 8 else ''))
-    out.append('   also in effect: whatever earlier maps on the same server defined (functions survive a mission change), except the')
-    out.append('   vehicle::, structure::, turret:: and trigger:: handlers and onSPClientInit, which loadMission() deletes first')
+    if K == 'server':
+        out.append('   what this file sets and defines stays for every map the server runs, until a later file sets or defines it again; its')
+        out.append('   vehicle::, structure::, turret:: and trigger:: functions and onSPClientInit do not: loadMission() deletes them first')
+    elif K in ON_CHAIN:
+        out.append('   also in effect: whatever earlier maps on the same server defined (functions survive a mission change), except the')
+        out.append('   vehicle::, structure::, turret:: and trigger:: handlers and onSPClientInit, which loadMission() deletes first')
     out.append('')
     # 3
-    out.append('3. WHAT THE MAP INHERITS (functions in effect that the map did not write: they are its own to call and to be called)')
-    by_file, order = {}, []
+    out.append('3. WHAT THE MAP INHERITS (functions in effect that the map did not write: they are its own to call and to be called)' if a_map else
+               '3. FUNCTIONS OF OTHER FILES IN EFFECT%s' % (' before a map loads' if K == 'server' else ''))
+    by_file, order = {}, []; first_seq = {}
     for lname, ds in r.defs.items():
         d = ds[-1]
         if isinstance(d['file'], File) and d['file'].kind != 'stock': continue
         key = d['file'].name if isinstance(d['file'], File) else d['file']
         if key not in by_file: by_file[key] = []; order.append((d['seq'], key))
-        by_file[key].append(d['name'])
+        by_file[key].append(d['name']); first_seq[key] = min([first_seq.get(key, d['seq'])] + [x['seq'] for x in ds if x['file'] is d['file']])
     first = lambda names: sorted(names, key=lambda n: (n.lower() not in [c.lower() for c in PLAIN_CALLBACKS], n.lower()))
     for _, key in sorted(order):
         names = first(by_file[key])
-        out.append('   from %-22s %3d in effect: %s%s' % (key, len(names), ', '.join(names[:12]), ' ...' if len(names) > 12 else ''))
+        after = not a_map and r.main_end is not None and first_seq[key] > r.main_end
+        out.append('   from %-22s %3d in effect: %s%s%s' % (key, len(names), ', '.join(names[:12]), ' ...' if len(names) > 12 else '',
+                                                           '   [loaded AFTER this file: its top level cannot call them]' if after else ''))
     if not by_file: out.append('   nothing known: no stock script is at hand and there is no function table')
     out.append('')
     # 4
-    out.append('4. FUNCTIONS OF THE MAP\'S OWN FILES')
+    out.append('4. FUNCTIONS OF THE MAP\'S OWN FILES' if a_map else '4. FUNCTIONS OF THIS FILE, AND OF THE FILES IT EXECS THAT ARE NOT STOCK')
     mine = {}
     for lname, ds in r.defs.items():
         for d in ds:
@@ -609,11 +827,13 @@ def report(r, show_all=False):
         out.append('     %-34s %-28s replaces %s' % (cur['name'] + '()', r.where(cur), ', '.join(dict.fromkeys(r.where(b) for b in before))))
         for b in before:
             if b['file'] is main and cur['file'] is not main:
-                out.append('     %-34s the map\'s own definition at %s is NOT in effect: it is written above the exec that loads %s' % ('', r.where(b), cur['file'].name))
+                out.append('     %-34s the %s\'s own definition at %s is NOT in effect: it is written above the exec that loads %s' % ('', 'map' if a_map else 'file', r.where(b), cur['file'].name))
     for mine_d, cur in lost_to:
         out.append('     %-34s %-28s NOT in effect: %s was loaded after it' % (mine_d['name'] + '()', r.where(mine_d), r.where(cur)))
     for cur, same in twice:
         out.append('     %-34s defined %d times in %s (lines %s): the last one is in effect' % (cur['name'] + '()', len(same), cur['file'].name, ', '.join(str(d['line']) for d in same)))
+    for d in r.deleted: out.append('     %-34s %-28s DELETED by loadMission() before every mission: in effect on no map' % (d['name'] + '()', r.where(d)))
+    if K == 'server': replaced_by_libraries(r, [cur for cur, _ in replaced + plain], out)
     for f, line, name, errline in r.lost:
         out.append('     %-34s %s:%d   NEVER DEFINED: in or below the statement that holds the syntax error at line %d' % (name + '()', f.name, line, errline))
     for f, line, name in r.nested:
@@ -622,9 +842,13 @@ def report(r, show_all=False):
         for cur, _ in plain: out.append('     %-34s %s' % (cur['name'] + '()', r.where(cur)))
     else: out.append('     (--all lists the other %d)' % len(plain))
     out.append('')
-    # 4
-    out.append('5. CALLBACKS IN EFFECT (what the game and the libraries call by name)')
-    for name in PLAIN_CALLBACKS:
+    # 5
+    if K in ON_CHAIN:
+        out.append('5. CALLBACKS IN EFFECT (what the game and the libraries call by name)' if K != 'server' else
+                   '5. CALLBACKS IN EFFECT BEFORE A MAP LOADS (the map, or a library it execs, may define each again: then that one answers)')
+    else: out.append('5. CALLBACKS: not read, this file is on no mission\'s chain by itself' if K != 'start' else
+                     '5. CALLBACKS: not read here; read a map to see which definition of each is in effect on it')
+    for name in PLAIN_CALLBACKS if K in ON_CHAIN else ():
         d = r.effect(name)
         if not d: continue
         if name == 'setAllowedItems' and d['seq'] > getattr(r, 'map_seq', d['seq']):
@@ -639,7 +863,12 @@ def report(r, show_all=False):
     if remotes: out.append('     %d remote functions (any machine can call them with remoteEval): %s%s' % (len(remotes), ', '.join(remotes[:8]), ' ...' if len(remotes) > 8 else ''))
     out.append('')
     # 6
-    columns = scoreboard(r, out); out.append('')
+    if K in ON_CHAIN and not (K == 'server' and not r.effect('initScoreBoard')): columns = scoreboard(r, out)
+    else:
+        columns = []
+        out.append('6. THE SCOREBOARD: %s' % ('none before a map loads: the map or the library it execs defines initScoreBoard()' if K == 'server' else 'not read, as part 5'))
+    if K == 'server' and columns: out.append('   (a map or a library that defines initScoreBoard() again replaces this one)')
+    out.append('')
     # 7
     out.append('7. OUTSIDE THE CHAIN')
     seen, n = set(), 0
@@ -658,13 +887,15 @@ def report(r, show_all=False):
         if not r.effect(fn) and fn.lower() not in r.commands and fn.lower() in reached:
             n += 1; out.append('     %s  named as a scoreboard column: %s' % (fn, r.resolve(fn)))
     for b, why in r.missing: out.append('     %s (%s): not at hand' % (b, why))
-    if not n and not r.missing: out.append('     nothing: every name the map\'s own files call is defined in the chain or is a command')
+    if not n and not r.missing: out.append('     nothing: every name the %s call is defined in the chain or is a command' % ('map\'s own files' if a_map else 'file and what it execs'))
+    if n and not a_map: out.append('     (a map, or a script that runs before this file, may define a name listed above: neither is in this reading)')
     if r.missing: out.append('     (a name listed above may be defined in a file that is not at hand)')
     return out
 
 
 def one_function(r, name):
     out = ['%s(): every definition, in the order the game loads them' % name]
+    if r.kind != 'map': out.append('   (%s is read as: %s)' % (r.main_name, r.kind_text() if r.kind != 'unknown' else 'a map script, though its kind is not known'))
     ds = r.defs.get(name.lower(), [])
     if not ds: out.append('   ' + r.resolve(name))
     for i, d in enumerate(ds):
@@ -683,9 +914,14 @@ def one_function(r, name):
             for c in r.calls_in(body): out.append('   %s: %s' % (c, r.resolve(c)))
     why = r.reach().get(name.lower())
     out.append('')
-    out.append('is it called by anything the game runs?  %s' % ('yes: first reached from ' + why if why else
+    if why == NOT_TOLD:
+        out.append('is it called by anything the game runs?  not known from this file: nothing in this reading calls it, but a map, a key, the console or '
+                   'another machine may')
+    else: out.append('is it called by anything the game runs?  %s' % ('yes: first reached from ' + why if why else
+               'nothing in this reading calls it; the file\'s kind is not known, so a script that execs it may' if r.kind == 'unknown' else
                'NO: nothing the game runs calls it (callbacks, top level, scoreboard columns, and what those call): the map needs no definition of it'))
-    out.append('who calls it, in the map\'s own files:')
+    whose = 'the map\'s own files' if r.kind == 'map' else 'this file and what it execs'
+    out.append('who calls it, in %s:' % whose)
     n = 0
     for f in dict.fromkeys(r.order):
         if f.kind == 'stock': continue
@@ -693,7 +929,7 @@ def one_function(r, name):
             if c['name'].lower() == name.lower(): n += 1; out.append('   %s:%d, in %s' % (f.name, c['line'], (c.get('fn') or 'the top level')))
         for m in re.finditer(r'\$ScoreBoard::\w+ColumnFunction\d+\s*=\s*"%s"' % re.escape(name), f.clean, re.I):
             n += 1; out.append('   %s:%d, named as a scoreboard column' % (f.name, f.line(m.start())))
-    if not n: out.append('   nobody in the map\'s own files (the game or a library may call it by name)')
+    if not n: out.append('   nobody in ' + whose + ' (the game or a library may call it by name)')
     return out
 
 
@@ -725,7 +961,7 @@ def read_tables(no_defaults, libs):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('file'); ap.add_argument('--lib', action='append', default=[]); ap.add_argument('--function')
-    ap.add_argument('--all', action='store_true'); ap.add_argument('--no-defaults', action='store_true'); ap.add_argument('--server')
+    ap.add_argument('--as', dest='kind', choices=ON_CHAIN[:3] + ('client',)); ap.add_argument('--all', action='store_true'); ap.add_argument('--no-defaults', action='store_true'); ap.add_argument('--server')
     opt = ap.parse_args(argv)
     bad = [p for p in [opt.file] + opt.lib + ([opt.server] if opt.server else []) if not os.path.exists(p)]
     if bad: print('cs_read.py: no such file or folder: ' + ', '.join(bad), file=sys.stderr); return 2
@@ -733,7 +969,7 @@ def main(argv):
     if odd: print('cs_read.py: --lib takes a folder, a .cs library file or a function table (.csv): ' + ', '.join(odd), file=sys.stderr); return 2
     files = [p for p in opt.lib if os.path.isfile(p) and p.lower().endswith('.cs')]
     table, commands, libs = read_tables(opt.no_defaults, [p for p in opt.lib if p not in files])
-    r = Reading(opt.file, libs, table, commands, server=opt.server, libfiles=files)
+    r = Reading(opt.file, libs, table, commands, server=opt.server, libfiles=files, kind=opt.kind)
     print('\n'.join(one_function(r, opt.function) if opt.function else report(r, opt.all)))
     return 0
 

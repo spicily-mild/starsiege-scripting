@@ -169,8 +169,8 @@ The files do not say what a player who joins needs. The mod has no client script
    ```
 
    Add a second below it, such as `$MissionCycling::Stage1 = "PB_Hot_Stuff";`.
-3. Set `$server::TimeLimit` or `$server::FragLimit`. Both are 0 in the file, which means no limit. **With both at 0
-   the server never moves on to the next map by itself.**
+3. Set `$server::TimeLimit` or `$server::FragLimit`. Both are 0 in the file. 0 kills means no limit, and with
+   0 minutes a map lasts a whole day. **So set one of them, or the first map runs all day.**
 4. Start the server:
 
    ```
@@ -189,6 +189,7 @@ Pick a `PB_` map in the Create Game screen. `PB_MaNiaK_City` asks for team play 
 <details>
 <summary>Evidence and details</summary>
 
+- **0 minutes is a day:** the game takes a time limit of 0, or none, as 1440 minutes [E, 1.004; not run].
 - Step 1 is from `PB Readme.txt`: "just drag to your SS Multiplayer directory" [C]. It does not mention the server
   file. Step 2 follows where the game keeps its own server files [S].
 - The comments in `Server_PB.cs` say that maps cycle "in a game with either the frag or time limits set" [C].
@@ -209,7 +210,7 @@ Pick a `PB_` map in the Create Game screen. `PB_MaNiaK_City` asks for team play 
 **Until then, `Server_PB.cs` decides on a dedicated 1.004 server.** Its own list bans missiles, Arachnitrons and three
 other weapons. It allows shields, tanks, all other weapons, and also proximity mines, which rule 1 forbids.
 
-**`Server_PB.cs` as it comes never reaches the library's list,** because it has one map and no limits.
+**`Server_PB.cs` as it comes runs a whole day without the library's list:** it names one map, and it sets no limit.
 
 **The list also stays on for later maps.** If the server goes on to an ordinary deathmatch map, the Paintball bans
 apply there too, until the server is restarted.
@@ -346,7 +347,7 @@ These stock settings matter for Paintball:
 | `$server::AllowTeamRed` | `TRUE` | `true` | players may join Red |
 | `$server::AllowTeamBlue` | `FALSE` | `true` | players may join Blue |
 | `$server::FragLimit` | 0 | not set | kills before the next map; 0: no limit |
-| `$server::TimeLimit` | 0 | not set | minutes before the next map; 0: no limit |
+| `$server::TimeLimit` | 0 | not set | minutes before the next map; 0: a whole day |
 | `$server::MaxPlayers` | 10 | not set | number of players |
 
 - **On a dedicated server, only the server file counts** for teams. The library's values are for the Create Game

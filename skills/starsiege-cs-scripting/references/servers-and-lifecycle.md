@@ -275,6 +275,36 @@ If nobody drops in, `onMissionStart()` does not run, and neither does this timer
 **To time a long piece of work inside `onMissionLoad()`,** use the time stamps in the console log. Both functions read
 0 there from start to end.
 
+### The time limit
+
+`$server::TimeLimit = 20;` in the server file ends each map 20 minutes after its **first** drop-in. It is one clock for
+the whole map:
+
+| What happens | The time limit |
+|---|---|
+| nobody has dropped in yet | has not started |
+| the first player drops in | starts, right after `onMissionStart()` |
+| another player drops in later | goes on; he gets the time that is left |
+| everybody leaves | goes on; the map ends on time and the next one loads |
+
+So the next visitor to an empty server may find a map with two minutes left. To give him a full game, end the map when
+the last player leaves.
+
+Add these lines to your map's copy of `player::onRemove()`, the function the game calls when a
+player leaves (copy the one your library has, or its heal pads lose track of who stands on them):
+
+```
+   if (playerManager::getPlayerCount() == 1)      // the player who is leaving still counts
+   {
+      schedule("missionEndConditionMet();", 1);   // one second later he is gone
+   }
+```
+
+The next map then waits for its own first drop-in.
+
+The server reads the number once, when it starts. A map that sets it later changes nothing. With 0, nothing or more than
+1440 a map lasts 1440 minutes, one day.
+
 <details>
 <summary>Evidence and details</summary>
 
@@ -302,8 +332,22 @@ If nobody drops in, `onMissionStart()` does not run, and neither does this timer
 
 **The time limit**
 
-- With nobody joined, `$server::TimeLimit = 1;` ended no mission in 200 s [R, 1.004 and 1.000].
-- Not known: whether the time limit counts the jump.
+- With nobody joined, `$server::TimeLimit = 1;` ended no mission in 200 s [R, 1.004 and 1.000]. With a player in, it
+  ended the map 60.0 s after `onMissionStart()` [R, retail 1.000 server, 1.003r client].
+- No new start at a later drop-in or after everybody has left; read once, when the server is created [E, 1.004; not
+  run]. Gen. Raven's Flag Tag maps show the time left in the same way: `$startTime` is set in `onMissionStart()`, and
+  every drop-in gets a `setHudTimer()` of the limit less the time since then [C].
+- The jump of the clock is not counted: JOIN GAME shows only once the new map has reached the player's game, and that is
+  after the jump [E, 1.004, worked out from the order of the code; not run].
+- 0, blank or above 1440 means 1440 minutes [E, 1.004; not run]. Dynamix's manual says blank for no limit, and that a
+  multiplayer game lasts "24 hours, or 1440 minutes" at most [S]. The game gives warnings 60 and 30 s before the end
+  [E, 1.004].
+- Ending the map when the last player leaves: Gen. Raven's Flag Tag maps and Com. Sentinal's `SS_HyperBall.cs` do it in
+  `player::onRemove()`, 60 race maps once the race has begun [C]. Inside it the leaving player is still counted [R,
+  1.003r].
+- To do something shortly before the end, start a timer in `onMissionStart()`, as dun_Starscaper's `HunterStdLib.cs`
+  does: `schedule("preGameEnd();", $server::TimeLimit * 60 - 60);`, only when the limit is neither 0 nor 1440
+  (shortened) [C]. Another end can come first, such as the frag limit.
 
 </details>
 

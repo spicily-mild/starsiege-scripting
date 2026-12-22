@@ -184,12 +184,13 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   board [R, 1.004 and 1.000].
 - **Where a stock deathmatch map counts kills: in no script.** `DMstdLib.cs`'s `vehicle::onDestroyed()` logs the
   death, says the death message and calls `antiTeamKill()` in team play. Nothing on the chain defines `getKills()` or
-  `getDeaths()`, so the engine's commands of those names answer the Kills and Deaths columns [S]. A kill by script
-  counts a death for the vehicle's player [R, 1.000]. A player's kill prints `KILL: <killer's player ID> <the
-  killed's>` on the server console (2048 for an AI) [R, 1.000]. `serverResetScores()`, called by stock
-  `loadMission()`, zeroes the counts at each load [S; R, 1.000]. Stock CTF counts its own kills in script
-  (`getPlayerGenericKills`, `CTFstdLib.cs`) [S]. A map that counts differently defines its own `getKills()`, which
-  stays in effect for every later map on that server (`patterns.md` 9, "How a map counts kills its own way";
+  `getDeaths()`, so the engine's commands of those names answer the Kills and Deaths columns [S]. An AI vehicle that a
+  player destroys counts as a kill too [E, 1.004] (`commands.md` 6, "What `getKills()` counts by itself"). A kill by
+  script counts a death for the vehicle's player [R, 1.000]. A player's kill prints
+  `KILL: <killer's player ID> <the killed's>` on the server console (2048 for an AI) [R, 1.000]. `serverResetScores()`,
+  called by stock `loadMission()`, zeroes the counts at each load [S; R, 1.000]. Stock CTF counts its own kills in
+  script (`getPlayerGenericKills`, `CTFstdLib.cs`) [S]. A map that counts differently defines its own `getKills()`,
+  which stays in effect for every later map on that server (`patterns.md` 9, "How a map counts kills its own way";
   `fixing-scripts.md` 2).
 - **The stock Score column is `getPlayerScore()`:** kills times `$killPoints` less deaths times `$deathPoints`, set
   to 3 and 2 at `DMstdLib.cs`'s top level [S]. A deathmatch map changes them in its `onMissionStart()` (community

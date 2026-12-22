@@ -564,7 +564,8 @@ All were read in the code or the `.mis` files. None is stated by an author, and 
 - **`EXP_Stadium_2000`.** Only `DeleteItAll()` sets `.laidbomb` back. A dedicated server cancels scheduled calls at a
   map change [S], and this map has no `onMissionEnd()` to do it.
 - **Who gets the kill.** The three scripts expect a blast to have no player as its destroyer. A vehicle destroyed by
-  `damageObject()` names its last attacker [R, retail 1.000]. Whether `damageArea()` does the same was not run. SPYDER
+  `damageObject()` names its last attacker [R, retail 1.000]. After a `damageArea()` blast the destroyer is -1, nobody:
+  Gen. Raven's Command & Destroy maps test for it [C], and the game's code says the same [E, 1.004; not run]. SPYDER
   names the mine's owner for the vehicle that stepped on the mine, whatever the game says.
 - **ION, the sound.** The scheduled text contains `%player2`, which is empty when the text runs [R, 1.003r].
 - **ION, the credit.** `%player2.killer2` is never cleared.

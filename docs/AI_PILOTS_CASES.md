@@ -331,7 +331,8 @@ domain"; 2.0 "Added the AI Auto-Scapping"). The oldest surviving script that pos
   seven lines on in the 2020 one) it calls `smodFocus(%newAI)`. That posts `IDACTION_SHIELD_FOCUS_ADJ` 1 six times,
   one at once and five scheduled 0.1 s apart
   (`schedule("postAction(" @ %vehicleId @ ",  IDACTION_SHIELD_FOCUS_ADJ, 1);", 0.1);` ...), and
-  `IDACTION_SHIELD_TRACK` 1 at once, before the scheduled ones: a single track post, which aims once.
+  `IDACTION_SHIELD_TRACK` 1 at once, before the scheduled ones: a single track post (what one post
+  does: [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), the rules to know first).
 - **A fragment in `dm_avalanche.cs`** (mkhcybrids): `vehicle::onAdd()` calls `actiontest()`, which posts
   `IDACTION_SHIELD_FOCUS_SET` 1 and `IDACTION_SHIELD_TRACK` 1 to `$THIS`. Its SCAP post and its repeating
   `schedule("actiontest();",1);` are commented out. `$THIS` is set after the call, so each post goes to the vehicle

@@ -100,7 +100,9 @@ rise or the hover.
 | Ctrl+A | Land on an existing marker | orders it to go to `marker1` |
 | Ctrl+D | Land on a secondary marker | orders it to go to `marker2` |
 
-- **Ctrl+A and Ctrl+D only send the flyer to the marker.** The script gives no order to land there; that is Ctrl+E.
+- **Ctrl+A and Ctrl+D send the flyer to the marker, and it should land there by itself.** In the game's code a flyer
+  that is sent to one marker on the ground comes down on it and stays. Nobody has tested it with this mod.
+- **If the marker stands in the air,** the flyer hovers there. Ctrl+E is for coming down anywhere else.
 - **The two marker keys need a map with these markers.** See [Markers for BoostX](#markers-for-boostx).
 - **Landing goes on until you press another BoostX key,** also when the flyer is on the ground.
 - **Land drops the flyer.** From its first step it orders the flyer to shut down, at any height. See
@@ -119,6 +121,9 @@ rise or the hover.
 - Letting go of Ctrl+Q sends `cancelswitch` (`flyer.cs`, line 112). That clears BoostX's variables. It does not take
   the order back.
 - The head of `BoostXstdlib.cs` speaks of a landing key "control + x". The key map and the readme have Ctrl+E.
+- Ctrl+A is one line: `order(%vehicleId, guard, $marker);` [C]. That this order on one marker is a landing is how stock
+  `hc1.cs` lands its transports [S] and what the code says [E, 1.004]; seen with computer flyers in a rebuilt 1.004
+  [R, not stock].
 
 </details>
 
@@ -571,8 +576,9 @@ above it end the rise. A stop and a new press within a tenth of a second can sti
   [R, 1.004], and `order(%v, Clear);` hands it back [E, 1.004]. For a flyer, `Clear` was not run.
 - **`Guard` in `vehicle::onAdd()`** is line 17 of `BoostXstdlib.cs`. It runs for every vehicle that is added, one with a
   computer pilot too.
-- **Shutting down in the air:** the comment is in stock `HA3.cs`, above a line that is switched off [S]. What the fall does
-  to a player's flyer was not run.
+- **Shutting down in the air:** the comment is in stock `HA3.cs`, above a line that is switched off [S]. In the
+  game's code nothing brakes the fall [E, 1.004]. Two computer flyers dropped from 100 m were damaged and not destroyed
+  [R, a rebuilt 1.004, not stock]. What the fall does to a player's flyer was not run.
 - Whether letting go of Ctrl before W still sends the stop is not known. If a vehicle flies on, Ctrl+A stops it.
 
 </details>

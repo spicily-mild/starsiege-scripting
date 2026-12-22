@@ -281,6 +281,24 @@ A wrong device or event part prints "malformed 'Device section'"; a bad word aft
 ("Autotarget on/off") have a name and a default row [S] but no code behind them [E, 1.004]. Some community key maps
 bind the first (to `o`, Ctrl+P or F10) [C]: a dead key there is no fault of the map.
 
+**A key for a fixed throttle** has a `make` line with a fraction and no `break` line:
+
+```
+bindAction( keyboard, make, 1, TO, IDACTION_STOP );
+bindAction( keyboard, make, 2, TO, IDACTION_SPEED, 0.2 );     // 20 percent forward, and it stays there
+```
+
+Stock `MW.cs` and `HG.cs` bind 2 to 9 to 0.2 to 0.9 this way, 0 to full and 1 to the stop [S]. What the program then
+does [E, 1.004; not run]:
+- The throttle goes to 20 percent within about a third of a second and stays there when the key is let go. The reactor
+  must be on.
+- A Herc stands still when that share of its top speed is less than its lowest speed (`hercPos`, `minPosVel` against
+  `maxForPosVel`: 3 of 25 m/s for the Apocalypse, so below 0.12).
+- After one of these keys, letting go of the ordinary forward key no longer leaves the throttle where it has got to: it
+  runs on to full until the stop key or another of these keys.
+
+The same fraction posted from a script is another matter: `commands.md` 4, `postAction`.
+
 Stock patterns:
 
 ```

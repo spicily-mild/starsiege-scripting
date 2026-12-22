@@ -248,15 +248,19 @@ What the code does with these [E]:
   [C]. A Herc's or tank's armor mount point has damage parent `none`; a flyer's has `FlyerBody` [S].
 - **`newComponent` / `newConfiguration`** build the damage model. Internal systems (`Armor`, `LeftServos`,
   `RightServos`) have parent `none`; external parts (Pelvis, Head, legs, pods…) chain by parent.
+  The servos work for Hercs and tanks only: a flyer's movement never reads them, its engine parts carry lift, pitch and
+  roll [E, 1.004], and the stock Banshee's six servo lines are switched off with `#` (`datFlyer_tr_bans.cs`) [S].
   `newConfiguration(Armor, part, f)` gives that part the fraction `f` of the internal part's damage; the fractions for
   one containee should total 1. The stock comment `total internals = …` with `# 0.12`-style notes shows how external
   `max_dmg` values were set.
 - **`defaultWeapons` / `defaultMountables`** give one id per hard point / mount point, in id order.
-- **`hercAI`** names four Bayesian-network files: fire, target part, maneuver, retreat. Stock flyers pass an empty name
-  [S]. **A `vehicleArtillery(...)` line marks an artillery vehicle whatever its argument** (the argument is never read
-  [E, retail 1.000]): leave the line out for a vehicle that is not artillery. Stock writes `vehicleArtillery(true);` in
-  `datTank_cy_artl.cs`, `datTank_rb_artl.cs` and `datTank_tr_nike.cs` [S]. What an artillery vehicle's AI does:
-  `starsiege-ai-pilots`.
+- **`hercAI`** names four Bayesian-network files: fire, target part, maneuver, retreat. Stock flyers pass an empty name,
+  `flyerAI ( "" );` [S], and no file names make a flyer fight: the files are loaded, but only a Herc's or tank's update
+  asks them whom to attack, when to fire and how to move [E, 1.004] (what a flyer then does: `starsiege-ai-pilots`,
+  section 5). **A `vehicleArtillery(...)` line marks an artillery vehicle whatever its argument** (the argument is never
+  read [E, retail 1.000]): leave the line out for a vehicle that is not artillery. Stock writes
+  `vehicleArtillery(true);` in `datTank_cy_artl.cs`, `datTank_rb_artl.cs` and `datTank_tr_nike.cs` [S]. What an
+  artillery vehicle's AI does: `starsiege-ai-pilots`.
 - `TechLevel`, `CombatValue` and mass feed the server limits (`$server::TechLevelLimit`, …); the only enforcement
   found is in the vehicle customisation screen. `RCS` is the radar cross-section: higher is easier to detect. The
   armor's `RCS_MOD` adds to it (Rules of the game); of the six stock armors only 926 has one, -0.50 [S].
@@ -405,9 +409,9 @@ zoom."; `scanRange` is the "identify target range" in metres, the distance at wh
 `IDACTION_SCAN_TARGET`, stock `keyMaps\_defKeyboard.cs`). The other four (`leadIndicator, targetLabels,
 targetClosest, autoTarget`) take true or false, "which enables or disables that feature. Or it can take a number
 between 0 and 1, which specifies how damaged the computer can be and still support this feature. So true is
-equivalent to 0.0 (feature works until the computer is destroyed) and false is equivalent to 2 (never works)." Read
-from those two end points (a reading, not run), a number is the share of health the computer must keep for the
-feature: 0.5 would keep it until the computer is half destroyed. Not run: a value between 0 and 1.
+equivalent to 0.0 (feature works until the computer is destroyed) and false is equivalent to 2 (never works)." So a
+number is the share of health the computer must keep for the feature: 0.5 keeps it until the computer is half
+destroyed [E, 1.004, read for `targetLabels` and `autoTarget`; not run].
 
 The stock rows [S], `zoom, scanRange, leadIndicator, targetLabels, targetClosest, autoTarget`, then `mountInfo2`'s
 mass:
@@ -446,7 +450,16 @@ mass:
   long as the computer's health is above the column's value [E, 1.004; not run]. Their depot text promises it:
   "Advanced computer with Automatic Target Selection" (`Sim.Strings.cs`) [S]. No key switches it: the action
   `IDACTION_AUTOTARGET`, "Autotarget on/off" (`action.strings.cs`), has nothing behind it [E, 1.004].
-- Not known: what `targetLabels` does in play. No script, comment or document says.
+- **`targetLabels` (t on 802 and 807) allows the labels over vehicles:** a triangle in the team's colour, with the
+  vehicle's name. They are off at first; the pilot switches them on and off with `;`, or holds `'`
+  (`IDACTION_TOGGLE_NAME_TAG`, `IDACTION_SET_NAME_TAG`, stock `keyMaps\_defKeyboard.cs`) [S]. The Pilot Guide calls this
+  Label Mode, "at a range of 250 meters or less", and says it needs "at least an Advanced Computer Suite" [S]. In the
+  code the triangle stands over every vehicle on the pilot's radar and only the name ends at 250 m [E, 1.004; not run].
+  - To allow the labels with every computer, write `t` in this column of 800, 801, 805 and 806; to forbid them, `f` in
+    802 and 807. The players still press the key. AI do not use it.
+  - Write it in the server's `datintmounts.cs`: a 1.004 server sends the value to the players with the vehicle. A map
+    script cannot change it: once the game has loaded its data files, a `newComputer` line for an id that exists is
+    ignored [E, 1.004; not run].
 - A computer's whole block, stock 800 (`datintmounts.cs`; the second argument is the word `Computer` in all six) [S]:
 
   ```

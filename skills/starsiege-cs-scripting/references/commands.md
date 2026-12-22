@@ -31,7 +31,7 @@ return for an id that names nothing is under section 2's table.
 
 | Command | Notes |
 |---|---|
-| `say(to, channel, text [, wav…])` | **`to` chooses who hears:** `0` or `"Everybody"` = all; a player ID = that player only (`say(%player, 0, "Welcome");`); an unstarred team tag (`IDSTR_TEAM_RED`, no quotes) = that team's players only: `say(IDSTR_TEAM_YELLOW, 1234, %txt, "ene_struct_dest.wav");` (`WAR_Martian_Standoff.cs`) [S]. From a player's own client (quick chat) also `"Team"`, `"Target"`, `"TargetTeam"` (the header of stock `quickchat.cs`) [S]; a client reaches one player with that player's ID, itself with its own (SQCGen 4.0's `qcx::say()`, `qcx::sayself()`) [C]. Not run: other words (SQCGen 3.1's `"MyTeam"`, `"MyTarget"`). **`channel` is a number** that names the line for `killChannel` (the row below). For a plain announcement, to all, to a team or to one player, pass 0, as stock `DMstdLib.cs`'s death message does (`say( 0, 0, %message);`); stock multiplayer scripts pass 0 or 1234 (`WAR_Martian_Standoff.cs`'s team messages) [S]. Extra `.wav` names: one is picked at random. Text may be a starred tag (`*IDMULT_…`); a `\n` starts a new line; empty text with a wav plays the sound only [C]. A `say()` line "will scroll off the screen" (Dolf Kooz) [C]: text that must be read goes in a `messageBox`. Not known: what the engine does with two lines on one channel. |
+| `say(to, channel, text [, wav…])` | **`to` chooses who hears:** `0` or `"Everybody"` = all; a player ID = that player only (`say(%player, 0, "Welcome");`); an unstarred team tag (`IDSTR_TEAM_RED`, no quotes) = that team's players only: `say(IDSTR_TEAM_YELLOW, 1234, %txt, "ene_struct_dest.wav");` (`WAR_Martian_Standoff.cs`) [S]. From a player's own client (quick chat) also `"Team"`, `"Target"`, `"TargetTeam"` (the header of stock `quickchat.cs`) [S]; a client reaches one player with that player's ID, itself with its own (SQCGen 4.0's `qcx::say()`, `qcx::sayself()`) [C]. Not run: other words (SQCGen 3.1's `"MyTeam"`, `"MyTarget"`). **`channel` is a number** that names the line for `killChannel` (the row below). For a plain announcement, to all, to a team or to one player, pass 0, as stock `DMstdLib.cs`'s death message does (`say( 0, 0, %message);`); stock multiplayer scripts pass 0 or 1234 (`WAR_Martian_Standoff.cs`'s team messages) [S]. Extra `.wav` names: one is picked at random. Text may be a starred tag (`*IDMULT_…`); a `\n` starts a new line; empty text with a wav plays the sound only [C]. A `say()` line "will scroll off the screen" (Dolf Kooz) [C]: text that must be read goes in a `messageBox`. Two lines on one channel can wait for each other: "Lines on one channel" below the table. |
 | `say3D(to, channel, "message", wav, profileid, [{x,y,z} \| {simObject}])` | positional chat sound |
 | `messageBox(player, text)` | `0` = everyone. The box stays until the player closes it. **Keep a box to 254 characters or fewer**; the rules: `messageBox` below the table |
 | `localMessageBox(text)` | on the machine that runs it; the same 255-character box as `messageBox` [R, 1.003r client] |
@@ -40,7 +40,9 @@ return for an id that names nothing is under section 2's table.
 | `playSound(player, sound, profile [, object \| x, y, z])` | `0` = all; profiles `IDPRF_2D`, `IDPRF_NEAR`, `IDPRF_MEDIUM`, `IDPRF_FAR`. At most 17 sounds play at once (the limit is 16, tested one late); `sfxSetMaxBuffers` raises it, to 32 at most; the rest are suspended by priority, and a sound that does not loop stops [E, 1.004, not run] |
 | `fadeEvent(player, in\|out, seconds, r, g, b)` | **`out` fades the player's view to the colour over `seconds`; `in` fades from the colour back to the view** [S, every stock call]. The seconds are the third argument (the usage text `fadeEvent id In/Out duration redF greenF blueF` [E], every stock call); the dunSiege site's tutorial, which writes the time last, is wrong [S, C]. `player`: `0` = every player (`CTFstdLib.cs` `winEvent()`), else a player ID; a player ID got from `vehicleIdToPlayerNum()` is 0 for an AI, which would fade every screen, so stock tests `if(%playerNum != 0)` first (`randomTransport()`) [S]. The colour is red, green, blue, each 0–1 (`Starsiege_Football.cs`: "Fade to Blue" over `0,0,1`) [S]. Stock pairs `out` then `in` of one colour, the `in` scheduled once the `out` is done: `fadeEvent(%playerNum, out, 1.0, 1.0, 1.0, 1.0);` then `schedule(strcat("fadeEvent(", %playerNum, ",in, 1.0, 1.0, 1.0, 1.0);"), 1.2);`, and schedules the `setPosition()` between them, at 1.0, while the screen is all one colour (`randomTransport()`, `multiplayerStdLib.cs`); stock seconds run from `0.0` to `5` [S]. The cinematics fade to black before a camera change (`script-kinds.md`, campaign). Not run: `HE2.cs`'s colours over 1 and empty seconds (`fadeEvent(0, out, 2, 250,250,250 );`, `schedule("fadeEvent(0, in, , 0,0,0 );",4);`) |
 | `setGameInfo(text)` | rules text shown in the game-info screen |
-| `killChannel(channel)`, `flushChannel(channel)` | stop the lines on a chat channel (0–65535); `flushChannel` cuts a playing wav at once [C]. Give a speaker a channel of its own so that it can be silenced: Dynamix's `actorTalks(%id, %tag, %wav)` is `say(0, %id, *(%tag), %wav);`, and `killChannel(%id)` runs when that actor dies; cinematic narration is on 2 [S]. OVStdLib 3.51 (dun_Starscaper) puts its messages on channels 10-12 and ambient sounds on 100-200 "to prevent interference" [C] |
+| `flushChannel(channel)` | stops the sound that plays on a channel (0–65535) at once [C; E, 1.004] and drops the lines that wait [E, 1.004]; the channel can be used again. Stock `stopAmbientSoundSource()` uses it (`missionStdLib.cs`) [S] |
+| `killChannel(channel)` | the same, **and closes the channel for good:** a player who has had a line on it gets no more on it, text included, until he leaves the server [E, 1.004; not run]. For a speaker who has died: Dynamix's `actorTalks(%id, %tag, %wav)` is `say(0, %id, *(%tag), %wav);`, and `killChannel(%id)` runs at that actor's death [S]. More: "Lines on one channel" below the table |
+| `setChannel(channel, sounds, waiting)` | how many sounds of the channel play at once (1-4) and how many lines may wait (1-8) [E, 1.004]; in no script of the corpus. When it works: "Lines on one channel" below the table |
 | `echo(a, …)`, `dbecho(level, a, …)` | console output |
 
 ### `messageBox`
@@ -71,6 +73,37 @@ return for an id that names nothing is under section 2's table.
 - **In the field, a box takes the throttle keys:** while it is open the player's throttle keys do not reach the
   vehicle [R, 1.003r and 1.004] (`fixing-scripts.md`). A long briefing therefore goes at the join.
 
+### Lines on one channel
+
+**On one channel, a line with a sound makes the next line wait until the sound is over. Lines on different channels do
+not wait for each other** [E, 1.004; not run]. So a talk can go on one channel, each line with its wav, with no timing
+by `schedule()` (a proposal; stock times its talks by `schedule()`, `HE3.cs`):
+
+```
+say(0, 5, "First line.", "first.wav");
+setChannel(5, 1, 8);                         // only for a talk of more than four lines
+say(0, 5, "Second line.", "second.wav");     // text and voice come when first.wav is over
+```
+
+- **A line with no sound waits like the others, but holds nothing up.** A wav a player does not have counts as no sound,
+  so on his computer the talk runs through at once.
+- The next line comes up to 2 s after the sound has ended.
+- **At most three lines wait.** A further one pushes out the oldest waiting line, which nobody sees. `setChannel(5, 1,
+  8);` lets eight wait. It works only for players who have already had a line on that channel, so it stands after the
+  first `say()`.
+- With three waiting, a new line equal to the last waiting one is dropped.
+- **Text that must show at once goes on another channel.** dun_Starscaper gave the messages of `OVStdLib.cs` 3.51 the
+  channels 10 to 12 and the ambient sounds 100 to 200 "to prevent interference" [C]; stock `HE3.cs` gives each speaker
+  his own, his vehicle's ID, and the cinematics' narration is on 2 [S].
+- **To interrupt, use `flushChannel()`; `killChannel()` ends a speaker for good.** Stock counts on that: `hd2.cs`'s
+  `NTDFSpeaks()` closes channel 200 once the speaker is dead and leaves the `say()` after it as it is [S]. A channel
+  that has had no line yet is not closed. Dungat noted that `killChannel()` "does not seem to work" for one speaker of
+  his `MTC_Into_Thick_Air.cs` but "works perfectly" for another [C]; this may be why.
+- **When a vehicle is destroyed, the game closes the channel numbered as its ID,** as `killChannel()` does. A speaker's
+  last words go on another number: `HD1.cs` closes channel 4 and plays the cry on 44 [S].
+
+Without a tag of its own, a line of this list is [E, 1.004; not run].
+
 ### `setHudLabel`
 
 Called only by scripts on the player's own machine; Starsiege Nova's server helper reaches it by `remoteEval()` to a
@@ -85,17 +118,47 @@ with `say()` or in a scoreboard column.
 | `getNextObject(group, previous)` / `getGroup(obj)` | Walk a group from `0`, passing the last object back, until it returns 0; the group is an id or a path string (`getNextObject("MissionGroup\\City", 0)`, Tem's `DM_City_moving_code.cs`; Rock's `RocksHorsemen.cs`) [C]. **Stop a walk after a count as well:** one walk handed back two objects in turn without end and hung the server [R, a 1.004-based server; the cause not read]; the count is a precaution, not a measured limit. A list of the vehicles kept in array slots as they are made cannot hang (`patterns.md` 9). `getGroup(obj)` gives the parent group's id, which compares with `getObjectId()`'s: `if (getGroup(%this) == $delta)`, `$delta` from `getObjectId("MissionGroup\\vehicles\\CYBRID\\Delta")` through a wrapper (`HE1.cs`) [S]. Inside an `onDestroyed()` handler the destroyed object's `getGroup()` still gives its group (`HE1.cs`, `HC2.cs`; `ce4.cs`'s `destroyGroup(getGroup(%this));`) [S] |
 | `addToSet(set, obj…)` / `isMember(set, obj)` | put script-made objects into `MissionGroup` or your own `SimGroup` |
 | `getPosition(obj [, x\|y\|z\|r\|d])` | none = `"x y z"`; `r`/`rot` = heading in radians, `d` = heading in degrees. Only the first letter of the axis counts (`xyz` is x, `q` gives 0) [R, 1.003r and 1.000]. To copy a heading into `setPosition`, pass `d`: `rot` passed back turned 90 into 1.57 degrees [R, 1.003r and 1.000] |
-| `setPosition(obj, x, y, z [, zrot [, xrot]])` | **The heading (`zrot`) is in degrees:** set 90, `getPosition(obj, rot)` reads 1.570796 [C; R, 1.003r and 1.000]. Heading 0 faces north, and north is +y (Mercs' `MI_Mars_3_SandD.cs` calls `%dy >= 0.866` "north"; `BoostStdLib.cs` moves a vehicle at heading 0 along +y) [C]. **The heading grows to the left:** 90 faces west (-x), -90 east (+x). With the heading `%h` in degrees (`getPosition(%obj, d)`), the point `%m` metres ahead is x + `cos(%h + 90) * %m`, y + `sin(%h + 90) * %m`, as `forward()` in Com. Sentinal's `BoostStdLib.cs` and Gen. Raven's `RC_Rampage.cs` write it (`sin()` and `cos()` are library functions, not commands: `patterns.md`, section 7, which also has stock's way without them, `calcAndDrop()`) [C; S for the directions]; an `xrot` of 180 turns a turret upside down [C]. **A player's vehicle (joined or hosting) keeps its heading:** `setPosition` moves it and leaves the heading as it was (a hosting client's vehicle given 0 kept -1.615235), while a script-made Herc turns; a player's vehicle takes its heading from its drop point in the `.mis` [R, retail 1.000 server, 1.003r and 1.000 clients]. Not known: a way for a server script to turn a player's vehicle (a client's own script turns it with `postAction` `IDACTION_YAW`: `postAction`, below section 4). z: the `getTerrainHeight` row. **A group or set as `obj`** stands in stock campaign scripts: `setPosition( playerSquad, 220,3640,80 );` (`ca0.cs`), `$goad`, a group of two Hercs (`HC2.cs`); `HD1.cs` moves its `zebraGroup`, three Hercs, and then places two of them one by one [S]. Not run: where each member ends up, so place the members one by one when it matters. **The new place reads back a tick later:** a vehicle just made by `newObject` reads `0,0,0` (and heading 0) until a tick after it is placed [R, 1.003r]; a `.mis` StaticShape moved by `setPosition` reads its old place in that tick and the new one 2 s later [R, retail 1.000]. **The map's middle** is `$server::HudMapViewOffsetX`, `$server::HudMapViewOffsetY`: `loadMission()` sets both to 0 before the map script runs, the map script may set them (`DM_Heavens_Peak.cs`: -1500, 2500), then they go to `setHudMapViewOffset()` [S]; `examples/map_middle.cs` gives functions for it (`ss_mapMiddleX()`, `ss_mapMiddleY()`, `ss_mapMiddleZ()`). The HUD map shows 8192 m by 8192 m around it; the terrain's main area is -4096 to 4096 on both axes and repeats outside [C, Super Powio's Terrain Exporter]. No command reads a map's size. **On a building:** a joined player's Herc set 5 m above the roof of an interior (City 8207, 92 m tall) stood on the roof, read back there 3 s and 10 s later (z 192.12); set the same way above a destructible building, a StaticShape (City 8244, 50 m tall; 8235, 18 m), it ended inside the shape (z 105.47 on 8244, 5.5 m above the ground) and could not walk on it, and 8235, already destroyed and drawn as its wreck shape, was not walkable either [R, a 1.004-based improved build, not stock; dedicated server, City]. So a script can put a vehicle on an interior's roof, not on a destructible building (a StaticShape) such as City's 8244 and 8235 (two shapes tried). 8207 and 8244 read their base as their place (`getPosition` z = the ground, 100.0); not known for other shapes. |
+| `setPosition(obj, x, y, z [, zrot [, xrot]])` | **The heading (`zrot`) is in degrees:** set 90, `getPosition(obj, rot)` reads 1.570796 [C; R, 1.003r and 1.000]. Heading 0 faces north, and north is +y (Mercs' `MI_Mars_3_SandD.cs` calls `%dy >= 0.866` "north"; `BoostStdLib.cs` moves a vehicle at heading 0 along +y) [C]. **The heading grows to the left:** 90 faces west (-x), -90 east (+x). With the heading `%h` in degrees (`getPosition(%obj, d)`), the point `%m` metres ahead is x + `cos(%h + 90) * %m`, y + `sin(%h + 90) * %m`, as `forward()` in Com. Sentinal's `BoostStdLib.cs` and Gen. Raven's `RC_Rampage.cs` write it (`sin()` and `cos()` are library functions, not commands: `patterns.md`, section 7, which also has stock's way without them, `calcAndDrop()`) [C; S for the directions]; an `xrot` of 180 turns a turret upside down [C]. **A player's vehicle (joined or hosting) keeps its heading:** `setPosition` moves it and leaves the heading as it was (a hosting client's vehicle given 0 kept -1.615235), while a script-made Herc turns; a player's vehicle takes its heading from its drop point in the `.mis` [R, retail 1.000 server, 1.003r and 1.000 clients]. Not known: a way for a server script to turn a player's vehicle (a client's own script turns it with `postAction` `IDACTION_YAW`: `postAction`, below section 4). z: the `getTerrainHeight` row. **A group or set as `obj`** (stock: `setPosition( playerSquad, 220,3640,80 );`, `ca0.cs`; `$goad`, two Hercs, `HC2.cs`) [S] puts every member on the one point [E, 1.004; not run]: "`setPosition` on a group", below the table. **The new place reads back a tick later:** a vehicle just made by `newObject` reads `0,0,0` (and heading 0) until a tick after it is placed [R, 1.003r]; a `.mis` StaticShape moved by `setPosition` reads its old place in that tick and the new one 2 s later [R, retail 1.000]. **The map's middle** is `$server::HudMapViewOffsetX`, `$server::HudMapViewOffsetY`: `loadMission()` sets both to 0 before the map script runs, the map script may set them (`DM_Heavens_Peak.cs`: -1500, 2500), then they go to `setHudMapViewOffset()` [S]; `examples/map_middle.cs` gives functions for it (`ss_mapMiddleX()`, `ss_mapMiddleY()`, `ss_mapMiddleZ()`). The HUD map shows 8192 m by 8192 m around it; the terrain's main area is -4096 to 4096 on both axes and repeats outside [C, Super Powio's Terrain Exporter]. No command reads a map's size. **On a building:** a joined player's Herc set 5 m above the roof of an interior (City 8207, 92 m tall) stood on the roof, read back there 3 s and 10 s later (z 192.12); set the same way above a destructible building, a StaticShape (City 8244, 50 m tall; 8235, 18 m), it ended inside the shape (z 105.47 on 8244, 5.5 m above the ground) and could not walk on it, and 8235, already destroyed and drawn as its wreck shape, was not walkable either [R, a 1.004-based improved build, not stock; dedicated server, City]. So a script can put a vehicle on an interior's roof, not on a destructible building (a StaticShape) such as City's 8244 and 8235 (two shapes tried). 8207 and 8244 read their base as their place (`getPosition` z = the ground, 100.0); not known for other shapes. |
 | `getDistance(a, b)` / `getGroupDistance(a, b)` | metres between two objects, each an object id or a full path: `getDistance(%obj1, %obj2)` (`missionstdlib.cs` `checkDistance()`), `getDistance(getObjectId("MissionGroup/Center"), $playerId)` (`CA2.cs`) [S]. **For a player pass the vehicle ID:** stock `$playerId` is `playerManager::playerNumToVehicleId($playerNum)` (`CA1.cs`); the community keeps the vehicle ID on the player (`getDistance(%player.car, $navRed)`, `RC_Rampage.cs`) [S, C]. Not run: a player ID. To a deleted vehicle's id it reads 0 or a wrong distance (57-821 m): test `isObject()` first [R, 1.000 server] |
 | `getTerrainHeight(x, y)` | the ground's height at x, y; negative where there is no terrain. **Every z a script passes** (`setPosition`, `dropPod`, `setDropPodParams`, an `order(..., Guard, x, y, z)` point, a new object's place) is `getTerrainHeight(%x, %y)` plus a height above it, unless it is read from an existing object with `getPosition(%obj, z)`: `setPosition(%object, %x, %y, getTerrainHeight(%x, %y) );` (`CA4.cs`), `%z = getTerrainHeight(%x, %y) + 60;` (`multiplayerStdLib.cs`) [S]; the community the same (`%z = getTerrainHeight(%x,%y)+20;`) [C]. **It is the ground, not a building or a vehicle on it:** Dolf Kooz's `checkPosition(%this)` (`ovcStdlib.cs`), scheduled 5 s after a convoy vehicle is placed, moves a vehicle that stands more than 10 m above the ground ("on top of a building or another vehicle") by up to 150 m in x and y and checks again 4 s later, and lifts one found below the ground to 3 m above it; one placed inside a building stands at ground height and is not caught [C] |
+| `setTerrainContainer("Terrain", "0 0 -4", drag, height)` | the map's gravity, for players who join afterwards only [E, 1.004; not run]; a map of your own is better given its gravity in the mission editor: below the table |
 | `healObject(id, amount)` / `damageObject(id, amount)` / `reloadObject(id, amount)` | `healObject` restores armor and parts, `reloadObject` ammunition; negative amounts reverse them; `healObject(veh, -50000)` kills. The rules: `healObject` below the table |
-| `damageArea(obj, x, y, z, radius, damage)` | offsets relative to `obj` [C]; hits structures as well as vehicles; zero damage still shoves things [C]. Not known: who is named as `%destroyer` after such a kill; the M.I.B. ION, EXP and SPYDER maps allow for no player there [C] |
+| `damageArea(obj, x, y, z, radius, damage)` | a blast: damages the vehicles and structures within `radius` metres of `obj` [S, C], much in the middle and little at the edge [E, 1.004]; `x, y, z` move the middle away from `obj` [C]. How much, buildings on a server, who gets the kill: `damageArea` below the table |
 | `damage()` / `damageDetail()` | print, they damage nothing: one console line per part of the vehicle this game's own player controls (name, percent, current/full, armor; `damageDetail()`: what each part contains), so nothing on a dedicated server, which has no such vehicle [E, read in retail 1.000, not run in the game]. No command damages one component: `damageObject()` takes a whole object, `damageArea()` a place [E] |
 | `setShapeVisibility(obj, bool)` / `deleteObject(obj…)` / `renameObject(obj, name)` | |
 | `playAnimSequence(shape, seq [, forward])`, `stopAnimSequence(shape, seq)`, `setAnimSequence(shape, seq, pos)` | animated static shapes |
-| `setStaticShapeShortName(shape, text)` / `setStaticShapeLongName(shape, text)` | scan/target text |
+| `activateObject(obj, number)`, `deactivateObject(obj, number)` | **not a switch for a trigger, a turret, a vehicle or a `.dts` building:** nothing happens [E, 1.004; not run]. What works instead, and what the two do act on: below the table |
+| `setStaticShapeShortName(shape, text)` / `setStaticShapeLongName(shape, text)` | the name a player reads for a building or a turret: your own text, or the name of a tag in quotes. `shape` is an id, not a path. The rules: "Names of a building or a turret", below the table |
 | `objectsWithinRadius(obj, x, y, radius)` | usage text: `(object-id) x y radius`; no stock example |
 | `storeObject(obj, file)` / `loadObject(name, file)` | save an object (or tree) to a file and load it back; `loadObject` returns the id. Not every property survives [C]. A group is stored with its members: below the table. A `.veh`/`.fvh` gives a vehicle at 0,0,0 with the file's loadout and skin (bare name found in `Vehicles\`; `vehicle::onAdd` runs inside the call); then `addToSet` it into MissionGroup and set team, pilot and place [R, 1.003r and 1.000]; ordered, it moved and fired after a drop-in [R, 1.003r]. A skin field such as `skins\olyp_cow.bmp` drew on a joined client that has that bitmap [R, 1.000 server, 1.003r client]. With `newObject`, `cloneVehicle` and `dropPod` these are the commands that put a vehicle into the game; `newHerc`, `newTank` and the other data `new...` commands define types and spawn nothing. Not known: what file the mission editor's `ME::PasteFile` (1.003 and later) reads, and whether `loadObject()` reads it |
+
+### `setPosition` on a group
+
+**Every member goes to the one point you give; the spacing between them is lost** [E, 1.004; not run]. Members of
+groups inside the group go there too, all with the same heading. To keep a squad apart, place each vehicle by itself:
+
+```
+// puts the vehicles of a group in a row, 40 m apart from west to east (20 at most)
+function my_placeRow(%group, %x, %y)
+{
+   %n = 0;
+   %v = getNextObject(%group, 0);
+   while (%v != 0 && %n < 20)
+   {
+      %px = %x + %n * 40;
+      setPosition(%v, %px, %y, getTerrainHeight(%px, %y) + 5);
+      %n++;
+      %v = getNextObject(%group, %v);
+   }
+}
+```
+
+- Stock `HD1.cs` moves its `zebraGroup`, three Hercs, as a group, then gives `z1` and `z2` places of their own [S].
+- **A vehicle put where another vehicle stands is lifted** 10 m at a time until there is room, a wreck counted as a
+  vehicle [E, 1.004; not run]: a squad moved as a group ends as a column, one above the other. A building in the way
+  is not looked for (the roof case in the `setPosition` row).
+- The vehicle's speed becomes 0, and with no heading given it faces heading 0 [E, 1.004; not run]; a player's vehicle
+  keeps its heading (the `setPosition` row) [R].
 
 ### `healObject`, `damageObject`, `reloadObject`
 
@@ -146,11 +209,109 @@ with `say()` or in a scoreboard column.
 - **A new vehicle is full:** it is added with full ammunition and armor, so a `reloadObject` or `healObject` in
   `vehicle::onAdd` changes nothing; reload or heal after damage or firing.
 
+### Names of a building or a turret
+
+```
+setStaticShapeShortName(%gen, "Blue Generator #1");      // your own text (Gen. Raven's CTF_Energy_Barrier.cs)
+setStaticShapeLongName($SafeHouse, "IDSTR_HA5_SCN2");    // a tag's name in quotes: shows "Rebel Safehouse" (HA5.cs)
+```
+
+- **A text that is the name of a tag shows the tag's text,** to each player in his own language; any other text is
+  shown as written (both forms stand in scripts [S, C]; what is shown [E, 1.004; not run]). A starred tag works too, in
+  the server's language (`CA4.cs`: `setStaticShapeShortName($turret1, *IDACS_C_NOPOWERTURRET);`) [S].
+- **Give the id, not a path:** with a path nothing happens and no message comes [E, 1.004; not run]. Stock takes the id
+  first, `myGetObjectId("MissionGroup/...")`, a function of its own around `getObjectId()` [S].
+- It works on a `StaticShape` (a building made of a `.dts` file) and on a turret, not on a `.dis` building
+  [E, 1.004; not run].
+- The long name is what a friendly player reads, and anyone who has scanned the object; the others read the short
+  name [E, 1.004; not run].
+- Keep to one form per object during a map: once a plain text was given, a tag given later does not show to the players
+  who already have the object [E, 1.004; not run]. One plain text after another is what community scripts do
+  (`rescue.cs`: `"Apartment House"`, then `"Dignitary Captive"`) [C].
+
+### `damageArea`
+
+**A blast that damages everything near a point.** Leave the three offsets at 0 to put it on the object itself:
+
+```
+damageArea(%mine, 0, 0, 0, 150, 2500);      // reaches 150 m; at most 2500 to each part of a vehicle
+```
+
+- **It falls off fast.** With a radius of 30 m, a part 1 m away takes all of the damage, one 15 m away 28 percent, one
+  30 m away next to nothing: damage times (1 - (d - 1) / radius) squared, `d` being the distance to the nearest point of
+  that part, at least 1. Each part inside the radius takes its own share, so a big vehicle is hit several times over.
+  Shields absorb first [E, 1.004; not run].
+- **What it hits:** vehicles, static shapes, turrets, projectiles that can be targeted, and `obj` itself. "Unlike the
+  `blast()` command, it can damage structures as well as vehicles" (the M.I.B. tutorial) [C]. Interiors (buildings of
+  the kind StaticInterior) take nothing, nor does a shape marked indestructible. A wall or hill between does not
+  protect: nothing tests the line of sight [E, 1.004; not run].
+- **On a 1.004 server a structure takes 1 percent of it,** unless the server's settings have
+  `$server::TeamDamage = true;` (1.003 takes an unset value as true). Vehicles always take the full amount, a turret's
+  weapons too, and in single player nothing is cut [E, 1.003 and 1.004; not run]. The other way is a very large number:
+  Gen. Raven's Command & Destroy maps give 999999999 [C].
+- **Keep the damage at 0 or above:** a negative one has "strange side-effects" (the M.I.B. tutorial). Zero still shoves
+  vehicles [C].
+- **With an `obj` that names nothing, `x, y, z` are map coordinates.** An object that has no position prints
+  `damageArea:  illegal object`, and nothing happens [E, 1.004; not run].
+- **Nobody gets the kill:** `%destroyer` is -1 [C; E, 1.004] (`handlers.md`, "Who `%destroyer` is"). A blast calls no
+  `vehicle::onAttacked()` [E, 1.004; not run]. What a building's handlers are told: `handlers.md`, "Structure
+  callbacks".
+
 ### `storeObject` on a group
 
 **A group is stored with its members** [R, retail 1.000]. PlagueDog's "macros" are such files: `storeObject(<group id>,
 "Filename.mac");`, later `loadObject("Name", "Filename.mac");`, then `addToSet()` [C; loading a group back not run]. The
 game loads a map's `.mis` the same way, `loadObject( "MissionGroup", $server::MissionFileName );` [S, `stdlib.cs`].
+
+### `activateObject` and `deactivateObject`
+
+**They do not switch a trigger, a turret, a vehicle or a `.dts` building on or off,** and no message says so
+[E, 1.004; not run]. No script of the corpus calls them; `SS function.doc` (author not named) notes "no effect in
+M-player" beside `deactivateObject` [C]. What does it:
+
+- **A turret:** `order(%turret, ShutDown, true);`, and `false` to switch it on again (`hc3.cs`) [S].
+- **A trigger:** a variable of your own, tested first in the handler:
+
+  ```
+  function gate::trigger::onEnter(%trigger, %vehicle)
+  {
+     if ($gateOff == true)
+        return;
+     say(0, 0, "Somebody is at the gate.");
+  }
+  ```
+
+  Gen. Raven's `RC_Rampage.cs` keeps such a flag on the trigger itself, `%trigger.active` [C]. The trigger's own field
+  does not do it: after `%trigger.isEnabled = false;` the next contact calls `onEnter` again [E, 1.004; not run].
+
+What they do act on [E, 1.004; not run]: the light animations of a `.dis` building (`activateObject(%id, 0);` switches
+the first one on, `deactivateObject(%id, 0);` off), a `SimLight` (the number is its brightness; `deactivateObject` does
+nothing), a `SimSoundSource` (`activateObject` plays its sound for everyone), a moving interior or shape (forward,
+back). A group passes the call to its members. Both return `True` even when the object does not exist.
+
+### `setTerrainContainer`: gravity
+
+**For a map of your own set the gravity in the mission editor,** in the terrain object's field `Gravity:`: it is saved
+in the `.mis`. Nearly all stock maps have -9.8, most Mars missions too; `HB3.mis` has -3.79, the Venus missions `hc1.mis`
+to `hc3.mis` -8.87 [S, read from the `.mis` files]. The command does it from a script:
+
+```
+function onMissionLoad()
+{
+   logStandardMissionStart();                          // what the library's own onMissionLoad() does
+   setTerrainContainer("Terrain", "0 0 -4", 0, 5000);  // name, gravity, drag, height (0 and 5000: most stock maps)
+}
+```
+
+- **Call it before anyone has joined.** A player who joins afterwards gets the values; one already in the game does
+  not [E, 1.004; not run]. The server moves the vehicles, so they follow the new gravity for everyone; the shots and
+  debris his own machine draws follow the old one. Not known: whether players kept over a mission change get the next
+  map's values.
+- **The gravity is one text of three numbers,** `"0 0 -4"`, the last negative for down. A single number leaves the rest
+  undefined [E, 1.004].
+- An object already on the map keeps its old gravity until it next enters the terrain, for instance out of a building
+  [E, 1.004; not run]. The first argument is not used [E, 1.004].
+- No map script of the corpus calls it.
 
 ### Commands given an id that names nothing
 
@@ -178,11 +339,12 @@ scripts [S] and in server mods [C]:
 |---|---|
 | `newObject(name, Herc, vehicleId)` / `Tank` / `Flyer` | a vehicle with its default loadout, the `defaultWeapons` and `defaultMountables` of the data file that defines its id (a mod's own file included). **There is no `Drone` class: a drone is class `Tank` with a drone id** (`Drone` returns 0 with any case or quotes; `Tank` with drone ids 60, 65, 71, 94, 134 made them) [R, all three exes]. **A wrong vehicle id ends the server with no message** (a Herc with id `"abc"`, 0, -1, 999 or 25, a Tank's id; `Tank, 1`; `Flyer, 1`) [C; R, 1.003r and 1.000]. **An unknown class returns 0 and the server goes on** (`Drone` prints `newObject: persistent create failed`) [R, 1.004, 1.003r and 1.000]; extra arguments (`Herc, 1, 5, 6`) or a missing name return 0 too [R, 1.003r and 1.000]. An id the script first defined itself (`newHerc(id, "H"); exec(file);`) works [R, retail 1.000]: `starsiege-data-scripts`, "Load order" |
 | `newObject(name, Turret, turretId)` | then `setTurretOwner(turret, vehicle)`, `setTeam`, `order(turret, Attack, target)`. `Turret, 999` ends the server [R, 1.003r and 1.000]. **Reach:** a turret starts with 200 m; the "Activation distance" set in the mission editor changes it, the 500 in `datTurret.cs` is never read [E, 1.004]. So a turret made by script should keep 200 m (concluded from that, not run) |
-| `newObject(name, StaticShape, "file.dts")` / `StaticInterior, "file.dis"` | a `.dis` in a `StaticShape` or a `.dts` in a `StaticInterior` ends the server; a file that does not exist still returns an object [C; R, 1.003r and 1.000]; `setTeam` often does not stick to these [C] |
+| `newObject(name, StaticShape, "file.dts")` / `StaticInterior, "file.dis"` | a `.dis` in a `StaticShape` or a `.dts` in a `StaticInterior` ends the server; a file that does not exist still returns an object [C; R, 1.003r and 1.000]; `setTeam` in play holds on a `StaticShape` and does nothing to a `StaticInterior`; on a map built by script in the mission editor it may stick to neither (section 4, "`setTeam` on a building") |
 | `newObject(name, SimGroup)` / `SimSet` | containers; add them to `MissionGroup` with `addToSet` |
 | `newObject(name, SimTrigger)`, `ESNavMarker`, `SimMarker` | |
+| `newObject(name, SimVolumetric)` | a see-through box that is only drawn: vehicles pass through it, and the "Damage / Sec", drag, density and current of its editor page do nothing [E, 1.004; not run]. No stock map has one [S]; BuzzMod 3.1 puts it in the editor's object menu [C]. For a zone that acts, use a small trigger with `trigger::onContact`, or `getDistance()` in a repeated check (`patterns.md` 2) |
 | `newObject(name, ESDropPointGroup)` + `newObject(name, SimDropPoint)` | drop points made by script; spawning with no drop point puts a player under the terrain [C] |
-| `newObject("rain", Snowfall, 1, 0, 0, 1)`, `newObject("stars", SimStarField)` | weather and sky: the mission editor makes Rain as `Snowfall, 1, 0, 0, 1`, Snow as `Snowfall, 1, 0, 0, 0`, Stars as `SimStarField` (`registerobjects.cs`) [S]. The editor's New Mission asks for class `StarField` instead (`newMission.cs`) [S], which the exe does not have [E, 1.004], so a new map gets no stars: add them from the object menu (Environment, Stars); `snow(intensity [, windX, windY])` starts snow and `snow(0)` stops it |
+| `newObject("rain", Snowfall, 1, 0, 0, 1)`, `newObject("stars", SimStarField)` | weather and sky: the mission editor makes Rain as `Snowfall, 1, 0, 0, 1`, Snow as `Snowfall, 1, 0, 0, 0`, Stars as `SimStarField` (`registerobjects.cs`) [S]. The editor's New Mission asks for class `StarField` instead (`newMission.cs`) [S], which the exe does not have [E, 1.004], so a new map gets no stars: add them from the object menu (Environment, Stars). Snow and rain in play, `snow()` and `snow(0)`: "Snow and rain", below the table |
 | `newObject(name, SimVolume, "file.vol")` | mounts a volume so its files can be loaded (stock `quickchat.cs`: `newObject( TauntsVol, SimVolume, "Taunts.vol" );`) [S]. A map whose terrain volume (the planet's `.Sim.vol`) is missing has no terrain; the console prints `Failed to registerObject of type: SimVolume (terrainVol)` and the same for its `SimTerrain` [R, 1.003r] |
 
 **After making a vehicle:** `setTeam`, `setPilotId` (which ids: SKILL.md section 8), `addToSet` it into a group in
@@ -199,11 +361,45 @@ A vehicle's components can be read inside `vehicle::onAdd()` [R, retail 1.000 se
 Com. Sentinal advises pods for AI only, since a player's vehicle in one may crash the game; two published maps do it all
 the same [C]: `patterns.md` 8. How fast a pod falls: `script-kinds.md` 2, "Drop pods".
 
+### Snow and rain
+
+```
+snow(5, 0, 0);                                      // snow (Gen. Stormtrooper's DM_Frostbite.cs, in onMissionStart)
+$rain = newObject("rain", Snowfall, 1, 0, 0, 1);    // rain: the last 1; a last 0 is snow (DM_Sky_City.cs)
+snow(0);                                            // stops either one (DM_Sky_City.cs)
+```
+
+- **Called by a server's script, every player sees it** [C; E, 1.004], those who join later too [E, 1.004; not run]. In
+  the console of a hosted game the host types `focusserver(); snow(5,0,0); focusclient();`; without the two focus
+  commands, or typed by a player who is not the host, it snows for that player alone (Gen. Raven's `Console Stuff`) [C].
+- **Stop it when the map ends:** the weather object is in no mission group, so the mission change does not delete it
+  and it snows on in the next map [E, 1.004; not run]. Weather placed in the mission editor is part of the map and goes
+  with it (`MissionGroup/world/Snowfall1` in stock `CTF_Winter_Wasteland.mis`) [S].
+
+  ```
+  function onMissionEnd()
+  {
+     logStandardMissionEnd();      // what the library's own onMissionEnd() does
+     snow(0);
+  }
+  ```
+
+- **`snow()` takes one number or three:** how strong (scripts pass 5 and 7 [C]), then the wind along x and along y. The
+  y wind has no effect [E, 1.004; not run]. For a wind along y make the object:
+  `newObject("snow", Snowfall, 1, 0, 5, 0);`, the numbers being strength, x wind, y wind, rain, four at most; give at
+  least the first two, for with the strength alone it reads as 0 [E, 1.004; not run].
+- **`snow()` never changes rain to snow:** after rain, `snow(5, 0, 0);` rains again. For snow then, make the object
+  with a last 0 [E, 1.004; not run].
+- Rain kept in a variable is also stopped with `deleteObject($rain);` (SLaSh's `Playin'_God.cs`; HitMan's
+  `FireStormStdLib.cs`, with `snow(0)` after it) [C].
+- «§kyßlade» wrote in `DM_Cybrid_City_on_the_Edge.cs`, "The snow functions will work but they freeze the game" [C];
+  Gen. Stormtrooper's maps call `snow()` in play [C]. Not run: `snow()` with players joined.
+
 ## 4. Vehicles and teams
 
 | Command | Notes |
 |---|---|
-| `getTeam(id)` / `setTeam(id, team)` | **`setTeam` takes one of the four team names:** `*IDSTR_TEAM_YELLOW`, `*IDSTR_TEAM_BLUE`, `*IDSTR_TEAM_RED`, `*IDSTR_TEAM_PURPLE`, or their text (`Red Team`), compared in any case; anything else (an unstarred tag, `"Yellow"`, `*IDSTR_TEAM_NEUTRAL`) makes the object neutral [R, 1.004, 1.003r and 1.000]. `setTeam` works on the server only. **`getTeam` gives that text** (`Red Team`) for a vehicle, or for a player ID (the player's vehicle's team) [R, 1.004]; a neutral object reads `False` [R, 1.004]. `getTeam` takes only an id: a path, a group or 0 reads `Neutral` [R, 1.003r and 1.000]. **`getTeamNameFromTeamId(bit)` gives the same text for a team bit** (1, 2, 4, 8; any other bit `False`: SKILL.md section 3): stock `multiplayerStdLib.cs`'s `getNumberOfPlayersOnTeam(%bits)` counts a team's players with `%name = getTeamNameFromTeamId(%bits);`, then for each player `%team = getTeam(%player);` and `if(%team == %name)` [S]. On a joined client: `client-server.md` 1 |
+| `getTeam(id)` / `setTeam(id, team)` | **`setTeam` takes one of the four team names:** `*IDSTR_TEAM_YELLOW`, `*IDSTR_TEAM_BLUE`, `*IDSTR_TEAM_RED`, `*IDSTR_TEAM_PURPLE`, or their text (`Red Team`), compared in any case; anything else (an unstarred tag, `"Yellow"`, `*IDSTR_TEAM_NEUTRAL`) makes the object neutral [R, 1.004, 1.003r and 1.000]. `setTeam` works on the server only, and not on a `.dis` building ("`setTeam` on a building", below the table). **`getTeam` gives that text** (`Red Team`) for a vehicle, or for a player ID (the player's vehicle's team) [R, 1.004]; a neutral object reads `False` [R, 1.004]. `getTeam` takes only an id: a path, a group or 0 reads `Neutral` [R, 1.003r and 1.000]. **`getTeamNameFromTeamId(bit)` gives the same text for a team bit** (1, 2, 4, 8; any other bit `False`: SKILL.md section 3): stock `multiplayerStdLib.cs`'s `getNumberOfPlayersOnTeam(%bits)` counts a team's players with `%name = getTeamNameFromTeamId(%bits);`, then for each player `%team = getTeam(%player);` and `if(%team == %name)` [S]. On a joined client: `client-server.md` 1 |
 | `getHUDName(id)`, `getVehicleName(id)`, `getName(id)`, `getSquad(id)` | **The name to show for a player is `getName(%player)`** with the player ID: the commonest call by far; `getName(2049)` read the joined player's name [R, 1.004 and 1.000]. `getHUDName(%vehicle)` is the name the HUD shows for a vehicle, the Pilot block's name for an AI with one. For a turret it is a text with a colour: a script-made one gave `Yellow Turret` [R, 1.003r], one of four such texts in `gui.strings.cs` (`IDSTR_YELLOW_TURRET`, Red, Blue, Purple) [S]; not run: after a `setTeam()`. `getVehicleName(%vehicle)` is the vehicle type's name (`*IDVEH_TR_NIKE`'s text: `Olympian`, `Harabec's Predator`, `Goad`) [C, M.I.B. Scripting Tutorial; R, 1.003r and 1.000], already set inside `vehicle::onAdd(%vehicle)`, where 102 handlers of the corpus read it to pick out a type [C]. **Compare it with the exact name:** the plain tank is `Disrupter`, the Knights' one `Knight's Disruptor` (`Sim.Strings.cs`) [S]; five community scripts wrote `Knight's Disrupter`, which never matches, and one of them destroys the tank for it (`teamSetupStdlib.cs`) [C]. German and French games have other names there (`Trublion du Chevalier`) [S], so comparing with the tag is safer: `if (%name == *IDVEH_KN_TALO)` (`WAR_AI_ShakeUp.cs`) [C]; it is `False` for an object that is not a vehicle [R, 1.003r]. `getName` and `getSquad` take both player IDs and vehicle IDs [C] |
 | `getVehicleTechBase(veh)` | e.g. `"H"` for human tech [S] |
 | `getWeaponCount(veh)` / `getWeaponId(veh, i)`; `getComponentCount(veh)` / `getComponentId(veh, i)` | loadout inspection, for rule enforcement. The index runs from 0 to the count less 1, and the id is the item's data id, the number its `dat*.cs` block defines. Armor and internal mounts count as components too: `ScanComponents.cs` names the armors (926-931), the cloaks (830, 831), the Shield Modulator (840) and the Shield Capacitor (845) from it, and Rock's `RocksKlones.cs` finds the last two with `if (%compID == 840)` and `== 845` [C]. Stock `vehicle::salvage()` walks them with `%index = 0; while (%index < %componentCount) { %id = getComponentId(%this, %index);` and passes `%id` to `inventoryComponentAdjust()` (`missionStdLib.cs`) [S]. Stock `datWeapon.cs` numbers the weapons a player fits from 101; its ids below 101 (1-4, 6-15, 20 and 21) are special weapons, among them the Nike siege gun, two bombs, two artillery guns and the turrets' weapons; 5 is commented out [S] |
@@ -211,7 +407,7 @@ the same [C]: `patterns.md` 8. How fast a pod falls: `script-kinds.md` 2, "Drop 
 | `getShieldDirStr(veh)` | how far the shield is focused, from `0.0` (even) to `1.0` (all of it on the focused side) [E, 1.004]. More: below the table |
 | `cloneVehicle(id)` | **Makes an AI copy of a live vehicle, loadout included, and returns the clone's id;** a clone of a player's vehicle is an AI and needs `setPilotId` [C]. Place it with `redrop(%clone)`; it needs no `setPosition`. It writes `temp\temp.veh`: the game's `Temp` folder must exist [R, 1.003r]. Called in `vehicle::onDestroyed()` on the dying vehicle, it makes a live copy in the same second [R, retail 1.000] (Com. Sentinal's `AI_Rampage.cs` clones there too [C]). A clone can take the id of a wreck deleted before it (the `getObjectId` row) [R, retail 1.000] |
 | `redrop(veh)` | **Puts the vehicle on the next drop point in turn, and returns `False`.** With `$server::TeamPlay` true it uses the team's group, `MissionGroup\DropPointGroup<N>` (Yellow 1, Blue 2, Red 3, Purple 4), else `MissionGroup\DropPointGroup`; an empty or missing team group falls back to every drop point. Each group walks round robin from its own counter and takes the first point with nothing standing on it, or the last one tried when every point is taken [E, 1.004]. **So set the team before `redrop`;** `setTeam` then `redrop` moves a player to a new team [C]. Server only. On a deathmatch map one counter is shared by every vehicle, and it wraps: two Hercs redropped in turn took points 0, 2, 4, 0 and 1, 3, 5, 1, moved or not [R, 1.004 and 1.000, script-made AI Hercs]; a Herc placed in the `.mis` takes the next point the same way and does not go back to its `.mis` place [R, 1.000 server, deathmatch map, nobody joined]. So the M.I.B. tutorial's "a random drop point" and `SS function.doc`'s "puts them back to their me position" [C] do not hold on a deathmatch map. Not run: a team map; whether a player's own drop moves the counter **When to use it:** the vehicles of a standard DM, TDM or CTF map, respawns included; `setPosition` slightly above the terrain for a chosen spot, for the first load of more AI than drop points (redropped, they stack), and in novel game modes such as Overrun (the basics card, "Making AI"). |
-| `setVehicleRadarVisible(obj, bool)` | |
+| `setVehicleRadarVisible(vehicle, bool)` | `false` takes a vehicle off radar, `true` puts it back; called on the server. What it hides and what it does not: below the table |
 | `setVehicleSpecialIdentity(veh, on\|off [, Yellow\|Blue\|Red\|Purple])` | glow marker (flag carrier) |
 | `setHostile(team, hostileTeam…)` | by its name, which teams `team` treats as enemies; stock calls it once each way. Nine stock campaign missions call it, eight in `onMissionStart()`, `HA1.cs` in `onSPClientInit()`: `setHostile(*IDSTR_TEAM_YELLOW, *IDSTR_TEAM_RED); setHostile(*IDSTR_TEAM_RED, *IDSTR_TEAM_YELLOW);` [S]. **One team alone** makes it hostile to nobody and undoes an earlier call for it: `KOTHstdLib.cs` of Dynamix's January 1999 beta sets `setHostile(*IDSTR_TEAM_PURPLE, *IDSTR_TEAM_RED);  // purple hostile only to red` and later `setHostile(*IDSTR_TEAM_PURPLE);  // no purple hostilities` [S, pre-release]; eight of the nine stock missions write this one-team line for Purple [S]. A team may be given itself, or several teams: `setHostile(*IDSTR_TEAM_RED, *IDSTR_TEAM_BLUE, *IDSTR_TEAM_RED);` (Gen. Stormtrooper's `DM_Outpost_Terra.cs`) [C]. No stock multiplayer map of 1.004 calls it; community ones do, most in `onMissionStart()` [C]. **On a server it holds for the maps after it too:** the sides are set back only when the server is created [E, 1.004, not run]. The one run is of a campaign mission: an enemy ordered to attack fought the player with the pair and without it (`script-kinds.md`, campaign) [R, 1.003r] |
 | `setNavMarker(marker, active [, player])` | `-1` as player selects the marker for the single player [S]. **In multiplayer it shows the player nothing:** `setNavMarker(marker, true, %vehicle)` (the `ctfStdLib.cs` form) gave no label and no mark until the player pressed N (`IDACTION_NAVPOINT_NEXT`), and N labelled the marker the same without the call [R, 1.000 server, 1.003r client]. **A named nav point is placed in the `.mis`:** N labels a marker with its string tag from `mission.strings.cs` (training1's `Nav Alpha (57 m)`, `ctf_stab_n_grab.mis`'s `Blue Base (57 m)`; the object name is not the text); a script-made marker has no tag and reads `nav point (148 m)`, and no command sets the tag [R, 1.000 server, 1.003r and 1.000 clients, each marker given `setTeam(..., *IDSTR_TEAM_RED)` and `setNavMarker(marker, true, %vehicle)`]. The label's distance reads about 3 m under the server's `getDistance`; under 125 m a flat green mark is drawn on the ground at the marker [R, 1.000 server, 1.003r client]. Not known: why a `.mis` marker left Neutral, with no `setNavMarker`, showed no label after N |
@@ -220,6 +416,64 @@ the same [C]: `patterns.md` 8. How fast a pod falls: `script-kinds.md` 2, "Drop 
 | `setPilotId(veh, pilotId)`, `setHercOwner(slave, owner)`, `setTurretOwner(turret, owner)` | AI pilot; escort ownership. `setPilotId` has no return value (the console prints `False`). Which ids to use, and what it does on a player's vehicle: SKILL.md section 8 |
 | `postAction(vehicleId, IDACTION_X, value)` | fires an input action from script, e.g. `IDACTION_ECM_TOGGLE` [S], on a vehicle that exists, never on the player. The rules: `postAction` below the table |
 | `allowVehicle(id\|keyword, bool)`, `allowWeapon(...)`, `allowComponent(...)` | server rules; keywords and ids in `script-kinds.md`. **Every call returns `False`; only the keyword `display`, given with a second argument (`allowComponent(display, true);`), shows whether it worked: it prints the allowed ids in the console; without the second argument only the usage text is printed** [R, 1.004 and 1.000]. **There is no count argument on a multiplayer server:** with three arguments `allowComponent` and `allowWeapon` print their usage text and change nothing [R, 1.004 and 1.000], though one community command list gives one (`allowComponent(133,true,1);#allow one(1) zeta reactor`, `SS function.doc`) [C]. A ban does not reach AI a script makes (`script-kinds.md` 3) [R, 1.000]. Stock campaigns set counts with `inventoryComponentSet(planet, id, amount)` and `InventoryComponentAdjust(planet, id, n)` [S] |
+
+### `setTeam` on a building
+
+**During play a building made of a `.dts` file (a `StaticShape`; a turret too) takes the team you give. One made of a
+`.dis` file (a `StaticInterior`) does not, and no message says so.**
+
+```
+%id = getObjectId("MissionGroup/MidBase/Structures/mcomm");
+setTeam(%id, *IDSTR_TEAM_RED);
+if (getTeam(%id) == *IDSTR_TEAM_RED)        // ask with the id: with a path getTeam() always reads Neutral
+   say(0, 0, "Red has the communications tower.");
+```
+
+- A `StaticShape` read back the team it was given [R, 1.003r and 1.000, nobody joined]. Players see the change, later
+  joiners too, and nothing sets it back during play; the building looks the same [E, 1.004; not run]. ACrisp and
+  Kayosoni's `DM_Martian_Assualt.cs` gives a captured base's four turrets, its nav marker and four `.dts` buildings to
+  the team that takes it [C].
+- On a `StaticInterior` `setTeam()` does nothing; the team set in the mission editor stays [E, 1.004; not run].
+  `getTeam()` of one reads `Neutral` and prints `GetTeam: Object 8204 of type 22060 is not a vehicle or staticshape`
+  [R, 1.003r and 1.000].
+- **Making a map in the mission editor with a script is another matter:** there a team given by `setTeam()` "doesn't
+  stick to many objects, notably StaticShapes and StaticInteriors" (Pincushion's `objlib.html`, 2001) [C]. He sets the
+  team by hand in the editor, or loads a ready-made object from a file; do the same before you save the map.
+- **Which of the two a building is:** `python -I <this skill>/scripts/mis_tree.py map.mis` prints its class and file.
+- **For a `.dis` building give the team to what stands around it:** stock `CTF_Circular_Logic.cs` hands over the four
+  turrets and the nav marker of its `hZendark.dis` pad, not the pad [S]. Who holds it can be kept in a dot-operator
+  variable, `%id.owner = %team;`.
+- Do not test what `setTeam()` returns: a nav marker takes the team and the call still returns `False` [E, 1.004; not
+  run].
+- On a 1.004 server the team also decides damage: from anyone who is not its enemy a building takes 1 percent, and a
+  neutral building is nobody's enemy, unless `$server::TeamDamage` is true (`script-kinds.md` 3) [E, 1.004; not run].
+
+### `setVehicleRadarVisible`
+
+**`setVehicleRadarVisible(%vehicle, false);` takes a vehicle off everyone's radar; `true` puts it back.** Call it on the
+server, with the vehicle's id. There is no way to hide it from some players only: it "would make the vehicle invisable
+to everyone" (Dynamix's DrAwkward, tJY forum, 1999) [C]. Stock hides vehicles that wait for the player and shows them
+when they wake (`HA3.cs`, shortened) [S]:
+
+```
+order( $imp1, shutdown, True );
+setVehicleRadarVisible( getObjectId( $imp1 ), False );      // at the start: "not visible on radar"
+
+order( $imp1, shutdown, False );
+order( $imp1, attack, Pick( PlayerSquad ) );
+setVehicleRadarVisible( getObjectId( $imp1 ), True );       // when the player comes near
+```
+
+- **Hidden:** no radar contact, no next or previous target, no name tag, not on the map; the sensors of AI and turrets
+  do not see it [E, 1.004; not run]. An AI targets only what shows on radar or what attacks it
+  (`starsiege-ai-pilots`, section 5); read in the code, an AI with no target can also attack an enemy within 40 m
+  without its sensor, a hidden one too [E, 1.004; not run].
+- **Not hidden:** it is drawn as always, and a player can still target it by pointing at it. Whoever has it as a target
+  already keeps it [E, 1.004; not run].
+- Every player gets the change, later joiners too; on a vehicle that stands still it can take about 7 seconds
+  [E, 1.004; not run].
+- In multiplayer: Com. Sentinal's hide and seek maps hide each vehicle in `vehicle::onAdd()`; Nightfall's
+  `CTF_Balance_of_Power_Revision.cs` hides its shut-down defenders [C].
 
 ### `getShieldDirStr`
 
@@ -239,17 +493,28 @@ server, 1.003r client].
   and does nothing [R, 1.003r client]. On the client the own vehicle is `getNextObject("squad", 0)`, which in the
   vehicle bay already gives an object at 0 0 0 (`client-server.md` 7). `postAction` returns `True` also when the
   value is not applied (an unpowered vehicle).
-- **A posted 0 or fraction does not arrive as written; as text with a sign, `"-0"`, `"+0.5"`, it should** [E, 1.004;
-  not run in Starsiege]. `postAction` first takes a value that begins with a digit for an object's id, because an
-  action may be given an object (stock `editor.cs`: `postAction(EditorGui, Attach, $ME::camera);`) [S]; only when no object has that id is it read as a
-  number. The part before the point is the id, and id 0 finds the simulation itself, whose own id is 2048. So `0`, `0.0`
-  and `0.5` all arrive as 2048, while 1, 2 and anything with a sign arrive as written. That fits the runs below: a
-  posted 0 turns and drives as 1 does, 0 and 0.5 do not stop a fire, -1 works. Tribes, on the same engine, had this
-  fault: its scripts post `-0` [C], and Dynamix's release notes for Tribes 1.2 say "PostAction now correctly deals with
-  0 action values (no longer have to post -0)." By the same reading `IDACTION_WEAPON_SELECT` 0 (weapon 1) and
-  `IDACTION_WEAPON_GROUP_SELECT` 0 (group 1) need the sign too. A value in a key map (`bindAction`) does not pass
-  through `postAction`: stock's plain `0` and `"0.2"` work there. Not run: whether a posted `"-0"` ends a turn, a drive
-  or a fire; end those as the next bullets say.
+- **A plain 0 or a plain fraction does not arrive as you wrote it. Write it as text with a sign:** `"-0"`, `"+0.5"`
+  [E, retail 1.000 and 1.004; not run on a vehicle].
+
+  | You write | What the action gets [E, retail 1.000 and 1.004] |
+  |---|---|
+  | `0`, `0.0`, `0.5` | a large number: 2048 on a server, another object's id on a client. The throttle cuts it to 1, which is full forward [E, 1.004] |
+  | `1`, `2`, `-1` | what you wrote |
+  | `1.5` | 1.5, or 1 where an object has the id 1, as on a server |
+  | `"-0"`, `"+0"`, `"+0.5"` | what you wrote |
+
+  The reason: an action may be given an object (stock `editor.cs`: `postAction(EditorGui, Attach, $ME::camera);`) [S],
+  so a value that begins with a digit is first looked up as an object's id, the part before the point alone, and id 0
+  finds the game's own object list. `getObjectId("0.2")` gave 2048 and `getObjectId("+0.2")` nothing [R, a rebuilt
+  1.004, not stock]. That fits the runs below: a posted 0 turns and drives as 1 does, 0 and 0.5 do not stop a fire, -1
+  works. Tribes, on the same engine, had this fault: its scripts post `-0` [C], and Dynamix's release notes for Tribes
+  1.2 say "PostAction now correctly deals with 0 action values (no longer have to post -0)."
+  - By the same reading `IDACTION_WEAPON_SELECT` 0 (weapon 1) and `IDACTION_WEAPON_GROUP_SELECT` 0 (group 1) need the
+    sign too.
+  - A value in a key map (`bindAction`) does not pass through `postAction`: stock's plain `0` and `0.2` work there
+    (`client-server.md` 4).
+  - Not run: whether a posted `"-0"` ends a turn, a drive or a fire. A key tells the action that it is a key;
+    `postAction` leaves that out [E, 1.004], so the same value may do something else. End those as the next bullets say.
 - **Turn:** `IDACTION_YAW` 1 and 0 turn left (heading rising, the left arrow's way), -1 turns right; a -1 posted
   during a turn reverses it at the same rate (the right arrow's make is `IDACTION_YAW, "-1.0"`, stock
   `keyMaps\_defKeyboard.cs:26` [S]). The rate is about 1.05 rad/s whatever the value. **Only `IDACTION_STOP` 1 ends a
@@ -299,10 +564,35 @@ server, 1.003r client].
 | `randomInt(min, max)` | both ends included; if `max` is below `min` the result is always `min` [R, 1.003r and 1.000]. Seeded from the clock when the game starts (the AI's shared generator at each vehicle made); no command sets a seed, so a scene with AI never plays the same twice [E, 1.004; not run] |
 | `randomFloat(min, max)` | needs both arguments (its usage text says one) |
 | `isGroupDestroyed(group [, more…])` | `True` when every listed object or group is destroyed; a single vehicle id works too. A wreck counts as destroyed; a group or list with one live vehicle does not [R, 1.003r and 1.000]. **A deleted vehicle is not "destroyed":** after `deleteObject()` it reads `isObject` `False` and `isGroupDestroyed` `False` (the console prints `isGroupDestroyed: object not found: <id>`), as does a path or id that names nothing; so test `isObject()` first [R, 1.000]. **It stops at the first id that names nothing** and returns `False`; later arguments are not looked at. With no argument it prints its usage and returns lowercase `"true"` [E, retail 1.000 and 1.004; not run]. **It works on structures:** stock `CE2.cs` tests `isGroupDestroyed(myGetObjectId("MissionGroup/Metagens/Alpha"))` [S], and `.mis` Zen generators destroyed by `damageObject()` read destroyed [R, retail 1.000] |
-| `isSafe(team, centreObject, radius [, flag])` | `True` when no live object hostile to `team` (a team name, not Neutral) is inside the box reaching `radius` metres each way from the object. The fourth argument changes which object kinds count (not fully traced) |
+| `isSafe(team, centreObject, radius [, true])` | `True` when no living Herc, tank or turret hostile to `team` (a team name, not Neutral) is within `radius` metres of the object. What is left out, the fourth argument: `isSafe` below the table |
 | `Pick(objOrSet, …)` | a random vehicle or shape from the objects/sets given |
 | `deleteVariables(pattern)` / `deleteFunctions(pattern)` | wildcards, e.g. `"$ScoreBoard::*"`. `deleteVariables("$st*")` cleared `$stNote` and `$stPlace` and left `$st` itself [R, retail 1.000]: to clear the bare name as well, name it too |
 | `isFile(name)` | **Returns `True` or `False`, so test it plainly: `if (isFile(name))`** [R, 1.003r and 1.000], as stock `stdlib.cs` does (`if( isFile("playerPrefs.cs"))`); `autoexec.cs`'s `if (isFile("defaultPrefs.cs") != "")` is true for both answers (`False` is not the empty string) [S]. The name is the path from the game folder, a folder included (Rock's `isFile("RocksStuff\\RocksKKAdmin.cs")` [C]); letter case does not matter and `\\` or `/` both work. It does not search: `isFile("Olympian.fvh")` was `False` for a file only in `Vehicles\`, which `loadObject()` found by that bare name, while `isFile("vehicles\\Olympian.fvh")` was `True`. A file written by `storeObject()` reads `True` at once [R, 1.003r and 1.000]. `True` does not mean `exec()` will find the file: one new in the run is not in the file index (the `appendSearchPath()` row) [R, 1.000] |
+
+### `isSafe`
+
+**"Is no enemy Herc, tank or turret near this object?"** `True` means none is. Stock campaign missions ask it before
+they end a mission or call the drop ship. `CA4.cs` asks again every 5 s until it is so [S]:
+
+```
+if( IsSafe(*IDSTR_TEAM_YELLOW, $playerId, 1000 ) )
+   objectiveCompleted(2);                      // the mission's own function
+else
+   schedule("isPlayerSafe();", 5.0);           // the function these lines stand in
+```
+
+- **It counts** living Hercs and tanks hostile to the team, and living hostile turrets that can be targeted. One that
+  is shut down still counts [E, 1.004; not run].
+- **It never counts** flyers (cargo ships, drop ships), drones (trucks), wrecks, buildings, neutral objects and the
+  centre object itself [E, 1.004; not run]. Stock `HA2.cs` fits: its disabled cargo ship still stands there when
+  `isSafe()` has to answer `True` [S]. For those use `isGroupDestroyed()` or `getDistance()`.
+- **A fourth argument leaves the turrets out.** Only its being there counts: `false` does the same as `true` [E, 1.004;
+  not run]. Stock gives it once: `CA4.cs` passes `true` when the base has lost its power and its turrets were ordered to
+  shut down, so that they do not hold up the objective [S].
+- **`radius` is measured along each axis,** height included: a box, not a ball [E].
+- **In deathmatch every other Herc and tank is an enemy,** one of the same colour too [E, 1.004; not run].
+- **It also answers `False` when the centre object does not exist** or the team is Neutral, with an error line in the
+  console [E]. If the centre may be gone, test `isObject()` first.
 
 ### `schedule`: the return value and the third argument
 
@@ -328,16 +618,40 @@ server, 1.003r client].
 
 | Command | Notes |
 |---|---|
-| `getKills(player)`, `getDeaths(player)`, `getTeamKills(team)`, `getTeamDeaths(team)` | what the stock libraries read for the Kills and Deaths columns and the score. **A map may define `getKills()` itself** (45 map files do), to return a count it keeps in its own `vehicle::onDestroyed` (`WAR_Martian_Standoff.cs`: `%player.numKills`); that function is then `getKills()` for every caller [S, C], so read the map's tree before saying what a call returns (`patterns.md` 9, "How a map counts kills its own way"). On a stock deathmatch map no file of the chain defines them, and the engine's commands answer [S; R, 1.004 and 1.000] (`basics.md`, "Scoreboard") |
+| `getKills(player)`, `getDeaths(player)`, `getTeamKills(team)`, `getTeamDeaths(team)` | what the stock libraries read for the Kills and Deaths columns and the score. **A map may define `getKills()` itself** (45 map files do), to return a count it keeps in its own `vehicle::onDestroyed` (`WAR_Martian_Standoff.cs`: `%player.numKills`); that function is then `getKills()` for every caller [S, C], so read the map's tree before saying what a call returns (`patterns.md` 9, "How a map counts kills its own way"). On a stock deathmatch map no file of the chain defines them, and the engine's commands answer [S; R, 1.004 and 1.000] (`basics.md`, "Scoreboard"); what that count holds: "What `getKills()` counts by itself" below |
 | `serverResetScores()` / `serverInitScoreBoard()` | zero the scores / rebuild the board |
 | `missionObjStatus()` | `ALL_COMPLETED`, `ONE_OR_MORE_FAILED`, `IN_PROGRESS` or `NO_PRIMARY_OBJS` |
-| `forceToDebrief([reason])` | ends a single-player mission |
+| `forceToDebrief([text])` | ends a single-player mission. The primary objectives decide whether it is won; the text only fills the box that closes it [E, 1.004]: `script-kinds.md`, section 1 |
 | `MissionBriefLoad()`, `MissionBriefFlush()`, `MissionBriefEcho()` | the mission brief's blocks (`MissionBriefInfo`, `MissionBriefObjective`, `DropPoint`). Stock `stdlib.cs` calls only `MissionBriefFlush()` [S]. `Echo` prints nothing when no brief is loaded [R, 1.000]. Read in retail 1.000, not run [E]: `Load` takes the first `MissionBriefInfo` (a second is ignored), sorts the objectives by `isPrimary`, and refuses while one is loaded (`MissionBrief::Info is already loaded, call flush first`); `Flush` empties the lists and deletes the declared blocks of the three kinds, which must then be declared again; `Echo` prints the loaded brief. The objectives dialog reloads by itself when the number of declared objectives changes, so one declared in mid-mission should show with no command [E, a prediction]; a changed `status` needs no reload. The vehicle lab's inventory goes by the info's `planet` field [E] |
 | `missionEndConditionMet()` | **ends a multiplayer map:** a dedicated server moves to the next map in its cycle, a hosted game restarts the map [C]. It takes no argument and names no winner, so the script says who won first, as stock does: `fadeEvent( 0, out, 1.5, 1.0, 0, 0 );` in the winner's colour, `schedule( "missionEndConditionMet();", 1.6 );`, then `messageBox(0, "Red team wins!")` (`WAR_Martian_Standoff.cs`, `checkForWin()`); `CTFstdLib.cs`'s `winEvent()` fades after 5 s and ends after 10 s, so the box is read [S]. To change map: set `$server::Mission` (and `$MissionCycling::Stage0`) first [C]. There is no `cycleNextMission()`: no command and no script of the corpus has that name; a timed map change calls `missionEndConditionMet()` |
 | `notifyMissionEnd(text)` | sends everyone to the wait room with a message [C] |
 
 The scoreboard's columns (`$ScoreBoard::PlayerColumnHeaderN`, `getPlayerScore()`, `$killPoints`): `basics.md`,
 "Scoreboard"; the stock library functions behind them: `script-kinds.md`, "Stock library helpers".
+
+### What `getKills()` counts by itself
+
+This is for a map whose scripts define no `getKills()`: with one of its own, the map's script decides. **The game adds 1
+for every vehicle a player destroys, and does not ask whether a player sat in it** [E, 1.004; not run]:
+
+| Destroyed by a player's vehicle | The player's count |
+|---|---|
+| another player's vehicle, an AI, a drone, a flyer, a neutral vehicle | plus 1 |
+| a vehicle of his own side, in team play | minus 1, also below zero |
+| a building or a turret | no change |
+| his own vehicle | no change |
+
+- In deathmatch nobody is on his side, so every one adds 1.
+- A kill by an AI or by a `damageArea()` blast counts for nobody. Nor does one whose shooter has lost his vehicle by
+  then, or already has a new one.
+- **The count is raised before `vehicle::onDestroyed()` runs:** read inside the handler, it holds this kill.
+- `getKills()` takes a player ID or the ID of his vehicle; for an AI vehicle it gives 0.
+- `$server::FragLimit` looks at the same number, so kills of AI can end a map.
+- **On a team server give a script-made vehicle its team:** a new Herc is Yellow [R, 1.003r and 1.000], and a yellow
+  player who destroys it loses a point.
+
+To leave kills of AI out, keep a count of the map's own in `vehicle::onDestroyed()`, raised only when
+`playerManager::vehicleIdToPlayerNum(%destroyed) != 0`: `patterns.md` 9, "How a map counts kills its own way".
 
 ## 7. Strings, maths and data
 

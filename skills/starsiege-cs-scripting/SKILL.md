@@ -470,14 +470,17 @@ What each callback is told, case by case: `references/handlers.md`.
 | `setDefaultMissionOptions()`, `setDefaultMissionItems()` | — | called only by the Create Game screen, never on a dedicated server (2.2) [R, 1.004; E, retail 1.000 and 1.004] |
 | `player::onAdd(%player)` / `player::onRemove(%player)` | player ID | player joins / leaves; inside `onRemove` the player is still counted and its data still readable [R, 1.003r]; `onAdd` does not run again at a mission change, so reset a joined player's state in `onMissionLoad()` [R, retail 1.000 server] (this and a rejoin: `references/dot-operator-variables.md`) |
 | `vehicle::onAdd(%veh)` | vehicle ID | a vehicle (player or AI) enters the world: each drop-in, the first and every one after a death [C]; for a script-made vehicle inside `newObject` / `loadObject`, before the call returns [R, 1.004, 1.003r and 1.000] |
-| `vehicle::onDestroyed(%destroyed, %destroyer)` | ids | `%destroyer` is whoever last damaged the vehicle, or the vehicle itself when nobody did: test `%destroyer == %destroyed` before crediting a kill [S; R, 1.000 server]. `getTeam(%destroyed)` still gives the wreck's team (stock `CTFstdLib.cs`) [S] |
+| `vehicle::onDestroyed(%destroyed, %destroyer)` | ids | `%destroyer` is whoever last damaged the vehicle, or the vehicle itself when nobody did: test `%destroyer == %destroyed` before crediting a kill [S; R, 1.000 server]. After a `damageArea()` blast it is -1 [C; E, 1.004] (`references/handlers.md`). `getTeam(%destroyed)` still gives the wreck's team (stock `CTFstdLib.cs`) [S] |
 | `vehicle::onAttacked(%attacked, %attacker)` | ids | each hit is one call, before its damage lands; the destroying hit too, then `vehicle::onDestroyed()` in the same tick [R, 1.003r and retail 1.000]. A collision calls it too, as it does damage, so a team mate's bump counts as an attack; no argument tells it from weapons fire [E, 1.004] (`references/handlers.md`). A heal here keeps a vehicle alive (`references/patterns.md`, section 13) |
 | `vehicle::onScan(%scanned, %scanner, %string)` | ids | scan completes |
 | `vehicle::onTargeted(%targeted, %targeter)` | ids | an AI pilot takes a vehicle as its target, even when it does not attack [R, 1.003r]; an `Attack` order does not always call it (`starsiege-ai-pilots`, section 4). An order given inside it is in stock (`training4.cs`, once, under a guard) [S]; not run |
 | `vehicle::onSpot(%spotter, %target)` | ids | the artillery spotter's event (component 860, LTADS): the three stock definitions hand `%target` to the campaign's guns; `%target` is empty when the target is lost: test it first [S] (`references/handlers.md`); not a general "AI saw something" |
 | `vehicle::onArrived(%veh, %where)` | ids | a vehicle, a player's too, reaches a guard point or path marker, once per arrival [S]. `%where` is not always the point reached (after `Guard` to x, y, z it is no object): test the vehicle (`references/handlers.md`). A patrolled path has no end event (`references/patterns.md`, section 14) |
 | `vehicle::onNewLeader(%veh)` | id | group leader changed; also inside `order(v, MakeLeader, true)` [R, 1.003r and 1.000] |
-| `vehicle::onDisabled(%veh)`, `vehicle::onEnabled`, `vehicle::onNewTarget`, `vehicle::onAction` | id | |
+| `vehicle::onDisabled(%veh)` | id | a flyer standing on the ground can no longer lift off [E, 1.004]; stock uses it for flyers only [S] (`references/handlers.md`) |
+| `vehicle::onEnabled(%veh)` | id | as named; when it runs is not known |
+| `vehicle::onNewTarget(%veh, %target)` | ids | a computer Herc or tank has chosen another target by itself; `%target` is 0 when nothing is left. Not for a player, a flyer, a drone or a target your script ordered [E, 1.004] (`references/handlers.md`) |
+| `vehicle::onAction(%action, %value)` | text, text | campaign and training only: the player's cloak or active radar was switched; it gets no vehicle ID [E, 1.004]. Stock `squadActions.cs` hands it on to the squad [S] (`references/handlers.md`) |
 | `vehicle::onMessage(%veh, %message, %_1, … %_9)` | id, text, ids | `%message` is `TargetDestroyed` (to every vehicle whose target was destroyed, a player's too; none for a destroyed structure) or one of the artillery's: `ArtilleryHit`, `ArtilleryMissed`, `ArtilleryFired`, `ArtilleryInRange`, `ArtilleryOutOfRange`, `ArtilleryOutOfAmmo`. `%_1` is the target the message is about [S, C] |
 | `structure::onAttacked(%this, %attacker)`, `onDestroyed(%this, %destroyer)`, `onScan(%scanned, %scanner, %string)`, `onAdd`, `onDisabled`, `onEnabled` | ids | static shapes; `onAdd` fires while the `.mis` loads, before `onMissionLoad` [R, 1.003r]. Stock hears a generator destroyed in play by its class handler (`WAR_Martian_Standoff.cs`'s `redGen1::structure::onDestroyed`) [S]. `damageObject()` on a structure nothing had attacked calls neither `onAttacked` nor `onDestroyed` [R, retail 1.000]; once a structure has been attacked, `onAttacked` runs for every damage event on it [E, 1.004] (`references/handlers.md`) |
 | `turret::onAttacked`, `onDestroyed`, `onAdd`, `onDisabled`, `onEnabled` | ids | |
@@ -554,8 +557,8 @@ function checks who is asking and never passes a player's text into `eval`, `sch
 - **`postAction(vehicle, IDACTION_..., value)`** works only on a vehicle that exists, and a posted value stays until
   another is posted: end a posted move or turn with `IDACTION_STOP` 1 and a posted `IDACTION_FIRE` 1 with
   `IDACTION_FIRE` -1; 0 is not a release [R, 1.000 server, 1.003r client]. By a reading of the exe, a posted 0 or
-  fraction arrives as written only as text with a sign, `"-0"`, `"+0.5"` [E, 1.004; not run]. Why, and every
-  posted value: `references/commands.md`, section 4.
+  fraction arrives as written only as text with a sign, `"-0"`, `"+0.5"` [E, retail 1.000 and 1.004; not run]. Why, and
+  every posted value: `references/commands.md`, section 4.
 - **It is a client's script on its own vehicle.** A server's script that posted `IDACTION_SPEED` 1 or
   `IDACTION_STOP` 1 to a Herc it made, with nobody joined, ended the retail 1.000 server [R, 1.000; 1.004 not run]:
   move AI with `order()` (section 8). Servers do post shield actions to their AI [C]; the forms:
@@ -617,13 +620,15 @@ each: `starsiege-ai-pilots`, section 4.
 | `MakeLeader`, `HoldFire`, `HoldPosition`, `Cloak`, `ShutDown`, `ZigZag`, `UseActiveRadar`, `Acknowledge` | bool |
 | `Rotation` | a number or `true`: accepted [R, 1.003r and 1.000]; it gives the leader's group its formation slots anew [E, 1.004]; in no script of the corpus |
 | `Height` (flyers only) | min, max |
-| `FlyThrough` (flyers only) | bool |
+| `FlyThrough` (flyers only) | `true` or `false`; on, the flyer passes its marker and does not land (`starsiege-ai-pilots`, section 4) [E, 1.004] |
 
 **Order booleans accept only `true`, `on` or `set` as "on", in any case; any other value, `1`, `yes` and a missing
-value included, means off** [R, 1.003r]. Stock `WAR_Martian_Standoff.cs` takes a turret off-line with
-`order( "MissionGroup/redBase/t1", shutdown, True );` [S]. `orderSquadMate(...)` is the same command with squad radio
-chatter. The stock formation pattern is three calls: `order(leader, MakeLeader, true);` `order(leader, Speed, Low);`
-`order(groupPath, Formation, name);` [S].
+value included, means off** [R, 1.003r, run with `HoldFire`]. Two exceptions, both for flyers: `ShutDown` and
+`HoldPosition` do the same with `false` as with `true` (`starsiege-ai-pilots`, section 4), and `FlyThrough` is on for
+a word that begins with `t` or `1`, so `on` and `set` switch it off [E, 1.004; not run]: write `true`, as stock does.
+Stock `WAR_Martian_Standoff.cs` takes a turret off-line with `order( "MissionGroup/redBase/t1", shutdown, True );` [S].
+`orderSquadMate(...)` is the same command with squad radio chatter. The stock formation pattern is three calls:
+`order(leader, MakeLeader, true);` `order(leader, Speed, Low);` `order(groupPath, Formation, name);` [S].
 
 ## 8b. Maps, menus and files
 

@@ -4639,8 +4639,8 @@
    "usage": "setTeam( id/name, team );"
   },
   "setterraincontainer": {
-   "max_args": 5,
-   "min_args": 5,
+   "max_args": 4,
+   "min_args": 4,
    "name": "setTerrainContainer",
    "retail_1000": true,
    "side": "",
@@ -8781,7 +8781,7 @@
   "corpus/movingSwarmStdLib.cs": "becee525776e68b8bd23287c8f8a95e455bad42db20c6e2a19d44662d60747a0",
   "corpus/ovcStdlib.cs 1.0.1": "31b694bf5bdd22e476332bf32af6d16c40dcb6973c086cddd4a4ab4a68b00c1b",
   "corpus/swarmStdLib.cs": "7a3b2990e1661eeae65ee428a66188858f62e8ba64035f27e97c7494a456bc8b",
-  "tools/cs_command_reference.csv": "670433e0ab62915ed4333bbbf6fbd348c16c74dc9fe9bf4528418542ad7e46c7",
+  "tools/cs_command_reference.csv": "cfae725b643aac8329a4573d06efc1998fccd4ac23052ebd265b25e5cccd788b",
   "tools/cs_lint.py (its tables)": "d884e646685a25ee674971bfe02453968e64a099bd340852a403890fdc6ca00a",
   "tools/dat_lint.py --dump-facts (the data files of the 1.004 scripts.vol)": "ac039e3644abdac1b7d805ac26071067f31987f70f939a70173e0cbe38d1a28e"
  },

@@ -577,7 +577,7 @@ setStaticShapeLongName,ESBasePlugin,"setStaticShapeLongName(shapeId, string)",1,
 setStaticShapeShortName,ESBasePlugin,"setStaticShapeShortName(shapeId, string)",8,2,2:8,2,2,usage,,yes
 setStatusField,ToolPlugin,,0,0,,,,,,yes
 setTeam,ESBasePlugin,"setTeam( id/name, team );",33,11,2:33,2,2,usage,server,yes
-setTerrainContainer,TerrainPlugin,setTerrainContainer NEEDS: objectName Gravity Drag Height,0,0,,5,5,sweep,,yes
+setTerrainContainer,TerrainPlugin,setTerrainContainer NEEDS: objectName Gravity Drag Height,0,0,,4,4,sweep,,yes
 setTerrainDetail,TerrainPlugin,setTerrainDetail: objectName perspectiveDist screenSquareSize,2,2,3:2,3,3,sweep,,yes
 setTerrainVisibility,TerrainPlugin,setTerrainVisibility: objectName visibleDist hazeDist hazeVerticalMin hazeVerticalMax,1,1,5:1,,,,,yes
 setToolCommand,ToolPlugin,,0,0,,3,4,sweep,,yes

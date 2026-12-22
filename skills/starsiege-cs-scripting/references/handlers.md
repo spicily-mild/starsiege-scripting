@@ -60,6 +60,8 @@ warns on a `<name>::trigger::` handler whose name is made by `newObject(name, Si
   `MissionGroup/StoredObjects` of its `.mis`, handled by class [C].
 - A `.mis` trigger moved by `setPosition` catches at its new place [R, 1.004 and 1.000]. Not run: `renameObject()` on
   a trigger.
+- **No command switches a trigger off,** made by script or in the `.mis`: test a variable of your own first in its
+  handler (`commands.md` 2, "`activateObject` and `deactivateObject`").
 
 ### Where the editor's class field is kept
 
@@ -112,7 +114,26 @@ completes an objective at 0 [S].
   `KILL: <killer's player number> <victim>` (`KILL: 2049 2048`) [R, 1.000 server, 1.003r client; `healObject` with a
   player hitter not run]. Stock clears the last attacker with `resetLastHitBy(%v)` before its own `damageObject()`
   (`antiTeamKill()`: "since whatever we do will kill the offender, avoid recursion"; `blast()`, so that no attacker is
-  credited) [S]. Not run: the `%destroyer` after `resetLastHitBy()`.
+  credited) [S]. After it the vehicle counts as hit by nobody, so a script kill then gives the
+  vehicle's own id [E, 1.004; not run].
+- **A blast by `damageArea()` gives -1,** which names no object [C; E, 1.004]; who had hit the vehicle before is
+  forgotten [E, 1.004; not run]. Gen. Raven's Command & Destroy maps know their satellite strike by it, and pay the
+  player whose number the script kept when the strike was ordered. Inside `vehicle::onDestroyed(%destroyed,
+  %destroyer)`:
+
+  ```
+  %player = playerManager::vehicleIdToPlayerNum(%destroyer);
+  if ((%player == 0) && (%destroyer == -1))
+  {
+     %owner = $lastKSAT;            // the player who ordered the strike
+     %owner.extraKills++;
+  }
+  ```
+
+  (shortened; Com. Sentinal's `SS_Sorcery.cs` makes the same test) [C]. `%destroyer == %destroyed` does not catch this
+  case; `vehicleIdToPlayerNum(%destroyer)` is 0 for it [R, 1.004 and 1.000]. When the blast destroys only the pilot or
+  the reactor, the vehicle dies 2.5 to 3 s later as its own `%destroyer`, unless somebody hits it in between [E, 1.004;
+  not run].
 - **To credit a player, do what stock does:** `%player = playerManager::vehicleIdToPlayerNum(%destroyer); if (%player
   != 0)` (`CTFstdLib.cs`, `WAR_Martian_Standoff.cs`) [S]. It is 0 for anything but a player's vehicle, an AI Herc and a
   turret included [R, 1.004 and 1.000], and a player's wreck still gives the player's number [R, 1.004]
@@ -143,8 +164,17 @@ completes an objective at 0 [S].
   quiting is a death" [C]. To leave him out of a count or a message, mark the player in `player::onRemove(%player)`
   (`%player.late = true;`) and test the mark in `vehicle::onDestroyed()`:
   `%player = playerManager::vehicleIdToPlayerNum(%destroyed); if (!%player.late)`. Com. Sentinal's `NASHERCstdLib.cs`
-  does so with `.late`, {HM} Sabre's `TDM_Bombardment.cs` with `.dead` [C]. A player who backs into the lobby with Esc
-  and enters the vehicle bay has his vehicle reported destroyed the same way. Not run: who `%destroyer` is then.
+  does so with `.late`, {HM} Sabre's `TDM_Bombardment.cs` with `.dead` [C].
+- **Esc alone destroys nothing.** Esc, then YES, brings a player to the wait room; his vehicle stays in the world [R,
+  1.000 server, 1.003r client], no callback tells the script, and JOIN GAME puts him back into it while it lives [E,
+  1.004]. If he then opens the VEHICLE LAB (the vehicle bay), his vehicle is reported destroyed, as at a leave. The
+  game's own warning says who gets the kill: "By entering the vehicle lab, you sacrifice your current vehicle and give
+  the last person to hit you credit for the kill." (`gui.strings.cs`) [S]. So `%destroyer` is that last attacker, or
+  the vehicle itself when nothing had hit it; the vehicle is deleted after the handler [E, 1.004; not run].
+- **Who counts as the last attacker, at a leave and in the vehicle lab** [E, 1.004; not run]: only the very last hit,
+  however long ago, one the shield took whole included. A hit by a vehicle of the player's own side gives the player's
+  own vehicle as `%destroyer`, and hides an enemy's earlier hit. Nothing in the arguments tells a real kill from a
+  vehicle given up after a hit.
 - **Do not `kick()` or `ban()` the leaving player from `player::onRemove`:** on a dropped connection it runs before
   the disconnect is finished, and that can crash the server [E, stock 1.004 source] (`patterns.md` 8).
 
@@ -165,6 +195,8 @@ completes an objective at 0 [S].
   `vehicle::onAttacked` and `turret::onAttacked` alike [E, 1.004; not run] (a ram into a building called no
   `structure::onAttacked`, above [R]). A script that counts attacks also counts a team mate's bump; in a ram the one
   named attacked can be the rammer (above).
+- **It can run with no shot fired:** an AI Herc or tank that turns at once on an enemy within about 40 m calls it too
+  [E, 1.004; not run]. Not known: which of the two vehicles is then named as the one attacked.
 - `damageObject()` calls none (above).
 
 ## When `vehicle::onTargeted(%targeted, %targeter)` runs
@@ -177,6 +209,42 @@ completes an objective at 0 [S].
   `attackPlayer()`, which gives `order(..., Attack, $playerId)` once, under a `$playedDeltaMessage` guard [S]. An
   `Attack` order can call `onTargeted` inside the `order()` call (`starsiege-ai-pilots`, section 4), so a handler that
   orders should act once, as stock's does (a reading; not run). Not run: an order given inside the handler.
+
+## When `vehicle::onNewTarget(%veh, %target)` runs
+
+An AI has just chosen another target by itself. `%veh` is the AI, `%target` what it chose, 0 when nothing is left to
+choose [E, 1.004]. No script of the corpus uses it; a handler looks like this (an example, not run):
+
+```
+function vehicle::onNewTarget(%veh, %target)
+{
+   if (%target != 0)
+      echo(getHUDName(%veh), " now goes for ", getHUDName(%target));
+}
+```
+
+- **It runs on the server, for a computer Herc or tank,** when the choice it makes every `targetFreq` seconds falls on
+  something other than its present target [E, 1.004].
+- **It does not run** for a player's vehicle without a pilot, a flyer or a drone; for a target your script ordered;
+  while `HoldPosition` is on (the target then changes without a word); or when the AI turns at once on an enemy within
+  about 40 m or on one that hit it [E, 1.004].
+- **An `Attack` order given inside it is lost:** right after the handler the game gives its own `Attack` order on
+  `%target`. To send the AI elsewhere, give the order from `schedule()` a moment later [E, 1.004; not run].
+- `vehicle::onTargeted` (above) is told from the other side: it names the vehicle that was chosen first, and some
+  `Attack` orders call it too.
+- Seen for two AI Hercs in a rebuilt 1.004 that had an AI system of its own [R, that build only]; not run on a stock
+  exe.
+
+## What `vehicle::onAction(%action, %value)` is told
+
+The player has switched the cloak or the active radar, in the campaign or in training. The game calls it with
+`("Cloak", "true")`, `("UseActiveRadar", "false")` and the like, nothing else, and with no vehicle ID; `Cloak` only when
+the vehicle has a working cloaking device. A dedicated server never calls it [E, 1.004; not run].
+
+- Stock `squadActions.cs` defines it, with a third argument that stays empty, and hands the word on as an order to the
+  squad: `order( PlayerSquad, %action, %param1, %param2 );` [S]. A campaign script that defines it again keeps that
+  line, or the squad no longer follows the player's cloak and radar.
+- Starsiege Nova's copy puts the same lines inside `if(isCampaign())` [C].
 
 ## What `vehicle::onSpot(%spotter, %target)` is told
 
@@ -215,7 +283,8 @@ The engine calls it on the vehicle a message is for; `%message` is a word. Stock
   run]. A script gives such attackers their next target from the structure's own handler: `OVStdLib.cs` 3.5's
   `target::structure::onDestroyed` calls `OVDeleteTarget(%this.OVtix);`, which calls `OVSelectTarget()` for every
   attacker whose victim it was (that function gives `order(%vid, attack, %victim);` there and then), and its
-  `vehicle::onMessage` returns at its first line ("targets selected via OVDeleteTarget now") [C].
+  `vehicle::onMessage` returns at its first line ("targets selected via OVDeleteTarget now") [C]. An artillery gun gets
+  no message either when its building falls [E, 1.004; not run].
 - **No message** at a `deleteObject()` of an AI's current target, nor when the target's player leaves the game (the
   leave destroys the vehicle): AI whose target was the leaving player's vehicle got none [R, retail 1.000].
   `OVStdLib.cs` asks the same: "Do attackers get onMessage (so they can retarget) when a player leaves?" [C].
@@ -226,7 +295,18 @@ The engine calls it on the vehicle a message is for; `%message` is a word. Stock
   script-made Nikes (`newObject(%n, Tank, 133)`) the engine sends `ArtilleryInRange` at the drop-in and at each new
   target, `ArtilleryFired` once per round (`%_2` the shell's id) and `ArtilleryHit` many times per shell, each with
   `%_1` the target, and, after the last round of the load, `ArtilleryOutOfAmmo` with `%_1` empty [R, retail 1.000].
-  Not run: `ArtilleryOutOfRange`, `ArtilleryMissed`.
+  `ArtilleryMissed` came from Nikes firing at a Herc 3500 to 4600 m off [R, a rebuilt 1.004, not stock].
+- **`ArtilleryOutOfRange` is sent in two cases, and only in the first does the gun move** [E, 1.004; R, a rebuilt
+  1.004, not stock; not run on a stock exe]:
+  - **The target is farther off than the weapon's range** (5000 m for the stock guns, `datProjectile.cs` [S]): one
+    message, then the gun drives toward the target by itself. Stock `HA4.cs` prints it so: `" out of range, moving into
+    position"` [S]. How far it drives: `starsiege-ai-pilots`, section 5.
+  - **The target is within the range and the shell cannot reach it:** the message comes again and again, at each
+    `trackFreq` check of the pilot (once a second with pilot 21), and the gun neither moves nor fires. The shell of the
+    Cybrid and the Rebel guns flies at 200 m/s in an arc and falls short beyond about 4000 m on level ground on Earth.
+    A `say()` for this message needs a flag, or it repeats.
+  - Stock `cd1.cs` and `CE3.cs` take the target away on this message, `order(%this, clear, true);`, and then choose
+    another [S].
 - **`%_1` is the target the message is about.** The beta `HA4.cs` echoes it: `echo("Artillery: target ", %_1, " out of
   range, moving into position");` and, for `ArtilleryFired`, `echo("Artillery: fired at ", %_1, " shell id is ",
   %_2);` [S, beta]. For `TargetDestroyed` Gen. Raven's C&D maps name the parameters `(%destroyer, %message, %target)`
@@ -243,17 +323,43 @@ The engine calls it on the vehicle a message is for; `%message` is a word. Stock
   vehicle itself [R, 1.003r]. After `Guard` to a single nav marker (made by `newObject(..., ESNavMarker)`), `%where`
   was the marker, for a Herc and for a flyer [R, retail 1.000 server].
 - After `Guard` to a single `SimMarker` made by `newObject(..., SimMarker)`, `%where` was the vehicle itself at every
-  arrival [R, 1.003r]: a handler for that order tests the vehicle (`%veh`), not `%where`. Not run: a single marker
-  placed in the `.mis`.
+  arrival of a Herc [R, 1.003r]: a handler for that order tests the vehicle (`%veh`), not `%where`. Not run: a Herc at
+  a single `SimMarker` placed in the `.mis`.
+- **For a flyer `%where` is the marker,** a single `SimMarker` too [E, 1.004; R, a rebuilt 1.004, not stock]. Stock
+  `CA1.cs` tests it so for its two cargo ships: `if(%where == myGetObjectId("MissionGroup/Away"))` [S]
+  (`myGetObjectId()` is that file's own function; write `getObjectId`).
+- **When a flyer "arrives"** [E, 1.004; R, a rebuilt 1.004, not stock]: at one marker once, when it has come down to it,
+  not while it is still above; with `FlyThrough` on once, as it passes; on a group of two or more markers at each one,
+  round and round.
 - **After `Guard` to three numbers (`order(%v, Guard, %x, %y, %z);`) `%where` is no object,** though the handler is
   called at the arrival too: for a Herc, once, with one number that `isObject()` reads `False`; for a flyer, which
   circles the point, with a run of unrelated existing objects about 0.3 s apart, from the first second, while it
   still climbs at its start [R, retail 1.000 server, the Terran Dropship]. So a handler for such an order tests the
   vehicle (`%veh`), not `%where`; for a flyer that shows no arrival either: order it to a nav marker, where it is
-  called once.
+  called once. The reason in the code: the order carries the object number 0, which is the server's own list of
+  objects, and the flyer goes through that list as if it were a group of markers [E, 1.004].
 - A path is patrolled in a loop, with no end event: scripts test `%where` against the last marker's id and give a new
   order there [S, C] (`patterns.md` 14).
 - What the AI does under the order (the flyer's height, the circling): `starsiege-ai-pilots`, section 4.
+
+## When `vehicle::onDisabled(%veh)` runs
+
+**It is the event of a flyer that stands on the ground and has lost its lift** [E, 1.004; not run]. Stock uses it for
+flyers only: in `HA2.cs` the objective is to "disable an Imperial cargo ship" ("Target its thrusters"), and it is
+completed here [S]:
+
+```
+function cargoShip::vehicle::onDisabled()
+{
+   $cargoShip.disabled = True;
+   missionObjective1.status = *IDSTR_OBJ_COMPLETED;
+}
+```
+
+(shortened). `CA1.cs` and `CE2.cs` destroy the disabled ship in it [S]. It is not called for a Herc or a tank, however
+damaged, nor by a `ShutDown` order [E, 1.004; not run]. One community mission, dun_Starscaper's `ab6.cs`
+(Post-Prometheus), defines it for an artillery tank, with the debug line `"DEBUG: Artillery disabled. No function
+parameters, though."` [C]: that reads as if its author saw it run for a tank, so do not count on it either way.
 
 ## Structure callbacks
 
@@ -290,6 +396,9 @@ whose generators have a class handler of their own does not reach the plain one 
   WAR generator] (`starsiege-ai-pilots`, section 5). Not run: a player's fire; the name and class forms there.
 - `.mis` StaticShapes (`xzen_dark.dts` generators) destroyed by `damageObject()` called neither `onAttacked` nor
   `onDestroyed` [R, retail 1.000].
+- **Destroyed by a `damageArea()` blast,** a structure's `onDestroyed` runs inside the call. `%destroyer` is whoever had
+  attacked it before the blast, or 0 when nobody had; `onAttacked` runs only in the first case, with that same earlier
+  attacker [E, 1.004; not run].
 - Read in 1.004's code [E, 1.004; not run]: once someone has attacked a static shape, `structure::onAttacked` runs for
   every damage event on it, burn ticks included, with the last attacker's id. The `damageObject()` runs, with no
   attacker, fit this.

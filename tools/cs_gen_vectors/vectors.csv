@@ -1,5 +1,5 @@
 file,sha256,note
-facts.json,b8f88324636bcdb58e21abfcaef05c7b1a79638254701ae464eb2ddd10928cc3,the facts every vector was built with
+facts.json,50f50a4ee970d72f91dd06ae2d1a766a2f600410ccc1b661dcda302a006c6109,the facts every vector was built with
 s01_minimal.json,0df8aac752496b88a81e9d584086074d9e3467eb4af797833832a254d681437a,"spec: server config, every default; one stage"
 s01_minimal.cs,9646060d6d7e214d7c329c750403556c9b8e8d8437cb9e72217f9e48b4655ff7,"server config, every default; one stage"
 s02_all_keys_tdm.json,fb79d9dc77b172fe735140bcef05d1ecde1750d09f583584c8573e7e742c9a4e,"spec: server config, most keys, team play, private, stock case variant of a map name, top-level item lists with names"

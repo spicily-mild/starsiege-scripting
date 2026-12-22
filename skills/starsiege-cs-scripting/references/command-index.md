@@ -884,7 +884,7 @@ Only the `Ted::` names exist: the bare names (`initTed`, `setBrushDetail`, ...) 
 | `lightTerrain` | lightTerrain: objectName [minx miny maxx maxy] | 1–5 (sweep) | 1 |
 | `reCalcCRC` |  |  | 2 |
 | `saveTerrain` | saveTerrain: objectName volumeName | 2 (sweep) | 2 |
-| `setTerrainContainer` | setTerrainContainer NEEDS: objectName Gravity Drag Height | 5 (sweep) | 0 |
+| `setTerrainContainer` | setTerrainContainer NEEDS: objectName Gravity Drag Height | 4 (sweep) | 0 |
 | `setTerrainDetail` | setTerrainDetail: objectName perspectiveDist screenSquareSize | 3 (sweep) | 2 |
 | `setTerrainVisibility` | setTerrainVisibility: objectName visibleDist hazeDist hazeVerticalMin hazeVerticalMax |  | 1 |
 

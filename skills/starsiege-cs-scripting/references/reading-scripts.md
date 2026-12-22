@@ -68,7 +68,13 @@ It does steps 1 to 7 from the files and prints seven parts: what the map is mean
 `console.cs` to the calls `loadMission()` makes; what the map inherits, library by library; the map's own functions
 with what each replaces (and which are lost to a later `exec()` or a syntax error); the callbacks in effect, each
 with its file; the scoreboard with every column's function, its body and where its values change; and what is
-outside the chain. `--server Server_X.cs` puts a dedicated server's own file into the chain. A library is looked for in the map's folder, then among the `--lib` files
+outside the chain. `--server Server_X.cs` puts a dedicated server's own file into the chain.
+
+It reads any other script too, a server file, a library, a key map: a `KIND` line under the title then says what the
+file is, and the reading shows it where the game runs that kind. "KIND: not known" means that the file does not tell;
+`--as server` (or `map`, `library`, `client`) reads it as that.
+
+A library is looked for in the map's folder, then among the `--lib` files
 (`--lib MyLib.cs`: read where the map execs it, as one of the map's own), then in the `--lib` folders; a stock library
 that is not at hand is known by its function names only. The callbacks part lists every `<kind>::onX` event the
 engine calls (section 4 of the skill), `turret::onAttacked()` and `trigger::onAdd()` among them. It reads; `cs_lint.py` checks.

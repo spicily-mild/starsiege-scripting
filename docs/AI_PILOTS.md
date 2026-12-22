@@ -36,10 +36,21 @@ never overrules the others). "Believed" marks what experienced scripters expect 
 - **AI do not use a shield modulator (SMOD) or a shield capacitor (SCAP) by themselves; a script posts them** with
   `postAction()` [C]. For an AI one `IDACTION_SHIELD_TRACK` post turns the shield focus to its target once and does
   not follow the target as a player's tracking does. So a script posts it again on a loop: each post aims the focus
-  anew (it is not a switch the next post turns off). A SCAP posted too often fails (the "scap pop" of community death
+  anew. A SCAP posted too often fails (the "scap pop" of community death
   messages, `deathmessages_rated_r.txt` [C]); AI servers set the SCAP's `selfDamage` to 0 on the server and post it
   often (the data skill, rule 5). The community's forms of the loop: section 8. Most stock vehicles carry neither part
   by default: `starsiege-data-scripts`, Rules of the game.
+- **What the program's code says about the same two parts** (read, in no run; the rule above is what AI servers found,
+  and it stands):
+  - Tracking is an on/off switch ("Shield Tracking on/off", `action.strings.cs` [S]): each post turns it over, whatever
+    its value. While it is on, the focus follows the vehicle's present target; it goes off when there is no target, and
+    it needs a SMOD [E, retail 1.000 and 1.004]. By this reading one post would be enough for an AI that has a target. A
+    loop would switch the tracking on and off in turn and leave the focus standing in between, which also looks like
+    one aim for each post.
+  - On a vehicle that a player drives, the player's own game sets the switch again with every message, so a server's
+    post to it does not last [E, 1.004].
+  - A computer Herc or tank with a SCAP, hit a short time ago and under 10 percent shield, draws on it by itself, with
+    no post and no message [E, 1.004]. Nothing of the kind was found for the SMOD.
 - **A vehicle given no `setPilotId()` still moves and fires** [R, 1.003r]: it flies pilot 0, Dynamix's default
   [E, retail 1.000 and 1.004], so leaving the pilot out does not make a still target (section 3).
 - **A pilot is ten numbers and a name, attached by id.** Ids 0 and 16-24 are Dynamix's ten default pilots, ready to use
@@ -66,7 +77,8 @@ never overrules the others). "Believed" marks what experienced scripters expect 
   6. It is a drone: a drone does only what it is ordered (section 5).
 - **AI move but never fire:** the vehicle has no pilot record: it was placed in the editor with pilot "None" or with
   an id whose block was not loaded when the `.mis` loaded, or was given one of 1-15 in multiplayer on 1.004 (section 3;
-  check that the file holding the block is loaded); the vehicle is neutral (section 5); `HoldFire` is on (section 4).
+  check that the file holding the block is loaded); the vehicle is neutral (section 5); `HoldFire` is on (section 4);
+  it is a flyer (section 5).
 - **AI ignore a player:** the player is beyond the pilot's `activateDist` (section 1) or does not show on the AI's
   sensor, as a low-RCS stealth vehicle does not (section 5); the AI keeps the enemy it is fighting (section 4); the
   player is on the AI's team with team play on (section 5); the AI has no sensor (section 5).
@@ -238,10 +250,10 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   often lost [C] (`starsiege-cs-scripting`, section 8); not run.
 - **`Guard` to three numbers** (`order(%v, Guard, %x, %y, %z);`, 83 lines of the community's maps [C]): a Herc drives
   to x, y and arrives as one ordered to a nav marker there does, whatever the z; a flyer takes its height from the z,
-  passes over the point without stopping and circles back, where one ordered to a nav marker stops over it [R, retail
-  1.000 server, flat ground]. Not run: a z under the ground on a slope; a flyer other than the Terran Dropship. What
-  `vehicle::onArrived()` is told then: [`starsiege-cs-scripting/references/handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md), "What vehicle::onArrived is
-  told".
+  passes over the point without stopping and circles back, where one ordered to a nav marker comes to rest over it
+  [R, retail 1.000 server, flat ground] (landing: below). Not run: a z under the ground on a slope; a flyer other than
+  the Terran Dropship. What `vehicle::onArrived()` is told then: [`starsiege-cs-scripting/references/handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md), "What
+  vehicle::onArrived is told".
 - **To keep a guard at its point whatever comes, give `HoldPosition` true as well:** stock `HA3.cs` does so in
   `vehicle::onArrived()` at the path's end (`order( $olympian, Guard, "MissionGroup/NavPoints/NavBravo" );
   order( $olympian, HoldPosition, True );`) [S]. Without it a guard leaves its point to chase an enemy (next items).
@@ -314,15 +326,22 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   keep closing on each other or circle each other. A proposal, in no script of the corpus, to part them:
   `order(%v, Attack, 0);` and at once a `Guard` or formation order, then `HoldFire` true again. An `Attack` order ends
   an earlier `HoldFire`, and a `HoldFire` given after it does not hold for good [R, retail 1.000]
-  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2). Unarmed AI on an `Attack` order ram their targets [R, retail 1.000].
+  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 2). By the code an `Attack` order, `Attack, 0` too, switches `HoldPosition` and
+  `HoldFire` off [E, 1.004]. That fits both runs, since the pilot's own next choice is an `Attack` order as well
+  (section 5; the link is a reading): give the hold again after it. Unarmed AI on an `Attack` order ram their targets
+  [R, retail 1.000].
 - **`Cloak`**: `order(%v, Cloak, true)` and `false` cloak and uncloak an AI vehicle; the stock campaign gives it on
   vehicles the mission placed (`ce4.cs`: `order($harabec,Cloak,true);`) [S]. In the campaign the squadmates chosen on
   the campaign screen also cloak when the player cloaks. Not known: whether a vehicle owned through `setHercOwner()`,
-  as a script's wingman is, cloaks when its owner does. No engine callback for a player's cloak is in the corpus: stock
+  as a script's wingman is, cloaks when its owner does. **In multiplayer no callback tells
+  a script of a player's cloak;** in the campaign and in training `vehicle::onAction` does, and through it the squad
+  cloaks with the player [S, `squadActions.cs`; E, 1.004] ([`starsiege-cs-scripting/references/handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md)). Stock
   `training4.cs` polls `isCloaked($playerId)` from a scheduled check [S], and Orogogus's player presses a key bound to
   `remoteEval(2048, CloakOrder);`, on which the server orders the wingman's cloak (the `.cs` skill's [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 11)
-  [C]. Not run: `isCloaked()` on a joined player's vehicle, read by the server; a `Cloak` order to a vehicle with no
-  cloaking device (the community scans the components first: [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 11).
+  [C]. **On a vehicle with no cloaking device the order does nothing,** and no message says so; an order within half a
+  second of the last uncloaking is refused the same way [E, 1.004; not run]. So scan the components first, as the
+  community does ([`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 11), or read `isCloaked(%v)` afterwards. Not run: `isCloaked()` on a joined player's
+  vehicle, read by the server.
 - **`Formation`**: the slots come from `newFormation(name, x,y,z, …)`, and the group's leader assigns them;
   `MakeLeader` makes a vehicle its group's leader [E]. Stock sets a formation up in three calls: make the leader, set
   its speed, give the group the formation [S]. How the scripts keep and lead a squad: `starsiege-cs-scripting`,
@@ -335,11 +354,49 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   Olympian guard ran at 4.2 m/s on `low`, 8.1 on `medium` and 15.9 on `high` [R, 1.004]; any other word (`slow`,
   `fast`) or no word runs as `low`, and case and quotes do not matter (`Medium`, `"high"`) [R, 1.004]. So stock's
   `slow` (`CE3.cs`) is `low`.
-- **`Height`**, **`FlyThrough`**: flyers only [E].
-- **`ShutDown` to a flyer in the air drops it:** "IF YOU SHUTDOWN THE FLYER, IT SMACKS INTO THE GROUND" (Dynamix's
-  comment in `HA3.cs`, over a line switched off) [S]. Stock gives it to a ship in `vehicle::onArrived()`, at its landing
-  marker (`CE3.cs`, `CA1.cs`); to leave, `CE3.cs` gives `ShutDown` false, then `Guard` to another marker [S]. Not run:
-  what the fall does to the ship.
+- **To land a flyer, order it to one marker on the ground:**
+
+  ```
+  order(%flyer, Guard, "MissionGroup/LandingPad");     // one marker, standing on the ground
+  ```
+
+  - Stock lands its ships this way (`hc1.cs`, `CE3.cs`, `CA1.cs`). No `ShutDown` is needed: `hc1.cs`'s transports get
+    none, stay 30 s and leave on a `Guard` to another marker [S].
+  - The flyer brakes over the marker, comes down and stands there with its engines off. `vehicle::onArrived()` runs when
+    it is down, not when it is over the marker. A marker in the air gives a hover at the marker's height [E, 1.004;
+    R, a rebuilt 1.004, not stock].
+  - On a stock server a Terran Dropship came to rest over its nav marker and stayed there; whether it stood on the
+    ground was not seen [R, retail 1.000 server].
+- **What does not land** [E, 1.004; R, a rebuilt 1.004, not stock]:
+  - a flyer ordered to a group of two or more markers: it flies over each in turn, round and round, as with
+    `FlyThrough` on;
+  - one with `FlyThrough` true: it passes a single marker once and flies straight on;
+  - one ordered to three numbers (`Guard, x, y, z`, above).
+- **To fly a route and land at its end,** give a new order at the last marker, in `vehicle::onArrived()` [C]. SoMeOnE's
+  `dropship.cs` sends the ship along the group, then gives `Clear` and `Guard` on the last marker alone; the handler
+  then runs a second time for that marker, so his has a flag. Nightfall's `CTF_Balance_of_Power_Revision.cs` sends its
+  ship from marker to marker with `FlyThrough` true, and gives `FlyThrough` false with the last one.
+- **`Height`**, **`FlyThrough`**: flyers only [E]. `Height` takes the lowest and the highest flying height
+  (`order( $dropship, Height, 15, 55 );`, stock `HA2.cs`) [S]. A flyer given none hit a hill on its round after about
+  three minutes [R, a rebuilt 1.004, not stock].
+- **`ShutDown` drops a flyer that is in the air:** "IF YOU SHUTDOWN THE FLYER, IT SMACKS INTO THE GROUND" (Dynamix's
+  comment in `HA3.cs`, over a line switched off) [S].
+  - **`ShutDown` false drops it just as true does** [E, 1.004; R, a rebuilt 1.004, not stock]. The next `Guard` is what
+    takes it up again: stock `CE3.cs` and `HA3.cs` write `ShutDown` false and then the `Guard`, `CA1.cs` gives the
+    `Guard` alone [S].
+  - **`ShutDown` with `Speed` `high`: the first touch of the ground destroys the flyer** [E, 1.004; R, a rebuilt 1.004,
+    not stock: a Banshee 8 m up]. Stock `hc1.cs` gives both orders to the transport it names `dead` [S]. At the speed
+    they start with, two Banshees dropped from 100 m were damaged and not destroyed [R, the same].
+  - Stock gives it to a ship that has landed: `CA1.cs` in `vehicle::onArrived()`; `CE3.cs` gives `Speed` `slow` there
+    (it runs as `low`) and `ShutDown` 3 s later [S].
+- **`HoldPosition` makes a flyer hover where it is, true and false alike** [E, 1.004; R, a rebuilt 1.004, not stock]:
+  one on its way stops there, and one that has landed climbs into the air again.
+- **A Herc or tank that is shut down is woken only by `ShutDown` false,** not by a new order:
+  `order(%v, ShutDown, false);` `order(%v, Guard, "MissionGroup/NavPoints/NavAlpha");`. Stock wakes its sleeping
+  vehicles so (`HA3.cs`, `HB4.CS`, `HE1.cs`) [S]. While it is off, it stands still and looks for no new target; an order
+  given meanwhile is kept and carried out once it has power, so which of the two comes first does not matter [E, 1.004;
+  not run]. `isShutdown(%v)` reads the state. A joined player can switch his own vehicle on again with his reactor key
+  [E, 1.004; not run].
 - **`Rotation`** (a number or `true`) deals the formation slots of the group out again, as the leader's `Formation`
   does [E, 1.004; not run]; no script of the corpus uses it. **`Acknowledge`** only plays the acknowledging radio
   message [E, 1.004; not run]: stock `missionStdLib.cs` gives it to the campaign's squadmates, after the squad
@@ -356,6 +413,9 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   a passive one of 700 [S]); what a sensor's values do is in `starsiege-data-scripts`.
 - **A low-RCS vehicle is not seen:** the AI did not see a player's stealth Predator [R, 1.003r] (an armor's `RCS_MOD`
   in `datArmor.cs` is added to the vehicle's).
+- **A script can take a vehicle off radar,** `setVehicleRadarVisible(%v, false);`, and then no AI or turret has it on
+  its sensor [E, 1.004; not run]. What the command hides from players: `starsiege-cs-scripting`, [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md),
+  section 4.
 - **An AI with no sensor takes no target by itself:** an Olympian guard with its sensor mount empty never targeted or
   fired at a player 250 to 600 m off, where the same vehicle with its stock sensor did [R, 1.003r]. Not run: whether
   it attacks on an `Attack` order or fires back at an attacker.
@@ -380,6 +440,22 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   follows its formation leader. In the campaign, HA2's drones (a drone leading) had no target, and HA0's recovery
   drones in a Minotaur's formation had one object as their target, not the player [E, 1.004; seen in the same logs].
   A drone that runs into a player is following its leader through the player's place.
+- **A computer flyer never picks a target and never fires by itself** [E, 1.004; an armed Banshee with a pilot, shot at
+  by two Hercs, took no target: R, a rebuilt 1.004, not stock]. Only a Herc's or tank's update asks the pilot whom to
+  attack, when to fire and how to move, so a flyer flies by `Guard`, `Height`, `Speed` and `FlyThrough` alone; an
+  `Attack` or a `Clear` order to one is dropped [E, 1.004; not run]. AI Hercs do take a flyer as their target
+  [R, a rebuilt 1.004, not stock].
+- **An artillery gun ordered onto a target beyond its range drives there by itself** [E, 1.004; R, a rebuilt 1.004, not
+  stock]. A Nike ordered to attack a Herc 5600 m off set out at once, began to fire at just under 5000 m, still driving,
+  and stood still 120 s after the order, at 2800 m: the order is run again every 120 s, and the gun was then in range.
+  - `HoldPosition` true, which keeps a Herc where it is (section 4), did not stop this drive when given straight after
+    the `Attack` [R, the same].
+  - To keep the gun where it is, take its target away when the message `ArtilleryOutOfRange` comes, as stock `cd1.cs`
+    and `CE3.cs` do with `Clear` [S]. When it is sent: [`starsiege-cs-scripting/references/handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md),
+    `vehicle::onMessage`.
+  - When the building it was ordered onto falls, the gun drops the target and the order, takes up an earlier one (a
+    `Guard`), and its `HoldPosition` and `HoldFire` are off too [E, 1.004; not run]: give the next target and the hold
+    again in the building's `structure::onDestroyed`.
 - **A target ahead or astern is taken over one abeam** [R, retail 1.000 server], in line with the reading's term, a
   sine of the angle off the nose [E]. Between one ahead and one astern, the one ahead mostly won.
 - **A target moving the way the pilot faces is taken over one moving the other way or standing** [R, retail 1.000
@@ -550,11 +626,14 @@ section 7 there.
   numpad6 (right) [S], and a player's key with `..._ADJ` 0.125 turned the focus 45 degrees to the left [R, retail 1.000
   server, 1.003r client]. {GotLag?}'s `GLClient.cs` posts `..._ADJ` -0.2 once a second to its own player's vehicle [C].
   A posted 0.25 needs a sign, `"+0.25"`; without it the value arrives as whole turns, which is straight ahead [E, 1.004]
-  (`starsiege-cs-scripting`, [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 4, `postAction`). Not run: a direction posted to an AI.
-- Not known: how fast a stock SCAP may be posted before it fails (its depot text: "Increasing risk of damage with each
-  use.", `Sim.Strings.cs` [S]), though Rock's script posts it about once in 34 to 50 quick hits (17 with one shield)
-  ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6); the SCAP rate the AI servers with the no-scap-pop mod used; whether shield posts
-  to AI are safe before a player has joined (Rock's AI are all made after a player's vehicle is added).
+  (`starsiege-cs-scripting`, [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 4, `postAction`). A direction set so holds only while tracking is off [E,
+  1.004]. Not run: a direction posted to an AI.
+- Not known: whether the focus of an AI given one single track post follows its target, as the code reads, or is aimed
+  once, as AI servers found (the rules to know first); how fast a stock SCAP may be posted before it fails (its depot
+  text: "Increasing risk of damage with each use.", `Sim.Strings.cs` [S]), though Rock's script posts it about once in
+  34 to 50 quick hits (17 with one shield) ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 6); the SCAP rate the AI servers with the
+  no-scap-pop mod used; whether shield posts to AI are safe before a player has joined (Rock's AI are all made after a
+  player's vehicle is added).
 
 ## Not known yet
 
@@ -565,7 +644,7 @@ guard called home by an order fights again when the enemy comes near; whether an
 `Attack` order or fires back when attacked; whether a held Herc's torso turns; whether a held vehicle drives a path it
 is ordered to guard (section 4); what a `skill`, `accuracy` or `aggressiveness` above 1.0 does in play (Dynamix's
 range ends at 1.0); what a `…Freq` of 0 does (section 1); whether a vehicle owned through `setHercOwner()` cloaks when
-its owner does, and what `Cloak` does on a vehicle with no cloaking device (section 4, `Cloak`); whether a guard
+its owner does (section 4, `Cloak`); whether a guard
 ordered onto a vehicle follows it when it moves away (section 4); whether the pilot the exe reading gives a vehicle
 with no `setPilotId()`, one given an id that names no block, and an editor vehicle left at 0 or set to "None" is the
 one that flies it in play (section 3; the runs show only that a vehicle given no `setPilotId()` fights); which pilot

@@ -960,8 +960,8 @@ the corpus. Its parts:
   `remoteHoldfireOrder`, `remoteHoldpositionOrder` and `remoteCloakOrder` toggle `HoldFire`, `HoldPosition` and
   `cloak` between `true` and `false`, the state kept as `%wingman.holdFire` and so on. Before a cloak order a scan of
   the wingman's components (`getComponentCount`, `getComponentId`, his own table of names by id) sets
-  `%herc.hasCloak` for a "Cuttlefish Cloak" or "Chameleon Cloak" (not run: a `Cloak` order to a vehicle with no cloak
-  component). In the campaign the player's squadmates cloak when the player does; whether an
+  `%herc.hasCloak` for a "Cuttlefish Cloak" or "Chameleon Cloak" (without one a `Cloak` order does nothing: the skill
+  `starsiege-ai-pilots`, section 4). In the campaign the player's squadmates cloak when the player does; whether an
   owned wingman does it by itself: the skill `starsiege-ai-pilots`, section 4.
 - **The client's key binds**, in the player's own key map: `bindCommand(keyboard0, break, control, "a", TO,
   "remoteEval(2048, AttackOrder);", None);` and one line for each of the other four. mike the goad's answer in the

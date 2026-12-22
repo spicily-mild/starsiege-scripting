@@ -118,8 +118,9 @@ If you write your own server file, copy the list of sensors into it: see [Settin
 <details>
 <summary>Evidence and details</summary>
 
-- The hiding is `setVehicleRadarVisible(%vehicleId, false);` in `vehicle::onAdd()` [C]. How far it hides a vehicle was
-  not tried.
+- The hiding is `setVehicleRadarVisible(%vehicleId, false);` in `vehicle::onAdd()` [C]. Read in the game's code, it
+  hides a vehicle from radar, from the next and previous target keys, from the name tags and from the map. It does not
+  hide it from sight: a player can still target a vehicle he points at [E, 1.004; not run].
 - The ban is a list of 18 component ids: 400, 401, 408 to 414 and 426 to 434. That is every sensor of the stock
   `datSensor.cs` [S].
 - In the map the list is in `setDefaultMissionItems()`. Only the Create Game screen calls that function [E, 1.000 and

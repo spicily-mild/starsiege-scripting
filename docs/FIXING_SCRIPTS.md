@@ -290,8 +290,10 @@ kill in a dot-operator variable, `%player.numKills`:
 <summary>Evidence and details</summary>
 
 - 0 counts as false. The stock WAR map tests `if (%player != 0)` first [S].
-- `%destroyer` being the destroyed vehicle itself: [R, 1.000 for the script kills and the leave]. That run does not
-  cover the player who changes Hercs undamaged.
+- `%destroyer` being the destroyed vehicle itself: [R, 1.000 for the script kills and the leave]; for the player who
+  changes Hercs undamaged [E, 1.004; not run].
+- After a `damageArea()` blast `%destroyer` is -1 [C; E, 1.004]. The two tests keep that case out as well: its player
+  number is 0. More: [`handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md), "Who `%destroyer` is".
 - `%destroyer != %destroyed` is stock `DMstdLib.cs`'s test. With it goes
   `playerManager::vehicleIdToPlayerNum(%destroyer) != 0` [S; R, 1.000].
 - `%player.numKills++;` is how stock `WAR_Martian_Standoff.cs` counts a player's kill [S]. The scoreboard shows it only
