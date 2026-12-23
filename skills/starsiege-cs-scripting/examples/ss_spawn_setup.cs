@@ -20,7 +20,9 @@
 //   thermal diffuser on, ECM on (toggles); shield focus narrowed $ssFocusSteps times (5) (IDACTION_SHIELD_FOCUS_ADJ, 0.1 s
 //   apart as SQCGen does, so each one takes); shield tracking on; target the closest enemy; weapon linking on for groups
 //   0-2 as a player's key map does it (IDACTION_WEAPON_GROUP_SELECT, then IDACTION_WEAPON_MODE_SELECT), back to group 0. Nothing is posted to an object that is not a vehicle.
-// Not run: the start state of each toggle on a new vehicle (they are assumed off).
+// Not run: the start state of each toggle on a new vehicle (they are assumed off). By the code of 1.004 the shield
+// tracking of a new vehicle has no fixed start [E]: if your shield does not follow the target, press your Shield
+// Tracking key once.
 // Load it from autoexec.cs, or in the client's console once per game session:  exec("ss_spawn_setup.cs");
 //------------------------------------------------------------------------------
 

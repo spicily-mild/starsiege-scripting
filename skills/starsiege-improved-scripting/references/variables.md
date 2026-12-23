@@ -236,6 +236,18 @@ do in play: `ai.md`.
 | `$AI::routePlan` * | 1 | no routes, as stock | run |
 | `$AI::pickBound` * | 1 | more work for the same choice, as stock | run |
 
+**Parts an AI works by itself** (build 54 on; what they do: `ai.md`, section 5)
+
+| Variable | Default | What 0 does | Sure |
+|---|---|---|---|
+| `$AI::Components` | 1 | no part is worked in the new way, as stock | run |
+| `$AI::Scap` | not known | the shield capacitor alone | built |
+| `$AI::Smod` | not known | the shield modulator alone | built |
+| `$AI::Jam` | not known | the jammer alone | built |
+
+Which part each of the last three switches is read from its name. Not known: whether one of them also holds the reactor
+capacitor or the thermal diffuser. `$AI::Components` holds all five.
+
 **Off by default, still being tried**
 
 | Variable | On | Gives | Sure |
@@ -275,6 +287,7 @@ These print lines for people who build or test. Switch them off again.
 | `$pref::AI::Why = true;` | what drones do, and which campaign pilot an id found |
 | `$AI::stats = 1;` | counts of the AI every 5 seconds, and `AISTUCK:` lines |
 | `$AI::orderStats = 10;` | what squad leaders and followers do; the number is the seconds between two reports |
+| `$AI::CompLog = 1;` | what an AI does with its shield modulator, capacitors, jammer and diffuser; build 54 on |
 | `$AI::UtilStats` | on by itself: the `AIMAP:` line every 10 seconds; 0 for a quieter log |
 | `$AI::fireLOSWhy = 1;` | which point of a target was free to hit: a very big log |
 | `$AI::routeLog = 1;` | one line for each route |

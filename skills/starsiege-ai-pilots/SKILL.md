@@ -140,7 +140,8 @@ stock values and medians are of the 136 stock blocks.
   jitter is switched off [E, 1.004]. Above 1.0 the jitter comes back: its size is how far `accuracy` lies from 1.0 on
   either side, so 2.0 aims like 0.0 [E, 1.004; not run].
 - **`skill`** decides which part it aims at: 1.0 the enemy's weapons first, 0.9 the legs first; lower values choose
-  parts less and less well.
+  parts less and less well. This is about its guns: they aim at the head, a weapon, a leg or a random part. Its missiles
+  are never aimed at a weapon, whatever the `skill` [E, 1.004; not run].
 - **`aggressiveness` is read only by the retreat choice and the maneuver choice** [E, 1.004 code and the shipped `.ai`
   tables; not run]: not by target choice, aim or the target part, and campaign experience never changes it. A stock
   AI retreats, with a radio message, only while it has a target and only when its weapons together hold less than
@@ -492,6 +493,11 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   a passive one of 700 [S]); what a sensor's values do is in `starsiege-data-scripts`.
 - **A low-RCS vehicle is not seen:** the AI did not see a player's stealth Predator [R, 1.003r] (an armor's `RCS_MOD`
   in `datArmor.cs` is added to the vehicle's).
+- **A cloak hides a vehicle only from an AI that has not taken it as its target yet** [E, 1.004; not run]. An AI that
+  has it as its target already keeps it when it cloaks, and goes on firing. An AI with no target can still take a cloaked
+  vehicle that is closer than about 40 m. So if a cloak is to shake off the AI on your map, a script has to take the
+  target away, with `Clear` or `Attack, 0` (section 4) [not run on a cloaked target]. How a script learns of a cloak:
+  section 4, `Cloak`.
 - **A script can take a vehicle off radar,** `setVehicleRadarVisible(%v, false);`, and then no AI or turret has it on
   its sensor [E, 1.004; not run]. What the command hides from players: `starsiege-cs-scripting`, `commands.md`,
   section 4.
@@ -770,6 +776,17 @@ another. A loop works for both [E, retail 1.000 and 1.004; not run]. That fits w
 **The capacitor an AI uses by itself** (the rules to know first) has no pause: while the shield is under 10 percent the
 AI draws on it again and again. With stock's `selfDamage` of 0.1, one draw in ten fails, and a failure empties both the
 shield and the capacitor [E, 1.004; not run]. That may be one reason why AI servers set `selfDamage` to 0 (a guess).
+
+**A shield that an empty reactor switched off stays off on an AI** [E, 1.004; not run]. When the reactor cannot meet the
+demand, a shield that is still charging goes off; a full one does not. A player can switch it on again with the Home key
+(Pilot Guide) [S]. An AI does not: by itself its shield comes on again only when the hit points of its shield generator
+change, by a hit or a repair. Until then it takes hits with the charge it had left. A new vehicle starts with its shield
+on.
+
+- **Do not post `IDACTION_SHIELD` to AI on a loop.** It is a switch: "Toggles Shield on/off, no number needed" (Dynamix's
+  `Docs\Input.txt`, Aug 1998) [S]. A 1 does not mean "on", and no known command reads whether a shield is on, so each
+  post may switch a good shield off.
+- **What avoids it:** a reactor that can feed all the weapons and the shield of the AI's vehicle, or fewer energy weapons.
 
 Not known: how fast a stock SCAP may be posted before it fails (its depot text: "Increasing risk of damage with each
 use.", `Sim.Strings.cs` [S]), though Rock's script posts it about once in 34 to 50 quick hits (17 with one shield)

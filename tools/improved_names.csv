@@ -172,6 +172,11 @@ $AI::Why,variable,,,"default 0; 1 = AIWHY, AITREE, AIPAD, AICOVER lines: measuri
 $AI::stats,variable,,,"default 0; 1 = aiStats, AISTUCK, AIROUTEDRV lines: measuring only",server,played
 $AI::orderStats,variable,,,default 0; the seconds between two reports: measuring only,server,played
 $AI::UtilStats,variable,,,1 in the logs; the AIMAP line every 10 seconds: measuring only,server,run
+$AI::Components,variable,,,"default 1; 0 = as stock: the AI does not work its shield modulator, capacitors, jammer and diffuser by rule",server,run
+$AI::Scap,variable,,,"by its name the shield capacitor alone, under $AI::Components; whether the reactor capacitor too is not known",server,built
+$AI::Smod,variable,,,"by its name the shield modulator alone, under $AI::Components",server,built
+$AI::Jam,variable,,,"by its name the jammer alone, under $AI::Components",server,built
+$AI::CompLog,variable,,,1 = lines on the parts an AI works: measuring only,server,built
 $pref::AI::Why,variable,,,default false; true = lines on drones and campaign pilots: measuring only,server,played
 $pref::AI::EvidenceFix,variable,,,"default 63, a sum; 0 = as stock",server,played
 $pref::Display::Borderless,variable,,,default true; false = as stock,client,played
@@ -185,6 +190,7 @@ $pref::Display::Log,variable,,,default true: measuring only,client,built
 $pref::Software::SpanGuard,variable,,,default true; false = as stock,client,built
 $pref::View::WideScreen,variable,,,default 1; 0 = as stock,client,played
 $pref::Hud::Scale,variable,,,"default 1 = as stock; 1 to 4, 0 = automatic",client,built
+$pref::Hud::RadarBuildings,variable,,,default 1; 0 = as stock: no outlines of buildings on the radar,client,run
 $pref::OpenGL::applyVSync,variable,,,default true; false = as stock,client,played
 $pref::maxFrameRate,variable,,,"default 0 = no limit, as stock; at least 30",client,built
 $pref::Menu::EnumCache,variable,,,default true; false = as stock,client,run

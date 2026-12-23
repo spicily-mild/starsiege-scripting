@@ -6,7 +6,7 @@ settings one by one (`variables.md`, section 6), the two text files with the AI'
 built for AI (`map-making.md`).
 
 Contents: 1 The new AI, on and off · 2 Repair and ammunition pads · 3 Orders and formations · 4 The `Pilot` block · 5
-Targets, squads, retreat · 6 Driving, and AI that get stuck · 7 How many AI · 8 AI on the scoreboard · 9 Seeing what an AI
+Targets, squads, retreat, parts · 6 Driving, and AI that get stuck · 7 How many AI · 8 AI on the scoreboard · 9 Seeing what an AI
 does · 10 Flyers, drones, turrets, the campaign · 11 Not known
 
 ## 1. The new AI, on and off
@@ -19,7 +19,7 @@ own, and steers by a map of the obstacles. AI runs on the server: the settings o
 | no trips to the pads | section 2 |
 | the driving of stock 1.004 | section 6 |
 | the decisions of 1999 | `$AI::System = 0;` (played) |
-| as near to stock as it gets | the eleven lines below |
+| as near to stock as it gets | the twelve lines below |
 
 `$AI::System = 0;` also ends the errands, the pads, the squads and the new steering. It does not end the repairs that
 have a switch of their own. This list was put together from the single switches, and nobody has run it as a whole:
@@ -36,6 +36,7 @@ $AI::unstick = 0;
 $AI::routePlan = 0;
 $AI::collisionNotAttack = 0;
 $AI::pickBound = 0;
+$AI::Components = 0;
 ```
 
 A few things have no switch and stay different: the defaults of a `Pilot` block, `%type` in `onAttacked`, and the
@@ -164,7 +165,7 @@ function onMissionLoad()
 - Change the setting between missions only. An edited pilot file needs a restart.
 - Pilots of your own take ids from 28 up, as before.
 
-## 5. Targets, squads, retreat
+## 5. Targets, squads, retreat, parts
 
 **Squads** (run). A squad is a group of vehicles in the mission with one leader named by `MakeLeader`. The members are told
 the leader's target, and members on one target go to different sides of it.
@@ -202,6 +203,21 @@ sniper looks for a place at half to most of its longest range, up to 900 m, inst
 - By itself it runs from hill to hill, 150 to 400 m at a time (run). Buildings are not looked for. `order(%v, Retreat);`
   works as on stock.
 - An AI that cannot fire and has no pad stays at the first hidden place instead of running to the edge of the map (run).
+
+**Parts an AI works by itself** (run, build 54 on; nobody has watched it in play). By fixed rules it uses the shield
+modulator, the shield capacitor, the reactor capacitor, the jammer (ECM) and the thermal diffuser of its vehicle. On stock
+it never touches the modulator, and uses the other four only in need (the AI skill, "The rules to know first").
+
+- **A script that posts such a part takes it over** (built). After the first `postAction()` for a part the AI leaves that
+  part, and only that one, to your script for as long as this vehicle lives.
+- **So the stock shield loop and the AI do not get in each other's way:** the loop's first post takes the modulator over.
+  A script for both games keeps the loop; one for Improved alone needs none.
+- **Post the tracking on a loop or not at all.** After a single post the AI no longer works the modulator, and on stock
+  one post may leave the tracking off (the AI skill, section 8). Whether one post is enough here is not known.
+- **`postAction(%ai, IDACTION_ECM_TOGGLE, 1);` once still means "on"** (built). To have the jammer off, post it twice.
+  A script for Improved alone leaves this post out too, so that the AI keeps its jammer.
+- `$AI::Components = 0;` in the server file ends it for every AI, as on stock. Single parts have switches of their own:
+  `variables.md`, section 6.
 
 ## 6. Driving, and AI that get stuck
 
@@ -351,5 +367,6 @@ deaths (run). It is off by default and suits a handful of AI with different name
 
 - Whether `HoldPosition` stops an AI that flees by itself from driving to a pad. `$AI::retreatToPad = 0;` does.
 - Why AI are confused at pads with the new steering.
+- Whether `$AI::System = 0;` alone also ends an AI's work with its parts (section 5). `$AI::Components = 0;` does.
 - Whether the names of campaign pilots show as readable text in multiplayer.
 - How the scoreboard with AI rows looks on a stock client.

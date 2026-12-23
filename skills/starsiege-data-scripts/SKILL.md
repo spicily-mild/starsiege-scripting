@@ -35,7 +35,8 @@ statements tagged [R] have been seen in the game. This is a description of behav
   Modulator destroyed in play. The keys (PgUp, Delete): `starsiege-cs-scripting`, `client-server.md` 4. By default
   only the Basilisks (5, 14), the Knight's Minotaur (11), the Goad (21), the Emancipator (30) and the Metagen Shepherd
   (37) carry a Modulator, and only the Shepherd (22) a Shield Capacitor (845) [S, `defaultMountables`]: a vehicle
-  `newObject()` makes with any other stock id has neither.
+  `newObject()` makes with any other stock id has neither. Most stock Hercs have two mounts that take
+  either part, so both fit; the Cinematic Apocalypse has one, and no stock tank has any [S, `newMountPoint`].
 - **The lightest computers, 800 and 805, cannot select the closest enemy (the T key) nor the next enemy (the Y key),
   and give no lead indicator.
   Every computer selects the target under the aim reticle.** Each heavier computer of a tech also gives a longer zoom
@@ -516,12 +517,16 @@ mass:
   so a wrecked reactor still gives half; when demand exceeds supply every consumer is cut by the same proportion.
   **While the supply falls short the vehicle's computer is off:** the HUD meters go dark, missiles do not lock, guided
   weapons fly unguided, and a shield still charging switches off [E, retail 1.000 and 1.004; not run]. So a mod whose
-  HUD goes dark may be asking too much of the reactor.
+  HUD goes dark may be asking too much of the reactor. On an AI that shield stays off: `starsiege-ai-pilots`, section 8.
 - **Shield Modulator:** shield tracking, focus and rotation need it (Rules of the game).
 - **electroHull:** ramming damage dealt × up to 2.5 and collision damage taken × down to 0.5, scaled by its health.
   **ammoPack:** doubles every weapon's ammunition capacity. **LTADS:** lets the Spot action designate the current
   target for artillery out to 1500 m × its health.
-- **Boosters** (turbine and rocket) force full throttle while engaged.
+- **Boosters** (turbine and rocket) force full throttle while engaged. The reactor goes on filling the store while it
+  burns, so a full booster lasts `energyCapacity` / (`burnRate` - `chargeRate`) seconds: the stock turbine 20 / (8 - 4),
+  about 5 s, not 2.5 [E, 1.004; not run]. It is less when the reactor is short of energy. By the same sum the stock
+  rocket booster would last 130 / (15 - 5), 13 s: a calculation, the code was read for the turbine only. The depot
+  texts fit: "a short high speed burst" (turbine), "for extended duration" (rocket) (`Sim.Strings.cs`) [S].
 - `newReactor`'s `Meltdown` is read as a whole number: stock's 386.25 counts as 386 [E, 1.004]. Not known: what it does
   in play.
 

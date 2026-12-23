@@ -28,8 +28,8 @@ different. Where the two disagree, this one is right for Improved and the base s
 ## 1. What Improved is, and how sure these facts are
 
 Starsiege Improved is a newer build of the game, made on the base of 1.004. It will probably be released under the name
-**SlopSiege**; both names mean the same game here. It adds commands, callbacks and settings,
-mends faults of the stock game, and gives computer pilots a new AI. These facts are those of its test build 52.
+**SlopSiege**; both names mean the same game here. It adds commands, callbacks and settings, mends faults of the stock
+game, and gives computer pilots a new AI. These facts are those of its test build 52; the few from build 54 say so.
 
 Each fact carries one of three words:
 
@@ -48,8 +48,9 @@ Each fact carries one of three words:
 - on the player's machine: full screen without a frame, the wide view, the ground, the textures, the shadows.
 
 **What no person has used yet:** extra vehicles and the extra weapon, flyers flown by hand, night vision, map downloads,
-King of the Hill and Swarm, a stop in the debugger, the mission editor's changes, `server::onChat`. Of the 41 text and
-maths commands only `isFunction` has been called in the running game.
+King of the Hill and Swarm, a stop in the debugger, the mission editor's changes, `server::onChat`, the outlines of
+buildings on the radar, AI that work their own shield modulator and other parts. Of the 41 text and maths commands only
+`isFunction` has been called in the running game.
 
 Say the word when you give someone a fact. Tell them to try a "built" thing alone before a map depends on it. A build
 number stands beside a fact where it is known ("build 38 on").
@@ -267,6 +268,9 @@ The rules for scripts; everything else is in `references/ai.md`.
 - **`Clear` is not "stay here".** 30 seconds after `Clear` or `Retreat` the rules may act.
 - **A `Guard` or `Formation` order given while the AI is on its way to a pad waits** until the visit is over.
   `Clear`, `Attack` and `HoldPosition` win at once (built).
+- **AI work their own shield modulator, capacitors, jammer and thermal diffuser** (run, build 54 on). The first
+  `postAction()` of your script for such a part takes that part from the AI for the rest of that vehicle's life (built).
+  So the stock loop for the shield can stay, and is no longer needed (`references/ai.md`, section 5).
 - **Pads are found by the name or script class of their trigger:** it ends in `Heal`, `Ammo` or `Zen`.
 - **AI that stand still or push at walls in a city:** try `$AI::Move = 0;` in the server file (`references/ai.md`,
   section 6).
@@ -357,6 +361,7 @@ A script for both games keeps the stock advice.
 | `getTeam()`, `getObjectId()` and twelve more are unsafe on a joined client | they answer "not found" (built) |
 | `kick()` or `ban()` of the leaving player in `player::onRemove` can crash | it does not, build 43 on; the ban is kept (built) |
 | one `scanXWrite()` a session | any number, build 52 on (run) |
+| AI do not work a shield modulator; a script posts the tracking in a loop | they do it themselves, build 54 on (run) |
 | about 30 AI are the limit | about 200 were played: `references/ai.md`, section 7 |
 
 More faults that are mended, with their limits: `references/debugging.md`, sections 4 to 6.

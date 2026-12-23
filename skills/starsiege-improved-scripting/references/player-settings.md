@@ -33,6 +33,7 @@ old look · 10 For measuring only · 11 Not known
 | `$pref::Display::WindowedHeight` | 0 | | built |
 | `$pref::View::WideScreen` | 1 | 0 | played |
 | `$pref::Hud::Scale` | 1 | 1 | built |
+| `$pref::Hud::RadarBuildings` | 1 | 0 | run, build 54 on |
 | `$pref::OpenGL::applyVSync` | true | false | played |
 | `$pref::maxFrameRate` | 0 | 0 | built |
 | `$pref::Display::HoldFullscreen` | true | false | built |
@@ -48,6 +49,8 @@ old look · 10 For measuring only · 11 Not known
 - **`WindowedWidth`, `WindowedHeight`:** the size of that window in pixels; 0 is three quarters of the monitor.
 - **`WideScreen`:** a wide screen shows more at the sides. 0.5 is half of the effect.
 - **`Hud::Scale`:** 1 to 4 makes the cockpit display larger, 0 chooses by the screen. The aim reticle and the menus stay.
+- **`Hud::RadarBuildings`:** the radar shows each building as a thin light blue outline, the true shape of the ground it
+  covers. Only you see it, on a stock server too.
 - **`applyVSync`:** the option "Sync with monitor refresh" works on OpenGL too.
 - **`maxFrameRate`:** the most pictures a second; below 30 counts as 30. In a game you host it slows the server part too.
 - **On a scaled Windows desktop** the size is exact (played, on an older build).
@@ -350,6 +353,7 @@ $pref::lensFlareAspect = false;
 $pref::Weather::GroundStop = false;
 $pref::Weather::SoftFlakes = false;
 $pref::View::WideScreen = 0;
+$pref::Hud::RadarBuildings = 0;
 echo("Old look of 1.004 is set.");
 ```
 
