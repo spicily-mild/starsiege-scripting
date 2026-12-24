@@ -1,0 +1,12 @@
+maps item 1: must be an object with mission and bases
+maps item 2.mission: is required: the name of the map, its file name without .mis
+maps item 2.bases: must be a list of two to four places, each with x and y. Better four, far apart
+maps item 3.mission: must be the name of a map, in plain text without " or \
+maps item 3.bases: must be a list of two to four places, each with x and y. Better four, far apart
+maps item 4.mission: must be the name of a map, in plain text without " or \
+maps item 4.bases: must be a list of two to four places, each with x and y. Better four, far apart
+maps item 5.mission: must not be empty, and must have no space at its start or end
+maps item 5.bases: must be a list of two to four places, each with x and y. Better four, far apart
+maps item 6.mission: must be the map's name alone, with no folder and no .mis or .cs
+maps item 7.planet: is not a key of this kind (see the manual for the keys)
+maps item 8.mission: "dm_x" is the map of an earlier item: write all its bases there

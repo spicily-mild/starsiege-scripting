@@ -561,7 +561,7 @@ Read from the map files of all eleven v2.0 maps; the names are those the script 
 |---|---|
 | `tur0` to `tur9` | Turret |
 | `Zen`, `HealTrig`, `Ammo` | SimTrigger, box -20 to 20 |
-| `PROX` | SimTrigger, sphere of radius 30 |
+| `PROX` | SimTrigger, box -15 to 15, "Is Sphere" on. It ends at the box, so it reaches 15 meters each way, plus the vehicle's size [E, 1.004] |
 | `mine`, `Field`, `Wave`, `Stasis`, `ksatBeam` | StaticShape |
 | `deployItem` | SimTrigger, script class `deployItem`, box -12500 to 12500 |
 | the four base markers | ESNavMarker (the two unused ones of BattleField: SimMarker) |

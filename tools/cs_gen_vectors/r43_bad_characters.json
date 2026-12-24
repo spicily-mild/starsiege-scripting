@@ -1,0 +1,13 @@
+{
+ "author": "\u201cMe\u201d",
+ "custom_maps_ok": true,
+ "hostname": "J\u00f6rg\u2019s",
+ "kind": "server_config",
+ "log_file": "log\u0007.txt",
+ "missions": [
+  "DM_\u00c9t\u00e9",
+  "The seventh map with a smile \ud83d\ude00",
+  "DM_\u0416"
+ ],
+ "password": "a\tb"
+}

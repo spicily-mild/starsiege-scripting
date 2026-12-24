@@ -1,0 +1,2 @@
+maps item 1.bases: this item gives fewer than four bases. Rock chose maps with four: the Horsemen come down in the middle of the bases and drive to a point on the way to each
+maps item 2.bases: items 1 and 2 stand near each other: less than 896 m, the shortest way between two bases in horsemenNavs.cs's own list. Rock chose maps with "four well spread-out bases"

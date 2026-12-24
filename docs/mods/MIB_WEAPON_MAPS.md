@@ -418,8 +418,8 @@ The words here are script classes, set in the "Script Class" field.
 
 - **Big trigger.** Class `explosives` or `Field`. It covers the whole map: 12500 meters each way in most maps. A
   vehicle outside it cannot lay anything.
-- **Depots.** Small triggers, classes `explosivesSupply1` to `explosivesSupply5`: a box of 10 meters each way, or a
-  sphere with a radius of 40. Four or five on a map. Each depot needs its own class.
+- **Depots.** Small triggers, classes `explosivesSupply1` to `explosivesSupply5`: a box that
+  reaches 10 or 20 meters each way from its middle. Four or five on a map. Each depot needs its own class.
 - **Pads.** Give the pads' triggers the class `BombZen` (heals and reloads), `BombHeal` or `BombAmmo`.
 - **Groups.** `MissionGroup/mines` or `MissionGroup/EnergyFields`. The script puts its objects there and deletes the
   group at the end.
@@ -433,11 +433,14 @@ repair would lay the bomb there.
 <summary>Evidence and details</summary>
 
 - The big trigger's height is 500 or 5000 each way. `EXP_Stadium_2000` has a smaller one, 801 meters each way, and six
-  depots with radius 22.
+  depots that reach 11 meters each way.
+- The depots of 20 meters, and those of `EXP_Stadium_2000`, have "Is Sphere" on. A trigger ends at its box all the
+  same [E, 1.004].
 - `EXP_City_on_the_Edge.cs` has functions for four depots only; the other scripts to copy have five.
 - `FTAG_Death_Platform` looks for `MissionGroup/redflag`, the others for `blueflag`. `FTAG_Volcano` looks for
   `MissionGroup/special/flag` and `MissionGroup/Navs/CenterNav`.
-- The flag's trigger is a box of 1.5 or 2 meters each way, or a sphere with a radius of 2 or 5.
+- The flag's trigger is small. It reaches 1.5 or 2 meters each way from its middle, 2.5 in `FTAG_Titan_Base` and 1 in
+  `FTAG_Volcano` (these two have "Is Sphere" on). The vehicle's own size comes on top.
 - The three `CTF_..._Circular_Logic` maps keep pads of the classes `ZenAll`, `BlueZen` and `RedZen`. Their scripts
   redefine those functions so that they set `.InPad` too.
 

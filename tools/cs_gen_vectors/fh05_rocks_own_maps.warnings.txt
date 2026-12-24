@@ -1,0 +1,1 @@
+maps item 1: "DM_Moonstrike" has four bases of its own and is in the list of Rock's server file. They stay, so this item changes nothing

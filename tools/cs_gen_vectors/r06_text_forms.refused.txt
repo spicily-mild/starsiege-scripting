@@ -1,4 +1,4 @@
-author: must be plain text: printable ASCII characters only, on one line
+author: must be plain text: printable ASCII characters only, on one line. Character 4, after "two", is a line break (U+000A)
 exe: must be one of: 1000, 1004
 line_end: "CRLF" must be written "crlf" (the case matters)
 hostname: must not hold " or \ (it is written inside "..." in the script)

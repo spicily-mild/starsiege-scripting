@@ -1,0 +1,18 @@
+{
+ "author": "cs_gen vectors",
+ "custom_maps_ok": true,
+ "hostname": "My Maps",
+ "kind": "server_config",
+ "log_file": "",
+ "missions": [
+  "CTF_Friends",
+  "tdm_Yard",
+  "My_Arena"
+ ],
+ "weapons": {
+  "all": true,
+  "on": [
+   101
+  ]
+ }
+}

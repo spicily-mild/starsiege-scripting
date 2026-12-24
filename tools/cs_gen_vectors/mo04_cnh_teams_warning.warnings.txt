@@ -1,0 +1,2 @@
+teams: DM_City_on_the_Edge has no drop points for: yellow, purple. The game then drops those players at any drop point of the map (read in the 1.004 program, not seen). It has some for: red, blue
+stock_map: the script that came with DM_City_on_the_Edge also has functions for: every structure. They are not in the new script, so what they did is missing there

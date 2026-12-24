@@ -1,0 +1,143 @@
+{
+ "author": "cs_gen vectors",
+ "end": {
+  "fade": 1.5,
+  "then": "back"
+ },
+ "exe": "1000",
+ "groups": [
+  {
+   "formation": "places",
+   "group": "MissionGroup/red",
+   "leader": "MissionGroup/red/herc1",
+   "path": "MissionGroup/redPath",
+   "places": [
+    {
+     "x": 20,
+     "y": -20
+    },
+    {
+     "x": -20,
+     "y": -20
+    },
+    {
+     "x": -40,
+     "y": -40
+    }
+   ]
+  },
+  {
+   "group": "MissionGroup/blue",
+   "path": "MissionGroup/bluePath",
+   "shot": 2,
+   "speed": "medium"
+  }
+ ],
+ "kind": "cinematic",
+ "line_end": "crlf",
+ "name": "cin_everything",
+ "preload": [
+  "cin_ha.ted#2.dtb",
+  "cin_ha.ted#5.dtb"
+ ],
+ "shots": [
+  {
+   "camera": "orbit",
+   "object": "MissionGroup\\scene\\herc1",
+   "out": 0,
+   "seconds": 8.0
+  },
+  {
+   "azimuth": -90,
+   "camera": "orbit",
+   "colour": "own",
+   "distance": 45.5,
+   "incidence": 12.125,
+   "object": "MissionGroup/scene/herc1",
+   "own_colour": [
+    0.76,
+    0.5,
+    1
+   ],
+   "say": [
+    {
+     "file": "one.wav"
+    },
+    {
+     "at": 0.5,
+     "channel": 3,
+     "file": "two.WAV"
+    }
+   ],
+   "seconds": 6
+  },
+  {
+   "black": 3,
+   "camera": "dominant",
+   "code": "// a line of the author's own\nif( $x == 1 )\n{\n   echo( \"a \\\" ( quote\", '{' ); # and {\n}\n\nsetSkyMaterialListTag( 0 );",
+   "colour": "white",
+   "in": 2.0,
+   "object": "MissionGroup/scene/herc1",
+   "other": "MissionGroup/scene/herc2",
+   "seconds": 9
+  },
+  {
+   "camera": "dominant",
+   "colour": "black",
+   "do": [
+    {
+     "action": "attack",
+     "target": "MissionGroup/blue",
+     "who": "MissionGroup/red"
+    },
+    {
+     "action": "speed",
+     "at": 1,
+     "speed": "high",
+     "who": "MissionGroup/red"
+    },
+    {
+     "action": "speed",
+     "at": 1.25,
+     "speed": "medium",
+     "who": "MissionGroup/blue"
+    },
+    {
+     "action": "damage",
+     "amount": 25000.0,
+     "at": 2,
+     "who": "MissionGroup/blue/herc1"
+    },
+    {
+     "action": "animation",
+     "at": 3,
+     "who": "MissionGroup/ships/ship1"
+    }
+   ],
+   "object": "MissionGroup/scene/herc1",
+   "offset": [
+    -0.5,
+    -100,
+    25.001
+   ],
+   "other": "MissionGroup/scene/herc2",
+   "out": 0,
+   "seconds": 7
+  },
+  {
+   "camera": "path",
+   "out": 0,
+   "path": "path_2",
+   "seconds": 4
+  },
+  {
+   "camera": "flyby",
+   "colour": "green",
+   "object": "MissionGroup/scene/herc1",
+   "seconds": 5.55
+  }
+ ],
+ "stars": true,
+ "where": "own_mission",
+ "widescreen": true
+}

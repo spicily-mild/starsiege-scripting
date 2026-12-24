@@ -1,0 +1,2 @@
+news item 1.ticker: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter. Character 1 is a curly quotation mark, as word processors make them (U+201E)
+news item 1.text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter. Character 45, after "'s first words ", is a long dash: write - (U+2013)

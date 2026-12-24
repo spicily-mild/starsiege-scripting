@@ -1,0 +1,1 @@
+mission_name: "CTF_Yard" does not start with TDM_ or DM_. You may keep it: some community maps go without. The beginning of the name tells players and server owners what is played there: DM_ deathmatch, TDM_ team deathmatch, CTF_ capture the flag. By this name they will expect capture the flag. If you change the name, change that of the .mis too

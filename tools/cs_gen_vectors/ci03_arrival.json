@@ -1,0 +1,88 @@
+{
+ "author": "cs_gen vectors",
+ "end": {
+  "fade": 2
+ },
+ "groups": [
+  {
+   "group": "MissionGroup/lander"
+  }
+ ],
+ "kind": "cinematic",
+ "music": "scene3.wav",
+ "name": "cin_arrival",
+ "shots": [
+  {
+   "black": 0.1,
+   "camera": "path",
+   "do": [
+    {
+     "action": "drop_pod",
+     "at": 0.5,
+     "marker": "MissionGroup/landing/spot1",
+     "who": "MissionGroup/lander/herc1"
+    },
+    {
+     "action": "drop_pod",
+     "at": 1.5,
+     "marker": "MissionGroup/landing/spot2",
+     "who": "MissionGroup/lander/herc2"
+    },
+    {
+     "action": "drop_pod",
+     "at": 2.5,
+     "marker": "MissionGroup/landing/spot3",
+     "who": "MissionGroup/lander/herc3"
+    }
+   ],
+   "out": 0.5,
+   "path": "path1",
+   "say": [
+    {
+     "at": 2,
+     "file": "cin_hc_01.wav"
+    }
+   ],
+   "seconds": 12.1
+  },
+  {
+   "black": 0.25,
+   "camera": "path",
+   "do": [
+    {
+     "action": "guard",
+     "at": 2.5,
+     "path": "MissionGroup/walkPath1",
+     "who": "MissionGroup/lander/herc1"
+    },
+    {
+     "action": "guard",
+     "at": 5,
+     "path": "MissionGroup/walkPath2",
+     "who": "MissionGroup/lander/herc2"
+    }
+   ],
+   "in": 0.5,
+   "path": "path2",
+   "say": [
+    {
+     "at": 3,
+     "file": "cin_hc_02.wav"
+    }
+   ],
+   "seconds": 13.25
+  },
+  {
+   "camera": "flyby",
+   "in": 0.5,
+   "object": "MissionGroup/lander/herc1",
+   "offset": [
+    -8,
+    60,
+    0
+   ],
+   "seconds": 10.75
+  }
+ ],
+ "where": "own_mission"
+}

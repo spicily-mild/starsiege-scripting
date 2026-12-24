@@ -1,3 +1,3 @@
 line_end: "cr" is not one of: lf, crlf
-hostname: must not be empty
+hostname: must not be empty or spaces only: it is the server's name in the server list
 missions: must be a list of at least one map name

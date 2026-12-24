@@ -1,0 +1,118 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "b",
+   "title": "a"
+  }
+ ],
+ "folder": "My Campaign",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "groups": [
+    {
+     "id": "g1",
+     "name": "Raiders"
+    }
+   ],
+   "name": "oc1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "group": "@g1",
+     "id": "h1",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "id": "n1",
+     "kind": "nav",
+     "label": "one",
+     "x": 5,
+     "y": 5
+    }
+   ],
+   "own_code": true,
+   "script": {
+    "end_date": 28300110,
+    "first_nav": "@n1",
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "destroy": "@g1",
+      "short": "a"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  },
+  {
+   "name": "oc2",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "own_code": true,
+   "script": {
+    "end_date": 28300210,
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "short": "Clear the road"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28291230,
+   "source": "news_net",
+   "text": "b",
+   "ticker": "a"
+  }
+ ],
+ "type": "campaign"
+}

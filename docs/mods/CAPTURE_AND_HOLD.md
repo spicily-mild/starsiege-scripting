@@ -306,7 +306,10 @@ them in the mission editor.
 - The head of the library says of the triggers: "These must have a script class of Capture". Every pad that the ten maps
   name has it. Seven of the maps write it `capture`; the script does not mind the case.
 - `CnH_Fog_and_Fighting` and `CnH_Grassy_Canyon` list turrets only, no nav marker.
-- In the maps the trigger stands where the pad is. It is a sphere with a radius of 40 to 50, in `CnH_Stonehenge` 20.
+- In the maps the trigger stands where the pad is. Its box is 40 to 50 meters long each way, in `CnH_Stonehenge`
+  25 x 25 x 20, with "Is Sphere" on. A trigger ends at its box all the same, so it reaches 20 to 25 meters from the
+  middle of the pad (10 to 13 in `CnH_Stonehenge`), plus the vehicle's own size [E, 1.004]. A stock pad of
+  40 x 40 x 40 caught a Herc at 20 meters and not at 50 [R, 1.004 and 1.000].
 - Red uses `DropPointGroup3` and Blue `DropPointGroup2`, as Orogogus's tutorial lists them. `CnH_Mercury` has 15 drop
   points for each of its teams.
 - The tool `mis_tree.py` lists the paths of a `.mis`.

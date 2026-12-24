@@ -1,0 +1,1 @@
+sounds: "titan" is silent: titanSounds() of the stock missionStdLib.cs plays no sound. It does no harm. For sound, write meteorSounds(); (a meteor every 1 to 3 minutes): the library's own comment says "for Titan", and the stock mission hd2.cs starts it there. Here that is "meteor" beside it in "sounds"

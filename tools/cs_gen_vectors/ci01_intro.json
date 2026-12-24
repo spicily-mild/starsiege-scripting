@@ -1,0 +1,186 @@
+{
+ "author": "cs_gen vectors",
+ "end": {
+  "fade": 2
+ },
+ "groups": [
+  {
+   "formation": "line",
+   "group": "MissionGroup/rebelGroup1",
+   "leader": "MissionGroup/rebelGroup1/rebel1",
+   "path": "MissionGroup/rebelPath1",
+   "speed": "high"
+  }
+ ],
+ "kind": "cinematic",
+ "music": "scene1.wav",
+ "name": "cin_intro",
+ "shots": [
+  {
+   "camera": "path",
+   "do": [
+    {
+     "action": "guard",
+     "path": "MissionGroup/rebelPath2",
+     "waypoint": 2,
+     "who": "MissionGroup/rebelGroup2"
+    }
+   ],
+   "path": "path1",
+   "points": [
+    {
+     "speed": 50,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 75,
+     "x": 0,
+     "y": 400,
+     "z": 90
+    },
+    {
+     "speed": 100,
+     "x": 0,
+     "y": 1300,
+     "z": 90
+    },
+    {
+     "speed": 100,
+     "x": 0,
+     "y": 2300,
+     "z": 90
+    },
+    {
+     "speed": 100,
+     "x": 0,
+     "y": 3300,
+     "z": 90
+    },
+    {
+     "speed": 50,
+     "x": 0,
+     "y": -200,
+     "z": 90
+    }
+   ],
+   "say": [
+    {
+     "file": "cin_ha_01.wav",
+     "waypoint": 2
+    },
+    {
+     "file": "cin_ha_02.wav",
+     "waypoint": 4
+    }
+   ],
+   "seconds": 33
+  },
+  {
+   "camera": "path",
+   "colour": "green",
+   "path": "path2",
+   "points": [
+    {
+     "speed": 100,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 100,
+     "x": 0,
+     "y": 600,
+     "z": 90
+    },
+    {
+     "speed": 100,
+     "x": 0,
+     "y": 1200,
+     "z": 90
+    },
+    {
+     "speed": 100,
+     "x": 0,
+     "y": -300,
+     "z": 90
+    }
+   ],
+   "say": [
+    {
+     "at": 6.5,
+     "file": "cin_ha_03.wav"
+    }
+   ],
+   "seconds": 8
+  },
+  {
+   "camera": "path",
+   "do": [
+    {
+     "action": "speed",
+     "speed": "low",
+     "waypoint": 2,
+     "who": "MissionGroup/rebelGroup3"
+    },
+    {
+     "action": "guard",
+     "at": 1,
+     "path": "MissionGroup/rebelPath3",
+     "waypoint": 2,
+     "who": "MissionGroup/rebelGroup3/rebel1"
+    },
+    {
+     "action": "guard",
+     "at": 2,
+     "path": "MissionGroup/rebelPath4",
+     "waypoint": 2,
+     "who": "MissionGroup/rebelGroup3/rebel2"
+    },
+    {
+     "action": "guard",
+     "at": 3,
+     "path": "MissionGroup/rebelPath5",
+     "waypoint": 2,
+     "who": "MissionGroup/rebelGroup3/tank1"
+    }
+   ],
+   "path": "path3",
+   "points": [
+    {
+     "speed": 2.5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 3.5,
+     "x": 0,
+     "y": 20,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 60,
+     "z": 90
+    },
+    {
+     "speed": 1e-06,
+     "x": 0,
+     "y": 100,
+     "z": 90
+    },
+    {
+     "speed": 2.5,
+     "x": 0,
+     "y": -10,
+     "z": 90
+    }
+   ],
+   "seconds": 19
+  }
+ ],
+ "where": "own_mission"
+}

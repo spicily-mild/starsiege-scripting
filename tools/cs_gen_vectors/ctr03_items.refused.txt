@@ -7,8 +7,8 @@ events item 3.date: must be a whole number from 0 to 99999999 (8 digits, as stoc
 events item 3.title: must not be empty or only spaces: no entry of the known campaigns is
 events item 3.text: must not be empty or only spaces: no entry of the known campaigns is
 events item 4.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
-events item 4.title: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
-events item 4.text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter
+events item 4.title: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter. Character 4, after "two", is a line break (U+000A)
+events item 4.text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter. Character 2, after "a", is a line break (U+000D)
 events item 5.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
 events item 5.title: must be text
 events item 5.text: must be text

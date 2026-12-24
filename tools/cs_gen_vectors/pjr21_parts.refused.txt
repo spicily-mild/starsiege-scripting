@@ -1,0 +1,10 @@
+campaign.tech_level: must be a whole number from 1 to 10 (the stock campaigns start at 3; missionStdLib.cs raises it to 10)
+missions[0].script.title: must not be empty or only spaces: every known mission has one
+missions[0].script.objectives[0].short: must not be empty or only spaces: it is the line in the list of objectives
+missions[1].script.objectives[1].destroy: "MissionGroup/Raiders" is the group of an earlier objective: the script would hold two functions of one name, and the second would replace the first
+missions[1].script.objectives[1].start: must not be "ignore" with destroy: only an active objective is completed, and there is no code of your own that makes this one active
+missions[1].name: is the name of missions[0] too: each mission has files of its own, and is played once
+missions[1].script.end_date: is earlier than missions[0].script.end_date: the campaign's date cannot go back
+missions[3].name: is the name of the file with your own code for missions[2]: the script of this mission would be written over it
+news[0].source: "x" is not one of: news_net, mars_rebel, cybrid, alliance, inquisitor, machinator, melanie, imperial_navy, orbital_guard, venus_rebel, police, provocateur, dystopian, cardinal_spear, caanon, harabec
+news: must have at least one item dated at or before campaign.start_date, as every known campaign has: the game opens the list there, and with none it looks in front of the list (by reading, not by a test). Add something older, such as what led to this campaign

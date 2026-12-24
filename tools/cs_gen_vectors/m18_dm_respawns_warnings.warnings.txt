@@ -1,0 +1,2 @@
+ai_respawns.pod_height: changes nothing: no group of this map comes back by pod
+ai_respawns.ship_load: changes nothing: no group of this map comes back by ship

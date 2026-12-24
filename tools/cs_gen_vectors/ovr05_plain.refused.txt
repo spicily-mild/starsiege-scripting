@@ -1,1 +1,1 @@
-mission_name: must be plain text: printable ASCII characters only, on one line
+mission_name: must be plain text: printable ASCII characters only, on one line. Character 4, after "caf", is an accented letter: write the plain one (U+00E9)

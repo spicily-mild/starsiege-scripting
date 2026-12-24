@@ -1,0 +1,2 @@
+stock_map: WAR_Martian_Standoff has computer vehicles, and CnHStdLib.cs does not tell them from players. A team gets the points of a kill for each one its players destroy, one of its own side too. A player whom they destroy costs his team nothing
+stock_map: the script that came with WAR_Martian_Standoff also has functions for: redGen1, redGen2, redGen3, redGen4, redGen5, yellowGen1, yellowGen2, yellowGen3, yellowGen4, yellowGen5, redHQ, yellowHQ. They are not in the new script, so what they did is missing there

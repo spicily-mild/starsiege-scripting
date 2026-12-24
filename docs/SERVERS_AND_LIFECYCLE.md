@@ -340,8 +340,18 @@ The server reads the number once, when it starts. A map that sets it later chang
 - With nobody joined, `$server::TimeLimit = 1;` ended no mission in 200 s [R, 1.004 and 1.000]. With a player in, it
   ended the map 60.0 s after `onMissionStart()` [R, retail 1.000 server, 1.003r client].
 - No new start at a later drop-in or after everybody has left; read once, when the server is created [E, 1.004; not
-  run]. Gen. Raven's Flag Tag maps show the time left in the same way: `$startTime` is set in `onMissionStart()`, and
-  every drop-in gets a `setHudTimer()` of the limit less the time since then [C].
+  run]. **To show each player the time left when he drops in,** set `$startTime = getCurrentTime();` in
+  `onMissionStart()`, and put this into your copy of the chain's `vehicle::onAdd(%this)`, after a player test that
+  returns for AI (~BoP~Crow's `BoPstdlib.cs`, shortened; Gen. Raven's Flag Tag maps do the same) [C]:
+
+  ```
+  if (($server::Dedicated == "true") && ($server::TimeLimit > 0))
+  {
+     %timeLeft = ($server::TimeLimit * 60) - (getCurrentTime() - $startTime);
+     setHudTimer(%timeLeft, -1, "Time Left", 1, %player);
+  }
+  ```
+  `$server::Dedicated` is true on a dedicated server: stock `console.cs` sets it at the start [S].
 - The jump of the clock is not counted: JOIN GAME shows only once the new map has reached the player's game, and that is
   after the jump [E, 1.004, worked out from the order of the code; not run].
 - 0, blank or above 1440 means 1440 minutes [E, 1.004; not run]. Dynamix's manual says blank for no limit, and that a

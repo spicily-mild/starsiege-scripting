@@ -1,0 +1,17 @@
+throne: is not a key of the mode capture_and_hold
+mission_name: this tool names this mode's maps CnH_..., as the mode's own maps are named
+teams: needs at least 2 teams (they play against each other)
+bases item 1: must be an object with the keys name, pad, points, seconds_to_hold, spoils
+bases item 2.pad: is required: the name of a pad of the map
+bases item 3.pad: "YellowPad" is not a pad of DM_Avalanche that a script can name. Those are: YellowZen, YellowAmmo, BlueHeal, RedHeal, RedAmmo, PurpleZen, YellowHeal
+bases item 4.trigger: is not a key of this kind (see the manual for the keys)
+bases item 4.pad: must be the name of a pad. The pads of DM_Avalanche that a script can name are: YellowZen, YellowAmmo, BlueHeal, RedHeal, RedAmmo, PurpleZen, YellowHeal
+bases item 5.spoils: must be a list of paths of the turrets and nav markers the base gives to the team that seizes it
+bases item 6.pad: "missiongroup/triggers/yellowzen" is the pad of an earlier base
+bases item 6.spoils item 1: is not the path of a turret or a nav marker of DM_Avalanche. It has: MissionGroup/purpleBase/NavPurple, MissionGroup/yellowBase/NavYellow, MissionGroup/blueBase/NavBlue, MissionGroup/redBase/NavRed
+bases item 6.spoils item 2: is not the path of a turret or a nav marker of DM_Avalanche. It has: MissionGroup/purpleBase/NavPurple, MissionGroup/yellowBase/NavYellow, MissionGroup/blueBase/NavBlue, MissionGroup/redBase/NavRed
+bases item 2.name: is required: the base's name, which the library says when a team seizes it
+bases item 3.name: must not be empty or only spaces (the library says it: "... seizes NAME for ...")
+bases item 4.name: must be plain text without " or \ (it is written inside "..." in the script)
+bases item 4.points: must be a whole number from 0 to 999999
+bases item 6.seconds_to_hold: must be a whole number from 1 to 999999 (CnHStdLib.cs counts the seconds held by 1 and scores when the count equals it)

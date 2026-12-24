@@ -1,0 +1,29 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "CnH_Mine",
+   "own_mis": true,
+   "script": {
+    "bases": [
+     {
+      "name": "Alpha Base",
+      "points": 1,
+      "seconds_to_hold": 10,
+      "trigger": "MissionGroup\\B1\\trigger"
+     },
+     {
+      "name": "Beta Base",
+      "points": 1,
+      "seconds_to_hold": 10,
+      "trigger": "MissionGroup\\B2\\trigger"
+     }
+    ],
+    "kind": "cnh_map",
+    "mission_name": "CnH_Mine"
+   }
+  }
+ ],
+ "type": "map"
+}

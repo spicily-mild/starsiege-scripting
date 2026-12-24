@@ -1,0 +1,23 @@
+{
+ "attacker_tech": 3,
+ "author": "cs_gen vectors",
+ "drop_zones": [
+  0,
+  0,
+  1,
+  3,
+  6,
+  3,
+  1,
+  0
+ ],
+ "kind": "mode_on_stock_map",
+ "mission_name": "OV_Confusion",
+ "mode": "overrun",
+ "music": [
+  "SS1"
+ ],
+ "planet_sound": "mars",
+ "start_pad": "PurpleAmmo",
+ "stock_map": "DM_State_of_Confusion"
+}

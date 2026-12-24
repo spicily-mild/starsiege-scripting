@@ -1,0 +1,30 @@
+{
+ "author": "cs_gen vectors",
+ "components": {
+  "all": false,
+  "on": [
+   840
+  ]
+ },
+ "custom_maps_ok": true,
+ "exe": "1000",
+ "hostname": "My Flags",
+ "kind": "server_config",
+ "log_file": "League-2.LOG",
+ "missions": [
+  "CTF_Friends",
+  "TDM_Yard"
+ ],
+ "team_play": true,
+ "teams": [
+  "red",
+  "blue"
+ ],
+ "vehicles": {
+  "all": false
+ },
+ "weapons": {
+  "all": false,
+  "on": []
+ }
+}

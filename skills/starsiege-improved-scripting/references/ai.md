@@ -116,8 +116,15 @@ The keywords and values are the stock ones. Different is:
 - **`Clear` is not "stay here".** 30 seconds later a damaged AI may leave for a pad, and on a flag map an AI may go to
   its flag. End a chase with a new `Guard`, or with `HoldPosition`.
 - **A `Guard` or `Formation` order waits while the AI is on a pad trip,** and runs when the visit is over (built).
-  `Attack`, `Retreat`, `Clear`, `HoldPosition` and `ShutDown` win at once. So to move it now, give `Clear` first and then
-  the `Guard`. `$AI::padKeepsOrder = 0;` lets every order win.
+  `Attack`, `Retreat`, `Clear` and `ShutDown` win at once. So to move it now, give `Clear` first and then
+  the `Guard`. `$AI::padKeepsOrder = 0;` lets a `Guard` or `Formation` win too.
+- **`HoldPosition` keeps an AI from starting to flee, but does not end a trip to a pad** (built). An AI on
+  `HoldPosition` does not leave, for a pad or elsewhere. Given while he already drives to a pad, it lets him drive on:
+  he shuts down there and starts up at once without a repair. To stop him: `Clear`, then `HoldPosition`.
+- **`Clear` and the next order may stand one after the other,** as Dynamix's missions do; no wait between them is needed (stock
+  scripts).
+- **`Clear` alone** takes the trip away, but he may flee again. It does not end an earlier hold: `HoldPosition` with
+  `false`, or an `Attack`, does (built).
 - **An AI with no order guards its own flag** on a map with the stock paths, such as `MissionGroup\blueBase\blueFlag`, when
   the flag is within 2,500 m. This is on by default and nobody has seen it act (built).
 - **A follower no longer freezes** when its leader drives off while no player looks (played). On stock a new order wakes
@@ -216,6 +223,8 @@ it never touches the modulator, and uses the other four only in need (the AI ski
   one post may leave the tracking off (the AI skill, section 8). Whether one post is enough here is not known.
 - **`postAction(%ai, IDACTION_ECM_TOGGLE, 1);` once still means "on"** (built). To have the jammer off, post it twice.
   A script for Improved alone leaves this post out too, so that the AI keeps its jammer.
+- `$AI::System = 0;` ends it as well: the stock rules then run. A jammer or diffuser that is on at that moment is not
+  switched off by it (built).
 - `$AI::Components = 0;` in the server file ends it for every AI, as on stock. Single parts have switches of their own:
   `variables.md`, section 6.
 
@@ -365,8 +374,6 @@ deaths (run). It is off by default and suits a handful of AI with different name
 
 ## 11. Not known
 
-- Whether `HoldPosition` stops an AI that flees by itself from driving to a pad. `$AI::retreatToPad = 0;` does.
 - Why AI are confused at pads with the new steering.
-- Whether `$AI::System = 0;` alone also ends an AI's work with its parts (section 5). `$AI::Components = 0;` does.
 - Whether the names of campaign pilots show as readable text in multiplayer.
 - How the scoreboard with AI rows looks on a stock client.

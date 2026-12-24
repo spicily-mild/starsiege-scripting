@@ -1,0 +1,13 @@
+player_pods: "Meteor" must be written "meteor" (the case matters)
+ai_respawns.group: is not a key of this kind (see the manual for the keys)
+ai_respawns.groups: is required: a list with one item for each group of computer vehicles that comes back
+ai_respawns.wait: must be a whole number from 1 to 999999 (seconds)
+ai_respawns.pod_height: must be a whole number from 100 to 10000 (metres; the limits are this tool's own)
+ai_respawns.pod_sound: must be true or false
+ai_respawns.ship_load: must be a whole number from 1 to 8 (respawnLib.cs lands no more from one ship)
+ai_respawns.ship_longest: must be a whole number from 0 to 999999 (seconds; 0: a ship waits until it is full)
+ai_respawns.ship_hover: must be a whole number from 1 to 999999 (seconds)
+ai_respawns.ship_lost: "for good" is not one of: for_good, next_ship
+ai_respawns.ship_jumper: must be true or false
+ai_respawns.human_ship: must be the number of a dropship that carries vehicles in the campaign: 92, 111, 130, 132 (respawnLib.cs takes no other: it would use its standard ship)
+ai_respawns.cybrid_ship: must be the number of a dropship that carries vehicles in the campaign: 92, 111, 130, 132 (respawnLib.cs takes no other: it would use its standard ship)

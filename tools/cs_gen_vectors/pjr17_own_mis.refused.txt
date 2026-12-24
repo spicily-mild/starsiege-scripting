@@ -1,0 +1,9 @@
+missions[0].terrain: must not be given with own_mis: what stands in your .mis counts
+missions[0].groups: must not be given with own_mis: what stands in your .mis counts
+missions[0].objects: must not be given with own_mis: what stands in your .mis counts
+missions[0].script.objectives[0].destroy: must not be given with own_mis: this tool does not know the groups of your .mis
+missions[0].script.drop_points[0].name: your .mis has no object of this path: MissionGroup/gone
+missions[0].script.drop_points[1].name: your .mis has no object of this path
+missions[0].script.first_nav: must be the path in your .mis, such as MissionGroup/NavPoints/NavAlpha: with own_mis the project has no objects
+missions[0].planet: is required with own_mis: one of desert, europa, ice, mars, mercury, moon, pluto, temperate, titan, venus
+missions[0].script.drop_points[1].name: must be the path of an object of the .mis, in plain text without ", such as MissionGroup/NavPoints/NavAlpha. Character 17, after "issionGroup/caf", is an accented letter: write the plain one (U+00E9)

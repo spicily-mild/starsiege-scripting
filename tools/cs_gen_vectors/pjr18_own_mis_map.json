@@ -1,0 +1,14 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "CTF_Mine",
+   "own_mis": true,
+   "script": {
+    "game_type": "ctf"
+   }
+  }
+ ],
+ "type": "map"
+}

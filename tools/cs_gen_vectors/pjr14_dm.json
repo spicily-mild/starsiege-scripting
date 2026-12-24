@@ -1,0 +1,34 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "DM_Bad",
+   "objects": [
+    {
+     "id": "d1",
+     "kind": "drop",
+     "team": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "f1",
+     "kind": "flag",
+     "team": "blue",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "game_type": "dm",
+    "mission_name": "DM_Other",
+    "orders": []
+   },
+   "terrain": {
+    "map": "DM_My_Land"
+   }
+  }
+ ],
+ "type": "map"
+}

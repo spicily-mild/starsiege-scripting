@@ -1,0 +1,17 @@
+{
+ "ai_respawns": {
+  "groups": [
+   {
+    "group": "MissionGroup/AI/red",
+    "place": "MissionGroup/AI/landing",
+    "way": "ship"
+   }
+  ],
+  "pod_sound": true,
+  "wait": 45
+ },
+ "author": "cs_gen vectors",
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_Ships_Only"
+}

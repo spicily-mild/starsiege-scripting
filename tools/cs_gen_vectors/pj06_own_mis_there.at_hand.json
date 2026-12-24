@@ -1,0 +1,15 @@
+{
+ "code": {
+  "om1": "// mine\r\n  Function init ()\r\n{\r\n   order(\"MissionGroup/a\", HoldFire, true);\r\n}\r\n"
+ },
+ "drops": {
+  "om1": 1
+ },
+ "mis": {
+  "om1": [
+   "missiongroup",
+   "missiongroup/nav",
+   "missiongroup/nav/a"
+  ]
+ }
+}

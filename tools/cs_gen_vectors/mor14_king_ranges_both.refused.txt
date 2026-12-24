@@ -1,0 +1,1 @@
+warn_range: must be smaller than king_range: the King is warned at the first and loses the crown past the second

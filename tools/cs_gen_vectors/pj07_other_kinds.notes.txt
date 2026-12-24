@@ -1,0 +1,1 @@
+missions[0].own_mis: your .mis was not looked at. It needs the drop points of its game, and every path the script names

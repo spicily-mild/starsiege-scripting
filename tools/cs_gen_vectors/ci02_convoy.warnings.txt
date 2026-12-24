@@ -1,0 +1,1 @@
+shots[3].path: this is the last camera path. Its last point needs the speed 0.000001, or the camera goes round and the functions of the path run again

@@ -1,0 +1,2 @@
+player_pods: "inside" is not offered: a player's vehicle carried down in a pod "has a tendency to crash the game" (Com. Sentinal's tutorial), and nobody has tried it with respawnLib.cs. Write "meteor"
+ai_respawns: must be an object with "groups" and, if you like, the settings wait, pod_height, pod_sound, ship_load, ship_longest, ship_hover, ship_lost, ship_jumper, human_ship, cybrid_ship

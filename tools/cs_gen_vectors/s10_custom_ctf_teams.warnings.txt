@@ -1,0 +1,6 @@
+missions item 1: "CTF_Friends" is not a stock map: CTF_Friends.mis and CTF_Friends.cs must be in the server's multiplayer folder, or the cycle stops at this stage with no mission
+missions item 1: most capture the flag maps are for blue and purple, as all six stock ones. "teams" must name the teams that have a base on "CTF_Friends": a team without one cannot bring a flag home
+missions item 2: "TDM_Yard" is not a stock map: TDM_Yard.mis and TDM_Yard.cs must be in the server's multiplayer folder, or the cycle stops at this stage with no mission
+vehicles.all: on retail 1.000 allowVehicle(all, FALSE) leaves the cheat vehicles allowed; the 1.003 patch made it act on every vehicle (the 1.003 readme)
+vehicles: "all" is false and "on" names nothing: no player can take a vehicle, unless the script of a map allows some. Name in "on" what you want to allow
+weapons: "all" is false and "on" names nothing: no weapon is allowed, unless the script of a map allows some. Name in "on" what you want to allow

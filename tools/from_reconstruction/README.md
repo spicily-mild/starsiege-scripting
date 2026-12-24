@@ -1,7 +1,23 @@
 # Mission and vehicle file tools (from the Starsiege reconstruction project)
 
+## Make the map file of a project file
+
+`tools/cs_gen.py project` writes the scripts of a project file ([its manual](../../docs/CS_GEN.md), section 31). The map file (`.mis`) comes from the same
+file with `scripts/mission_to_spec.py`:
+
+```
+python3 -I scripts/mission_to_spec.py build my.ssproject.json DM_My_First DM_My_First.mis --game "C:\Dynamix\Starsiege"
+```
+
+`DM_My_First` is the name of the mission in the project file. After `--game` stands your game's folder: the tool reads the ground of the stock map there and
+changes nothing. If it says that it found two files of one name, give a smaller folder, such as `C:\Dynamix\Starsiege\multiplayer`.
+
+New: five maps made this way were read back and found in order, but **none has been loaded in the game yet**.
+
+## About these copies
+
 Byte copies of the reconstruction project's tools for `.mis` mission files and `.veh`/`.fvh` vehicle files, as it
-published them on 2026-12-15 to 2026-12-19 (sha256 below). The reconstruction keeps the maintained copies; fixes come in
+published them on 2026-12-15 to 2026-12-22 (sha256 below). The reconstruction keeps the maintained copies; fixes come in
 later releases. The release of 2026-12-04 had older copies of the same tools and of the three probes in `scripts/probes/`.
 
 Python 3, standard library only. Run them from this folder (`tools/from_reconstruction/`): `python3 -I scripts/TOOL.py ...`.
@@ -12,6 +28,9 @@ files are untrusted data: always run with `-I`.
 | tool | what |
 |---|---|
 | `scripts/mis_tool.py` | dump, build and check `.mis` mission files (the object tree, with the fields it decodes), retail 1.000; reads `tables/persist_classes_retail.csv` |
+| `scripts/mission_to_spec.py` | makes the `.mis` of one mission of a project file, as above; it needs `scripts/ted_tool.py`, `scripts/vol_hash.py` and the two files in `recon/` |
+| `scripts/ted_tool.py` | read, check and build terrain files (`.ted.vol`); one line of its description was shortened here |
+| `scripts/vol_hash.py` | lists what is in the game's volumes (`.vol`) |
 | `scripts/parse_mission.py` | parse a `.mis` into a flat list of its objects (`mission_objects.csv`), for its CSV listing (`mis_tool.py` reads and edits); it wants the class table `persist_classes.csv` in the output folder: `mkdir out && cp tables/persist_classes.csv out/ && python3 -I scripts/parse_mission.py out FILE.mis` |
 | `scripts/build_vehicle_config.py` | build `.veh` / `.fvh` vehicle files (HERC, TANK or FLYR objects) from a JSON spec, dump existing ones to that spec, and `check` / `checkmis` a file or a mission's vehicles (dump, build, compare) |
 | `scripts/decode_vehicle_config.py` | one line per vehicle configuration (`.fvh`/`.veh`, and the HERC/TANK/FLYR objects inside a `.mis`) |
@@ -41,6 +60,11 @@ in use at 0.0; `mis_field_coverage.py` 7,852 objects, 7,097 whole, 755 in part, 
 by sha256 only.
 
 sha256:
+    49a8b547b4a33b775bb09990074085948ce8a893ffe27d3da0e69ee38305a9c8  recon/notes/a021/mis/mis_gen.py
+    e355d7ff7c82cb0e6480b5b85cb5d64d4086083bfa234b12a111979597fda708  recon/notes/s045_415/vehicles.csv
+    1a1aec2db7af81cded2eb5d1dddd04f451456f5eb69b37b31462a9a8dddb0699  scripts/mission_to_spec.py
+    5c9de37f4222a66ce766f18866fdbce2e5ace0eba87dd65993c966da48812517  scripts/ted_tool.py
+    56143bf50ec4fe9be7025c6138c6b9d474d377a4d0b3cc40fd62dbfb865016d4  scripts/vol_hash.py
     84630baf125b51332934d729b72c1f535dbf70ae565bc1de13668e27a985b2e2  scripts/build_vehicle_config.py
     22bed346f48ca296ac493b48b7bc1cb9b83c64779fe2499d5c134b10c857bff0  scripts/decode_vehicle_config.py
     7bc1826168badeec194bc376b2d04927a9178e60e86714e77745b624728d9768  scripts/lzh_decode.py

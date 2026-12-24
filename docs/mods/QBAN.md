@@ -75,9 +75,8 @@ recognised and banned again.
   message `$Qreason`.
 - The port is stored as `:0`, which matches any port. An address part of 0 matches any value; that is how one entry
   covers a subnet.
-- **The 10 minutes.** The readme says that the server refuses that address for this time. In 1.004 `ban()` keeps the
-  address together with the port [E, 1.004, not run], so a player who comes back from another port may get in earlier.
-  `Qcheck()` then bans them again, since the list ignores the port.
+- **The 10 minutes.** The readme says that the server refuses that address for this time. The game's
+  `ban()` is no lasting ban; the list is what holds. `Qcheck()` looks at it on each join and bans the player again.
 
 </details>
 

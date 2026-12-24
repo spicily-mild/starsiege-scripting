@@ -272,7 +272,7 @@ In the shipped maps they stand out of the way, at a height below zero:
 | `NexusBeam` | an effect that vehicles can drive through. The script hides it while the Nexus is shut |
 | `navNexus` | nav point, label "Nav Alpha" |
 | a small trigger, any name | script class `nexus`: here the flags become points |
-| a large round trigger, any name | script class `camper`, 400 x 400 x 400, contact rate 1: the camping zone |
+| a large trigger, any name | script class `camper`, 400 x 400 x 400, "Is Sphere" on, contact rate 1: the camping zone. It reaches 200 meters each way from its middle |
 
 **The contact rate matters.** It sets how often the trigger reports a vehicle inside it. With 1, the library's camping
 times are in seconds.
@@ -290,9 +290,11 @@ labels and the contact rate agree too. A label is stored as a number, whose text
 - The `nexus` trigger differs from map to map: from 5 x 5 x 20 to 30 x 30 x 30. Three maps use 10 x 50 x 30.
 - In the shipped maps it is named `goal`, and the camping trigger `antiCamp`.
 - The contact rate is 1 for `antiCamp`, and 0.1 for `goal` and `Contact`, in all five maps.
-- The camping trigger is a sphere of radius 400 in four maps. That is how a round trigger of 400 x 400 x 400 is read
-  [E, 1.000]. In `HUNT_Requiem_for_Gen_Lanz` it is a box, 600 x 750 x 500, although the head says it must be
-  spherical. The middle of that box is about 270 meters from the beam. The beam is still inside it.
+- The camping trigger is 400 x 400 x 400 with "Is Sphere" on in four maps. A trigger ends at its box, round or not, so
+  the zone reaches 200 meters each way from its middle, plus the vehicle's own size [E, 1.004]; not run at this size.
+  In a cube "Is Sphere" changes nothing.
+- In `HUNT_Requiem_for_Gen_Lanz` "Is Sphere" is off and the box is 600 x 750 x 500, although the head says the trigger
+  must be spherical. The middle of that box is about 270 meters from the beam. The beam is still inside it.
 - The flag shapes are `team1.dts` (yellow), `team2.dts` (blue), `team3.dts` (red) and `team4.dts` (purple).
 - The beam is `fx_tele_t.dts` in three maps, `fx_elec.dts` in `HUNT_Circular_Logic` and `cin_beam.DTS` in
   `HUNT_Cold_Titan_Night`. An object named `husk` stands at the same place; no script uses that name.

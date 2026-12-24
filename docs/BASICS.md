@@ -136,6 +136,10 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   C&D), then team, pilot and place. A stock `.fvh` (`"Olympian.fvh"` or `"vehicles\\Olympian.fvh"`) or a `.veh`
   written by `storeObject` works; the vehicle is whatever the file holds, whatever its name; `vehicle::onAdd` runs
   inside `loadObject`; it starts at 0,0,0 [R, 1.003r and 1.000].
+  **A second way, with no extra file to give out:** build the vehicle in the mission editor, place it far from the play
+  in a group of its own, and copy it by its path: `%herc = cloneVehicle("MissionGroup/Embryos/Embryo1");` (Orogogus,
+  `StarsiegeAssault.cs`; about a dozen files do it), then team, pilot, group and place as for every new vehicle [C]. Not
+  known: whether players see or shoot the parked one.
 
 ## Scoreboard
 

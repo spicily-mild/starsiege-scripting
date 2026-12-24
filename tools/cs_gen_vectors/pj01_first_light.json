@@ -1,0 +1,182 @@
+{
+ "author": "me",
+ "campaign": {
+  "player_race": "human_rebel",
+  "start_date": 28300101,
+  "tech_level": 3
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "It joins the mines and the depot.",
+   "title": "The mine road is built"
+  },
+  {
+   "date": 28300103,
+   "text": "Imperial Hercs take the road between the mines and the depot.",
+   "title": "The mine road is closed"
+  }
+ ],
+ "folder": "First Light",
+ "format": "ss-project 1",
+ "line_end": "crlf",
+ "missions": [
+  {
+   "groups": [
+    {
+     "id": "raiders",
+     "name": "Raiders",
+     "patrol": "@road"
+    }
+   ],
+   "name": "fl1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "name": "dropPoint1",
+     "x": -9,
+     "y": 606
+    },
+    {
+     "id": "alpha",
+     "kind": "nav",
+     "label": "alpha",
+     "name": "NavAlpha",
+     "x": 135,
+     "y": 1777
+    },
+    {
+     "group": "@raiders",
+     "heading": 180,
+     "id": "talon1",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 137,
+     "y": 1749
+    },
+    {
+     "group": "@raiders",
+     "heading": 180,
+     "id": "talon2",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": -8,
+     "y": 1871
+    },
+    {
+     "id": "road",
+     "kind": "path",
+     "name": "RaiderPath",
+     "points": [
+      [
+       137,
+       1749
+      ],
+      [
+       -8,
+       1871
+      ],
+      [
+       146,
+       2021
+      ],
+      [
+       307,
+       1899
+      ]
+     ]
+    }
+   ],
+   "script": {
+    "border": {
+     "center": "@alpha",
+     "lost_at": 3500,
+     "warn_at": 3000
+    },
+    "end_date": 28300210,
+    "first_nav": "@alpha",
+    "location": "Tharsis",
+    "long_brief": "Two Talons walk the old mine road. Find them at Nav Alpha and destroy both.",
+    "lost_text": "The patrol still holds the road.",
+    "music": [
+     "SS3",
+     "Cyberntx",
+     "SS4"
+    ],
+    "objectives": [
+     {
+      "destroy": "@raiders",
+      "short": "Destroy the patrol"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Destroy the Imperial patrol.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  },
+  {
+   "name": "fl2",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "name": "dropPoint1",
+     "x": -402,
+     "y": -1226
+    },
+    {
+     "id": "alpha",
+     "kind": "nav",
+     "label": "alpha",
+     "name": "NavAlpha",
+     "x": 1204,
+     "y": 1499
+    }
+   ],
+   "own_code": true,
+   "script": {
+    "first_nav": "@alpha",
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and hold it until the trucks come.",
+    "lost_text": "The trucks never came.",
+    "music": [
+     "SS3"
+    ],
+    "objectives": [
+     {
+      "short": "Hold Nav Alpha"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Reach the depot.",
+    "title": "The Depot",
+    "won_text": "The depot is ours."
+   },
+   "terrain": {
+    "map": "HA2"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28291230,
+   "source": "news_net",
+   "text": "Imperial patrols were seen on the old mine road.",
+   "ticker": "Patrols on the mine road."
+  },
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "Imperial patrols have closed the old mine road.",
+   "ticker": "Mine road closed!"
+  }
+ ],
+ "type": "campaign"
+}

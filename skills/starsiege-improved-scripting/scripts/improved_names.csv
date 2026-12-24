@@ -1,46 +1,46 @@
 name,kind,min_args,max_args,usage,side,certainty
-String::findSubStr,command,2,2,"String::findSubStr(text, find)",both,built
-String::getSubStr,command,3,3,"String::getSubStr(text, start, count)",both,built
-String::Compare,command,2,2,"String::Compare(a, b)",both,built
-String::NCompare,command,3,3,"String::NCompare(a, b, count)",both,built
-String::ICompare,command,2,2,"String::ICompare(a, b)",both,built
-String::empty,command,1,1,String::empty(text),both,built
-String::convertSpaces,command,1,1,String::convertSpaces(text),both,built
-String::left,command,2,2,"String::left(text, count)",both,built
-String::right,command,2,2,"String::right(text, count)",both,built
-String::starts,command,2,2,"String::starts(text, start)",both,built
-String::ends,command,2,2,"String::ends(text, end)",both,built
-String::insert,command,3,3,"String::insert(text, add, place)",both,built
-String::len,command,1,1,String::len(text),both,built
-String::length,command,1,1,String::length(text),both,built
-String::rpad,command,2,3,"String::rpad(text, width[, fill])",both,built
-String::lpad,command,2,3,"String::lpad(text, width[, fill])",both,built
-String::cpad,command,2,3,"String::cpad(text, width[, fill])",both,built
-String::trim,command,1,1,String::trim(text),both,built
-String::toupper,command,1,1,String::toupper(text),both,built
-String::tolower,command,1,1,String::tolower(text),both,built
-String::char,command,2,2,"String::char(text, place)",both,built
-String::Replace,command,3,3,"String::Replace(text, find, put)",both,built
-String::Escape,command,1,1,String::Escape(text),both,built
-String::Dup,command,2,2,"String::Dup(text, times)",both,built
-String::explode,command,3,3,"String::explode(text, separator, arrayName)",both,built
-getWord,command,2,2,"getWord(text, n)",both,built
-chr,command,1,1,chr(code),both,built
-ord,command,1,1,ord(letter),both,built
-sprintf,command,1,,"sprintf(format[, a, b ...])",both,built
-escapeString,command,1,1,escapeString(text),both,built
-cos,command,1,1,cos(radians),both,built
-sin,command,1,1,sin(radians),both,built
-tan,command,1,1,tan(radians),both,built
-round,command,1,1,round(number),both,built
-fmod,command,2,2,"fmod(a, b)",both,built
-trunc,command,1,1,trunc(number),both,built
-pow,command,2,2,"pow(base, exponent)",both,built
+String::findSubStr,command,2,2,"String::findSubStr(text, find)",both,run
+String::getSubStr,command,3,3,"String::getSubStr(text, start, count)",both,run
+String::Compare,command,2,2,"String::Compare(a, b)",both,run
+String::NCompare,command,3,3,"String::NCompare(a, b, count)",both,run
+String::ICompare,command,2,2,"String::ICompare(a, b)",both,run
+String::empty,command,1,1,String::empty(text),both,run
+String::convertSpaces,command,1,1,String::convertSpaces(text),both,run
+String::left,command,2,2,"String::left(text, count)",both,run
+String::right,command,2,2,"String::right(text, count)",both,run
+String::starts,command,2,2,"String::starts(text, start)",both,run
+String::ends,command,2,2,"String::ends(text, end)",both,run
+String::insert,command,3,3,"String::insert(text, add, place)",both,run
+String::len,command,1,1,String::len(text),both,run
+String::length,command,1,1,String::length(text),both,run
+String::rpad,command,2,3,"String::rpad(text, width[, fill])",both,run
+String::lpad,command,2,3,"String::lpad(text, width[, fill])",both,run
+String::cpad,command,2,3,"String::cpad(text, width[, fill])",both,run
+String::trim,command,1,1,String::trim(text),both,run
+String::toupper,command,1,1,String::toupper(text),both,run
+String::tolower,command,1,1,String::tolower(text),both,run
+String::char,command,2,2,"String::char(text, place)",both,run
+String::Replace,command,3,3,"String::Replace(text, find, put)",both,run
+String::Escape,command,1,1,String::Escape(text),both,run
+String::Dup,command,2,2,"String::Dup(text, times)",both,run
+String::explode,command,3,3,"String::explode(text, separator, arrayName)",both,run
+getWord,command,2,2,"getWord(text, n)",both,run
+chr,command,1,1,chr(code),both,run
+ord,command,1,1,ord(letter),both,run
+sprintf,command,1,,"sprintf(format[, a, b ...])",both,run
+escapeString,command,1,1,escapeString(text),both,run
+cos,command,1,1,cos(radians),both,run
+sin,command,1,1,sin(radians),both,run
+tan,command,1,1,tan(radians),both,run
+round,command,1,1,round(number),both,run
+fmod,command,2,2,"fmod(a, b)",both,run
+trunc,command,1,1,trunc(number),both,run
+pow,command,2,2,"pow(base, exponent)",both,run
 isFunction,command,1,1,isFunction(name),both,run
-isNumeric,command,1,1,isNumeric(text),both,built
-int2hex,command,1,2,"int2hex(number[, 1])",both,built
-flt2hex,command,1,2,"flt2hex(number[, 1])",both,built
-SSX::version,command,0,0,"SSX::version(): the version of the plugin interface, not of the game",both,built
+isNumeric,command,1,1,isNumeric(text),both,run
+int2hex,command,1,2,"int2hex(number[, 1])",both,run
+flt2hex,command,1,2,"flt2hex(number[, 1])",both,run
+SSX::version,command,0,0,"SSX::version(): 1.0, the version of the plugin interface, the same in every build",both,run
 SSX::listPlugins,command,0,0,"SSX::listPlugins(): prints the plugins, gives their number",both,built
 Loadout::new,command,2,2,"Loadout::new(name, chassis)",server,run
 Loadout::set,command,3,3,"Loadout::set(name, field, value)",server,played
@@ -55,12 +55,14 @@ Loadout::delete,command,1,1,Loadout::delete(name),server,run
 Spawn::vehicle,command,5,9,"Spawn::vehicle(chassis, objectName, x, y, z, rotation, team, class, pilot)",server,run
 Spawn::object,command,7,,"Spawn::object(objectName, className, x, y, z, rotation, team, ...)",server,run
 Spawn::setSkin,command,2,2,"Spawn::setSkin(vehicle, skin)",server,built
-Spawn::setClass,command,2,2,"Spawn::setClass(vehicle, class)",server,built
+Spawn::setClass,command,2,2,"Spawn::setClass(vehicle, class)",server,run
 Spawn::isSharedChassis,command,1,1,Spawn::isSharedChassis(chassis),server,built
 listBans,command,0,0,listBans(),server,run
 unban,command,1,1,unban(address),server,run
 getPlayerAddress,command,1,1,getPlayerAddress(playerId),server,built
-playerListEx,command,0,0,playerListEx(),server,built
+playerListEx,command,0,0,playerListEx(),server,run
+setShapeScale,command,2,2,"setShapeScale(id, scale): a StaticShape at 0.05 to 200 times its size",server,run
+getShapeScale,command,1,1,getShapeScale(id),server,run
 dbgPrint,command,2,3,"dbgPrint(file, line[, expression])",both,run
 dbgPrintCall,command,1,1,dbgPrintCall(functionName),both,run
 dbgWatch,command,1,1,"dbgWatch(""$name"")",both,run
@@ -173,10 +175,10 @@ $AI::stats,variable,,,"default 0; 1 = aiStats, AISTUCK, AIROUTEDRV lines: measur
 $AI::orderStats,variable,,,default 0; the seconds between two reports: measuring only,server,played
 $AI::UtilStats,variable,,,1 in the logs; the AIMAP line every 10 seconds: measuring only,server,run
 $AI::Components,variable,,,"default 1; 0 = as stock: the AI does not work its shield modulator, capacitors, jammer and diffuser by rule",server,run
-$AI::Scap,variable,,,"by its name the shield capacitor alone, under $AI::Components; whether the reactor capacitor too is not known",server,built
-$AI::Smod,variable,,,"by its name the shield modulator alone, under $AI::Components",server,built
-$AI::Jam,variable,,,"by its name the jammer alone, under $AI::Components",server,built
-$AI::CompLog,variable,,,1 = lines on the parts an AI works: measuring only,server,built
+$AI::Scap,variable,,,default 1; 0 = the AI leaves the shield capacitor and the reactor capacitor alone,server,built
+$AI::Smod,variable,,,default 1; 0 = the AI leaves the shield modulator alone,server,built
+$AI::Jam,variable,,,default 1; 0 = the AI leaves the jammer and the thermal diffuser alone,server,built
+$AI::CompLog,variable,,,default 0; 1 = lines on the parts an AI works: measuring only,server,built
 $pref::AI::Why,variable,,,default false; true = lines on drones and campaign pilots: measuring only,server,played
 $pref::AI::EvidenceFix,variable,,,"default 63, a sum; 0 = as stock",server,played
 $pref::Display::Borderless,variable,,,default true; false = as stock,client,played

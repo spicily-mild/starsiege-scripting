@@ -3,7 +3,7 @@
 is printing errors.
 
 Usage:  python3 -I log_errors.py CONSOLE_LOG [--since TEXT] [--all] [--skip REGEX]... [--errors]
-  --since TEXT   start after the last line containing TEXT (default: the last session header '----- MM/DD/YYYY')
+  --since TEXT   start after the last line containing TEXT (default: the last start of the game, a line such as '----- 12/4/2026 -- 19:02:16 -----')
   --all          the whole file
   --skip REGEX   leave out the lines that match REGEX (your own echo() lines, e.g. --skip "^MYTEST"); may be repeated
   --errors       print only the error lines, not the other lines
@@ -18,6 +18,7 @@ import os, re, sys
 
 ERROR = re.compile(r"Unknown command|SYNTAX ERROR|syntax error|parse error|Could not locate|invalid script file|doesn't exist|"
                    r"Unknown class|bad managerId|\berror\b", re.I)
+START = re.compile(r'-{3,} *\d{1,2}/\d{1,2}/\d{4}\b')     # the line the game writes at each start: month/day/year, a day or month below 10 with one figure or two
 # Lines the game and the stock scripts print at every start: not faults
 NORMAL = re.compile(r'^(Version|Build Note|Copyright|SUCCESS on PORT|connect size|Sending \d+ players|SPLASH|CREATING DUST|'
                     r'setting up generic|COMMAND LINE SERVER|Executing |exec\("repath\.cs"\);|messageCanvasDevice: simCanvasName|'
@@ -41,14 +42,14 @@ def main(argv):
             if a == '--skip':
                 try: skips.append(re.compile(argv[i + 1]))
                 except re.error as x: print('log_errors: --skip %r is no regular expression: %s' % (argv[i + 1], x)); return 2
-    lines = open(path, 'rb').read().decode('latin-1').replace('\r\n', '\n').split('\n')
+    with open(path, 'rb') as f: lines = f.read().decode('latin-1').replace('\r\n', '\n').split('\n')
     start = 0
     if '--all' not in argv:
         if '--since' in argv:
             want = argv[argv.index('--since') + 1]
             idx = [i for i, l in enumerate(lines) if want in l]
         else:
-            idx = [i for i, l in enumerate(lines) if re.match(r'-+ \d\d/\d\d/\d{4}', l)]
+            idx = [i for i, l in enumerate(lines) if START.match(l)]
         start = idx[-1] + 1 if idx else 0
     errors, other = {}, {}
     for l in lines[start:]:

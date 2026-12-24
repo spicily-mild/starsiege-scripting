@@ -1,0 +1,7 @@
+author: must be plain text: printable ASCII characters only, on one line. Character 1 is a curly quotation mark, as word processors make them (U+201C)
+hostname: must be plain text: printable ASCII characters only, on one line. Character 2, after "J", is a letter with two dots: write oe (U+00F6)
+password: must be plain text: printable ASCII characters only, on one line. Character 2, after "a", is a tab (U+0009)
+log_file: must be plain text: printable ASCII characters only, on one line. Character 4, after "log", is a control character: take it out (U+0007)
+missions item 1: must be plain text without " or \. Character 4, after "DM_", is an accented letter: write the plain one (U+00C9)
+missions item 2: must be plain text without " or \. Character 30, after "p with a smile ", is one that the game's scripts cannot be given (U+1F600)
+missions item 3: must be plain text without " or \. Character 4, after "DM_", is one that the game's scripts cannot be given (U+0416)

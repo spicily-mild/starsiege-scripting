@@ -1,0 +1,7 @@
+campaign/My Campaign/campaign.cs
+campaign/My Campaign/oc1.cs
+campaign/My Campaign/oc2.cs
+campaign/My Campaign/scanX.cs
+campaign/My Campaign/encyclopedia.cs
+campaign/My Campaign/readme.txt
+campaign/My Campaign/ss-built.txt

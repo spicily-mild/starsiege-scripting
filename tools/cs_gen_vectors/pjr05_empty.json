@@ -1,0 +1,33 @@
+{
+ "format": "ss-project 1",
+ "missions": [
+  {},
+  {
+   "groups": [
+    {}
+   ],
+   "objects": [
+    {},
+    {
+     "kind": "drop"
+    },
+    {
+     "kind": "vehicle"
+    },
+    {
+     "kind": "path",
+     "points": []
+    },
+    {
+     "kind": "nav"
+    },
+    {
+     "kind": "turret"
+    }
+   ],
+   "script": {},
+   "terrain": {}
+  }
+ ],
+ "type": "campaign"
+}

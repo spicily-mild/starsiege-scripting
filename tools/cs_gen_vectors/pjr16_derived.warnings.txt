@@ -1,0 +1,2 @@
+missions[0].script.objectives[0]: nothing completes this primary objective, so the mission cannot be won: give it "destroy", or write code of your own for it (own_code)
+missions[1].script.objectives[0]: nothing completes this primary objective, so the mission cannot be won: give it "destroy", or write code of your own for it (own_code)

@@ -1,0 +1,1 @@
+stock_map: CTF_Winter_Wasteland is a capture the flag map. Its flags stand there, but nobody can take them

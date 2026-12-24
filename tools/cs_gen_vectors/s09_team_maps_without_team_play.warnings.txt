@@ -1,0 +1,7 @@
+private: this server tells the public server lists that it is there, and looks for Dynamix's old list servers, which are gone. A stock 1.004 server stood still for about 30 seconds each time, 2 and 4 minutes after its start, and its players froze (seen in runs; by the program it goes on every 2 minutes; how long it takes depends on the machine). For friends or a test, write "private": true. For a public server, put list servers that exist into master.cs, and take the dead ones out
+missions item 1: "CTF_Friends" is not a stock map: CTF_Friends.mis and CTF_Friends.cs must be in the server's multiplayer folder, or the cycle stops at this stage with no mission
+missions item 1: "CTF_Friends" is a team map by its name, but this server is without team play: every player is then on red, and everybody is everybody's enemy. Set "team_play": true and name the teams of the map in "teams"
+missions item 2: "tdm_Yard" is not a stock map: tdm_Yard.mis and tdm_Yard.cs must be in the server's multiplayer folder, or the cycle stops at this stage with no mission
+missions item 2: "tdm_Yard" is a team map by its name, but this server is without team play: every player is then on red, and everybody is everybody's enemy. Set "team_play": true and name the teams of the map in "teams"
+missions item 3: "My_Arena" is not a stock map: My_Arena.mis and My_Arena.cs must be in the server's multiplayer folder, or the cycle stops at this stage with no mission
+weapons.on: changes nothing, as everything is allowed already. To allow only what "on" names, write "all": false

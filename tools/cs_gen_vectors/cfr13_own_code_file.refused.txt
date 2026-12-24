@@ -1,0 +1,1 @@
+missions[2].name: is the name of the file with your own code for missions[1]: the script of this mission would be written over it

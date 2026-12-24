@@ -1,0 +1,26 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "TDM_Bad",
+   "objects": [
+    {
+     "id": "d1",
+     "kind": "drop",
+     "team": "blue",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "game_type": "tdm"
+   },
+   "terrain": {
+    "map": "DM_Impact",
+    "world": "Mars"
+   }
+  }
+ ],
+ "type": "map"
+}

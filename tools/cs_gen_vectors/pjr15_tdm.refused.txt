@@ -1,0 +1,2 @@
+missions[0].terrain: must have "map" alone, or "own" and "world"
+missions[0].objects: has drop points for fewer than two teams: a team deathmatch needs two

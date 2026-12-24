@@ -1,0 +1,2 @@
+# What cs_gen.py wrote here, with the sha256 of each file. It replaces only files that still have it. Do not change this list.
+f4e8c7eda90d082967c585ad0678d40d555959eed747273757f98a4e16436e6c  CnH_Mine.cs

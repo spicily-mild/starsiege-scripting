@@ -1,12 +1,14 @@
 # cs_lint.py: a checker for Starsiege `.cs` scripts
 
-Version 1.5. Free to use and share; not to be sold. Compiled by mkhcybrids.
+Version 1.8. Free to use and share; not to be sold. Compiled by mkhcybrids.
 
 Starsiege (Dynamix, 1999) loads a script without checking it. A missing `;` near the top of a map script makes the
-game print one line on the console and drop **the rest of the file**; a misspelt command, a callback with a wrong
-name or a `%variable` with a typo in it print nothing at all, and the map just does not do what its script says.
+game print one line on the console and drop **the rest of the file**. A misspelt command prints `NAME: Unknown
+command.`, but only when its line runs, and only to who looks at the console. A callback with a wrong name or a
+`%variable` with a typo in it prints nothing at all, and the map just does not do what its script says.
 `cs_lint.py` reads a script the way the game does and reports these things with the line they are on. It reads
-scripts; it changes nothing and it does not start the game.
+scripts; it never changes your file and it does not start the game. On request it writes a repaired copy
+([Repairs](#repairs-the-checker-can-make)).
 
 It knows the language of retail 1.000 to 1.004 and of the 2021 community exe (which prints `V 001.003r`), the 763
 commands of the exe, the functions of the stock libraries (`stdlib.cs`, `missionStdLib.cs`, `multiplayerStdLib.cs`,
@@ -24,7 +26,7 @@ commands of the exe, the functions of the stock libraries (`stdlib.cs`, `mission
 | `cs_lint.py` | the checker |
 | `cs_lint.bat` | Windows: drag `.cs` files or a folder onto it |
 | `cs_read.py` | the reading of a map: what the game loads in what order, and which definition of each function is in effect (`cs_lint.py` uses it; it also runs by itself: `python cs_read.py mymap.cs`). For the exact chain give it your game's unpacked `scripts.vol` with `--lib DIR`; without it, it assumes the stock start order and knows the stock libraries' functions by name only, and says so. A library that is not in the map's folder: `--lib MyLib.cs` |
-| `mis_tree.py` | the object paths of a `.mis` (`python mis_tree.py mymap.mis`), with each object's position, rotation, script class, shape or interior file, and a trigger's box or sphere where its record holds them (`--plain`: paths and classes only) |
+| `mis_tree.py` | the object paths of a `.mis` (`python mis_tree.py mymap.mis`), with each object's position, rotation, script class, shape or interior file, the team of a building or turret, and a trigger's box or sphere where its record holds them (`--plain`: paths and classes only) |
 | `log_errors.py` | the error lines of a `console.log` after a run in the game |
 | `cs_command_reference.csv`, `stock_functions.csv`, `cs_tags.txt` | the tables: the engine's commands, the stock libraries' functions (names only), the stock tags |
 | `improved_names.csv` | the commands, callbacks and variables that Starsiege Improved adds to 1.004, each with how sure it is; for `--exe improved` |
@@ -40,8 +42,13 @@ From a command line:
     python cs_lint.py mymap.cs
     python cs_lint.py mymap.cs --mis mymap.mis      (also checks the "MissionGroup/..." paths against the mission)
     python cs_lint.py multiplayer                    (every .cs in a folder)
+    python cs_lint.py --fixes mymap.cs               (what it can repair for certain; changes nothing)
+    python cs_lint.py --fix mymap.cs                 (writes a repaired copy, mymap_fixed.cs)
+    python cs_lint.py --own-callback player::onAdd mymap.cs     (the library's function, ready to paste into your map)
     python cs_lint.py --help                         (the options)
     python cs_lint.py --rules                        (the rules)
+
+A folder of 300 scripts takes about half a minute.
 
 Try it on the demo: `python cs_lint.py cs_lint_demo.cs` reports eleven warnings and one syntax error, such as
 
@@ -49,6 +56,73 @@ Try it on the demo: `python cs_lint.py cs_lint_demo.cs` reports eleven warnings 
     cs_lint_demo.cs:25: W call to 'sayy', which is not an engine command or a function defined in the files given (did you mean 'say'?) [unknown-call]
     cs_lint_demo.cs:30: E syntax error: expected ')' but found ';'  (the engine drops this statement and everything after it in the file; nothing below it is checked: fix it and run the checker again) [syntax]
     1 file(s) checked, 1 with findings: 1 syntax error(s), 11 warning(s)
+
+## Repairs the checker can make
+
+Some mistakes have only one right form: a comma before the closing bracket, `If` for `if`, a slanted quote from a word
+processor. For these the checker can show the repair, and make it in a copy.
+
+1. See what it would do. Nothing is changed:
+
+       python cs_lint.py --fixes mymap.cs
+
+   It prints the line, the old text and the new text:
+
+       mymap.cs:12: [team-tag]
+             12 old: setTeam($guard, IDSTR_TEAM_PURPLE);
+                new: setTeam($guard, *IDSTR_TEAM_PURPLE);
+
+   Below a syntax error the checker cannot read on until that error is repaired. So `--fix` may make more repairs than `--fixes`
+   showed; it lists every one.
+
+2. Have the copy written:
+
+       python cs_lint.py --fix mymap.cs
+
+   The copy is `mymap_fixed.cs`, beside your file. **Your own file is never changed**, and no other file is written over.
+3. Read the changes and run the checker on the copy. Then give the copy the name of the map: a map's `.cs` must have the
+   same name as its `.mis`. To undo it, go back to your own file.
+
+A repair is offered only when the script itself shows the one right form. Each is tried first: the finding has to be gone,
+and no new one may come up (what the checker finds below a repaired syntax error was there before, only unseen). Whatever needs your word is left to you: a misspelt name, a missing value, a `%word` in
+`schedule()` text that may need quotes. A repair can wake up a line that never worked, for example a callback whose name
+had one `:` too few. So test the map.
+
+| finding | the repair |
+|---|---|
+| `syntax`: a slanted quote | straight quotes, when it is plain where the text ends |
+| `syntax`: `If`, `Function`, `Return` | lower case |
+| `syntax`: `say(0, 1, "x", );` | the last comma goes |
+| `syntax`: `echo(1);;` or `};` after a function | the extra `;` goes |
+| `syntax`: no `;` at the end of a line, or before a `}` | the `;` |
+| `syntax`: `exec("x.cs";` | the `)`, when the line has no other bracket |
+| `syntax`: a function without its last `}` | the `}`, when the function has no other `{` in it |
+| `syntax`: `.5`, `++%i;`, `$a[1][2]`, `%a SPC %b`, `/* ... */` | `0.5`, `%i++;` (not where the value is used, as in `$x = ++%i;`), `$a[1, 2]`, `%a @ " " @ %b`, `//` in front of each line |
+| `trailing-chars`, `block-comment` | the stray characters go; `//` |
+| `assign-in-if` | `==`, when one plain value stands behind the `=` |
+| `single-colon` | `::`, when that gives the name of a callback and the function would not push a library's aside |
+| `team-tag`, `getteam-compare`, `getteam-path` | the `*`, the bracket, `getObjectId()` |
+| `script-text`, `team-in-text` | the `;` at the end of the text; the quotes round the team's name |
+| `schedule-local` | `"f(" @ %x @ ");"`, when `%x` is a number or an ID, or stands inside quotes of its own |
+| `pilot-fields` | `orderFreq = 2.0;`, when only that line is missing. 2.0 is what the pilots in stock `WAR_Martian_Standoff.cs` have [S]; no run and no reading of the game has shown that the value does anything |
+| `unset-flag`, `player-2048`, `posted-value`, `master-address`, `team-hit-penalty` | the form the finding names |
+
+For another program: `--fixes --json` prints the same as data. In Python, `cs_lint.fixes(cs_lint.loaded("mymap.cs"))` returns it.
+
+## Your own version of a library's callback
+
+A map that defines `vehicle::onDestroyed()` puts its function in the place of the library's. What the library did (the death
+messages, for one) then no longer happens. The way the stock maps and the community do it: copy the library's function into the map,
+then add your own lines. This prints the function to copy:
+
+    python cs_lint.py --own-callback vehicle::onDestroyed mymap.cs
+
+It is the one your map would replace, found by following the files your map loads: the last definition wins. A comment says
+which file it is from, and a line marks the place for your own code. Paste it at the end of your map's `.cs`. If your map has the
+function already, the checker says so, with the line, and prints the library's to compare.
+
+The text of the stock libraries has to be at hand: unpack your game's `scripts.vol` and name the folder with `--lib DIR`, and
+your game's `multiplayer` folder with a second `--lib` when the map is not in it. In Python: `cs_lint.own_callback(cs_lint.loaded("mymap.cs"), "vehicle::onDestroyed")`.
 
 ## In VS Code or VSCodium
 
@@ -60,7 +134,7 @@ all the same. Its own page, shown by the editor, has the commands and settings.
 
 ## Reading a finding
 
-    file:line: E|W text [rule]
+    file:line: E|W|N text [rule]
 
 - **E** is a syntax error. The game prints `<file> Line: N - SYNTAX ERROR.`, runs the complete statements above the
   error and silently drops the statement it is in and everything below it. Only the first one of a file is reported,
@@ -70,12 +144,13 @@ all the same. Its own page, shown by the editor, has the commands and settings.
   long `else if` chain into separate `if` blocks or functions.
 - **W** is a warning: something the game accepts and that then does not do what it looks like. Most are mistakes; some
   are meant. Read each one.
+- **N** is a note: nothing is wrong, but there is something to know. It does not count as a finding in the last line.
 - **[rule]** is the rule's name, for `--disable` and for telling someone which finding you mean.
 - The marks inside a text say what the statement rests on: **[S]** the scripts shipped with the game, **[C]** community
   scripts that ran on real servers, **[R, 1.000]** seen in a game run on that exe (`1.003r` is the 2021 community exe),
   **[E]** read in the game's executable, which explains but is the weakest of the four.
 
-The exit status is 1 when a file has a syntax error, otherwise 0 (warnings do not change it), and 2 for a wrong
+The exit status is 1 when a file has a syntax error, otherwise 0 (warnings and notes do not change it), and 2 for a wrong
 command line.
 
 ## The usual situations
@@ -105,6 +180,20 @@ warnings and counts them in its summary (a syntax error is never passed):
 
 A rule you do not want at all: `--disable unknown-tag` (several: `--disable unknown-tag,redefined`). Only some
 rules: `--only unknown-call`. A file that is wrong on purpose: a line `// cs_lint: skip-file` in it.
+
+**"europaSounds() plays nothing".** A note, not a mistake. The game has a sound function for each world, but six of them are
+silent: `europaSounds()`, `mercurySounds()`, `moonSounds()`, `plutoSounds()`, `temperateSounds()` and `titanSounds()` [S]. The stock
+maps call them too, and hear nothing. The note names what to write instead:
+
+| for | write | where that is from |
+|---|---|---|
+| Mercury | `earthquakeSounds();` | the library's comment "for Mercury"; the missions `CA1.cs` to `CA4.cs` [S] |
+| the Moon | `meteorSounds();` | the mission `cb3.cs` [S] |
+| Titan | `meteorSounds();` | the library's comment "for Titan"; the mission `hd2.cs` [S] |
+| a temperate world | `stormSounds();` | the library's comment "for Temperate"; the mission `cd1.cs` [S] |
+| Europa, Pluto | `iceSounds();` | our suggestion: no stock map has a sound there. The stock maps on ice use it, such as `DM_Avalanche.cs` [S] |
+
+There is no note when the script starts another ambient sound of the library's or plays one of the game's `IDSFX_AMBIENT_...` sounds, or when it or a library of its own defines the function.
 
 **A script for retail 1.000.** `--exe 1000` reports calls to the 79 commands retail 1.000 does not have (every
 `ME::`, `LS::` and `Popup::` command among them; all but `ignorePlayer` and `LS::flushTypes`, which are 1.004's, came
@@ -140,8 +229,48 @@ function that is only ever called behind the test is still reported (put the tes
 `// cs_lint: ok`). On the stock game `isFunction` itself is unknown: the console shows one line,
 `isFunction: Unknown command.`, for each time it is asked, and the answer is False.
 
-**More.** `--strict` adds three style-level rules (`mission-log`, `extra-args`, `file-locals`). `--json` prints
-everything the checker read (functions, calls, findings) for another program.
+**A flyer, a building or a group.** Four rules have to know what kind of object a name stands for: `flyer-shutdown`,
+`flyer-guard-point`, `team-interior` and `group-position`. They speak only when the script itself shows it, or its mission does:
+
+    %ship = newObject("Ship", Flyer, 110);          // a flyer, made here
+    %hall = getObjectId("MissionGroup/City/hall");  // with the .mis at hand: beside the script, or given with --mis
+    order($flyer.id, ShutDown, false);              // a $global, when every value the file gives it is such an object
+
+A vehicle that comes in as a function's `%parameter` is not judged, nor one that is named only inside `schedule()` text.
+These four rules and `channel-full` look only at code inside functions, not at lines that stand by themselves in the file.
+`posted-value` does not read a text put together with `@`, such as `"postAction(" @ %v @ ", IDACTION_SPEED, 0);"`.
+
+`flyer-shutdown` is silent when a `Guard` to that flyer may come after the `ShutDown`: in the same function, in `schedule()`
+text, or in a function that is called later. It does not follow a `Guard` in a callback such as `vehicle::onArrived()`.
+`channel-full` is silent when the file calls `setChannel()` for that channel in another function.
+
+**What ends the game.** Six rules report things that end the stock game 1.004, most of them without a message. Each was seen in a
+game run [R, 1.004]:
+
+| rule | what ends the game | write instead |
+|---|---|---|
+| `fov` | `fov(68);` on a server or in the main menu. It never changes the view in 1.004 | nothing: take it out |
+| `turret-owner` | `setTurretOwner(%herc, %x);` when the first one is no turret | the turret first, its owner second |
+| `anim-number` | `playAnimSequence(%shape, 15);` when the shape has no movement 15 | a number the shape has: nearly always 0. No shape of the game goes past 11, and many have no movement at all |
+| `death-messages` | `getFancyDeathMessage()` while no death messages are loaded | leave `exec("deathMessages.cs");` in `console.cs`, as in the stock game |
+| `text-4096` | one quoted text, or one `//` comment line, of 4,096 characters or more | shorter pieces, put together with `@` |
+| `object-name-long` | an object name of 256 characters or more, as in `getObjectId("...")` | a shorter name |
+
+They speak only when the script itself shows the fault. A turret that comes in as a function's `%parameter`, or a number kept in a
+variable, is not judged. Neither is a group given to `setTurretOwner()`: community maps do that with a group of turrets.
+`fov` is silent in a script made for the add-on memstar (Nova), which brings its own working `fov()`; for another add-on that does, use `--allow fov`.
+
+**"replaces the definition in ... What that one did no longer happens".** Your map has its own version of a library's callback, and
+the library's no longer runs. The finding says what the library's did for the players. Where that makes no difference on your map, the
+checker is silent, and `--strict` tells why (`callback-harmless`). An example is `player::onRemove()` of `multiplayerStdLib.cs`: it only
+clears a note about a repair pad. Another is `vehicle::onAdd()` of `DMstdLib.cs`: it puts a player on the red team in a game without teams,
+where the game has put him already. When your callback calls a function from a file that the checker cannot find, it says nothing, because that function may do the work.
+
+**A server file.** `client-only` looks at maps and at a dedicated server's own file. That file is known by its name
+(`Server_...`) or by what is in it (`$server::HostName`, a mission cycle), so it may have any name.
+
+**More.** `--strict` adds five style-level rules (`mission-log`, `callback-harmless`, `group-position`, `extra-args`, `file-locals`). `--json` prints
+everything the checker read (functions, calls, findings) for another program; the notes stand apart from the findings, under `notes`.
 
 ## What it does not tell you
 
@@ -152,18 +281,23 @@ everything the checker read (functions, calls, findings) for another program.
   the error; the checker still checks that function's lines above the error.)
 - What is inside text that is put together while the game runs (`eval("f" @ %n @ "();")`), beyond whether its last
   typed piece ends in `;`.
-- Files in the older console form (`set X y`, the terrain editor's scripts): reported as such and not checked.
+- Files in the older console form (`set X y`, the terrain editor's scripts): reported as such and not checked. The same for a
+  readme or notes saved as `.cs`: the checker says that it looks like ordinary text.
 
 ## How it was checked
 
 - **Against the game:** each form the parser refuses was run in the game, and the rules marked [R] come from game
   runs.
 - **Against the stock scripts:** the 130 loose scripts of the retail 1.000 disc give 1 syntax error (`cin_CE.cs`
-  line 106, a function whose first line was commented out) and 79 warnings, each read by hand. They are Dynamix's
-  own slips, such as a call to `iSafe` for `isSafe` in `HA2.cs`. Without the tag list (`cs_tags.txt`) it is 41
-  warnings: 38 of the 79 are tags that no stock string table defines.
+  line 106, a function whose first line was commented out) and 81 warnings, each read by hand. They are Dynamix's
+  own slips, such as a call to `iSafe` for `isSafe` in `HA2.cs`. Without the tag list (`cs_tags.txt`) it is 43
+  warnings: 38 of the 81 are tags that no stock string table defines. 17 of the scripts call a sound function that plays
+  nothing and start no other: those are notes. (With the missions' `.mis` files at hand, `--mis-dir`, there are 26 warnings more.)
 - **Against the community's scripts:** each rule was counted over about 4,700 stock and community scripts. A rule
   that fired on many working scripts was taken as a wrong rule, not as wrong scripts.
+- **The repairs:** made in copies of 304 community and stock scripts, 776 repairs, and each copy checked again from the disk. Every
+  repaired finding was gone. New ones came up in seven copies only, below a repaired syntax error, where the checker had not been able
+  to read before. No repaired script has been played.
 
 Written with an AI assistant; tested on Linux, not yet on Windows.
 
@@ -220,7 +354,12 @@ what is found there is code:
 | `s.code`, `s.masked`, `s.lines` | the text with comments blanked; with string insides blanked too; the lines as typed |
 | `find(s.masked, pattern)` | every place a pattern (a Python regular expression) matches: `(line, match)` |
 | `s.known.commands`, `s.known.functions`, `s.known.tags` | the engine's commands, every function of the libraries and the files checked, the tags (names in lower case) |
+| `s.toks` | the words and signs of the script one by one, `(kind, text, line)` |
 | `s.facts` | everything else the parser noted: `['strings']`, `['taguses']`, `['datablocks']`, `['error']` |
+
+The letter behind the rule's name in the `@rule` line is `'W'` for a warning or `'N'` for a note: something to know that is no fault.
+
+A repair for `--fixes` is a second function, named in the list `FIXERS` in Part 3. Give one only where there is a single right form.
 
 The class `Script` in Part 3 lists all of it. Two more words can stand in the `@rule` line: `strict=True` (reported
 only with `--strict`) and `parse=True` (the rule needs nothing but the script's own text, so other tools that only
@@ -236,6 +375,27 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 
 ## Versions
 
+- **1.8** Six new rules for what ends the stock game 1.004: `fov`, `turret-owner`, `anim-number`, `death-messages`, `text-4096` and
+  `object-name-long`. `callback-replaced` is silent where the replaced function makes no difference on the map (the new rule
+  `callback-harmless` tells it with `--strict`) and where the new one calls a function of a file that is not at hand. It
+  says in words what the callback of a community library did, too. Over the script collection it now speaks in 44 scripts instead of
+  343. `log_errors.py` finds the last start of the game on every date (`12/4/2026` as well as `12/14/2026`).
+- **1.7** Notes (`N`), which are no faults: `planet-sounds` names the game's sound functions that play nothing and what to use
+  instead. Repairs: `--fixes` shows them, `--fix` writes a repaired copy. `--own-callback NAME` prints the library's callback
+  ready to paste. New rules `empty-setting` (nothing behind the `=` at the end of a line), `set-before-exec` (a value that the
+  library loaded below it sets again), `ctf-kills` (a Capture the Flag map that counts no kills) and `not-a-script` (a readme saved
+  as `.cs`, which was taken for the older console form). `callback-replaced` says in words what the library's function
+  did. A missing `}` is reported with the function that is still open. Mended: `schedule('...')` in single quotes with a
+  double backslash in it was reported as wrong.
+- **1.6** Six new rules: `flyer-shutdown` and `flyer-guard-point` (two orders that do something else on a flyer),
+  `channel-full` (more lines at once on a chat channel than can wait there), `posted-value` (a plain 0 or fraction in
+  `postAction()`), `team-interior` (`setTeam()` on a `.dis` building) and, with `--strict`, `group-position`
+  (`setPosition()` on a group). A dedicated server's file is known by what it holds, not only by its name. The number of
+  arguments of `isSafe`, `killChannel`, `setChannel` and `setTerrainContainer` is reported with the form of the call.
+  A folder of 300 scripts takes about 25 seconds instead of 6 minutes, with the same findings. Mended: `schedule("f();", "-<tab>0");` in `f` stopped
+  the whole checker. `mis_tree.py` prints the team of a `.dts` building and of a turret, with the colour's name.
+  `dat_lint.py` says in its first line when it has no stock data and so leaves checks out, and prints a note (`N`) for
+  a default component that is larger than its mount point.
 - **1.5** Five new rules for faults the game gives no message for: `timer-zero` (a function that schedules itself with
   0 seconds), `text-too-long` (a `schedule()` text or an `echo()` line longer than the game has room for), `unset-flag`,
   `master-address` (for a `master.cs`) and `kick-in-onremove`. `trace();` is no longer reported. `dat_lint.py` reports a
@@ -277,8 +437,10 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `syntax` | E | the first syntax error of the file: the game runs what is above it and drops the rest |
 | `trailing-chars` | W | up to three characters at the very end that do not parse (left by .vol extractors) |
 | `old-console-form` | W | a file in the older console form (set X y), which this checker does not read |
+| `not-a-script` | W | a file of ordinary text, such as a readme, saved as .cs |
 | `block-comment` | W | /* is not a comment in this language |
 | `assign-in-if` | W | = where == was meant, as an if condition |
+| `empty-setting` | W | nothing behind the = at the end of a line: the next line's statement becomes the value |
 | `single-colon` | W | a function name with one ':' where '::' was meant |
 | `global-param` | W | a $global as a function parameter |
 | `unset-local` | W | a %local that is read but never set in its function (it is empty) |
@@ -300,6 +462,8 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `order-value` | W | order() keyword without the value it needs |
 | `order-bool` | W | order() switch given something other than true/on/set (1 means off) |
 | `order-speed` | W | order Speed with a value other than low, medium, high |
+| `flyer-shutdown` | W | order(flyer, ShutDown, false): it does not wake a flyer, it drops it like true |
+| `flyer-guard-point` | W | order(flyer, Guard, x, y, z): it circles over the point and does not land or stop there |
 | `bind-words` | W | bindAction/bindCommand with words the game's parser refuses |
 | `script-text` | W | script text passed to schedule() or eval() that does not parse or does not end in ';' |
 | `team-in-text` | W | a team's name put into script text without quotes: it has a space in it |
@@ -307,18 +471,28 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `timer-args` | W | a function that schedules itself again without one of its arguments: it is empty from then on |
 | `timer-zero` | W | a function that schedules itself again with 0 seconds: the game hangs |
 | `text-too-long` | W | a schedule() text of 768 characters or more, or an echo() line of more than 500 |
+| `text-4096` | W | one quoted text or one // comment line of 4,096 characters or more: the game ends when it reads the file |
+| `object-name-long` | W | an object name of 256 characters or more given to a command that looks the object up: it ends the game |
+| `fov` | W | fov(N) never changes the view, and it ends the game on a server or in the main menu |
+| `turret-owner` | W | setTurretOwner() on something that is no turret: it ends the server |
+| `anim-number` | W | playAnimSequence() with a number that no shape of the game has: it ends the server |
+| `death-messages` | W | getFancyDeathMessage() with no death messages loaded: it ends the server |
+| `channel-full` | W | more lines at once on one chat channel than can wait there: the oldest waiting one is lost |
 | `unset-flag` | W | $Client::InMapView or $Client::InCommandMenu compared with false: not true while it is unset |
 | `master-address` | W | a $Inet::Master address without IP: in front, or a gap in the numbers |
 | `kick-in-onremove` | W | kick() or ban() directly inside player::onRemove: it can crash the server |
 | `no-return-value` | W | the value of setPilotId() or order() is used: they return nothing |
 | `pilot-timer` | W | setPilotId() again and again on the same vehicle by a function on a timer: each call leaks memory |
 | `no-effect` | W | a registered command that does nothing in the game (nightVision, playVoice, goto) |
+| `posted-value` | W | a plain 0 or fraction posted with postAction(): it arrives as another number; write "-0", "+0.5" |
 | `pilot-id` | W | a pilot id of 1-15 (the campaign roster's, empty in multiplayer: no pilot on 1.004) |
 | `pilot-fields` | W | a Pilot block that leaves out one of its ten fields (it holds whatever was in memory) |
 | `vehicle-id` | W | newObject with a vehicle id that the stock data do not define for that class (ends the server) |
 | `newobject-drone` | W | newObject with the class Drone makes nothing |
 | `newobject-args` | W | newObject of a vehicle with arguments after the id makes nothing |
 | `shape-file` | W | a .dis in a StaticShape or a .dts in a StaticInterior (ends the server) |
+| `team-interior` | W | setTeam() on a building made of a .dis file: it keeps the team it has |
+| `group-position` | W | with --strict: setPosition() on a group of vehicles: every member goes to the one point |
 | `remoteeval-long` | W | a remoteEval text argument over 255 characters is cut |
 | `late-handler` | W | a <name>::vehicle::onX handler defined after the vehicle can exist |
 | `trigger-handler` | W | a <name>::trigger:: handler for a trigger made by newObject: never called |
@@ -327,8 +501,11 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `dot-unset-entry` | W | $a[i].x where no entry of $a is ever given a value |
 | `dot-number-entry` | W | $a[i].x where the entries hold small numbers, not object ids |
 | `ondestroyed-steps` | W | a deathmatch map's vehicle::onDestroyed without DMstdLib's log and death message |
+| `set-before-exec` | W | a value set above the exec() of the stock library that sets it again |
+| `ctf-kills` | W | a Capture the Flag map whose own vehicle::onDestroyed() counts no kills, while the scoreboard still shows them |
 | `callback-replaced` | W | a map's callback that drops everything the library's definition did |
 | `mission-log` | W | with --strict: a map's callback that leaves out only the library's mission-log call |
+| `callback-harmless` | W | with --strict: a map's callback that leaves out something of the library's that makes no difference on this map |
 | `scoreboard-function` | W | a scoreboard column that names a function nobody defines |
 | `player-2048` | W | vehicleIdToPlayerNum() compared with 2048: it gives 0 for an AI, never 2048 |
 | `scoreboard-timer` | W | a function that rebuilds the scoreboard on a timer |
@@ -339,6 +516,7 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `team-hit-penalty` | W | $teamHittingPenalty is never read ($enableTeamHittingPenalty is) |
 | `createserver` | W | createServer() makes no server in 1.004 |
 | `client-only` | W | a client-only command in a map or server script |
+| `planet-sounds` | N | a sound function named after a world that plays nothing (europaSounds), and what to use instead |
 | `mission-path` | W | a "MissionGroup/..." path that is not in the mission file |
 | `mis-unreadable` | W | the mission file could not be read |
 | `extra-args` | W | with --strict: more arguments than the script function declares |

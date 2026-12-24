@@ -59,6 +59,8 @@ executable are marked [E].
 - **A place read on a client is a little old.** While a vehicle drives, the server has it 1.5 to 6.9 m further along
   than the player's own machine does; standing still, both agree [R, 1.004; R, retail 1.000 server, 1.003r client]. A
   script that measures a distance or judges a race does it on the server.
+- **A StaticShape is sent to every player at any distance,** unlike a vehicle [E, 1.004; not run]. It is still drawn
+  only within 85 percent of the visible distance (`script-kinds.md` 9, "How far a player sees").
 - **The quick-chat scripts find players from the client** with `playerManager::vehicleIdToPlayerNum()`, which does
   answer there: `qcx::pidVid()` loops `for(%vid=8000;%vid<11000;%vid++)` until it gives the player ID ("clientside
   playerNumToVehicleId doesn't work, loop instead", credited to Raven); a player who has left reads
@@ -433,6 +435,7 @@ once a second.
 |---|---|---|
 | `$Client::InMapView` | true while the map view is open. Test it plainly, `if ($Client::InMapView)` or `if (!$Client::InMapView)`: until the player has opened the map once it is unset, and an unset value is not `== false`. `training2.cs`'s `checkForMapUp(%arg)` compares `$Client::InMapView == %arg`, called as `schedule("checkForMapUp(true);", 4);`, once a second (a `schedule` of itself), and after ten checks with no change calls `enterMap()` (or `exitMap()`) again, which repeats the instructor's prompt and schedules the check anew. The prompt goes through `training_fns.cs`'s `msay()`: `script-kinds.md`, section 1, "Training missions" | [S] |
 | `$Client::InCommandMenu` | true while the command menu is open; `training4.cs`'s `checkForCommandMenu(%arg)` waits for it the same way | [S] |
+| `$Client::Weapon<n>InGroup<g>`, `$Client::WeaponGroup<g>Mode`, `$Client::Camera` | whether weapon n is in group g; the group's mode, where stock `training4.cs` takes 1 as linked; the camera in use, `"player"` or `"orbitCamera"`. `training4.cs` reads all three with a check that repeats. Not run: on a joined client | [S; the names are in the exe: E] |
 | `$Client::DropPointName` | the `name` text of the `DropPoint` block the player picked in the briefing, as the script wrote it (`script-kinds.md`, section 1, "The brief blocks"), set by the time `onSPClientInit()` runs: `CC1.cs` compares it there with `"MissionGroup\\DropPointGroup1\\001"`, then with `...\\002` and `...\\003` (backslashes, doubled inside the quotes), and lights the nav marker of that number (`setNavMarker($nav001, true, -1);`, `$nav001` from `getObjectId("MissionGroup\\NavPoints\\001")` through a wrapper) | [S; E, retail 1.000] |
 | `$Client::TrainingMissionStatus` | set by the training scripts (`training_fns.cs`: `"IN_PROGRESS"`, `"ALL_COMPLETED"`, `"ONE_OR_MORE_FAILED"`); no script reads it, the engine does | [S, E] |
 | `$muteComputer` | `true` mutes, by its name, the computer's voice; set at the top of campaign `HE1.cs` and in `ca0.cs`'s start-up; the HUD reads it | [S, E] |
@@ -543,6 +546,10 @@ other names above.
   $basePath = $basePath @ ";multiplayer";
   $consoleWorld::defaultSearchPath = $basePath;
   ```
+- **A script's own `joinServer()` can end with `Invalid packet.`** after the map has loaded, while the main menu's
+  multiplayer part is not loaded. `$CmdLineJoin = true;` before the call, as `+connect` does it, cured that [R, a newer
+  build made from 1.004, client and server, under Wine]. On a 1.003r client the menu's own form,
+  `joinServer($client::ConnectTo, "", "Join.gui");`, joined from a start-up script [R]. Not run on stock 1.004.
 - **`$client::autoDrop` does not drop a player in** [R, retail 1.000 server, 1.003r client]. The game writes it as the
   first line of the client's `playerPrefs.cs` (`$client::autoDrop = "true";`). Set `true` (or `"true"`, `1`) or unset,
   before `joinServer`, a client that does not press JOIN GAME stays in the wait room, with no vehicle and no
@@ -553,17 +560,20 @@ other names above.
   non-dedicated game, or with a server-side setting.
 - **The client's drop hook is `onCinematicStart()`** [R, 1.003r]. Joining and dropping in are separate. At a join the
   client runs `joinServer`/`connect`, then in the wait room `clientCursorOn()`, `playerPrefs.cs`, `InitQuickChat()` and
-  `setHudTimer(...)`, before any vehicle. At the drop (the button that also starts the server's `onMissionStart` on
-  the first drop) it runs `Building map`, `clientCursorOff()`, then the engine calls `onCinematicStart()` on the client
+  `setHudTimer(...)`, before any vehicle. At the drop (the button that also starts the server's `onMissionStart` on the
+  first drop) it runs `Building map`, `clientCursorOff()`, then the engine calls `onCinematicStart()` on the client
   ("Unknown command" when undefined: a joined client has no missionStdLib.cs). A client script that defines
-  `onCinematicStart()` runs at every drop, when the vehicle exists, and again each time the map view closes [R,
-  1.003r]. At a mission change with the client still joined it is not called: the client enters the vehicle bay
+  `onCinematicStart()` runs at every drop, when the vehicle exists, and again each time the map view closes [R, 1.003r].
+  At a mission change with the client still joined it is not called: the client enters the vehicle bay
   (`loadPlayerPref()` runs again), and `onCinematicStart()` comes once at its next drop [R, retail 1.000 server, 1.003r
   client]. So make such a hook one-shot, as the example does. In a game hosted from that client, missionStdLib.cs's
-  empty one replaces it at each mission load. Dynamix's comment on that empty one: "called immediately after the
-  player enters the sim. This call is valid only for cinematics. Do not use for multiplayer or single player" [S,
+  empty one replaces it at each mission load. Dynamix's comment on that empty one: "called immediately after the player
+  enters the sim. This call is valid only for cinematics. Do not use for multiplayer or single player" [S,
   `missionStdLib.cs`]: the makers meant it for cinematics, and the drop hook rests on what the runs showed. One
   community multiplayer map defines it, for a cinematic, run once behind a `$cinStart` flag (`MartianNight.cs`) [C].
+  That scene starts only on the machine that hosts: a joined client does not have the map's function [R, 1.003r], and a
+  dedicated server never calls it. A scene for a dedicated server starts from a server callback and uses the object
+  cameras, which take every player's view (`commands.md` 10, "The cameras").
 
 ## 8. `remoteEval`: what holds for every script that uses it
 

@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  {
+   "name": "the Yellow Depot",
+   "pad": "YellowAmmo"
+  },
+  {
+   "name": "the Red Depot",
+   "pad": "RedAmmo"
+  }
+ ],
+ "kind": "mode_on_stock_map",
+ "mission_name": "CnH_Standoff",
+ "mode": "capture_and_hold",
+ "stock_map": "WAR_Martian_Standoff"
+}

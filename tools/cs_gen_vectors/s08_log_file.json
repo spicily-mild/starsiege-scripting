@@ -1,0 +1,10 @@
+{
+ "author": "cs_gen vectors",
+ "hostname": "League Night",
+ "kind": "server_config",
+ "log_file": "my_server_log.txt",
+ "missions": [
+  "DM_Avalanche"
+ ],
+ "private": true
+}

@@ -1,0 +1,11 @@
+shots[1].say[1].file: is required: a sound file, such as "voice1.wav"
+shots[1].say[2].file: must not be empty
+shots[1].say[3].file: must be a file name that ends with .wav (stock "cin_ha_01.wav")
+shots[1].say[4].file: must not be longer than 100 characters (this tool's own limit)
+shots[1].say[5].channel: must be a whole number from 2 to 3: 2 for the first speaker, 3 for the second (the music has 1)
+shots[1].say[6].at: comes after the end of the shot, which its "seconds" give
+shots[1].say[7].at: must be a number from 0 to 600 with at most 2 digits after the point
+shots[1].say[8].waypoint: must be a whole number from 2 to 99: the points are counted from 1, and the first is where the shot starts (leave waypoint out for that)
+shots[1].say[9].time: is not a key of this kind (see the manual for the keys)
+shots[1].say[9].waypoint: the camera path of this shot has fewer points
+shots[2].say[1].waypoint: only a shot along a camera path has camera points

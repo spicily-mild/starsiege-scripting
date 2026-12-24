@@ -122,8 +122,8 @@ a formation are moved: `ai.md`, section 3.
 - **`chatTrueSender`:** a chat line always appears under the player who sent it.
 - **`chatFloodLimit`:** more than five messages in five seconds mute a player for 15 seconds. A client script that sends
   many lines with `say()` can be caught.
-- **`banPersist`, `banByPort`:** bans are kept, and the port does not count: `new-commands.md`, section 5. Set `banPersist`
-  early in the server file; it is read once.
+- **`banPersist`, `banByPort`:** a ban outlives a restart and covers the whole address: `new-commands.md`, section 5.
+  Set `banPersist` early in the server file; it is read once.
 - **Telnet:** with `$TelnetPort` set and no `$TelnetPassword`, nobody gets in. Set the password above the port.
 
 A list of what a stock player can notice: the two limits of 100 calls and 10 questions, and a ban that hits others behind
@@ -199,8 +199,18 @@ do in play: `ai.md`.
 
 - With `$AI::System` at 0 the rules, the pads, squads, danger map, cover, the obstacle map and the new steering are off
   too, whatever their own switches say. Not off are those marked * below, and `EvidenceFix`.
-- **`$AI::TreeFile`, `$AI::CurveFile`:** the file is read again only when the name changes: `ai-files.md`.
 - **`EvidenceFix`** is a `$pref::`: a value typed for a test is saved. Set it in the server file.
+
+**When a change works** (built). The `$AI::` switches are read all the time, so a change works at once or at the AI's
+next decision. None is read only at the start. These are slower:
+
+| Switch | A change works |
+|---|---|
+| `$AI::TreeFile`, `$AI::CurveFile` | when the name changes; a changed file under the same name is not read again (`ai-files.md`) |
+| `$AI::geoL1`, `$AI::Path`, `$AI::mapMaxBlock` | within about 30 seconds |
+| `$AI::padDrive`, `$AI::accessAreas` | off at once, on within 30 seconds |
+| `$AI::routeCell` | when the route grid is built |
+| `$AI::mapDumpAt`, `$AI::pathTestAt` | once a mission |
 
 **On a pad**
 
@@ -241,12 +251,11 @@ do in play: `ai.md`.
 | Variable | Default | What 0 does | Sure |
 |---|---|---|---|
 | `$AI::Components` | 1 | no part is worked in the new way, as stock | run |
-| `$AI::Scap` | not known | the shield capacitor alone | built |
-| `$AI::Smod` | not known | the shield modulator alone | built |
-| `$AI::Jam` | not known | the jammer alone | built |
+| `$AI::Scap` | 1 | the shield capacitor and the reactor capacitor are left alone | built |
+| `$AI::Smod` | 1 | the shield modulator is left alone | built |
+| `$AI::Jam` | 1 | the jammer and the thermal diffuser are left alone | built |
 
-Which part each of the last three switches is read from its name. Not known: whether one of them also holds the reactor
-capacitor or the thermal diffuser. `$AI::Components` holds all five.
+The defaults were read in a run. `$AI::Components` holds all five parts.
 
 **Off by default, still being tried**
 

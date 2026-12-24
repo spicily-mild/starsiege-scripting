@@ -1,0 +1,50 @@
+missions[0].script: is required: what the script of this mission says
+missions[0].terrain: is required: {"map": a mission of the game} for its ground, or {"own": your .ted.vol, "world": its planet}
+missions[0].objects: has no drop point: the player could not start. Every mission of the game has one
+missions[1].terrain: must have "map", or "own" and "world"
+missions[1].groups[0].id: is required
+missions[1].groups[0].name: is required
+missions[1].objects[0].id: is required
+missions[1].objects[0].kind: is required
+missions[1].objects[1].id: is required
+missions[1].objects[1].x: is required for a drop point
+missions[1].objects[1].y: is required for a drop point
+missions[1].objects[2].id: is required
+missions[1].objects[2].x: is required for a vehicle
+missions[1].objects[2].y: is required for a vehicle
+missions[1].objects[2].vehicle: is required for a vehicle
+missions[1].objects[2].team: is required for a vehicle
+missions[1].objects[3].id: is required
+missions[1].objects[3].points: must have at least one place
+missions[1].objects[4].id: is required
+missions[1].objects[4].x: is required for a nav marker
+missions[1].objects[4].y: is required for a nav marker
+missions[1].objects[4].label: is required for a nav marker
+missions[1].objects[5].id: is required
+missions[1].objects[5].x: is required for a turret
+missions[1].objects[5].y: is required for a turret
+missions[1].objects[5].team: is required for a turret
+author: is required
+folder: is required
+campaign: is required: an object with the campaign's start_date at least
+missions[0].name: is required: the mission's file name, without .cs
+missions[0].script.title: is required
+missions[0].script.operation: is required
+missions[0].script.location: is required
+missions[0].script.end_date: is required: the date the campaign has after this mission, 8 digits (stock Human 28281131) or 7 (stock Cybrid 3584500)
+missions[0].script.short_brief: is required ("" for none)
+missions[0].script.long_brief: is required ("" for none)
+missions[0].script.won_text: is required ("" for none)
+missions[0].script.lost_text: is required ("" for none)
+missions[0].script.objectives: is required: a list of 1 to 9 objectives
+missions[0].script.music: is required: a list of at least one track name (every stock mission starts its music)
+missions[1].name: is required: the mission's file name, without .cs
+missions[1].script.title: is required
+missions[1].script.operation: is required
+missions[1].script.location: is required
+missions[1].script.short_brief: is required ("" for none)
+missions[1].script.long_brief: is required ("" for none)
+missions[1].script.won_text: is required ("" for none)
+missions[1].script.lost_text: is required ("" for none)
+missions[1].script.objectives: is required: a list of 1 to 9 objectives
+missions[1].script.music: is required: a list of at least one track name (every stock mission starts its music)

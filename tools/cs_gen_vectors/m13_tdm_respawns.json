@@ -1,0 +1,42 @@
+{
+ "ai_respawns": {
+  "cybrid_ship": 111,
+  "groups": [
+   {
+    "group": "MissionGroup/AI/walkers",
+    "way": "normal"
+   },
+   {
+    "group": "MissionGroup/AI/droppers",
+    "orders": "MissionGroup/AI/path 1",
+    "place": "MissionGroup/AI/podMarkers",
+    "way": "pod"
+   },
+   {
+    "group": "MissionGroup/AI/riders",
+    "orders": "",
+    "place": "MissionGroup/AI/landing",
+    "way": "ship"
+   }
+  ],
+  "human_ship": 132,
+  "pod_height": 2000,
+  "pod_sound": true,
+  "ship_hover": 30,
+  "ship_jumper": false,
+  "ship_load": 6,
+  "ship_longest": 0,
+  "ship_lost": "next_ship",
+  "wait": 90
+ },
+ "author": "cs_gen vectors",
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_They_Return",
+ "planet_sound": "titan",
+ "player_pods": "meteor",
+ "teams": [
+  "yellow",
+  "purple"
+ ]
+}

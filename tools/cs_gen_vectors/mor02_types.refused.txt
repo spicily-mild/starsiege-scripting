@@ -1,0 +1,5 @@
+trigger: is not a key of this kind (see the manual for the keys)
+mode: "Overrun" must be written "overrun" (the case matters)
+stock_map: must be the name of a multiplayer map that came with the game, such as DM_Avalanche
+mission_name: must be letters, digits and _ only (it is the file name of the .mis and the .cs)
+music: must be a list of at least one track name

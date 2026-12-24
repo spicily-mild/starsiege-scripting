@@ -1,0 +1,2 @@
+mission_name: is not a key of this kind (see the manual for the keys)
+maps: must be a list with one item for each map, such as {"mission": "DM_My_Map", "bases": [...]}

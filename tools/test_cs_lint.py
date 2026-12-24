@@ -366,13 +366,13 @@ class RulesAndOptions(unittest.TestCase):
 
     def test_every_rule_is_one_function(self):                # version 1.1: one @rule line and one function for each rule
         src = cs_lint.read(cs_lint.__file__)
-        named = re.findall(r"^@rule\('([a-z0-9-]+)', '([EW])'", src, re.M)
+        named = re.findall(r"^@rule\('([a-z0-9-]+)', '([EWN])'", src, re.M)
         self.assertEqual([n for n, _ in named], list(cs_lint.RULES))          # in the order --rules prints them
         self.assertEqual([sev for _, sev in named], [cs_lint.RULES[n][0] for n, _ in named])
         self.assertEqual(list(cs_lint.CHECKS), list(cs_lint.RULES)); self.assertEqual(len(set(cs_lint.CHECKS.values())), len(cs_lint.RULES))
         self.assertFalse(re.findall(r'["\']@[a-z0-9-]+: ', src))               # no rule name typed into a finding's text
         self.assertTrue(set(cs_lint.PARSE_RULES) <= set(cs_lint.RULES) and cs_lint.STRICT_RULES <= set(cs_lint.RULES))
-        self.assertEqual(cs_lint.STRICT_RULES, {'mission-log', 'extra-args', 'file-locals'})
+        self.assertEqual(cs_lint.STRICT_RULES, {'mission-log', 'callback-harmless', 'group-position', 'extra-args', 'file-locals'})
 
     def test_analyse_reports_the_rules_that_need_only_the_text(self):
         warn = cs_lint.analyse(self.SRC + 'function g() { setPilotId(%v, 3); order(%v, Gaurd, 1); }\n')['warn']
@@ -799,10 +799,10 @@ class MisTree(unittest.TestCase):
     def test_a_trigger_record(self):
         import mis_tree
         p = self.one_trigger(1)
-        self.assertEqual(self.run_tree(p)[1], 'MissionGroup/pad\tSimTrigger\tpos 10.5 -20 100; script class RedHeal; sphere radius 40')
+        self.assertEqual(self.run_tree(p)[1], 'MissionGroup/pad\tSimTrigger\tpos 10.5 -20 100; script class RedHeal; box -20 -20 -20 to 20 20 30; Is Sphere on')
         self.assertEqual(self.run_tree('--plain', p)[1], 'MissionGroup/pad\tSimTrigger')             # the old two columns
         self.assertEqual(mis_tree.tree(p), [('MissionGroup', 'SIMG'), ('MissionGroup/pad', 'trgr')])  # what cs_lint reads
-        self.assertIn('box -20 -20 -20 to 20 20 30', self.run_tree(self.one_trigger(0))[1])
+        self.assertTrue(self.run_tree(self.one_trigger(0))[1].endswith('box -20 -20 -20 to 20 20 30'))      # no switch, no word of it
 
     def test_rare_class_twins_and_unread(self):                # OV_DullWR.mis: a magnet (class 133) hid the whole map, with no word
         import mis_tree
@@ -820,10 +820,24 @@ class MisTree(unittest.TestCase):
     def test_a_stock_pad_and_its_trigger(self):
         p = os.path.join(ROOT, 'game_missions', 'retail', 'multiplayer', 'DM_City_on_the_Edge.mis')
         lines = self.run_tree(p)
-        self.assertIn('MissionGroup/Triggers/RedHeal\tSimTrigger\tpos -142.14 740.02 100; script class RedHeal; sphere radius 30', lines)
-        self.assertIn('MissionGroup/City/hBigHealing1\tStaticInterior\tpos -143.07 739.84 100; rot 0 0 0; interior hBigHealing.dis; team bits 4', lines)
+        self.assertIn('MissionGroup/Triggers/RedHeal\tSimTrigger\tpos -142.14 740.02 100; script class RedHeal; box -15 -15 -15 to 15 15 15; Is Sphere on', lines)
+        self.assertIn('MissionGroup/City/hBigHealing1\tStaticInterior\tpos -143.07 739.84 100; rot 0 0 0; interior hBigHealing.dis; team bits 4 (Red)', lines)
         self.assertIn('MissionGroup/redBase/hPolicefin1\tStaticShape\tpos -337.02 543.57 100; rot 0 0 0; script class RedStructures; '
-                      'shape hPolicefin.dts', lines)
+                      'shape hPolicefin.dts; team bits 4 (Red)', lines)
+
+    @unittest.skipUnless(os.path.isdir(os.path.join(ROOT, 'game_missions', 'retail')), 'stock missions not present')
+    def test_a_structures_team(self):
+        """The team byte of the .dts buildings and turrets of a stock mission agrees with the colour in their script class."""
+        import mis_tree
+        top = os.path.join(ROOT, 'game_missions', 'retail', 'multiplayer'); n = 0
+        for f in sorted(os.listdir(top)):
+            if not f.lower().endswith('.mis'): continue
+            for path, tag, info in mis_tree.details(os.path.join(top, f)):
+                if mis_tree.class_name(tag) not in ('StaticShape', 'Turret'): continue
+                self.assertIn(info['team'], mis_tree.TEAMS, path)
+                m = re.match('(Yellow|Blue|Red|Purple)(Heal|Ammo)', info.get('class', ''))
+                if m and info['team']: n += 1; self.assertEqual(mis_tree.TEAMS[info['team']], m.group(1), (f, path))
+        self.assertGreater(n, 50)
 
 
 class DotOnNonObject(unittest.TestCase):
@@ -1263,6 +1277,525 @@ class Improved(unittest.TestCase):
             self.clean(text, '--exe', 'improved', '--commands', IMPROVED)      # named by hand; the stock table is still found
         finally:
             cs_lint.find_default = keep
+
+
+class Version16(unittest.TestCase):
+    """The rules of 1.6: each one has a script that must be reported and one that must not."""
+    def rule(self, which, text, n=1, *opts, **k):
+        got = [l for l in lint(text, '--only', which, *opts, **k) if '[%s]' % which in l]
+        self.assertEqual(len(got), n, '%s: %r' % (text, got)); return got
+
+    def test_flyer_shutdown(self):
+        made = 'function f()\n{\n   %s = newObject("Ship", Flyer, 110);\n   setPosition(%s, 0, 0, 200);\n   MORE\n}\n'
+        got = self.rule('flyer-shutdown', made.replace('MORE', 'order(%s, ShutDown, false);'))
+        self.assertIn('fall out of the air', got[0])
+        self.rule('flyer-shutdown', made.replace('MORE', 'order("Ship", ShutDown, off);'))            # by the name it was made with
+        self.rule('flyer-shutdown', made.replace('MORE', 'order(%s, ShutDown, true);'), 0)            # does what it says
+        self.rule('flyer-shutdown', made.replace('MORE', 'order(%s, ShutDown, false); order(%s, Guard, "MissionGroup/Away");'), 0)     # stock HA3.cs
+        self.rule('flyer-shutdown', made.replace('MORE', '$s = %s; order(%s, ShutDown, false); schedule("order($s, guard, 1);", 5);'), 0)    # stock CE3.cs
+        self.rule('flyer-shutdown', made.replace('MORE', 'order(%s, ShutDown, false);').replace('Flyer, 110', 'Herc, 1'), 0)
+        self.rule('flyer-shutdown', 'function f(%v) { order(%v, ShutDown, false); }', 0)              # nothing says it is a flyer
+        self.rule('flyer-shutdown', made.replace('MORE', 'if (%x) %s = $other; order(%s, ShutDown, false);'), 0)    # may be another vehicle
+
+    def test_flyer_shutdown_and_a_guard_elsewhere(self):
+        """Every way a script can send the flyer up after the ShutDown; and orders that do not."""
+        a = 'function a(%k)\n{\n   %s = newObject("Ship", Flyer, 110);\n   %o = newObject("Other", Flyer, 110);\n   MORE\n}\n'
+        up = 'function up(%v) { order(%v, Guard, "MissionGroup/x"); }\n'
+        off = 'order(%s, ShutDown, false); '
+        timer = 'schedule("order(" @ %s @ ", Guard, \\"MissionGroup/x\\");", 2); '
+        for more in (off + timer, timer + off, off + 'up(%s);', off + 'schedule("up(" @ %s @ ");", 2);', off + 'mid(%s);', '%t = %s; ' + off + 'order(%t, Guard, 1);',
+                     off + 'order(%s, %k, 1);', off + 'myLibraryUp(%s);', '%g = newObject("G", SimGroup); addToSet(%g, %s); ' + off + 'order(%g, Guard, 1);'):
+            self.rule('flyer-shutdown', a.replace('MORE', more) + up + 'function mid(%v) { up(%v); }\n', 0)
+        for more in ('order(%s, Guard, 1); ' + off, off + 'order(%o, Guard, 1);', off + 'setPosition(%s, 1, 2, 3);', off + 'schedule("order(" @ %s @ ", Speed, high);", 2);'):
+            self.rule('flyer-shutdown', a.replace('MORE', more) + up)
+        ship = '$s = newObject("Ship", Flyer, 110);\nfunction off() { order($s, ShutDown, false); }\nfunction go() { order($s, Guard, "MissionGroup/x"); }\n'
+        self.rule('flyer-shutdown', ship + 'function b() { off(); go(); }', 0)                            # the Guard is in the caller
+        self.rule('flyer-shutdown', ship + 'function b() { schedule("off();", 5); schedule("go();", 6); }', 0)
+        self.rule('flyer-shutdown', ship + 'function b() { go(); schedule("off();", 5); }')                # the Guard comes first
+
+    def test_flyer_guard_point(self):
+        text = '$ship.id = newObject("Ship", Flyer, 110);\nfunction go() { order($ship.id, Guard, 100, 200, 300); }\n'
+        got = self.rule('flyer-guard-point', text)[0]
+        self.assertIn('circles', got); self.assertIn('every 0.3 s or so', got)
+        self.rule('flyer-guard-point', text.replace('100, 200, 300', '"MissionGroup/Pad"'), 0)
+        self.rule('flyer-guard-point', text.replace('Flyer, 110', 'Tank, 6'), 0)
+        self.rule('flyer-guard-point', text + 'function other() { $ship.id = getNextObject("Ships", 0); }\n', 0)
+
+    def test_team_interior(self):
+        text = 'function f() { %b = newObject("Hall", StaticInterior, "hall.dis"); setTeam(%b, *IDSTR_TEAM_RED); }'
+        self.assertIn('hall.dis', self.rule('team-interior', text)[0])
+        self.rule('team-interior', text.replace('StaticInterior, "hall.dis"', 'StaticShape, "hall.dts"'), 0)
+
+    def test_group_position(self):
+        text = 'function f() { %g = newObject("Squad", SimGroup); setPosition(%g, 1, 2, 3); }'
+        self.rule('group-position', text, 1, '--strict')
+        self.rule('group-position', text, 0)                                                        # stock does it: only with --strict
+        self.rule('group-position', text.replace('SimGroup', 'Herc, 1'), 0, '--strict')
+
+    @unittest.skipUnless(os.path.isdir(os.path.join(ROOT, 'game_missions', 'retail')), 'stock missions not present')
+    def test_what_the_mission_file_shows(self):
+        mis = os.path.join(ROOT, 'game_missions', 'retail', 'multiplayer', 'DM_City_on_the_Edge.mis')
+        text = 'function f() { %b = getObjectId("MissionGroup\\\\City\\\\hBigHealing1"); setTeam(%b, "Blue Team"); setTeam("MissionGroup/redBase/hPolicefin1", "Blue Team"); }'
+        self.assertIn('hBigHealing.dis', self.rule('team-interior', text, 1, '--mis', mis)[0])         # the .dts building beside it passes
+        hc2 = os.path.join(ROOT, 'game_missions', 'retail', 'campaign', 'Human', 'HC2.MIS')
+        text = 'function f() { $goad = getObjectId("MissionGroup\\\\vehicles\\\\Cybrid\\\\Goad"); setPosition($goad, 1, 2, 3); }'
+        self.rule('group-position', text, 1, '--strict', '--mis', hc2)
+        placed = text.replace('1, 2, 3);', '1, 2, 3); setPosition("MissionGroup/vehicles/Cybrid/Goad/Goad1", 9, 9, 9);')     # stock HD1.cs's way
+        self.rule('group-position', placed, 0, '--strict', '--mis', hc2)
+
+    def test_posted_value(self):
+        post = 'function f(%%v) { postAction(%%v, %s); }'
+        self.assertIn('"+0.5"', self.rule('posted-value', post % 'IDACTION_SPEED, 0.5')[0])
+        self.assertIn('"-0"', self.rule('posted-value', post % 'IDACTION_WEAPON_SELECT, 0')[0])
+        self.assertIn('"-0"', self.rule('posted-value', post % 'IDACTION_WEAPON_SELECT, 00')[0])
+        self.rule('posted-value', 'function postAction(%a, %b, %c) { }\nfunction f(%v) { postAction(%v, IDACTION_SPEED, 0); }', 0)      # its own function
+        self.assertIn('IDACTION_FIRE -1', self.rule('posted-value', post % 'IDACTION_FIRE, 0')[0])
+        self.assertIn('arrive as 1 alone', self.rule('posted-value', post % 'IDACTION_YAW, 1.5')[0])
+        self.rule('posted-value', 'function f(%v) { schedule("postAction(" @ %v @ ", IDACTION_SPEED, 1);", 1); schedule("postAction($v, IDACTION_SPEED, 0.2);", 2); }')
+        for ok in ('IDACTION_SPEED, 1', 'IDACTION_SPEED, -1', 'IDACTION_SPEED, 1.0', 'IDACTION_YAW, -0.5', 'IDACTION_WEAPON_SELECT, "-0"', 'IDACTION_SPEED, "+0.5"',
+                   'IDACTION_TARGET_SELECTED, 0', 'IDACTION_STOP, 0.0', 'IDACTION_SPEED, %x', 'Attach, 0'):
+            self.rule('posted-value', post % ok, 0)
+        self.rule('posted-value', 'bindAction(keyboard, make, w, TO, IDACTION_SPEED, 0.2);', 0)         # a key map's value is another matter
+
+    def test_channel_full(self):
+        def talk(n, ch='5', wav=', "a.wav"', between=''): return 'function f(%p)\n{\n' + between.join('   say(0, %s, "Line %d"%s);\n' % (ch, i, wav) for i in range(n)) + '}\n'
+        self.assertIn('setChannel(5, 1, 8)', self.rule('channel-full', talk(5))[0])
+        self.rule('channel-full', talk(4), 0)                                                       # one plays, three wait
+        self.rule('channel-full', talk(9, wav=''), 0)                                               # with no sound nothing waits: stock CTFstdLib.cs greets so
+        self.rule('channel-full', talk(5).replace('{\n', '{\n   say(0, 5, "x", "x.wav"); setChannel(5, 1, 8);\n'), 0)      # eight may wait
+        self.rule('channel-full', talk(6, between='   setChannel(5, 1, 8);\n'), 0)
+        self.rule('channel-full', talk(3) + talk(3).replace('f(', 'g('), 0)                          # two functions
+        join = 'function player::onAdd(%p) { say(%p, 5, "x", "x.wav"); setChannel(CH, 1, 8); }\n'
+        self.rule('channel-full', join.replace('CH', '5') + talk(6), 0)                              # set for each player as he joins
+        self.rule('channel-full', join.replace('CH', '6') + talk(6))                                 # another channel
+        self.rule('channel-full', talk(6, between='   setChannel(6, 1, 8);\n'))
+        self.rule('channel-full', talk(6, between='   flushChannel(6);\n'))
+        self.rule('channel-full', talk(6, between='   flushChannel(5);\n'), 0)
+        self.rule('channel-full', 'function f(%a) { ' + ' else '.join('if (%%a == %d) say(0, 5, "x", "x.wav");' % i for i in range(6)) + ' }', 0)
+
+    def test_server_file_by_its_content(self):
+        text = '$server::HostName = "My server";\n$MissionCycling::Stage0 = "DM_Avalanche";\nfunction f() { flybyCamera(1); }\n'
+        self.assertIn('client', self.rule('client-only', text, name='myhost.cs')[0])
+        self.rule('client-only', text.split('\n', 2)[2], 0, name='myhost.cs')                        # nothing of a server in it
+
+    def test_timer_zero_with_a_tab(self):                       # float() of "-<TAB>0" ended the whole checker
+        self.rule('timer-zero', 'function f() { schedule("f();", "-\t0"); }')
+        self.rule('timer-zero', 'function f() { schedule("f();", - 0.0); }')
+        self.rule('timer-zero', 'function f() { schedule("f();", "0.5"); }', 0)
+
+    def test_the_form_of_a_call(self):
+        self.assertTrue(has(lint('function f() { killChannel(); }'), 'killChannel(channel)'))
+        self.assertTrue(has(lint('function f() { if (isSafe(1)) echo("x"); }'), 'isSafe(team, centreObject, radius'))
+
+    def test_text_helpers(self):
+        """The two scanners are one regular expression each: the edges of a string, a backslash and a comment."""
+        for text, clean, mask in (('a // b\nc', 'a     \nc', 'a // b\nc'), ('"x // y" # z', '"x // y"    ', '"      " # z'),
+                                  ("'it' // q", "'it'     ", "'  ' // q"), ('"a\\"b" c', '"a\\"b" c', '"    " c'), ('"open\nx // y', '"open\nx     ', '"    \nx // y'),
+                                  ('"end\\', '"end\\', '"    ')):
+            self.assertEqual(cs_lint._blank_comments(text), clean); self.assertEqual(cs_lint._mask_strings(text), mask)
+
+    def test_a_folder_is_read_once(self):
+        """Files are kept for one run only: a file changed between two runs of main() in one process is read again."""
+        with tempfile.TemporaryDirectory() as d:
+            a, b = os.path.join(d, 'a.cs'), os.path.join(d, 'b.cs')
+            def run():
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out): cs_lint.main(['--quiet', d])
+                return out.getvalue()
+            write_file(a, 'function f(%p) { $list[%p].x = 1; }\n'); write_file(b, 'function g(%p) { $list[%p] = %p; }\n')
+            self.assertEqual(run(), '')
+            write_file(b, 'function g(%p) { echo(%p); }\n')
+            self.assertIn('[dot-unset-entry]', run())
+
+
+class Version17(unittest.TestCase):
+    """The rules of 1.7, the repairs and the copy of a callback."""
+    MP, DM = 'exec("multiplayerStdLib.cs");\n', 'exec("multiplayerStdLib.cs");\nexec("DMstdLib.cs");\n'
+    CTF = 'exec("multiplayerStdLib.cs");\nexec("CTFstdLib.cs");\n'
+    STOCK = os.path.join(ROOT, 'game_scripts', 'stock1004')
+
+    def rule(self, which, text, n=1, *opts, **k):
+        got = [l for l in lint(text, '--only', which, *opts, **k) if '[%s]' % which in l]
+        self.assertEqual(len(got), n, '%s: %r' % (text, got)); return got
+
+    def folder(self, files, checked, *opts):
+        """The findings of one file that lies in a folder with others."""
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in files.items(): write_file(os.path.join(d, name), text)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out): cs_lint.main(['--quiet', os.path.join(d, checked)] + [o.replace('DIR', d) for o in opts])
+            return out.getvalue()
+
+    def fixed(self, text, *opts, name='t.cs'):
+        """(the repaired text, [rule of every repair made])"""
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, name)
+            with open(p, 'wb') as f: f.write(text.encode('latin-1'))
+            got, done = cs_lint.repaired(cs_lint.loaded(p, *opts))
+            return got, [x['rule'] for x in done]
+
+    # ---- planet sounds
+    def test_planet_sounds(self):
+        call = 'function onMissionStart()\n{\n   %s();\n}\n'
+        for name, use in (('europaSounds', 'iceSounds()'), ('plutoSounds', 'iceSounds()'), ('mercurySounds', 'earthquakeSounds()'), ('moonSounds', 'meteorSounds()'),
+                          ('titanSounds', 'meteorSounds()'), ('temperateSounds', 'stormSounds()'), ('EUROPAsounds', 'iceSounds()')):
+            got = self.rule('planet-sounds', call % name)[0]
+            self.assertTrue(got.startswith('N ') and use in got and 'plays nothing' in got, got)
+        self.assertIn("not Dynamix's own", self.rule('planet-sounds', call % 'europaSounds')[0])
+        for name in ('iceSounds', 'marsSounds', 'venusSounds', 'desertSounds'): self.rule('planet-sounds', call % name, 0)      # these have sounds
+        self.rule('planet-sounds', call % 'moonSounds(); meteorSounds', 0)                                     # stock cb3.cs
+        self.rule('planet-sounds', call % 'moonSounds(); addToAmbientSoundSource', 0)
+        self.rule('planet-sounds', call % 'moonSounds(); say(0, 0, "", IDSFX_AMBIENT_RAIN); echo', 0)            # community CTF_Stab.cs
+        self.assertIn('. The game has no sounds for Europa. A choice', self.rule('planet-sounds', call % 'europaSounds')[0])
+        self.rule('planet-sounds', call % 'moonSounds' + 'function moonSounds() { playSound(0, "x.wav", IDPRF_2D); }', 0)
+        self.rule('planet-sounds', call % 'moonSounds(); // cs_lint: ok, quiet on purpose\n   echo', 0)
+
+    def test_planet_sounds_of_a_library(self):
+        a, own = 'exec("my.cs");\nfunction f()\n{\n   moonSounds();\n}\n', 'function moonSounds()\n{\n   addToAmbientSoundSource(1, "x.wav", IDPRF_2D);\n}\n'
+        self.assertNotIn('planet-sounds', self.folder({'a.cs': a, 'my.cs': own}, 'a.cs'))
+        self.assertIn('planet-sounds', self.folder({'a.cs': a, 'my.cs': '$x = 1;\n'}, 'a.cs'))
+        self.assertNotIn('planet-sounds', self.folder({'a.cs': a, 'my.cs': 'function g()\n{\n   windSounds();\n}\n'}, 'a.cs'))
+        self.assertNotIn('planet-sounds', self.folder({'a.cs': a[15:], 'other.cs': own}, 'a.cs', '--lib', os.path.join('DIR', 'other.cs')))
+        self.assertIn('planet-sounds', self.folder({'a.cs': a[15:], 'missionStdLib.cs': 'function moonSounds()\n{\n}\n'}, 'a.cs', '--lib', os.path.join('DIR', 'missionStdLib.cs')))
+
+    def test_a_note_is_no_warning(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 't.cs'); write_file(p, 'function f() { moonSounds(); }\n'); out = io.StringIO()
+            with contextlib.redirect_stdout(out): code = cs_lint.main([p])
+            self.assertEqual(code, 0); self.assertIn('1 file(s) checked, 0 with findings; 1 note(s)', out.getvalue())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out): cs_lint.main(['--json', p])
+            got = json.loads(out.getvalue())[p]; self.assertEqual((got['messages'], [m['rule'] for m in got['notes']]), ([], ['planet-sounds']))     # apart: a program that counts messages counts faults
+
+    @unittest.skipUnless(os.path.isdir(STOCK), 'the stock scripts are not here')
+    def test_planet_sounds_against_the_library(self):
+        text = cs_lint.read(os.path.join(self.STOCK, 'missionStdLib.cs')).replace('\r\n', '\n')
+        masked = cs_lint._mask_strings(cs_lint._blank_comments(text)); bodies = {n.lower(): masked[a:b] for n, a, b in cs_lint._functions(masked)}
+        silent = {n for n, b in bodies.items() if n.endswith('sounds') and 'addtoambientsoundsource' not in b.lower()}
+        self.assertEqual(silent, set(cs_lint.SILENT_SOUNDS))
+        for n, use in cs_lint.SILENT_SOUNDS.items():
+            other = re.search(r'(\w+Sounds)\(\);', use[1]).group(1)
+            self.assertIn('addtoambientsoundsource', bodies[other.lower()].lower())
+        for line in ('function meteorSounds() // for Titan', 'function earthquakeSounds() // for Mercury', 'function stormSounds() // for Temperate'): self.assertIn(line, text)
+
+    # ---- what a replaced callback did
+    def test_callback_words(self):
+        for head, body, word in ((self.DM, 'player::onAdd(%p)', 'welcome'),
+                                 (self.CTF, 'onMissionStart()', 'scoringFreeze'), (self.CTF, 'vehicle::onDestroyed(%a, %b)', 'the kill counts for the score'),
+                                 (self.MP, 'vehicle::onDestroyed(%a, %b)', 'kicked the next time'), (self.MP, 'BlueAmmo::trigger::onContact(%t, %v)', 'this pad does nothing'),
+                                 (self.MP, 'YellowAmmo::trigger::onLeave(%t, %v)', 'pads with a rest time')):
+            got = self.rule('callback-replaced', head + 'function %s\n{\n   $x = 1;\n}\n' % body)[0]
+            self.assertIn(word, got); self.assertIn('--own-callback', got); self.assertNotIn('Those no longer run', got)
+
+    @unittest.skipUnless(os.path.isdir(STOCK), 'the stock scripts are not here')
+    def test_callback_table_names_real_functions(self):
+        for lib, names in cs_lint.CALLBACK_DID.items():
+            text = cs_lint.read(os.path.join(self.STOCK, cs_lint.STOCK_FILE_NAMES[lib])).lower()
+            for n in names: self.assertRegex(text, r'function %s\(' % re.escape(n), (lib, n))
+        text = cs_lint.read(os.path.join(self.STOCK, 'multiplayerStdLib.cs'))
+        for lib, sets in cs_lint.LIBRARY_SETS.items():
+            top = cs_lint._blank_comments(cs_lint.read(os.path.join(self.STOCK, cs_lint.STOCK_FILE_NAMES[lib])))
+            for v, value in sets.items(): self.assertRegex(top, r'(?i)%s = (\$\w+ = )*%s;' % (re.escape(v), re.escape(value)))
+
+    # ---- the old console form and ordinary text
+    def test_old_form_needs_a_command_word(self):
+        for text in ('editBox "New" "Enter a name" Ted::matListName\n', 'Ted::flymode 1\n', 'set Pref::debrisDetail 0.1\n', 'if test "$1" == ""\n  echo x\nendif\n', 'newServer\n'):
+            self.rule('old-console-form', text); self.rule('not-a-script', text, 0)
+        for text in ('Read this First\n\nCopy the files into the game folder.\n', 'Test', 'This is your readme file for the maps\n1. unzip\n', "Congrats!  You have the whole pack\n",
+                     'If you want the maps, copy them.\n', 'Install: add exec("x.cs"); to autoexec.cs\n'):
+            got = lint(text); self.assertTrue(has(got, 'ordinary text') and len(got) == 1, got)
+        for text in ('function f( { echo(1); }\n', 'This is a script\nfunction f()\n{\n}\n', 'using System.IO;\nnamespace X\n{\n}\n', 'sayy("x")\n$x = 1;\n'):
+            self.assertTrue(has(lint(text), 'E syntax error'), text)
+
+    # ---- the } that is missing
+    def test_missing_brace_names_the_function(self):
+        got = lint('function a()\n{\n   echo(1);\n}\nfunction b()\n{\n   echo(2);\n\nfunction c()\n{\n   echo(3);\n}\n')[0]
+        self.assertIn("function 'b', which begins at line 5, is still open", got); self.assertIn("function 'c' at line 9 begins inside it", got)
+        got = lint('function a()\n{\n   if (1)\n   {\n      echo(1);\n}\n')[0]
+        self.assertTrue("'a', which begins at line 1" in got and 'begins inside it' not in got, got)
+        self.assertIn('the { of line 2 is still open', lint('if ($x)\n{\n   echo(1);\n')[0])
+
+    def test_nothing_behind_the_equals_sign(self):
+        got = self.rule('empty-setting', '$server::TimeLimit =\n$server::MassLimit = 0;\n')
+        self.assertIn('takes both for one statement', got[0])
+        self.rule('empty-setting', '%rules =\n   $a @ "text";\n$x =\n   getDistance(1, 2);\n', 0)
+        self.rule('empty-setting', '$a = $b = $c = 200;\n$a = $b =\n   200;\n', 0)
+        self.assertIn('Nothing stands behind the = at the end of line 1', lint('$x =\nfunction f() { }\n')[0])
+
+    def test_single_quoted_script_text(self):                 # '...' keeps its backslashes [R, ParserForms 4]
+        text = "function f() { schedule('echo(\"a: \", $x @ \"\\\\\" @ $y);echo(\"b\");', 1); }"
+        self.assertEqual(self.rule('script-text', text, 0), [])
+        self.rule('script-text', 'function f() { schedule("echo(\\"a\\\\\\" @ $y);", 1); }')               # in "..." the two are one, which takes the quote with it
+        self.rule('script-text', "function f() { schedule('echo(1)', 1); }")
+
+    def test_set_before_exec(self):
+        got = self.rule('set-before-exec', '$killPoints = 5;\n' + self.DM)
+        self.assertTrue('it is 3 from then on' in got[0] and 'setRules()' in got[0], got)
+        self.rule('set-before-exec', '$padWaitTime = 60;\n' + self.MP)
+        self.rule('set-before-exec', self.DM + '$killPoints = 5;\n', 0)
+        self.rule('set-before-exec', '$killPoints = 3.0;\n' + self.DM, 0)                                       # the same value
+        self.rule('set-before-exec', '$killPoints = 5;\n' + self.DM + 'function onMissionStart() { $killPoints = 5; }', 0)
+        self.rule('set-before-exec', '$killPoints = 1;\n' + self.CTF, 0)                                       # stock CTF maps: the library reads it, and does not set it
+        for text, n in (('$killPoints = 3;\n', 1), ('$other = 1;\n', 0)):                                       # the library's copy in the map's folder decides
+            self.assertEqual(self.folder({'dm_a.cs': '$killPoints = 5;\nexec("DMstdLib.cs");\n', 'DMstdLib.cs': text}, 'dm_a.cs').count('[set-before-exec]'), n)
+
+    @unittest.skipUnless(os.path.isdir(STOCK), 'the stock scripts are not here')
+    def test_ctf_kills(self):
+        own = self.CTF + 'function vehicle::onDestroyed(%a, %b)\n{\n   %m = getFancyDeathMessage(getHUDName(%a), getHUDName(%b));\n   say(0, 0, %m);\n   MORE\n}\n'
+        self.assertIn('genericKills', self.rule('ctf-kills', own.replace('MORE', ''), name='ctf_a.cs')[0])
+        self.rule('ctf-kills', own.replace('MORE', '%p.genericKills++;'), 0, name='ctf_a.cs')
+        self.rule('ctf-kills', own.replace('MORE', 'my_count(%b);') + 'function my_count(%b) { %b.genericKills = %b.genericKills + 1; }', 0, name='ctf_a.cs')
+        own = own.replace('MORE', '')
+        self.rule('ctf-kills', own + 'function initScoreBoard()\n{\n   $ScoreBoard::PlayerColumnFunction1 = "getKills";\n   serverInitScoreBoard();\n}\n', 0, name='ctf_a.cs')
+        self.rule('ctf-kills', own + 'function getPlayerGenericKills(%p) { return getKills(%p); }', 0, name='ctf_a.cs')
+        self.rule('ctf-kills', own.replace('CTFstdLib', 'DMstdLib'), 0, name='dm_a.cs')
+
+    # ---- the repairs
+    def test_syntax_repairs(self):
+        for bad, good in (('say(0, 1, \x93hello\x94);', 'say(0, 1, "hello");'), ('say(0, 1, \xe2\x80\x9chello\xe2\x80\x9d);', 'say(0, 1, "hello");'), ('echo("hello\x94);', 'echo("hello");'),
+                          ('function f(%x) { If (%x) echo(1); }', 'function f(%x) { if (%x) echo(1); }'), ('Function f() { echo(1); }', 'function f() { echo(1); }'),
+                          ('say(0, 1, "x", );', 'say(0, 1, "x");'), ('echo(1);;', 'echo(1);'), ('function f()\n{\n   echo(1);\n};\necho(2);', 'function f()\n{\n   echo(1);\n}\necho(2);'),
+                          ('echo(1)\necho(2);', 'echo(1);\necho(2);'), ('function f() { return 1 }\necho(1);', 'function f() { return 1; }\necho(1);'), ('$x = .5;', '$x = 0.5;'),
+                          ('Pilot P\n{\n   id = 28;\n   skill = 1.0\n   accuracy = 1.0;\n};', 'Pilot P\n{\n   id = 28;\n   skill = 1.0;\n   accuracy = 1.0;\n};'),
+                          ('for (%i = 0; %i < 3; ++%i) echo(%i);', 'for (%i = 0; %i < 3; %i++) echo(%i);'), ('$x = $a[1][2];', '$x = $a[1, 2];'), ('$x = $a SPC $b;', '$x = $a @ " " @ $b;'),
+                          ('exec("x.cs";\n$x = 1;', 'exec("x.cs");\n$x = 1;'), ('if ($x == 1 { echo(1); }', 'if ($x == 1) { echo(1); }'), ('if ($x); { echo(1); }', 'if ($x) { echo(1); }'),
+                          ('/* one\ntwo */\necho(1);', '// /* one\n// two */\necho(1);'), ('echo(1); /* why */\necho(2);', 'echo(1); // /* why */\necho(2);'),
+                          ('function f()\n{\n   echo(1);   // one\n\nfunction g()\n{\n   echo(2);\n}\n', 'function f()\n{\n   echo(1);   // one\n}\n\nfunction g()\n{\n   echo(2);\n}\n'),
+                          ('function f()\r\n{\r\n   echo(1);\r\n', 'function f()\r\n{\r\n   echo(1);\r\n}\r\n')):
+            if '\nskill' in bad or 'Pilot' in bad: self.assertIn(good[:60], self.fixed(bad)[0]); continue
+            self.assertEqual(self.fixed(bad)[0], good, bad)
+
+    def test_syntax_that_only_the_author_can_mend(self):
+        for text in ('f(g(1, 2);', 'function f()\n{\n   if ($x)\n   {\n      echo(1);\n}\n', 'if ($a == 1) || ($b == 2) echo(1);', 'say(0, 1, Welcome to the server);', 'echo("a"\n"b");', '$x = ;',
+                     'say(0, 1, "Welcome to "The_Islands" today");', 'echo(1); /* a */ echo(2);', 'f()\n{\n   echo(1);\n}\n', 'If you want the maps, copy them;\n$x = 1;', 'if ($x);\necho(1);'):
+            self.assertEqual(self.fixed(text), (text, []), text)
+
+    def test_repairs_of_warnings(self):
+        f = 'function f(%v, %o)\n{\n   LINE\n}\n'
+        for bad, good in (('setTeam(%v, IDSTR_TEAM_RED);', 'setTeam(%v, *IDSTR_TEAM_RED);'), ('if (getTeam(%v) == IDSTR_TEAM_BLUE) echo(1);', 'if (getTeam(%v) == *IDSTR_TEAM_BLUE) echo(1);'),
+                          ('say(*IDSTR_TEAM_RED, 1, "x");', 'say(IDSTR_TEAM_RED, 1, "x");'), ('if (getTeam(%v == *IDSTR_TEAM_RED)) echo(1);', 'if (getTeam(%v) == *IDSTR_TEAM_RED) echo(1);'),
+                          ('%t = getTeam("MissionGroup/a"); echo(%t);', '%t = getTeam(getObjectId("MissionGroup/a")); echo(%t);'), ('if (%v = 5) echo(1);', 'if (%v == 5) echo(1);'),
+                          ('if (%v.status = *IDSTR_OBJ_ACTIVE) echo(1);', 'if (%v.status == *IDSTR_OBJ_ACTIVE) echo(1);'), ('if ($Client::InMapView == false) echo(1);', 'if (!$Client::InMapView) echo(1);'),
+                          ('schedule("echo(1)", 5);', 'schedule("echo(1);", 5);'), ('schedule("deleteObject(" @ %v @ ")", 5);', 'schedule("deleteObject(" @ %v @ ");", 5);'),
+                          ('postAction(%v, IDACTION_ZOOM_ADJ, 0.5);', 'postAction(%v, IDACTION_ZOOM_ADJ, "+0.5");'),
+                          ('%t = getTeam(%v); schedule("say(0, 1, " @ %t @ ");", 5);', '%t = getTeam(%v); schedule("say(0, 1, \\"" @ %t @ "\\");", 5);')):
+            self.assertEqual(self.fixed(f.replace('LINE', bad))[0], f.replace('LINE', good), bad)
+        self.assertEqual(self.fixed('function a::vehicle:onAttacked(%v, %w)\n{\n   echo(1);\n}\n')[0], 'function a::vehicle::onAttacked(%v, %w)\n{\n   echo(1);\n}\n')
+        self.assertEqual(self.fixed('$Inet::Master1 = "1.2.3.4:29000";\n', name='master.cs')[0], '$Inet::Master1 = "IP:1.2.3.4:29000";\n')
+        self.assertEqual(self.fixed('$teamHittingPenalty = true;\n')[0], '$enableTeamHittingPenalty = true;\n')
+        self.assertEqual(self.fixed('function f(%v)\n{\n   %p = playerManager::vehicleIdToPlayerNum(%v);\n   if (%p == 2048) return;\n   echo(%p);\n}\n')[0].count('%p == 0'), 1)
+        self.assertEqual(self.fixed('echo(1);\r\nm\xa8')[0], 'echo(1);\r\n')
+
+    def test_scheduled_locals(self):
+        call = 'function vehicle::onAttacked(%v, %w)\n{\n   SET\n   schedule("deleteObject(%x);", 5);\n}\n'
+        for value, n in (('%x = %v;', 0), ('%x = getObjectId("a");', 1), ('%x = 5;', 1), ('%x = "a b";', 0), ('%x = getTeam(%v);', 0), ('', 0), ('%x = 1; %x = $name;', 0)):
+            got, done = self.fixed(call.replace('SET', value))
+            self.assertEqual(done, ['schedule-local'] * n, value)
+            if n: self.assertIn('schedule("deleteObject(" @ %x @ ");", 5);', got)
+        self.assertIn('schedule("deleteObject(" @ %v @ ");", 5);', self.fixed(call.replace('%x', '%v').replace('SET', ''))[0])
+        self.assertIn('schedule("say(0, 1, \\"" @ %m @ "\\");", 5);', self.fixed('function f(%m)\n{\n   schedule("say(0, 1, \\"%m\\");", 5);\n}\n')[0])
+        self.assertEqual(self.fixed('function f(%m)\n{\n   schedule("say(0, 1, %m);", 5);\n}\n')[1], [])                       # a word needs quotes, a number none
+        self.assertEqual(self.fixed(call.replace('deleteObject(%x)', 'deleteObject(%v.marker)').replace('SET', ''))[1], [])     # now, or when the text runs?
+
+    def test_order_freq(self):
+        fields = '   skill = 1.0;\r\n   accuracy = 1.0;\r\n   aggressiveness = 1.0;\r\n   activateDist = 500.0;\r\n   deactivateBuff = 200.0;\r\n   targetFreq = 2.0;\r\n' \
+                 '   trackFreq = 0.1;\r\n   fireFreq = 0.1;\r\n   LOSFreq = 0.1;   // sees well\r\n'
+        got, done = self.fixed('Pilot A\r\n{\r\n   id = 28;\r\n' + fields + '};\r\n')
+        self.assertEqual(done, ['pilot-fields']); self.assertIn('// sees well\r\n   orderFreq = 2.0;\r\n};', got)
+        self.assertEqual(self.fixed('Pilot A\r\n{\r\n   id = 28;\r\n' + fields.replace('   skill = 1.0;\r\n', '') + '};\r\n')[1], [])       # skill is the author's to say
+        self.assertIn('LOSFreq = 0.1; orderFreq = 2.0; };', self.fixed('Pilot A { id = 28; ' + re.sub(r'//[^\r]*|[\r\n]+ *', ' ', fields).strip() + ' };')[0])
+
+    def test_a_repair_that_brings_a_new_finding_is_not_offered(self):
+        two = 'function vehicle::onAdd(%v)\n{\n   echo(1);\n}\nfunction vehicle:onAdd(%v)\n{\n   echo(2);\n}\n'
+        self.assertEqual(self.fixed(two), (two, []))                              # it would be defined twice
+        self.assertEqual(self.fixed('killChannel( , );')[1], [])
+        self.assertEqual(self.fixed('function f(%v) { setTeam(%v, IDSTR_TEAM_RED); }   // cs_lint: ok, a test')[1], [])
+
+    def test_fixes_and_fix_on_the_command_line(self):
+        text = 'function f(%v)\n{\n   setTeam(%v, IDSTR_TEAM_RED);\n}\n'
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'a.cs'); write_file(p, text)
+            def run(*o):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()): code = cs_lint.main(list(o))
+                return code, out.getvalue()
+            code, got = run('--fixes', p)
+            self.assertEqual(code, 0); self.assertIn('3 old: setTeam(%v, IDSTR_TEAM_RED);', got); self.assertIn('new: setTeam(%v, *IDSTR_TEAM_RED);', got); self.assertIn(':3: [team-tag]', got)
+            self.assertEqual(json.loads(run('--fixes', '--json', p)[1])[p][0]['changes'], [[3, '   setTeam(%v, IDSTR_TEAM_RED);', '   setTeam(%v, *IDSTR_TEAM_RED);']])
+            self.assertEqual(os.listdir(d), ['a.cs'])
+            run('--fix', p); run('--fix', p)
+            self.assertEqual(sorted(os.listdir(d)), ['a.cs', 'a_fixed.cs', 'a_fixed2.cs']); self.assertEqual(cs_lint.read(p), text)
+            self.assertEqual(cs_lint.read(os.path.join(d, 'a_fixed.cs')), text.replace('IDSTR', '*IDSTR'))
+            self.assertEqual(run('--fix', d)[0], 2)
+
+    def test_a_repair_that_wakes_a_callback_is_checked_on_the_chain(self):     # the chain is read with the repaired text, not with the file's
+        for name in ('player:onAdd(%p)', 'vehicle:onDestroyed(%a, %b)'):       # awake, it would push DMstdLib.cs's aside
+            text = self.DM + 'function %s\n{\n   echo(1);\n}\n' % name
+            self.assertEqual(self.fixed(text, name='dm_a.cs'), (text, []))
+        text = self.DM + 'function vehicle:onArrived(%v, %w)\n{\n   echo(1);\n}\n'
+        self.assertEqual(self.fixed(text, name='dm_a.cs'), (text.replace('e:o', 'e::o'), ['single-colon']))
+
+    def test_repairs_that_are_no_longer_certain(self):
+        for text in ('%m = "a"\n   getName(%p) @ "c";\n', '%m = "a"\n   %b.name @ "c";\n', '%m = "a"\n   %b[1] @ "c";\n',      # the @ is missing, not the ;
+                     '$x = ++$y;\n', 'while (--%i > 0) echo(%i);\n',                                                              # the value counts
+                     'say(0, 1, \x93he said \x93no\x94 to me\x94);\n', 'say(0, 1, \x91it\x92s here\x92);\n', 'say(0, 1, "it\x94s here);\n'):    # where does the text end?
+            self.assertEqual(self.fixed(text), (text, []), text)
+        for bad, good in (('$x = 1\n%v.a.b[2] = 5;\n', '$x = 1;\n%v.a.b[2] = 5;\n'), ('$x = 1\nf(g(1), 2);\n', '$x = 1;\nf(g(1), 2);\n'), ('if ($x) ++$y;\n', 'if ($x) $y++;\n')):
+            self.assertEqual(self.fixed(bad)[0], good)
+        text = '$Inet::Master1 = " 1.2.3.4:29000";\n'; self.assertEqual(self.fixed(text, name='master.cs')[1], [])
+
+    def test_repairs_are_judged_together(self):              # each alone would do; both would define the callback twice
+        text = 'function vehicle:onArrived(%v, %w)\n{\n   echo(1);\n}\nfunction vehicle:::onArrived(%v, %w)\n{\n   echo(2);\n}\n'
+        self.assertEqual(self.fixed(text)[1], ['single-colon'])
+
+    def test_a_renamed_command_gets_its_new_name_at_every_call(self):
+        self.assertEqual(self.fixed('LSCreate(1);\nlscreate(2);\n')[0], 'LS::Create(1);\nLS::Create(2);\n')
+        self.assertEqual(self.fixed('LSCreate(1);\n', '--exe', '1000')[1], [])
+
+    def test_a_script_changed_on_the_disk_is_read_anew(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'dm_a.cs'); write_file(p, self.DM)
+            self.assertIsNone(cs_lint.own_callback(cs_lint.loaded(p), 'player::onAdd')['here'])
+            write_file(p, self.DM + 'function player::onAdd(%p)\n{\n}\n')
+            self.assertEqual(cs_lint.own_callback(cs_lint.loaded(p), 'player::onAdd')['here'], 3)
+
+    def test_repair_tables(self):
+        self.assertTrue(set(cs_lint.FIXERS) <= set(cs_lint.RULES))
+        self.assertEqual(cs_lint.apply_edits('abcdef', [(1, 2, 'X'), (1, 3, 'Y'), (4, 4, '-')]), 'aXcd-ef')
+        self.assertEqual(cs_lint.changed_lines('ab\ncd\nef', [(3, 4, 'X'), (8, 8, '!')]), [(2, 'cd', 'Xd'), (3, 'ef', 'ef!')])
+
+    # ---- the copy of a callback
+    @unittest.skipUnless(os.path.isdir(STOCK), 'the stock scripts are not here')
+    def test_own_callback(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'dm_a.cs'); write_file(p, self.DM + 'function onMissionStart()\n{\n   marsSounds();\n}\n')
+            own = lambda name: cs_lint.own_callback(cs_lint.loaded(p), name)
+            got = own('vehicle::ondestroyed()')
+            self.assertEqual((got['name'], got['from'], got['here']), ('vehicle::onDestroyed', 'DMstdLib.cs', None))
+            self.assertIn('getFancyDeathMessage', got['text']); self.assertTrue(got['text'].startswith('// vehicle::onDestroyed() of DMstdLib.cs')); self.assertIn('// your own lines', got['text'])
+            write_file(os.path.join(d, 'dm_b.cs'), cs_lint.read(p) + got['text'])
+            out = lint(cs_lint.read(p) + got['text'], name='dm_b.cs'); self.assertEqual(out, [])           # the pasted map has nothing to report
+            self.assertIn('leave the function early', own('vehicle::onAdd')['text']); self.assertNotIn('early', own('player::onAdd')['text'])
+            self.assertEqual(own('player::onRemove')['from'], 'multiplayerStdLib.cs')
+            self.assertEqual((own('onMissionStart')['here'], own('onMissionStart')['from']), (3, 'missionStdLib.cs'))
+            none = own('vehicle::onArrived'); self.assertTrue(none['text'] is None and 'replaces nothing' in none['why'])
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out): code = cs_lint.main(['--own-callback', 'onMissionStart', p])
+            self.assertEqual(code, 0); self.assertIn('already stands in dm_a.cs, line 3', out.getvalue())
+
+    def test_own_callback_of_a_library_beside_the_map(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'dm_a.cs'); write_file(p, 'exec("DMstdLib.cs");\nexec("my.cs");\n')
+            write_file(os.path.join(d, 'my.cs'), '// mine\nfunction player::onAdd(%p)\n{\n   echo("}");   // }\n}\nfunction g() { }\n')
+            got = cs_lint.own_callback(cs_lint.loaded(p), 'player::onAdd')
+            self.assertEqual(got['from'], 'my.cs'); self.assertIn('function player::onAdd(%p)\n{\n   echo("}");   // }\n\n   // your own lines from here on\n}\n', got['text'])
+
+    def test_own_callback_without_the_text(self):
+        table = next((p for p in (os.path.join(HERE, 'stock_functions.csv'), os.path.join(ROOT, '.claude', 'skills', 'starsiege-cs-scripting', 'scripts', 'stock_functions.csv')) if os.path.isfile(p)), '')
+        if not os.path.isfile(table): self.skipTest('no table')
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'dm_a.cs'); write_file(p, self.DM)
+            got = cs_lint.own_callback(cs_lint.loaded(p, '--no-defaults', '--lib', table), 'player::onAdd')
+            self.assertTrue(got['text'] is None and '--lib' in got['why'] and got['from'] == 'DMstdLib.cs', got)
+
+
+class Version18(unittest.TestCase):
+    """The rules of 1.8: what ended the stock game 1.004 in runs; and which replaced callbacks make no difference."""
+    MP, DM = Version17.MP, Version17.DM
+    rule, folder = Version17.rule, Version17.folder
+
+    def test_fov(self):
+        self.assertIn('ends the game', self.rule('fov', 'function f() { fov(68); }')[0])
+        self.rule('fov', 'function f() { schedule("fov(90);", 5); }'); self.rule('fov', 'function f() { FOV($wide); }')
+        self.rule('fov', '// fov(68);\nfunction f() { echo("fov(68);"); %x.fov = 5; }', 0)
+        self.rule('fov', 'function fov(%n) { echo(%n); }\nfunction f() { fov(68); }', 0)                    # one of its own
+        self.rule('fov', 'function f() { fov(_($client::fov, 68)); }', 0)                                    # Nova_Lib.cs: memstar's own fov()
+        self.rule('fov', 'function f() { fov(68); }', 0, '--allow', 'fov')
+        self.rule('fov', 'function f() { fov(68); } // cs_lint: ok, a test', 0)
+        self.assertIn('from build 55 on', self.rule('fov', 'function f() { fov(68); }', 1, '--exe', 'improved')[0])
+
+    def test_a_call_put_together(self):
+        self.rule('fov', 'function f(%n) { schedule("fov(" @ %n @ ");", 5); }')
+        self.rule('anim-number', 'function f(%s) { schedule("playAnimSequence(" @ %s @ ", 0, true);", 2); }', 0)          # as the C&D maps
+        self.rule('anim-number', 'function f(%s, %n) { schedule("playAnimSequence(" @ %s @ ", 1" @ %n @ ");", 2); }', 0)
+
+    def test_turret_owner(self):
+        make = 'function f(%v, %x)\n{\n   %t = newObject("a", CLASS);\n   setTurretOwner(%t, %v);\n}\n'
+        got = self.rule('turret-owner', make.replace('CLASS', 'Herc, 10'))[0]
+        self.assertTrue('this is a Herc' in got and 'setHercOwner()' in got, got)
+        self.assertNotIn('setHercOwner', self.rule('turret-owner', make.replace('CLASS', 'StaticShape, "a.dts"'))[0])
+        self.rule('turret-owner', make.replace('CLASS', 'Turret, 1'), 0); self.rule('turret-owner', make.replace('CLASS', 'SimGroup'), 0)     # Gen. Raven's maps give it a group
+        self.rule('turret-owner', make.replace('CLASS', 'Herc, 10').replace('setTurretOwner(%t', 'setTurretOwner(%x'), 0)                        # not known what it is
+        self.rule('turret-owner', 'function f(%k)\n{\n   setTurretOwner($turret1, %k);\n   setTurretOwner(%k.turgroup, %k);\n}\n', 0)
+
+    def test_text_of_4096(self):
+        for n, hits in ((4095, 0), (4096, 1), (5000, 1)):
+            for text in ('$x = "%s";' % ('a' * n), "$x = '%s';" % ('a' * n), '//%s\n$x = 1;' % ('a' * (n - 2)), '$y = 1;\r\n   //%s\r\n$x = 1;' % ('a' * (n - 2))):
+                self.rule('text-4096', text, hits)
+        self.rule('text-4096', '$x = "%s" @ "%s";' % ('a' * 3000, 'b' * 3000), 0)                             # two pieces
+        self.rule('text-4096', '$x = ;\n$y = "%s";' % ('a' * 5000), 0)                                        # below the syntax error: never read
+        self.assertIn('4096 characters', self.rule('text-4096', '$y = 1;\n$x = "%s";' % ('a' * 4096))[0])
+        self.assertEqual([l for l in lint('$x = "%s";' % ('a' * 5000)) if l.startswith('E')], [])
+
+    def test_object_name_of_256(self):
+        self.rule('object-name-long', 'function f() { %o = getObjectId("MissionGroup/' + 'a' * 250 + '"); return %o; }')
+        self.rule('object-name-long', 'function f(%o) { addToSet(%o, "' + 'a' * 200 + '" @ %o @ "' + 'b' * 56 + '"); }')
+        self.rule('object-name-long', 'function f() { deleteObject("' + 'a' * 255 + '"); }', 0)
+        self.rule('object-name-long', 'function f(%v) { setTeam(%v, "' + 'a' * 300 + '"); say(0, 0, "' + 'a' * 300 + '"); }', 0)     # not the object's name
+
+    def test_anim_number(self):
+        call = 'function f(%%s) { playAnimSequence(%%s, %s, true); }'
+        self.assertIn('give false', self.rule('anim-number', call % '-1')[0])
+        for n in ('12', '15', '99999999', '"40"'): self.assertIn('no shape of the game goes past 11', self.rule('anim-number', call % n)[0])
+        for n in ('0', '2', '11', '0.0', '0.5', 'true', 'Sequence01', '%s', '$n'): self.rule('anim-number', call % n, 0)     # 2: Arctic_Infiltration.cs; true: SandWar.cs; Sequence01: Canyon_Crusade_SE.cs
+        self.rule('anim-number', 'function f(%s) { schedule("playAnimSequence(" @ %s @ ", 15);", 2); }')
+
+    def test_death_messages(self):
+        for bad in ('$deathMessage::activeCount = 0;', '$deathMessage::genericCount = "0";', 'deleteVariables("$deathMessage*");'): self.rule('death-messages', bad)
+        for ok in ('$deathMessage::activeCount = 18;', '$deathMessage::activeCount = 0;\n$deathMessage::activeCount = 2;', 'deleteVariables("$deathMessage*");\n$deathMessage::genericCount = 1;',
+                   'deleteVariables($deathPoints);', self.DM + 'function f(%a) { say(0, 0, getFancyDeathMessage(%a, %a)); }'): self.rule('death-messages', ok, 0)
+
+    def test_death_messages_set_again(self):
+        zero, wipe = '$deathMessage::activeCount = 0;\n', 'deleteVariables("$deathMessage*");\n'
+        for ok in (zero + '$deathMessage::active[$deathMessage::activeCount] = "x";\n$deathMessage::activeCount++;', zero + '$deathMessage::activeCount += 1;', wipe + 'exec("deathMessages.cs");',
+                   zero + 'exec("my_deaths.cs");', wipe + 'exec($file);', 'function getFancyDeathMessage(%a, %b) { return %a; }\n' + zero): self.rule('death-messages', ok, 0)
+        for bad in ('exec("deathMessages.cs");\n' + wipe, zero + 'exec("multiplayerStdLib.cs");', '// exec("deathMessages.cs");\n' + zero): self.rule('death-messages', bad)
+        self.assertNotIn('[death-messages]', self.folder({'a.cs': 'exec("b.cs");\n' + zero, 'b.cs': 'function add() { $deathMessage::activeCount++; }\n'}, 'a.cs'))
+
+    def test_a_function_of_the_commands_name(self):
+        self.rule('anim-number', 'function playAnimSequence(%s, %n) { echo(%n); }\nfunction f(%s) { playAnimSequence(%s, 40); }', 0)
+        self.rule('turret-owner', 'function setTurretOwner(%t, %o) { echo(%o); }\nfunction f(%v) { %t = newObject("a", Herc, 10); setTurretOwner(%t, %v); }', 0)
+
+    def test_death_messages_on_the_chain(self):
+        files = {'dm_a.cs': 'function f(%a) { say(0, 0, getFancyDeathMessage(%a, %a)); }\n'}
+        with tempfile.TemporaryDirectory() as top:
+            for start, n in (('exec("show.cs");\n', 1), ('exec("show.cs");\nexec( "deathMessages.cs" );\n', 0), ('// exec("deathMessages.cs");\nexec("show.cs");\n', 1),
+                             ('exec("not_at_hand.cs");\n', 0), ('$deathMessage::genericCount = 1;\n', 0)):
+                d = tempfile.mkdtemp(dir=top); write_file(os.path.join(d, 'console.cs'), start)
+                self.assertEqual(self.folder(files, 'dm_a.cs', '--lib', d).count('[death-messages]'), n, start)
+
+    def test_a_callback_that_makes_no_difference(self):
+        f = 'function %s\n{\n   $x = 1;\n}\n'
+        no, yes = '$server::TeamPlay = false;\n', '$server::TeamPlay = true;\n'
+        for text, word in ((self.MP + f % 'player::onRemove(%p)', 'nobody in the game sees a difference'), (self.MP + f % 'ZenAll::trigger::onLeave(%t, %v)', 'this kind of pad has none'),
+                           (self.MP + f % 'vehicle::onAttacked(%a, %b)', 'which this map does not set'), (no + self.MP + f % 'vehicle::onDestroyed(%a, %b)', 'only in team play'),
+                           (yes + self.DM + f % 'vehicle::onAdd(%v)', 'without teams'), (no + self.DM + f % 'vehicle::onAdd(%v)', 'every player there already')):
+            self.rule('callback-replaced', text, 0, '--strict'); self.rule('callback-harmless', text, 0)
+            self.assertIn(word, self.rule('callback-harmless', text, 1, '--strict')[0])
+        for text in ('$enableTeamHittingPenalty = true;\n' + self.MP + f % 'vehicle::onAttacked(%a, %b)', self.MP + f % 'vehicle::onDestroyed(%a, %b)',
+                     yes + self.MP + f % 'vehicle::onDestroyed(%a, %b)', no + '$server::AllowTeamPlay = true;\n' + self.MP + f % 'vehicle::onDestroyed(%a, %b)',
+                     self.MP + 'function ZenHeal::trigger::onContact(%t, %v) { Zen::work(%t, %v, 100, 0, 60, true); }\n' + f % 'ZenHeal::trigger::onLeave(%t, %v)'):    # a rest time of its own
+            self.rule('callback-replaced', text); self.rule('callback-harmless', text, 0, '--strict')
+
+    def test_a_callback_that_hands_on_to_a_library_not_at_hand(self):     # the DUEL_ maps: vehicle::onDestroyed() only calls duelVehicle::onDestroyed()
+        text = self.MP + 'exec("duelLib.cs");\nfunction vehicle::onDestroyed(%a, %b)\n{\n   duelVehicle::onDestroyed(%a, %b);\n}\n'
+        self.assertNotIn('[callback-replaced]', self.folder({'a.cs': text}, 'a.cs'))
+        self.assertIn('[callback-replaced]', self.folder({'a.cs': text, 'duelLib.cs': 'function duelVehicle::onDestroyed(%a, %b)\n{\n   $n++;\n}\n'}, 'a.cs'))
+
+    def test_what_a_community_librarys_callback_did(self):
+        lib = 'function vehicle::onArrived(%v, %w)\n{\n   my_count(%v);\n   say(0, 0, "x");\n}\nfunction my_count(%v)\n{\n   %v.laps = %v.laps + 1;\n   healObject(%v, 100);\n}\n'
+        got = self.folder({'a.cs': self.MP + 'exec("my.cs");\nfunction vehicle::onArrived(%v, %w)\n{\n   $x = 1;\n}\n', 'my.cs': lib}, 'a.cs')
+        self.assertIn('no longer happens on this map: it writes to the chat, it repairs or damages a vehicle, it counts .laps. To keep it', got)
 
 
 if __name__ == '__main__':

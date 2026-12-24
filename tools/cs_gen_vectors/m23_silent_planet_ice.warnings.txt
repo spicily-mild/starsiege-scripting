@@ -1,0 +1,1 @@
+planet_sound: "europa" is silent: europaSounds() of the stock missionStdLib.cs plays no sound. It does no harm. The game has no sounds for Europa. A choice that fits, but not Dynamix's own: iceSounds(); (three ice sounds), which the stock maps on ice use, such as DM_Avalanche.cs. Here that is "planet_sound": "ice"

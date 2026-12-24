@@ -1,0 +1,99 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "b",
+   "title": "a"
+  }
+ ],
+ "folder": "My Campaign",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "de1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "end_date": 28300110,
+    "kind": "map_script",
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "name": "x",
+    "next_mission": "de3",
+    "objectives": [
+     {
+      "short": "Clear the road"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "patrols": [],
+    "planet": "mars",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "own": "a.ted.vol",
+    "world": "Mars"
+   }
+  },
+  {
+   "name": "de2",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "end_date": 28300210,
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "next_mission": "DE1",
+    "objectives": [
+     {
+      "short": "Clear the road"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "own": "a"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28291230,
+   "source": "news_net",
+   "text": "b",
+   "ticker": "a"
+  }
+ ],
+ "type": "campaign"
+}

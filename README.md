@@ -19,12 +19,15 @@ Free to use and share; not to be sold. Compiled by mkhcybrids.
 | use or learn from a community mod | [Community mods](docs/mods/README.md) |
 | check a script for mistakes | [The checker](tools/README.md) |
 | have a script written from a few settings | [The script generator](docs/CS_GEN.md) |
+| make a cinematic | [Making a cinematic](docs/CINEMATICS.md) |
+| put a new game on my server, without writing a script | [Libraries](libraries/README.md) |
+| do any of this in the browser, with nothing to install | [Browser tools](pages/README.md) |
 | script for Starsiege Improved (SlopSiege) | [What is different there](skills/starsiege-improved-scripting/SKILL.md) |
 | look something up | [Full reference](docs/STARSIEGE_SCRIPTING.md), [command table](docs/cs_command_reference.csv) |
 
 ## Tools
 
-All need Python 3 and nothing else. Run them from this folder:
+All need Python 3 and nothing else. Run them from this folder (on Windows type `python` in place of `python3`):
 
 ```
 python3 tools/cs_lint.py mymap.cs                          check a script
@@ -44,13 +47,24 @@ A finding names the line and says why the game would not do what the script says
 | `cs_read.py` | shows how the game loads a map, and which copy of each function counts |
 | `mis_tree.py` | lists the objects in a `.mis` |
 | `log_errors.py` | picks the errors out of a `console.log` |
-| `from_reconstruction/` | takes apart, builds and checks missions and vehicle files. [Its readme](tools/from_reconstruction/README.md) |
+| `from_reconstruction/` | makes the map file of a project file; takes apart, builds and checks missions and vehicle files. [Its readme](tools/from_reconstruction/README.md) |
 
 Two downloads hold only the checker:
 
 - **`cs_lint-<version>.zip`**: the checker, its manual and its tests.
 - **`starsiege-cs-lint-<version>.vsix`**: an extension for VS Code and VSCodium. It checks a script each time you save.
   Install it with Extensions > `...` > Install from VSIX. It needs Python too.
+
+## Libraries
+
+[Twenty-one ready-made games and parts](libraries/README.md) for people who host: bounty hunts, waves of Cybrids, computer vehicles that come back
+by dropship, and more. Copy a few files, start the game, pick the map. Players download nothing.
+**None of them has been played in the game yet.** Try one on a server of your own first.
+
+## Browser tools
+
+[Eleven tools](pages/README.md), each one file that opens with a double click: find a command, check a script, add computer opponents
+to a map, change a server file, and more. Your files stay on your computer. Nobody has tried in the game yet what they make.
 
 ## Other folders
 
@@ -77,4 +91,7 @@ Many statements end in a tag that says how we know:
 | [R, 1.004] | a run of that version of the game |
 | [E] | reading the game's program. This is the weakest: doubt it first |
 
-Scripts by Dynamix and the community are quoted and credited, not included.
+Scripts by Dynamix and the community are quoted and credited, not included. Three exceptions: the browser tools "Check a script" and "Add a
+ready part to my script" carry four of the game's own scripts; "Add computer opponents to a map" carries the places and the ground of the game's 24
+multiplayer maps, so that you can pick one from a list; and where a library or an example replaces a function of the game, it starts from Dynamix's own lines and
+says from which file.

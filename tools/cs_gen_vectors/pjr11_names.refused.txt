@@ -1,0 +1,16 @@
+missions[0].groups[1].name: "Turrets" is a name that the .mis has already, for a group of its own. Take another one
+missions[0].groups[2].class: is required here: an objective destroys this group, and its name cannot be the Script Class, since the game cannot read a function name that starts so
+missions[0].groups[3].class: "IDgood" begins the name of a function in the script, and the game cannot read such a name: it must not start with a digit or with ID, and it must not be a word of the script language
+missions[0].groups[4].name: must be letters, digits and _ only, 1 to 31 characters
+missions[0].groups[5].name: two things would be MissionGroup/RAIDERS in the .mis: a script reaches only the first. Give one of them another name
+missions[0].objects[1].id: "start" is the id of something else in this mission
+missions[0].objects[1].id: two things would be MissionGroup/start in the .mis: a script reaches only the first. Give one of them another name
+missions[0].objects[2].id: must be letters, digits and _ only, 1 to 31 characters
+missions[0].objects[3].name: must be letters, digits and _ only, 1 to 31 characters
+missions[0].objects[4].id: "World" is a name that the .mis has already, for a group of its own. Take another one
+missions[0].objects[5].name: "DropPointGroup7" is a name that the .mis has already, for a group of its own. Take another one
+missions[0].objects[7].name: two things would be MissionGroup/Raiders/LEAD in the .mis: a script reaches only the first. Give one of them another name
+missions[0].objects[8].name: two things would be MissionGroup/raiders in the .mis: a script reaches only the first. Give one of them another name
+missions[0].objects[9].id: "g1" is the id of something else in this mission
+missions[0].script.objectives[0].destroy: no vehicle of this mission is in the group "1st": the objective could never be completed
+missions[0].script.objectives[1].destroy: no vehicle of this mission is in the group "Good": the objective could never be completed

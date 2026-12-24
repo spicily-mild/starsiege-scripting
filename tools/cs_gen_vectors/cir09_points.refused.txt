@@ -1,0 +1,5 @@
+shots[1].points: must be a list of 2 to 64 camera points
+shots[2].points[2].speed: must be a number from 0.000001 to 1000 with at most 6 digits after the point. To hold the camera still write 0.000001, as the stock maps do: they never have 0
+shots[3].points[3]: stands on the same spot as the point before it. A community cinematic with two such points froze the game: move them apart; to stand still use the speed 0.000001
+shots[4].points[1]: stands on the same spot as the last point (the camera's line is closed). A community cinematic with two such points froze the game: move them apart; to stand still use the speed 0.000001
+shots[5].points[2].y: must be a number from -99999 to 99999 with at most 3 digits after the point

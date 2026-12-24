@@ -1,0 +1,50 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "shots": [
+  {},
+  {
+   "camera": "path",
+   "object": "MissionGroup/scene/herc1",
+   "offset": [
+    1,
+    2,
+    3
+   ],
+   "seconds": 5
+  },
+  {
+   "camera": "flyby",
+   "path": "path1",
+   "seconds": 0.5
+  },
+  {
+   "camera": "tower",
+   "object": "herc1",
+   "seconds": 700
+  },
+  {
+   "camera": "orbit",
+   "distance": 0,
+   "object": "MissionGroup/scene/herc1",
+   "place": [
+    1,
+    2
+   ],
+   "seconds": 5.005
+  },
+  {
+   "camera": "dominant",
+   "object": "MissionGroup/scene/herc1",
+   "offset": [
+    1,
+    2,
+    "x"
+   ],
+   "seconds": 5,
+   "zoom": 2
+  }
+ ],
+ "where": "own_mission"
+}

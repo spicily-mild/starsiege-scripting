@@ -1,0 +1,5 @@
+bases: is not a key of the mode king_of_the_hill
+team_play: must be true or false
+throne: "Red" is not a pad of DM_Avalanche that a script can name. Those are: YellowZen, YellowAmmo, BlueHeal, RedHeal, RedAmmo, PurpleZen, YellowHeal
+king_range: must be a whole number from 50 to 999999 (metres from the flag on the throne)
+warn_range: must be a whole number from 50 to 999999 (metres from the flag on the throne)

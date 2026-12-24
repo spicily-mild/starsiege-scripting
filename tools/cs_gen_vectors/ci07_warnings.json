@@ -1,0 +1,90 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "shots": [
+  {
+   "black": 0.5,
+   "camera": "path",
+   "colour": "white",
+   "in": 1,
+   "out": 0,
+   "path": "path1",
+   "points": [
+    {
+     "speed": 10,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 10,
+     "x": 0,
+     "y": 50,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 100,
+     "z": 90
+    }
+   ],
+   "say": [
+    {
+     "file": "one.wav"
+    },
+    {
+     "at": 1.99,
+     "file": "two.wav"
+    },
+    {
+     "at": 3,
+     "channel": 3,
+     "file": "three.wav"
+    },
+    {
+     "at": 25,
+     "file": "late.wav",
+     "waypoint": 3
+    }
+   ],
+   "seconds": 30
+  },
+  {
+   "black": 1,
+   "camera": "path",
+   "do": [
+    {
+     "action": "animation",
+     "waypoint": 3,
+     "who": "MissionGroup/door"
+    }
+   ],
+   "out": 2,
+   "path": "path2",
+   "points": [
+    {
+     "speed": 0.5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 0.001,
+     "x": 40,
+     "y": 0.5,
+     "z": 90
+    },
+    {
+     "speed": 1000,
+     "x": 50,
+     "y": -30.125,
+     "z": 101
+    }
+   ],
+   "seconds": 12
+  }
+ ],
+ "where": "own_mission"
+}

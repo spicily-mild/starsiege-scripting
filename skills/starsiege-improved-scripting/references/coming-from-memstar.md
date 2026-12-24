@@ -35,8 +35,10 @@ the drawing commands. Improved mends many of the faults that memstar mended by i
 - `Memstar::addReplacement(key, file)`, with memstar's keys, so a pack of replacement pictures made for Nova can work. Nova's
   own keys for ground pictures do not. Without a script the folder `mods\Replacements` is read: `player-settings.md`,
   section 3.
-- `strcat`, `isFile` and `fov` are the game's own on both. Memstar replaces them, Improved does not. The game's `strcat`
+- `strcat`, `isFile` and `fov` are the game's own here. Memstar replaces them, Improved does not. The game's `strcat`
   writes into 1,024 bytes without a limit, so long texts that memstar took are not safe.
+- **Take every `fov(N);` out of a script that comes from memstar or Nova.** The game's own `fov` never changes the
+  view: up to build 54 it ends the game on a server and in the main menu, from build 55 on it does nothing (built).
 
 **These answer differently than under memstar:**
 

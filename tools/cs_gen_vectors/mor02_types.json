@@ -1,0 +1,9 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mode_on_stock_map",
+ "mission_name": "OV X",
+ "mode": "Overrun",
+ "music": [],
+ "stock_map": 5,
+ "trigger": "x"
+}

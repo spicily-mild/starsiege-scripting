@@ -1,0 +1,8 @@
+maps item 1: horsemenNavs.cs has places for "dm_impact" already. Yours are read later and count
+maps item 2: horsemenNavs.cs has places for "DM_Sacrifice_to_Bast" already. Yours are read later and count. A base you leave out keeps the library's place
+maps item 3: "DM_Terran_conquest" has four bases of its own and is in the list of Rock's server file. They stay, so this item changes nothing
+maps item 4: "DM_Lunacy" has four bases of its own. They stay, so this item changes nothing
+maps item 5.bases: "DM_City_on_the_Edge" has a marker of its own in RedBase and BlueBase, and those stay. Of your bases only these are made: item 1
+maps item 5.bases: the map gets fewer than four bases. Rock chose maps with four: the Horsemen come down in the middle of the bases and drive to a point on the way to each
+maps item 6.mission: "CTF_Titanic_Assault" is a team map. Rock's game is for deathmatch maps
+maps item 6.bases: "CTF_Titanic_Assault" has a marker of its own in BlueBase and PurpleBase, and those stay. Of your bases only these are made: item 1 and item 2

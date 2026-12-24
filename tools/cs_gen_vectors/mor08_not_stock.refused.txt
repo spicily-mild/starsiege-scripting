@@ -1,0 +1,1 @@
+stock_map: "DM_My_Map" is not a multiplayer map that came with the game (write the name without .mis). For a map of your own, use the kind of the mode, such as cnh_map or overrun_map

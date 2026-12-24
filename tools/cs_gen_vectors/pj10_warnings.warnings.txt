@@ -1,0 +1,10 @@
+missions[0].groups[0].patrol: a flyer is in this group, and the path has no "above": it is sent along the ground
+missions[0].objects[1].above: is less than 3 m: this flyer stands in the ground, or as good as
+missions[0].script.objectives[0]: nothing completes this primary objective, so the mission cannot be won: give it "destroy", or write code of your own for it (own_code)
+missions[0].planet: is not the planet of the ground, which is mars: the briefing and the sounds would not fit what the player sees
+missions[0].script.first_nav: is not given: the player sees the label of no marker until he presses N
+missions[1].script.objectives[0].start: "ignore" with destroy: when the group is destroyed before your own code makes this objective active, nothing completes it
+missions[1].script.objectives: no primary objective starts active: every known mission starts with one, and an objective on ignore does not stand in the way of a win
+missions[1].script.end_date: is the same date as missions[0].script.end_date: the player gets no new news between the two
+news[1].date: is the same date as campaign.start_date: the ticker shows it before the next mission and once more after it (by reading, not by a test)
+news[2]: dated after the start of the last mission: the player is shown only what is dated up to the end of the mission before, so nobody reads this one (by reading, not by a test)

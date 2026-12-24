@@ -1,0 +1,172 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "b",
+   "title": "a"
+  }
+ ],
+ "folder": "My Campaign",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "groups": [
+    {
+     "id": "g1",
+     "name": "Raiders"
+    },
+    {
+     "class": "Second",
+     "id": "g2",
+     "name": "2nd",
+     "patrol": "@air"
+    },
+    {
+     "class": "Raiders",
+     "id": "g3",
+     "name": "Rest"
+    }
+   ],
+   "name": "all1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "above": 0.5,
+     "group": "@g1",
+     "id": "h1",
+     "kind": "vehicle",
+     "name": "Lead",
+     "pilot": 16,
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "above": 17.6,
+     "group": "@g2",
+     "id": "h2",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 130,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "id": "lone",
+     "kind": "vehicle",
+     "pilot": 0,
+     "team": "none",
+     "vehicle": 60.0,
+     "x": 1,
+     "y": 2
+    },
+    {
+     "above": 40,
+     "id": "air",
+     "kind": "path",
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       12288,
+       -12288.0
+      ]
+     ]
+    },
+    {
+     "id": "n1",
+     "kind": "nav",
+     "label": "one",
+     "x": 5,
+     "y": 5
+    },
+    {
+     "hidden": true,
+     "id": "n2",
+     "kind": "nav",
+     "label": "two",
+     "x": 5,
+     "y": 9
+    },
+    {
+     "id": "t1",
+     "kind": "turret",
+     "name": "Lead",
+     "team": "red",
+     "x": 0,
+     "y": 90
+    }
+   ],
+   "planet": "mars",
+   "script": {
+    "border": {
+     "center": "MissionGroup/air/marker2",
+     "lost_at": 3500,
+     "warn_at": 3000
+    },
+    "drop_points": [
+     {
+      "desc": "Here",
+      "name": "@start"
+     }
+    ],
+    "end_date": 28300110,
+    "first_nav": "@n1",
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "destroy": "@g1",
+      "short": "a"
+     },
+     {
+      "destroy": "@g2",
+      "primary": false,
+      "short": "b"
+     },
+     {
+      "primary": false,
+      "short": "c"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "rewards": {
+     "tech_level": 4
+    },
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "own": "Land",
+    "world": "Mars"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28291230,
+   "source": "news_net",
+   "text": "b",
+   "ticker": "a"
+  }
+ ],
+ "type": "campaign"
+}

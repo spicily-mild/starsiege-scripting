@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  {
+   "name": "the Blue Pad",
+   "pad": "BlueHeal"
+  },
+  {
+   "name": "the Purple Pad",
+   "pad": "PurpleHeal"
+  }
+ ],
+ "kind": "mode_on_stock_map",
+ "mission_name": "CnH_Winter",
+ "mode": "capture_and_hold",
+ "stock_map": "CTF_Winter_Wasteland"
+}

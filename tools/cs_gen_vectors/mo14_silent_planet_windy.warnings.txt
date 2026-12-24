@@ -1,0 +1,3 @@
+planet_sound: "temperate" is silent: temperateSounds() of the stock missionStdLib.cs plays no sound. It does no harm
+stock_map: CTF_Winter_Wasteland has turrets of a team or computer vehicles. KOTHstdLib.cs takes whatever destroys a player, and every vehicle that is destroyed, for a player, so its messages and points can then be wrong
+stock_map: CTF_Winter_Wasteland is a capture the flag map. Its flags stand there, but nobody can take them

@@ -1,0 +1,1 @@
+stock_map: the script that came with DM_Lunacy also has functions for: ZenAll1, ZenAll2, ZenAll3, ZenAll4, BlastDamageLarge, EasterEgg. They are not in the new script, so what they did is missing there

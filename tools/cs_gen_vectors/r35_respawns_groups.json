@@ -1,0 +1,33 @@
+{
+ "ai_respawns": {
+  "groups": [
+   "MissionGroup/AI/red",
+   {},
+   {
+    "group": "MissionGroup/AI/red",
+    "leader": "x",
+    "place": 5,
+    "way": "Pod"
+   },
+   {
+    "group": "missiongroup\\ai\\RED",
+    "orders": "AI/path",
+    "way": "pod"
+   },
+   {
+    "group": "MissionGroup//AI",
+    "place": "MissionGroup\\AI\\red",
+    "way": "fly"
+   },
+   {
+    "group": "MissionGroup/AI/blue",
+    "orders": "MissionGroup/AI/blue",
+    "way": "pod"
+   }
+  ]
+ },
+ "author": "cs_gen vectors",
+ "game_type": "ctf",
+ "kind": "map_script",
+ "mission_name": "CTF_A"
+}

@@ -1,0 +1,9 @@
+maps item 1.bases item 1: must be an object with x and y, such as {"x": -1200, "y": 800}
+maps item 1.bases item 2.x: is required (metres; x counts to the east, y to the north)
+maps item 1.bases item 2.y: is required (metres; x counts to the east, y to the north)
+maps item 1.bases item 3.z: is not a key of this kind (see the manual for the keys)
+maps item 1.bases item 3.x: must be a whole number from -12288 to 12288 (metres: the terrain of the stock maps ends there)
+maps item 1.bases item 3.y: must be a whole number from -12288 to 12288 (metres: the terrain of the stock maps ends there)
+maps item 1.bases item 4.x: must be a whole number from -12288 to 12288 (metres: the terrain of the stock maps ends there)
+maps item 1.bases item 4.y: must be a whole number from -12288 to 12288 (metres: the terrain of the stock maps ends there)
+maps item 2.bases item 3: is the same place as an earlier base of this map

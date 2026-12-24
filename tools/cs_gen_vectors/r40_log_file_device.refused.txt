@@ -1,0 +1,1 @@
+log_file: "Con.txt": Windows keeps the name before the dot for a device. No file can have it

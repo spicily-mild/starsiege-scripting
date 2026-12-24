@@ -1,0 +1,39 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  5,
+  {},
+  {
+   "name": " ",
+   "pad": "YellowPad"
+  },
+  {
+   "name": "a\"b",
+   "pad": 5,
+   "points": -1,
+   "trigger": "x"
+  },
+  {
+   "name": "A",
+   "pad": "YellowZen",
+   "spoils": "x"
+  },
+  {
+   "name": "B",
+   "pad": "missiongroup/triggers/yellowzen",
+   "seconds_to_hold": 0,
+   "spoils": [
+    "MissionGroup/T1",
+    5
+   ]
+  }
+ ],
+ "kind": "mode_on_stock_map",
+ "mission_name": "DM_Avalanche_2",
+ "mode": "capture_and_hold",
+ "stock_map": "DM_Avalanche",
+ "teams": [
+  "red"
+ ],
+ "throne": "YellowZen"
+}

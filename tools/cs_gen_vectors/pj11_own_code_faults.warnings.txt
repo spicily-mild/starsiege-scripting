@@ -1,0 +1,6 @@
+missions[0].own_code: oc1_code.cs has no function init(), which the script calls when the mission is ready
+missions[0].own_code: oc1_code.cs has a function raiders::vehicle::onDestroyed() too, and it takes the place of the one this tool writes. The objective is then not completed, unless yours does it
+missions[0].own_code: oc1_code.cs has a function onSPClientInit() too, and it takes the place of the one this tool writes. Put what is to happen at the start into init()
+missions[0].own_code: oc1_code.cs has a function Nobody::vehicle::onAdd(), but no group has the class Nobody and no vehicle that name: the game will never call it
+missions[0].own_code: oc1_code.cs has a function win() too, and it takes the place of the one this tool writes
+missions[1].own_code: the file oc2_code.cs is not there yet: the game would print an error and go on without it. Write it, with a function init() in it

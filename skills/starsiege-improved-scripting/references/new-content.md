@@ -123,7 +123,9 @@ function my_takeOver(%v, %x, %y, %z)
 
 - On stock a flyer ignores `Clear`. `HoldPosition` and `ShutDown` end the order too.
 - Older flyer maps that give `order(..., guard, 0)` at the spawn stay on autopilot until that order is cleared.
-- A flyer goes 63 m a second at most, also a faster one of a mod. A straight landing hurts from 15 m a second on.
+- **Flown by hand, a flyer goes 63 m a second at most,** also a faster one of a mod. Under a script's order it flies at its
+  own speed: a mod's Banshee made for 200 m a second flew 199.9 so, and slowed to 63 when `Clear` gave it back (run).
+- A straight landing hurts from 15 m a second on.
 - With `$server::FactoryVehOnly` on, the three have standard loadouts too.
 - The pilot's own settings: `player-settings.md`, section 5.
 

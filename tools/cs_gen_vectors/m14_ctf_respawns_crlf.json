@@ -1,0 +1,36 @@
+{
+ "ai_respawns": {
+  "groups": [
+   {
+    "group": "MissionGroup\\AI\\red",
+    "orders": "MissionGroup\\redBase",
+    "place": "MissionGroup\\AI\\redLanding",
+    "way": "ship"
+   },
+   {
+    "group": "MissionGroup/AI/blue",
+    "place": "",
+    "way": "pod"
+   }
+  ],
+  "human_ship": 130.0,
+  "pod_sound": false,
+  "ship_jumper": true,
+  "ship_load": 4,
+  "ship_lost": "for_good",
+  "wait": 60
+ },
+ "author": "cs_gen vectors",
+ "ctf": {
+  "max_flag_count": 4
+ },
+ "game_type": "ctf",
+ "kind": "map_script",
+ "line_end": "crlf",
+ "mission_name": "CTF_They_Return",
+ "player_pods": "meteor",
+ "teams": [
+  "red",
+  "blue"
+ ]
+}

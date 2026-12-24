@@ -403,7 +403,10 @@ For `movingSwarmStdLib.cs` the map also needs these, directly in `MissionGroup`:
 <summary>Evidence and details</summary>
 
 - Checked against the `.mis` files of all seven maps: each has the three named objects of the first table.
-- The working triggers have a radius of 30 or 32, and of 10 in `SWARM arena.mis`. The `healammo` trigger has 30.
+- The working triggers are 32 to 50 metres wide, the `healammo` trigger 50, all with "Is Sphere" on. A trigger ends at
+  its box all the same, so they reach 16 to 25 metres from their middle, plus the vehicle's own size [E, 1.004].
+- In `SWARM arena.mis` the box is 30 x 30 x 10. There "Is Sphere" cuts the corners and edges off: by the same reading
+  the pad works only within about 10 metres of its middle (worked out, not run).
 - The library writes the name `beam` as `Beam`; the map has `beam`.
 - `SWARM Titan Run.mis` has no `Heal` or `Reload` trigger.
 - A trigger from the `.mis` that `setPosition()` moves works at its new place [R, 1.004 and 1.000].

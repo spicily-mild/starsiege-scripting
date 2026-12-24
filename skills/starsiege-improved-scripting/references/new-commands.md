@@ -16,8 +16,8 @@ do more · 7 Plugins and start switches · 8 Not known
   the script goes on. Test first (`SKILL.md`, section 2).
 - **Text, maths and asking commands work where the script runs:** on a server, or on a player's machine. The admin
   commands belong to the server.
-- **How sure:** the 41 commands of sections 2 to 4 are "built", except `isFunction` (run). They passed 89 cases in a test
-  program outside the game. A test script for the game has been written and not run.
+- **How sure:** the 41 commands of sections 2 to 4 are "run", on a server without players, build 54. On a player's
+  machine nobody has tried them.
 - **A dagger †** marks a detail read in memstar's code. These commands follow memstar's names, argument order and
   answers, but were written anew, so on Improved the detail is likely and not stated.
 - **A wrong number of arguments** prints `wrong argcount to NAME( ... );` for the text commands. The answer is then
@@ -154,8 +154,8 @@ if (String::Compare(%word, "stop") == 0)
 - `insert`: an index past the end adds at the end, a negative one at the front.
 - The pads never cut: a text longer than the width stays whole. They fill with spaces, or with the first character of
   `fill`. `cpad` puts the odd one on the left.
-- `Escape`: a backslash is put before `"`, `\`, a line end and a tab; other characters outside plain ASCII become
-  `\xHH` †. It is meant for text that goes into `schedule()` or `eval()`. These cases are not in the game test script.
+- `Escape`: a backslash is put before `"` and `\`, and a line end becomes `\n` (run). A tab is escaped too, and other
+  characters outside plain ASCII become `\xHH` †. It is meant for text that goes into `schedule()` or `eval()`.
 - `sprintf` is not C's: the marks are `%1` to `%9`, not `%d` or `%s`. `%%` is one percent sign. A mark without an
   argument becomes nothing.
 - Stock has `convertSpaces()` without `String::`; it works on both games.
@@ -174,7 +174,10 @@ if (String::Compare(%word, "stop") == 0)
   `setPosition()` takes degrees (`.cs` skill, section 5).
 - `round()` takes one number. There is no second one for decimal places.
 - A missing argument counts as 0.
-- `tan` is not in the test script.
+- `tan(1)` gives `1.557408`.
+- **Never compare such numbers as text.** Up to build 54 the sixth digit after the point can change while the server
+  runs: after a `pow()` with a power that is not whole, `sin(1)` reads `0.841471`, before it `0.84147`, and 0.1 + 0.2
+  reads `0.3` instead of `0.299999` (run). It is mended after build 54; stock does not have this fault.
 - There is no `abs`, `min` or `max`. Write your own (`.cs` skill, `patterns.md`, section 7).
 
 **Libraries that already use these names mean something else:**
@@ -200,9 +203,11 @@ if (String::Compare(%word, "stop") == 0)
 | `ord(text)` | `ord("A")` | `65`, the first character's code |
 | `int2hex(number [, 1])` | `int2hex(4660)`, `int2hex(4660, 1)` | `1234`, `3412` |
 | `flt2hex(number [, 1])` | `flt2hex(1)`, `flt2hex(1, 1)` | `3F800000`, `0000803F` |
-| `SSX::version()` | | the version of the plugin interface, not of the game |
+| `SSX::version()` | | `1.0`, the version of the plugin interface, not of the game |
 
 - `isFunction` answers for commands and for script functions. Give the bare name, without `()`.
+- **No variable tells the build.** `SSX::version()` stays the same from build to build (run), and `$Version` says
+  `V 001.004r` as on stock. Ask `isFunction()` for the command you need.
 - **`isNumeric` means "digits only".** A minus sign, letters a point and the empty text give `False`: `-1` and `2.5` are
   not "numeric".
 - `int2hex`, `flt2hex`: a second argument of `1` gives the bytes in the opposite order. Leave it out otherwise: `0` gives
@@ -232,7 +237,10 @@ script also runs there.
 | `listBans()` | prints the bans | run |
 | `unban(address)` | the number of bans it lifted; `0` for none | run |
 | `getPlayerAddress(playerId)` | the address as text: `IP:192.0.2.7:51234` | built |
-| `playerListEx()` | prints the player list with a column for the address | built |
+| `playerListEx()` | prints the player list with a column for the address | run |
+
+- **`listBans()` and `playerListEx()` answer `true`;** the list goes to the console only (run). Without a server they
+  print "no server" and still answer `true` (built).
 
 - **`unban` takes the address as `getPlayerAddress` gives it,** `IP:` in front, with or without the port at the end.
 - **Ask for the address before the ban.** Afterwards the player is gone.
@@ -257,8 +265,8 @@ function my_pardon(%address)
 **`ban(playerId, minutes, reason)`** is called as on stock. Different is:
 
 - It is kept over a restart, in the file `banlist.txt` (run).
-- It matches the address without the port (built). So it also hits everybody else behind that address: a family, a
-  student house, a LAN party. `$Server::banByPort = true;` gives the stock way back.
+- It covers the whole address (built). So it also hits everybody else behind that address: a family, a student house, a
+  LAN party. `$Server::banByPort = true;` gives the stock way back.
 - **Keep the reason short,** 255 characters at most. Never pass on text a player typed without cutting it.
 
 **`banlist.txt`** lies in the game folder. One ban stands on each line: the end in seconds since 1970, a space, the
@@ -302,6 +310,16 @@ array by player number in `player::onRemove`, and let no `schedule()` act on a n
 | `flushTextureCache();` | loads the textures again | also reads the replacement folders again | built |
 | `sfxSetMaxBuffers(100);` | gives 32 | gives 100; 128 at most | built |
 | `nightVision();` | does nothing | `new-content.md`, section 5 | run, build 50 on |
+
+**`setShapeScale(id, scale);`** (run, build 55 on) draws a StaticShape at 0.05 to 200 times its size. Call it on the
+server. It answers `True`, or `False` with a console line. `getShapeScale(id)` reads the size. Ask first:
+
+```
+if (isFunction("setShapeScale"))
+   setShapeScale(getObjectId("MissionGroup/bigRock"), 4);
+```
+
+What such a shape can and cannot do, and who sees it: `map-making.md`, section 5.
 
 - `performClick` was tried in the vehicle lab. Not every button was, and one click on SAVE had no result.
 - `sfxGetMaxBuffers();` also prints how many sounds were cut off.
@@ -353,6 +371,5 @@ The first two are hidden from the scripts, so `-s Server_X.cs` works beside them
 
 ## 8. Not known
 
-- What `listBans()` and `playerListEx()` return.
 - What `int2hex` and `flt2hex` give for a negative number.
 - Whether very long texts are safe in stock's `strcat()`, which writes into 1,024 bytes without a limit.

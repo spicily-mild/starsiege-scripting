@@ -1,0 +1,144 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "b",
+   "title": "a"
+  }
+ ],
+ "folder": "My Campaign",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "groups": [
+    {
+     "id": "g1",
+     "name": "Raiders",
+     "patrol": "@h1"
+    }
+   ],
+   "name": "re1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "group": "@nobody",
+     "id": "h1",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "group": "g1",
+     "id": "h2",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "group": "@road",
+     "id": "h3",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "id": "road",
+     "kind": "path",
+     "points": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "hidden": true,
+     "id": "n1",
+     "kind": "nav",
+     "label": "one",
+     "x": 5,
+     "y": 5
+    }
+   ],
+   "script": {
+    "border": {
+     "center": "@road",
+     "lost_at": 3500,
+     "warn_at": 3000
+    },
+    "drop_points": [
+     {
+      "desc": "a",
+      "name": "@n1"
+     },
+     {
+      "desc": "b",
+      "name": "@start"
+     }
+    ],
+    "end_date": 28300110,
+    "first_nav": "@n1",
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "destroy": "@road",
+      "short": "a"
+     },
+     {
+      "destroy": "@raiders",
+      "short": "b"
+     },
+     {
+      "destroy": "@g1",
+      "short": "c"
+     },
+     {
+      "destroy": 5,
+      "short": "d"
+     },
+     {
+      "destroy": "@caf\u00e9",
+      "short": "e"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28291230,
+   "source": "news_net",
+   "text": "b",
+   "ticker": "a"
+  }
+ ],
+ "type": "campaign"
+}

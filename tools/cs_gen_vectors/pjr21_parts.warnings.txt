@@ -1,0 +1,4 @@
+missions[0].script.objectives[0]: nothing completes this primary objective, so the mission cannot be won: give it "destroy", or write code of your own for it (own_code)
+missions[3].script.objectives[0]: nothing completes this primary objective, so the mission cannot be won: give it "destroy", or write code of your own for it (own_code)
+missions[2].script.end_date: is the same date as missions[1].script.end_date: the player gets no new news between the two
+missions[3].script.end_date: is the same date as missions[2].script.end_date: the player gets no new news between the two

@@ -411,7 +411,8 @@ Set them below the `exec()` lines or just before the call.
 - `WARP::` is at lines 819-864 of `BoPstdlib.cs` [C].
 - In five of the shipped `.mis` files a teleporter is a group (`Trans/R0`) with a `SimTrigger` of script class `R0`, a
   `SimMarker` named `Dest`, and mostly a visible shape (`hPerimeter.dts` or `fx_tele_t.dts`). Budda Castle and Riverbed
-  Standoff keep all markers in one group, `Dests`. The triggers' radius is 4 to 40 metres.
+  Standoff keep all markers in one group, `Dests`. The triggers' boxes are 4 to 40 metres wide, with "Is Sphere" on.
+  A trigger ends at its box all the same, so they reach 2 to 20 metres from their middle [E, 1.004].
 - `BoP_BattleChamber.cs` and `BoP_Halls_of_Annihilation.cs` set `$BOP::warpFadeRed` and its sisters for a red or blue
   fade. The library does not read these names, so the fade stays black. Do not copy those lines.
 

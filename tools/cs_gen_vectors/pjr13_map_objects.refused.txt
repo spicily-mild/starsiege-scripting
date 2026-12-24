@@ -1,0 +1,8 @@
+missions[0].objects[0].name: must not be given: a flag gets the name that the scripts of the game look for
+missions[0].objects[1].team: has a flag already: one for each team
+missions[0].objects[2].team: must be blue or purple, the two teams of capture the flag
+missions[0].objects[3].team: must be a colour: a pad belongs to a team
+missions[0].objects[4].kind: a vehicle belongs in a campaign only
+missions[0].objects: has no drop point for team purple: capture the flag needs one
+missions[0].objects: has no flag for team purple: capture the flag needs one
+missions[0].script.teams: names yellow, which has no drop point on this map: its players could not start

@@ -1,0 +1,6 @@
+# What cs_gen.py wrote here, with the sha256 of each file. It replaces only files that still have it. Do not change this list.
+620f1ddfaebb01cd4d8847fa5391549a126718a49f8c5de32ae41da07ed80ecb  campaign.cs
+a2a9433326ab8274752fbe3f6ef3fcd2b5132f743535dd81e677090fffb55d91  om1.cs
+64a33b0b93d3742b96c998352a775e7518e990e2eaef9bf74b71759465cb11cb  scanX.cs
+9507fd588fbde7cac503abfce3d3eee587b73ec8cd7f5ca4ad5a130ae4e82038  encyclopedia.cs
+8f0cca60f21b52fdb10bfa47006fafd65a7bbeba39c24388f708177a0e52cfbd  readme.txt

@@ -1,0 +1,91 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "b",
+   "title": "a"
+  }
+ ],
+ "folder": "My Campaign",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "groups": [
+    {
+     "id": "g1",
+     "name": "Raiders",
+     "patrol": "@p"
+    },
+    {
+     "id": "g1",
+     "name": "Raiders",
+     "patrol": "@p"
+    }
+   ],
+   "name": "tw1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "group": "@g1",
+     "id": "h1",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "id": "p",
+     "kind": "path",
+     "points": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "script": {
+    "end_date": 28300110,
+    "location": "missions[9]",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "My Song",
+     ""
+    ],
+    "objectives": [
+     {
+      "short": "Clear the road"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "missions[",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28291230,
+   "source": "news_net",
+   "text": "b",
+   "ticker": "a"
+  }
+ ],
+ "type": "campaign"
+}

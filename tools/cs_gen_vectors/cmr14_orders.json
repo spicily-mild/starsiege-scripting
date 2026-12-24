@@ -1,0 +1,74 @@
+{
+ "author": "cs_gen vectors",
+ "end_date": 28300110,
+ "first_nav": "MissionGroup/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "mis_made": "yes",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "destroy": "MissionGroup/a",
+   "short": "a"
+  },
+  {
+   "destroy": {},
+   "short": "b"
+  },
+  {
+   "destroy": {
+    "class": "One",
+    "group": "MissionGroup/a",
+    "x": 1
+   },
+   "short": "c"
+  },
+  {
+   "destroy": {
+    "class": "ONE",
+    "group": "MissionGroup\\A"
+   },
+   "short": "d",
+   "start": "ignore"
+  },
+  {
+   "destroy": {
+    "class": "1st",
+    "group": "a"
+   },
+   "short": "e"
+  },
+  {
+   "destroy": {
+    "class": "a b",
+    "group": "MissionGroup/c"
+   },
+   "short": "f"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "own_code": false,
+ "patrols": [
+  5,
+  {},
+  {
+   "group": "MissionGroup/a",
+   "path": "x",
+   "speed": 1
+  },
+  {
+   "group": "missiongroup\\A",
+   "path": "MissionGroup/b"
+  }
+ ],
+ "planet": "mars",
+ "short_brief": "Clear the road.",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

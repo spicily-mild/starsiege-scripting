@@ -1,0 +1,12 @@
+missions[0].groups[0].patrol: "@h1" is not a path
+missions[0].objects[1].group: "@nobody": nothing in this mission has this id. It must be "@" and the id of a group of this mission
+missions[0].objects[2].group: must be "@" and the id of a group of this mission
+missions[0].objects[3].group: "@road" is not a group of this mission
+missions[0].script.objectives[0].destroy: "@road" is not a group of this mission
+missions[0].script.objectives[1].destroy: "@raiders": nothing in this mission has this id. It must be "@" and the id of a group of this mission
+missions[0].script.objectives[2].destroy: no vehicle of this mission is in the group "Raiders": the objective could never be completed
+missions[0].script.objectives[3].destroy: must be "@" and the id of a group of this mission
+missions[0].script.objectives[4].destroy: nothing in this mission has this id. It must be "@" and the id of a group of this mission
+missions[0].script.border.center: "@road" is not an object of this mission that has a place: a nav marker is best
+missions[0].script.drop_points[0].name: "@n1" is not a drop point of this mission
+missions[0].script.first_nav: is a marker with "hidden": true: the first one the player is shown the way to must be seen

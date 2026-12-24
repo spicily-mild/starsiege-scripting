@@ -1,0 +1,31 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {},
+ "events": [],
+ "folder": "x",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "groups": [],
+   "name": "MY_Mission",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "own_code": true,
+   "planet": "ice",
+   "script": {
+    "game_type": "dm"
+   },
+   "terrain": {
+    "map": "DM_Avalanche"
+   }
+  }
+ ],
+ "news": [],
+ "type": "map"
+}

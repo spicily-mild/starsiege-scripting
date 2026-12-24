@@ -1,0 +1,9 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mode_on_stock_map",
+ "king_range": 300,
+ "mission_name": "KOTH_X",
+ "mode": "king_of_the_hill",
+ "stock_map": "DM_Avalanche",
+ "warn_range": 300
+}

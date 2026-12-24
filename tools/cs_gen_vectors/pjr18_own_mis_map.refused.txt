@@ -1,0 +1,1 @@
+missions[0].script.teams: is required with own_mis: the teams that have drop points in your .mis. Without it all four would be open

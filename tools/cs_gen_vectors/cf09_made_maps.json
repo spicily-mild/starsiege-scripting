@@ -1,0 +1,106 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "folder": "My Campaign",
+ "kind": "campaign_folder",
+ "missions": [
+  {
+   "end_date": 28300110,
+   "first_nav": "MissionGroup/NavAlpha",
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "mis_made": true,
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc1",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "own_code": true,
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "border": {
+    "center": "MissionGroup/NavAlpha",
+    "lost_at": 3500,
+    "warn_at": 3000
+   },
+   "end_date": 28300205,
+   "first_nav": "MissionGroup/NavAlpha",
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc2",
+   "objectives": [
+    {
+     "destroy": {
+      "class": "Raiders",
+      "group": "MissionGroup/Raiders"
+     },
+     "short": "a"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "own_code": false,
+   "patrols": [
+    {
+     "group": "MissionGroup/Raiders",
+     "path": "MissionGroup/RaiderPath"
+    }
+   ],
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  },
+  {
+   "location": "Tharsis",
+   "long_brief": "Go to Nav Alpha and clear the road.",
+   "lost_text": "The road stays closed.",
+   "music": [
+    "SS3",
+    "Cyberntx"
+   ],
+   "name": "mc3",
+   "objectives": [
+    {
+     "short": "Clear the road"
+    }
+   ],
+   "operation": "Dawn Patrol",
+   "planet": "mars",
+   "short_brief": "Clear the road.",
+   "title": "First Light",
+   "won_text": "The road is open."
+  }
+ ],
+ "news": [
+  {
+   "date": 28300105,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  },
+  {
+   "date": 28300101,
+   "source": "news_net",
+   "text": "A freighter reached Nova Alexandria this morning.",
+   "ticker": "Freighter reaches Earth."
+  }
+ ]
+}

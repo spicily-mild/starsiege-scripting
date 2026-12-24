@@ -1,0 +1,1 @@
+mission_name: "dmSTDlib" is the name of a script that the game or its maps load: the map's script would take its place. Give the map a name of its own

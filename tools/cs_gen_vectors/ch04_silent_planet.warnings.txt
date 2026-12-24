@@ -1,0 +1,1 @@
+planet_sound: "moon" is silent: moonSounds() of the stock missionStdLib.cs plays no sound. It does no harm. For sound, write meteorSounds(); (a meteor every 1 to 3 minutes), as the stock mission cb3.cs does on the Moon. Here that is "weather_sounds": ["meteor"] beside it

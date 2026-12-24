@@ -1,5 +1,5 @@
 // Author: cs_gen vectors
-// Made with cs_gen.py 1.3 (Starsiege scripting tools)
+// Made with cs_gen.py 1.6 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 //
@@ -9,7 +9,7 @@
 
 $missionName = "CTF_My_Flags";
 
-$maxFlagCount = 4;
+$maxFlagCount = 8;
 $flagValue = 5;
 $carrierValue = 2;
 $killPoints = 1;

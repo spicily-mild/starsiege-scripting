@@ -1,7 +1,7 @@
 mission_name: is not a key of this kind (see the manual for the keys)
 music: is not a key of this kind (see the manual for the keys)
 location: must not hold " or \ (it is written inside "..." in the script)
-location_comment: must be plain text: printable ASCII characters only, on one line
+location_comment: must be plain text: printable ASCII characters only, on one line. Character 4, after "two", is a line break (U+000A)
 min_distance: must be a whole number from 1 to 999999 (MI_SandD_StdLib.cs: with 0, the loop in Mercs::moveMarker never runs and the enemies get no place; onMissionLoad() takes "" as unset)
 max_distance: must be a whole number from 1 to 999999 (MI_SandD_StdLib.cs: with 0, the loop in Mercs::moveMarker never runs and the enemies get no place; onMissionLoad() takes "" as unset)
 planet_sound: "Pluto" must be written "pluto" (the case matters)

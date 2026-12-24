@@ -1,0 +1,1 @@
+stock_map: DM_Moonstrike has no purple generator with a script class, and this tool hands the targets to OVStdLib.cs by their script class. Overrun can use these maps: DM_Avalanche, DM_Fear_in_Isolation, DM_Heavens_Peak, DM_State_of_Confusion, DM_The_Guardian, DM_Twin_Siege

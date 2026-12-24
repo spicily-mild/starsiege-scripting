@@ -1,0 +1,1 @@
+ai_respawns.groups item 1.way: "ship" is for team play (tdm and ctf): in a deathmatch every vehicle is everybody's enemy, so the vehicles a ship brings would shoot at it. Write "pod"

@@ -1,0 +1,20 @@
+{
+ "ai_respawns": {
+  "cybrid_ship": "92",
+  "group": "MissionGroup/AI/red",
+  "human_ship": 18,
+  "pod_height": 99,
+  "pod_sound": "yes",
+  "ship_hover": 2.5,
+  "ship_jumper": 1,
+  "ship_load": 9,
+  "ship_longest": -1,
+  "ship_lost": "for good",
+  "wait": 0
+ },
+ "author": "cs_gen vectors",
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_A",
+ "player_pods": "Meteor"
+}

@@ -1,0 +1,2 @@
+player_pods: must be one of: meteor
+ai_respawns.groups: must be a list with one item for each group of computer vehicles that comes back

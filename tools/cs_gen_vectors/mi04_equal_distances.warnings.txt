@@ -1,1 +1,2 @@
 min_distance: equals max_distance: MI_SandD_StdLib.cs (Mercs::moveMarker) then needs a point at exactly that distance from the first player, which its random draws almost never give: the server can hang
+planet_sound: "temperate" is silent: temperateSounds() of the stock missionStdLib.cs plays no sound. It does no harm. For sound, write stormSounds(); (rain and thunder): the library's own comment says "for Temperate", and the stock mission cd1.cs starts it there. This kind has no key for it: write that line into the finished script, below temperateSounds();

@@ -1,0 +1,20 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mode_on_stock_map",
+ "king_range": 300,
+ "mission_name": "KOTH_Brunch",
+ "mode": "king_of_the_hill",
+ "music": [
+  "SS3",
+  "Gnash"
+ ],
+ "planet_sound": "venus",
+ "stock_map": "DM_Bloody_Brunch",
+ "team_play": true,
+ "teams": [
+  "yellow",
+  "purple"
+ ],
+ "throne": "YellowAmmo",
+ "warn_range": 250
+}

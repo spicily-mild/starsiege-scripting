@@ -275,7 +275,7 @@ There is no library, so a new arena map is a copy with your own objects. Start f
 
 | Object | Name | Notes |
 |---|---|---|
-| The teleporter trigger | `BeamHimUp` | its script class must be `BeamHimUp` too; the author's has a radius of 40 meters |
+| The teleporter trigger | `BeamHimUp` | its script class must be `BeamHimUp` too; the author's is 40 x 40 x 40, so it reaches 20 meters each way from its middle |
 | One group for each arena | `Box1`, `Box2` and so on | directly in `MissionGroup` |
 | Triggers in each of these groups | `spawn1`, `spawn2` and so on | arrival points; only the names matter |
 | Drop points | any name | in the lobby: here players start |

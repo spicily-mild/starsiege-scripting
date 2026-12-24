@@ -354,7 +354,7 @@ write the script by hand, as below, or let the tool `tools/cs_gen.py` write it (
 | nav point `MissionGroup/purpleBase/NavPurple`, team purple | the middle of the drop zones and of the mine-field check |
 | at least 3 structures with script class `target`, team purple | what the attackers go for. Give each a "Short Name": it is shown when the structure falls |
 | one of these named `radar` | the drop reports. The name is in lower case, and its script class must be `target` too |
-| trigger `MissionGroup/Triggers/Starter`, script class `Starter` | starts the game. The known maps use a sphere of radius 40 to 50 |
+| trigger `MissionGroup/Triggers/Starter`, script class `Starter` | starts the game. The known maps use a trigger 40 to 50 meters wide, "Is Sphere" on. It reaches 20 to 25 meters from its middle |
 | Zen pad `MissionGroup/StarterPad` | lies under the trigger |
 | drop points for the purple team | where players arrive. The maps have a group `MissionGroup/DropPointGroup4` |
 | optional: `MissionGroup/DirPosts/nSpawn`, `sSpawn`, `eSpawn`, `wSpawn` | the direction posts. The script class of each is its own name |
@@ -371,9 +371,11 @@ The library's head adds two rules:
 - A radar with another class is a mistake in three known maps: see [Maps](#visible-in-the-code-maps) under Known
   problems.
 - `OV_Rebel_Hideaway` gives its five turrets the class `target` all the same.
-- The maps use a sphere of radius 40 to 50 for the `Starter` trigger. Its class starts the game; the path is used only
-  to delete the trigger at the start. In `OV_Anvil`, `OV_SnowValley` and `OV_FortApache` it lies at
-  `MissionGroup/Starter`, so it is not deleted there.
+- In the maps the box of the `Starter` trigger is 40 to 50 meters long each way (`OV_DullWR`: 50 x 50 x 20), with
+  "Is Sphere" on. A trigger ends at its box all the same, so it reaches 20 to 25 meters from its middle, plus the
+  vehicle's own size [E, 1.004].
+- The trigger's class starts the game; the path is used only to delete the trigger at the start. In `OV_Anvil`,
+  `OV_SnowValley` and `OV_FortApache` it lies at `MissionGroup/Starter`, so it is not deleted there.
 - Of the 17 maps, only `OV_SnowValley` and `OV_DullWR` have direction posts.
 
 </details>

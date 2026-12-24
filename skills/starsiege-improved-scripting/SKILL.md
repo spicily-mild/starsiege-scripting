@@ -27,9 +27,10 @@ different. Where the two disagree, this one is right for Improved and the base s
 
 ## 1. What Improved is, and how sure these facts are
 
-Starsiege Improved is a newer build of the game, made on the base of 1.004. It will probably be released under the name
-**SlopSiege**; both names mean the same game here. It adds commands, callbacks and settings, mends faults of the stock
-game, and gives computer pilots a new AI. These facts are those of its test build 52; the few from build 54 say so.
+Starsiege Improved is a newer build of the game, made on the base of 1.004. It will probably be released under the
+name **SlopSiege**; both names mean the same game here. It adds commands, callbacks and settings, mends faults of the
+stock game, and gives computer pilots a new AI. These facts are those of its test build 52; the few from build 54 or
+55 say so.
 
 Each fact carries one of three words:
 
@@ -49,8 +50,8 @@ Each fact carries one of three words:
 
 **What no person has used yet:** extra vehicles and the extra weapon, flyers flown by hand, night vision, map downloads,
 King of the Hill and Swarm, a stop in the debugger, the mission editor's changes, `server::onChat`, the outlines of
-buildings on the radar, AI that work their own shield modulator and other parts. Of the 41 text and maths commands only
-`isFunction` has been called in the running game.
+buildings on the radar, AI that work their own shield modulator and other parts, and the 41 text and maths commands,
+which have all been run on a server (build 54).
 
 Say the word when you give someone a fact. Tell them to try a "built" thing alone before a map depends on it. A build
 number stands beside a fact where it is known ("build 38 on").
@@ -134,17 +135,17 @@ returns and how `if` reads it, on Improved `isFunction`.
 
 | Group | Commands | Sure |
 |---|---|---|
-| find | `String::findSubStr`, `String::starts`, `String::ends` | built |
-| cut out | `String::getSubStr`, `String::left`, `String::right`, `String::char`, `String::trim` | built |
-| split | `String::explode`, `getWord` | built |
-| change, build | `String::Replace`, `String::insert`, `String::toupper`, `String::tolower`, `sprintf`, padding | built |
-| compare | `String::Compare`, `String::ICompare`, `String::NCompare`, `String::empty` | built |
-| maths | `round`, `trunc`, `fmod`, `pow`, `sin`, `cos`, `tan` | built |
+| find | `String::findSubStr`, `String::starts`, `String::ends` | run |
+| cut out | `String::getSubStr`, `String::left`, `String::right`, `String::char`, `String::trim` | run |
+| split | `String::explode`, `getWord` | run |
+| change, build | `String::Replace`, `String::insert`, `String::toupper`, `String::tolower`, `sprintf`, padding | run |
+| compare | `String::Compare`, `String::ICompare`, `String::NCompare`, `String::empty` | run |
+| maths | `round`, `trunc`, `fmod`, `pow`, `sin`, `cos`, `tan` | run |
 | ask | `isFunction` | run |
-| convert | `isNumeric`, `chr`, `ord`, `int2hex`, `flt2hex` | built |
+| convert | `isNumeric`, `chr`, `ord`, `int2hex`, `flt2hex` | run |
 | vehicles | ten `Loadout::`, five `Spawn::` commands | played or run |
 | testing | `dbgPrint`, `dbgWatch`, `dbgPrintCall`, `dbgBreak` and more | run |
-| server admin | `listBans`, `unban` / `getPlayerAddress`, `playerListEx` | run / built |
+| server admin | `listBans`, `unban`, `playerListEx` / `getPlayerAddress` | run / built |
 
 - **Positions and words are counted from 0.** "Not found" is `-1`, which is true in an `if`: always compare with `-1`.
 - **`sin`, `cos` and `tan` take radians.** Community functions of the same names take degrees.
@@ -267,7 +268,8 @@ The rules for scripts; everything else is in `references/ai.md`.
   the rules, the guarding of the own flag among them; how to end only the pad rules: `references/ai.md`, section 2.
 - **`Clear` is not "stay here".** 30 seconds after `Clear` or `Retreat` the rules may act.
 - **A `Guard` or `Formation` order given while the AI is on its way to a pad waits** until the visit is over.
-  `Clear`, `Attack` and `HoldPosition` win at once (built).
+  `Clear` and `Attack` win at once. `HoldPosition` does not stop such a trip: give `Clear` first, then `HoldPosition`
+  (built).
 - **AI work their own shield modulator, capacitors, jammer and thermal diffuser** (run, build 54 on). The first
   `postAction()` of your script for such a part takes that part from the AI for the rest of that vehicle's life (built).
   So the stock loop for the shield can stay, and is no longer needed (`references/ai.md`, section 5).
@@ -347,11 +349,11 @@ A script for both games keeps the stock advice.
 | Stock advice | On Improved |
 |---|---|
 | AI wait for the first drop-in | not with `$Server::startWithoutPlayers` (run) |
-| no search, split, rounding or sine | there are commands: section 4 (built) |
+| no search, split, rounding or sine | there are commands: section 4 (run) |
 | no seed can be set | `$Game::randomSeed` (run) |
 | no server script sees chat | `server::onChat` (built) |
 | a bump cannot be told from a shot | `%type` (run) |
-| a ban ends with the server and holds for one address and port | it is kept (run), and the port does not count (built) |
+| a ban ends with the server and is no lasting ban | it is kept (run), and covers the whole address (built) |
 | `setPilotId()` leaks at each call | mended (played) |
 | a missing `Pilot` field is random | gets a default, build 36 on (built) |
 | a copied game folder crashes after 4 to 7 minutes | it does not (played); one `regOk:` line says so |
@@ -420,6 +422,5 @@ Say so when a task touches one of these, and do not guess.
 - The final name (probably SlopSiege) and version number of the release.
 - Whether a stock client sees vehicles from `Loadout::spawn` as it should. By the code it does.
 - Whether campaign missions can be started without players.
-- What `listBans()` and `playerListEx()` return. Both print.
 - Why a server with the new AI crashed twice after 3 to 15 minutes. `$AI::System = 0;` does not use that code.
 - More, by subject, at the end of each file in `references/`.

@@ -1,0 +1,11 @@
+{
+ "author": "cs_gen vectors",
+ "custom_maps_ok": true,
+ "hostname": "   ",
+ "kind": "server_config",
+ "log_file": 5,
+ "missions": [
+  "CTF_",
+  "dm_"
+ ]
+}

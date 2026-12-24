@@ -1,0 +1,4 @@
+hostname: must not be empty or spaces only: it is the server's name in the server list
+log_file: must be text
+missions item 1: "CTF_" is only the beginning of a map's name: write the whole name, such as CTF_My_Map
+missions item 2: "dm_" is only the beginning of a map's name: write the whole name, such as dm_My_Map

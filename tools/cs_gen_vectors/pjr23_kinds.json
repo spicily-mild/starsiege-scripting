@@ -1,0 +1,19 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "HUNT_A",
+   "own_mis": true,
+   "script": {
+    "kind": "hunter_map",
+    "mission_name": "HUNT_B",
+    "music": [
+     "SS3"
+    ],
+    "planet_sound": "mars"
+   }
+  }
+ ],
+ "type": "map"
+}

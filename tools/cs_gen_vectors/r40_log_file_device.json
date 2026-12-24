@@ -1,0 +1,9 @@
+{
+ "author": "cs_gen vectors",
+ "hostname": "L",
+ "kind": "server_config",
+ "log_file": "Con.txt",
+ "missions": [
+  "DM_Lunacy"
+ ]
+}

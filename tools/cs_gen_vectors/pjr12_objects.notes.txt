@@ -1,0 +1,2 @@
+missions[0].objects: has no nav marker. Every campaign mission of the game has one, and whether a mission runs without is not known
+missions[0].terrain: the .mis names the ground of the game with its folder. Multiplayer maps do so, but no campaign mission that uses it so has been tried

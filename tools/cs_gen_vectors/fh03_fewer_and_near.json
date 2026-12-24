@@ -1,0 +1,40 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "four_horsemen",
+ "maps": [
+  {
+   "bases": [
+    {
+     "x": -1200,
+     "y": 800
+    },
+    {
+     "x": 1300,
+     "y": 750
+    }
+   ],
+   "mission": "DM_Two"
+  },
+  {
+   "bases": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 895,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 895
+    },
+    {
+     "x": 2000,
+     "y": 2000
+    }
+   ],
+   "mission": "DM_Close"
+  }
+ ]
+}

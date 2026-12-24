@@ -79,8 +79,7 @@ upon your private property (your server PC)".
 - All of it is the function `remoteAdmin()` in `PlayerAdmin.cs`, lines 34-93 [C].
 - `kick()` and `ban()` are the game's own commands. The end of a ban at a restart is from the readme of another tool,
   QBan [C].
-- In 1.004 `ban()` keeps the address together with the port [E, 1.004, not run]. A banned player who comes back from
-  another port may therefore get in earlier.
+- So `ban()` is no lasting ban. For that, block the player's IP address in the server's firewall.
 
 </details>
 

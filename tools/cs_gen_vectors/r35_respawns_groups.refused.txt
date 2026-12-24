@@ -1,0 +1,12 @@
+ai_respawns.groups item 1: must be an object with the keys group, orders, place, way
+ai_respawns.groups item 2.group: is required: the path of the vehicles' group in the .mis, such as MissionGroup/AI/red
+ai_respawns.groups item 2.way: is required: normal, pod or ship
+ai_respawns.groups item 3.leader: is not a key of this kind (see the manual for the keys)
+ai_respawns.groups item 3.way: "Pod" must be written "pod" (the case matters)
+ai_respawns.groups item 3.place: must be the path of an object of the .mis, in plain text without ", such as MissionGroup/NavPoints/NavAlpha
+ai_respawns.groups item 4.group: "missiongroup\ai\RED" is the group of an earlier item: a vehicle comes back in one way only
+ai_respawns.groups item 4.orders: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+ai_respawns.groups item 5.group: has an empty name in it, or a space at the end of a name: write one / or \ between two names (in the JSON, \ is written \\)
+ai_respawns.groups item 5.way: "fly" is not one of: normal, pod, ship
+ai_respawns.groups item 5.place: "MissionGroup\AI\red" is a group of vehicles in this list: give a marker, another object that stays, or a group of markers
+ai_respawns.groups item 6.orders: "MissionGroup/AI/blue" is a group of vehicles in this list: give a marker, another object that stays, or a group of markers

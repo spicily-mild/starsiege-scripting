@@ -1,0 +1,22 @@
+name: must not start with a digit or with ID in capitals: the script's functions start with it
+widescreen: must be true or false
+music: must be text
+stars: must be true or false
+preload: must be a list of at least one block of the ground, such as "cin_ha.ted#2.dtb"
+end: must be an object such as {"fade": 2, "then": "back"}
+shots[1]: must be an object such as {"camera": "path", "path": "path1", "seconds": 20}
+shots[2].seconds: must be a number from 1 to 600 with at most 2 digits after the point
+shots[2].points: must be a list of 2 to 64 camera points
+shots[2].say: must be a list of sounds
+shots[2].do: must be a list of actions
+shots[2].code: must not be empty: leave it out if you have no lines of your own
+shots[3].seconds: must be a number from 1 to 600 with at most 2 digits after the point
+shots[3].points[1]: must be an object such as {"x": 0, "y": 120, "z": 95, "speed": 5}
+shots[3].points[2].x: is required
+shots[3].points[2].y: is required
+shots[3].points[2].z: is required
+shots[3].points[2].speed: is required
+shots[3].say[1]: must be an object such as {"at": 4, "file": "voice1.wav"}
+shots[3].do[1]: must be an object such as {"at": 9, "action": "guard", "who": "MissionGroup/tanks", "path": "MissionGroup/road"}
+shots[3].code: must be text
+groups: must be a list of groups

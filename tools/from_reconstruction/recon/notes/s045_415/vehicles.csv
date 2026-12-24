@@ -1,0 +1,83 @@
+vehicle_id,class,kind,file,identity_tag,mounts,weapons,in_stock_missions,of_these_default_loadout
+1,Herc,Herc,datHerc_tr_apoc.cs,IDVEH_TR_APOC,108 202 801 304 928 400 820 850,117 117 117 117 105 105,7,0
+2,Herc,Herc,datHerc_tr_mino.cs,IDVEH_TR_MINO,104 203 801 302 927 400 865 870,101 101 102 102,46,4
+3,Herc,Herc,datHerc_tr_gorg.cs,IDVEH_TR_GORG,113 204 801 305 927 400 811 850,105 105 119 119,15,0
+4,Herc,Herc,datHerc_tr_talo.cs,IDVEH_TR_TALO,101 202 801 300 926 410 850 810,101 101,54,0
+5,Herc,Herc,datHerc_tr_basl.cs,IDVEH_TR_BASL,108 201 801 303 929 408 810 840,105 105 125 125,24,0
+6,Tank,Tank,datTank_tr_pala.cs,IDVEH_TR_PALA,109 202 802 928 410 810 820 860,129 129,18,0
+7,Tank,Tank,datTank_tr_myrm.cs,IDVEH_TR_MYRM,113 200 801 927 412 914 820 811,120 120,12,0
+8,Tank,Tank,datTank_tr_disr.cs,IDVEH_TR_DISR,109 204 801 928 400 810 912 885,3,8,0
+9,Flyer,Flyer,datFlyer_tr_bans.cs,IDVEH_TR_BANS,100 200 0 926 0 0,127 127,8,2
+10,Herc,Herc,datHerc_kn_apoc.cs,IDVEH_KN_APOC,109 202 801 305 928 413 820 850,102 102 117 117 126 126,21,0
+11,Herc,Herc,datHerc_kn_mino.cs,IDVEH_KN_MINO,105 204 802 306 927 412 810 840,103 103 103 103,9,0
+12,Herc,Herc,datHerc_kn_gorg.cs,IDVEH_KN_GORG,114 204 801 307 927 400 820 850,102 102 129 129,16,0
+13,Herc,Herc,datHerc_kn_talo.cs,IDVEH_KN_TALO,102 203 801 304 926 410 865 850,103 103,9,0
+14,Herc,Herc,datHerc_kn_basl.cs,IDVEH_KN_BASL,109 202 801 303 930 408 810 840,124 124 127 127,11,0
+15,Tank,Tank,datTank_kn_pala.cs,IDVEH_KN_PALA,110 201 802 928 411 820 811 885,119 119,5,1
+16,Tank,Tank,datTank_kn_myrm.cs,IDVEH_KN_MYRM,114 205 801 927 408 900 820 811,110 110,10,0
+17,Tank,Tank,datTank_kn_disr.cs,IDVEH_KN_DISR,110 204 801 928 400 810 912 885,3,4,0
+18,Flyer,Flyer,datFlyer_tr_carg.cs,IDVEH_TR_CARG,102 200 0 926 0 0,,12,11
+19,Flyer,Flyer,datFlyer_tr_escape.cs,IDVEH_TR_ESCAPE,102 200 0 926 811 820,,11,8
+20,Herc,Herc,datHerc_cy_seek.cs,IDVEH_CY_SEEK,129 225 806 328 926 426 850 812,117 117,26,1
+21,Herc,Herc,datHerc_cy_goad.cs,IDVEH_CY_GOAD,132 227 806 328 929 432 812 840,102 102,28,1
+22,Herc,Herc,datHerc_cy_shep.cs,IDVEH_CY_SHEP,136 228 807 332 930 427 845 850,118 118 104 104,51,1
+23,Herc,Herc,datHerc_cy_adju.cs,IDVEH_CY_ADJU,139 229 806 331 927 432 865 813,104 142 121 121,33,2
+24,Herc,Herc,datHerc_cy_exec.cs,IDVEH_CY_EXEC,143 230 806 333 927 431 812 865,130 130 109 109,21,1
+25,Tank,Tank,datTank_cy_bolo.cs,IDVEH_CY_BOLO,133 230 806 927 428 865 830 885,111 111,13,0
+26,Tank,Tank,datTank_cy_recl.cs,IDVEH_CY_RECL,133 225 806 927 426 812 830 885,104 133 133,12,4
+27,Herc,Herc,datHerc_pl_adju.cs,IDVEH_PL_ADJU,139 225 805 330 930 428 812 850,114 114 121 121,4,0
+28,Herc,Herc,datHerc_pl_exec.cs,IDVEH_PL_EXEC,143 230 805 331 931 428 865 850,121 121 109 109,3,3
+29,Herc,Herc,datHerc_cy_prom.cs,IDVEH_CY_PROM,143 230 805 333 931 433 890 850,142 104 133 121 111 118,6,0
+30,Herc,Herc,datHerc_rb_eman.cs,IDVEH_RB_EMAN,105 204 801 306 927 412 840 830,107 107,19,0
+31,Tank,Tank,datTank_rb_aven.cs,IDVEH_RB_AVEN,101 202 801 927 400 885 811 865,106 106,6,0
+32,Tank,Tank,datTank_rb_drea.cs,IDVEH_RB_DREA,108 204 801 927 412 865 830 885,108 108,4,0
+33,Herc,Herc,datHerc_rb_oly.cs,IDVEH_RB_OLY,114 205 801 305 928 411 810 865,107 107 115 115 105 105,9,1
+35,Herc,Herc,datHerc_mg_seek.cs,IDVEH_MG_SEEK,129 225 807 329 928 426 830 885,105 114,2,0
+36,Herc,Herc,datHerc_mg_goad.cs,IDVEH_MG_GOAD,133 225 806 326 926 432 914 820,130 130,2,0
+37,Herc,Herc,datHerc_mg_shep.cs,IDVEH_MG_SHEP,137 229 806 332 928 433 865 840,111 111 118 118,2,0
+38,Herc,Herc,datHerc_mg_adju.cs,IDVEH_MG_ADJU,139 229 806 331 927 432 865 813,104 142 121 121,1,0
+39,Herc,Herc,datHerc_mg_exec.cs,IDVEH_MG_EXEC,143 230 806 333 927 431 812 865,130 130 109 109,0,0
+40,Herc,Herc,datHerc_ha_apoc.cs,IDVEH_HA_APOC,110 204 801 307 931 400 830 910,117 117 113 107 126 126,5,1
+41,Tank,Tank,datTank_ha_pred.cs,IDVEH_HA_PRED,110 204 802 928 413 820 811 831,108 108,0,0
+42,Herc,Herc,datHerc_ca_basl.cs,IDVEH_CA_MINO,111 202 800 303 930 413 850 811,103 103 117 117,7,1
+43,Herc,Herc,datHerc_cin_apoc.cs,IDVEH_CIN_APOC,113 204 800 307 931 401 830 910,113 107 117 117 0 0,4,1
+44,Herc,Herc,datHerc_cin_basl.cs,IDVEH_CIN_MINO,108 205 800 307 931 413 850 890,103 103 117 117,4,1
+45,Tank,Tank,datTank_SuperPred.cs,IDVEH_HA_SUPER_PRED,112 205 802 931 410 333 820 813,113 113,1,1
+50,Herc,Herc,datHerc_pi_apoc.cs,IDVEH_PI_APOC,108 202 801 304 928 400 820 850,117 117 117 117 105 105,0,0
+51,Tank,Tank,datTank_pi_drea.cs,IDVEH_PI_DREA,108 204 801 927 400 865 830 885,108 108,1,0
+52,Herc,Herc,datHerc_pi_eman.cs,IDVEH_PI_EMAN,104 204 801 301 927 400 810 860,107 107,1,0
+55,Herc,Herc,datHerc_pl_adju2.cs,IDVEH_PL_ADJU,139 225 805 330 930 428 812 850,114 114 121 121,0,0
+56,Herc,Herc,datHerc_pl_exec2.cs,IDVEH_PL_EXEC,143 230 805 331 930 428 865 850,121 121 109 109,0,0
+60,Tank,Drone,datDrone_tr_fltb.cs,IDVEH_TR_FLTB,101 200,,5,5
+61,Tank,Drone,datDrone_tr_ammo.cs,IDVEH_TR_FLTB_AMMO,101 200,,10,9
+62,Tank,Drone,datDrone_tr_big_ammo.cs,IDVEH_TR_FLTB_BIG_AMMO,101 200,,6,5
+63,Tank,Drone,datDrone_tr_big_personnel.cs,IDVEH_TR_FLTB_BIG_PERSONNEL,101 200,,14,14
+64,Tank,Drone,datDrone_tr_fuel.cs,IDVEH_TR_FLTB_FUEL,101 200,,10,10
+65,Tank,Drone,datDrone_tr_mino.cs,IDVEH_TR_FLTB_MINO,101 200,,2,2
+66,Tank,Drone,datDrone_rb_fltb.cs,IDVEH_RB_FLTB,101 200,,3,3
+67,Tank,Drone,datDrone_rb_ammo.cs,IDVEH_RB_FLTB_AMMO,101 200,,0,0
+68,Tank,Drone,datDrone_rb_big.cs,IDVEH_RB_FLTB_BIG,101 200,,1,1
+69,Tank,Drone,datDrone_rb_big_box.cs,IDVEH_RB_FLTB_BIG_BOX,101 200,,0,0
+70,Tank,Drone,datDrone_rb_box.cs,IDVEH_RB_FLTB_BOX,101 200,,6,6
+71,Tank,Drone,datDrone_tr_util.cs,IDVEH_TR_UTIL_TRUCK,101 200,,17,17
+72,Tank,Drone,datDrone_rb_thum.cs,IDVEH_RB_THUM,101 200,,2,2
+73,Tank,Drone,datDrone_tr_star.cs,IDVEH_TR_STAR,101 200,,2,2
+90,Tank,Tank,datTank_cy_artl.cs,IDVEH_CY_ARTL,143 201 800 928 411 860 830 810,20,10,6
+91,Flyer,Flyer,datFlyer_cy_advo.cs,IDVEH_CY_ADVO,102 200 0 926 0 0,,3,0
+92,Flyer,Flyer,datFlyer_cy_drop.cs,IDVEH_CY_DROP,102 200 0 926 813 820,,11,10
+93,Flyer,Flyer,datFlyer_cy_cons.cs,IDVEH_CY_CONS,102 200 0 926 813 0,,2,0
+94,Tank,Drone,datDrone_cy_omni.cs,IDVEH_CY_OMNI,143 230 927,,7,6
+95,Tank,Drone,datDrone_cy_prot.cs,IDVEH_CY_PROT,101 200,,3,3
+96,Tank,Drone,datDrone_cy_jamm.cs,IDVEH_CY_JAMM,101 200,,3,3
+110,Flyer,Flyer,datFlyer_kn_bans.cs,IDVEH_KN_BANS,101 200 0 926 811 0,127 127,1,0
+111,Flyer,Flyer,datFlyer_kn_drop.cs,IDVEH_KN_DROP,102 200 0 926 811 820,,17,15
+130,Flyer,Flyer,datFlyer_tr_drop.cs,IDVEH_TR_DROP,102 200 0 926 811 820,,7,7
+131,Flyer,Flyer,datFlyer_tr_drac.cs,IDVEH_TR_DRAC,102 200 0 926 811 0,,4,4
+132,Flyer,Flyer,datFlyer_tr_conv.cs,IDVEH_TR_CONV,102 200 0 926 811 820,,6,5
+133,Tank,Tank,datTank_tr_nike.cs,IDVEH_TR_NIKE,115 201 801 928 411 860 830 810,1,14,14
+134,Tank,Tank,datTank_tr_supr.cs,IDVEH_TR_SUPR,110 202 802 928 411 820 831 811,127,2,1
+135,Tank,Drone,datDrone_tr_sove.cs,IDVEH_TR_SOVE,101 200,,2,2
+136,Tank,Drone,datDrone_tr_surv.cs,IDVEH_TR_SURV,101 200,,2,2
+137,Tank,Tank,datTank_rb_artl.cs,IDVEH_RB_ARTL,115 201 800 928 411 860 830 810,21,7,0
+138,Tank,Tank,datTank_rb_bike.cs,IDVEH_RB_PNCR,102 200 801 926 410 880 810 830,120,3,0
+150,Tank,Tank,datTank_ss_bus.cs,IDVEH_SS_BUS,114 201 802 928 401 900 831 810,21,8,0

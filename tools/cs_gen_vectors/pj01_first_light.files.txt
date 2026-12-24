@@ -1,0 +1,7 @@
+campaign/First Light/campaign.cs
+campaign/First Light/fl1.cs
+campaign/First Light/fl2.cs
+campaign/First Light/scanX.cs
+campaign/First Light/encyclopedia.cs
+campaign/First Light/readme.txt
+campaign/First Light/ss-built.txt

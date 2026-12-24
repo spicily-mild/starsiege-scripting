@@ -1,0 +1,1 @@
+missions[0].objects: has no nav marker. Every campaign mission of the game has one, and whether a mission runs without is not known

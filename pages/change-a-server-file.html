@@ -1,0 +1,1498 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Change my server file - Starsiege archive</title><style>body{background:#0d0f12;color:#d6d6d6;font:14px/1.55 Verdana,Arial,sans-serif;margin:0}
+a{color:#8cf}a:visited{color:#b9a3e6}header{background:#16191e;border-bottom:1px solid #333;padding:8px 18px}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;position:relative;z-index:10}header b{color:#fc6;font-weight:normal;margin-right:6px}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px 4px}nav>a,.dd>span{padding:3px 9px;border-radius:3px;white-space:nowrap;cursor:pointer}
+.dd{position:relative}.dd>span{color:#8cf;outline:none}.dd>span::after{content:" \25BE";color:#888}.dd.cur>span,nav>a.cur{background:#262b33;color:#fc6}
+.dd>div{display:none;position:absolute;left:0;top:100%;background:#16191e;border:1px solid #333;padding:4px 0;min-width:12em;box-shadow:0 4px 12px #000a}
+.dd:hover>div,.dd:focus-within>div{display:block}.dd>div a{display:block;padding:3px 12px;white-space:nowrap}.dd>div a:hover,.dd>div a.cur{background:#262b33}
+main{padding:14px 22px;max-width:1400px}h1{color:#fc6;font-weight:normal;font-size:24px}h2{color:#e9b75a;font-weight:normal;font-size:18px;border-bottom:1px solid #2a2a2a}
+table{border-collapse:collapse}td,th{padding:3px 9px;border-bottom:1px solid #262626;text-align:left;vertical-align:top}th{color:#fc6}
+td.n{text-align:right}pre{background:#111317;border:1px solid #2a2a2a;padding:10px;overflow:auto;white-space:pre-wrap;font:12px/1.45 Consolas,monospace}
+.grid{display:flex;flex-wrap:wrap;gap:10px}.card{background:#15181d;border:1px solid #2a2a2a;padding:6px;width:150px;font-size:11px;word-break:break-all}
+.card img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;background:#000;display:block}
+.muted{color:#888}.tag{background:#262b33;padding:0 5px;border-radius:3px;margin-right:4px}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px solid #2a2a2a}ul.tree li{margin:1px 0}ul.tree summary{cursor:pointer}table.md{margin:8px 0}table.md td,table.md th{border:1px solid #262626}.doc{max-width:1100px}.doc pre{overflow:auto}.toc{margin:8px 0}.guide td:nth-child(1){min-width:15em}.guide td:nth-child(3){white-space:nowrap}blockquote{margin:8px 0;padding:2px 14px;border-left:3px solid #444;color:#bbb}hr{border:0;border-top:1px solid #333}.fl{padding-left:18px;border-left:1px dotted #333}.hex{font-family:monospace;font-size:11px;word-break:break-all;max-width:60em}input.filter{background:#1a1d22;color:#eee;border:1px solid #444;padding:4px;width:22em}footer{color:#777;font-size:11px;padding:16px 22px}.dd.wide>div{columns:2;column-gap:0;width:max-content}.dd.wide .mg{break-inside:avoid;padding-bottom:4px}.dd.wide .mg b{display:block;padding:3px 12px 0;color:#888;font-size:12px}
+@media (min-width:1280px){.dd.wide>div{columns:3}}
+@media (max-width:700px){.dd.wide>div{columns:auto;width:auto;max-height:75vh;overflow:auto}
+main{padding:12px 14px}table{display:block;max-width:100%;overflow-x:auto}
+main,main p,main li,main h1,main h2,main h3{overflow-wrap:anywhere}main td,main th{overflow-wrap:normal}main td:has(>code){overflow-wrap:anywhere;min-width:9em}
+main img,main canvas,main video,main select,main input{max-width:100%}
+.dd{position:static}.dd>div{left:8px;right:8px;min-width:0}}
+</style></head><body><header><b>Starsiege archive</b><span class=muted>Change my server file, as one file: it works without the site and without the internet.</span></header><main><script>(function(){var P=null,H=document.head,A=H.appendChild;
+function b64(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}
+function part(k){if(!P)P=JSON.parse(document.getElementById('offpack').textContent);return P[k];}
+H.appendChild=function(n){var m=n.tagName==='SCRIPT'&&/^pack\/(.+)\.js$/.exec(n.getAttribute('src')||''),v;if(!m)return A.call(H,n);
+  function bad(){if(n.onerror)n.onerror(new Event('error'));}
+  v=part(m[1]);if(!v||!window.DecompressionStream){setTimeout(bad,0);return n;}
+  var t=atob(v.slice(1)),u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);
+  new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function(b){
+    if(v.charAt(0)==='j')(0,eval)(new TextDecoder().decode(b));else (window.SSDATA=window.SSDATA||{})[m[1]]=b64(new Uint8Array(b));
+    if(n.onload)n.onload(new Event('load'));},bad);return n;};
+function plain(a){var h=a.getAttribute('href');if(h===null||/^(#|[a-z][a-z0-9+.-]*:)/i.test(h))return;var s=document.createElement('span');while(a.firstChild)s.appendChild(a.firstChild);if(a.parentNode)a.replaceWith(s);}
+new MutationObserver(function(L){L.forEach(function(r){[].forEach.call(r.addedNodes,function(n){if(n.nodeType!==1)return;if(n.tagName==='A')plain(n);else [].forEach.call(n.querySelectorAll('a[href]'),plain);});});})
+  .observe(document.documentElement,{childList:true,subtree:true});
+if(!window.DecompressionStream)document.addEventListener('DOMContentLoaded',function(){var p=document.createElement('p');p.style.color='#e0a060';
+  p.textContent='This browser is too old for a part of this tool. Use a current Chrome, Edge, Firefox or Safari.';document.querySelector('h1').after(p);});})();</script><h1>Change my server file</h1><p>Open the file of your dedicated server (<code>Server_CTF.cs</code> or another <code>Server_....cs</code>), change its name, limits, maps or weapons in a form, and save it. Only the lines you touch change; notes, order and everything else stay as they are.</p><p>First time here? The <a href="#offguide" onclick="document.getElementById('offguide').open=true">guide</a> at the end of this page goes through one example, step by step.</p><!--offline--><p class=muted>No file you open leaves your computer. <b>Untested in the game:</b> nothing made with this tool has been loaded in the game yet.</p><style>
+#sf{max-width:1100px;color-scheme:dark}#sf [hidden]{display:none!important}#sf .sf-drop{border:1px dashed #888;padding:.8em;margin:.7em 0}#sf #sfmsg{min-height:1.4em}#sf .sf-bad{color:#ff9a7a}#sf .sf-warn{color:#e0a060}
+#sf .sf-row{display:grid;grid-template-columns:15em minmax(0,1fr);gap:.2em 1em;padding:.45em 0 .45em .6em;border-top:1px solid #8884;border-left:4px solid transparent;align-items:baseline}#sf .sf-row>b{font-weight:normal}#sf .sf-chg{border-left-color:#5a9bd8!important}
+#sf .sf-n{display:block;opacity:.75;font-size:12px}#sf input[type=text]{width:min(24em,100%);box-sizing:border-box}#sf input.sf-num{width:8em}#sf button{margin:.15em 0}#sf details.sf-box{margin:.7em 0;border:1px solid #8886;padding:.5em .7em}#sf details.sf-box>summary{cursor:pointer;color:#e9b75a}
+#sf ol.sf-maps{list-style:none;padding:0;margin:.4em 0}#sf ol.sf-maps li{display:flex;flex-wrap:wrap;gap:.3em .5em;align-items:center;padding:.25em 0 .25em .5em;border-left:4px solid transparent}#sf ol.sf-maps input[type=text]{flex:1 1 12em;max-width:22em}#sf .sf-no{min-width:1.8em;text-align:right}
+#sf .sf-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:.1em .8em}#sf .sf-items label{border-left:4px solid transparent;padding-left:.3em;display:flex;gap:.3em;align-items:baseline}#sf .sf-items i{font-style:normal;opacity:.6}#sf h3{font-size:14px;font-weight:normal;color:#e9b75a;margin:.9em 0 .3em}
+#sf pre.sf-diff{white-space:pre-wrap;overflow-wrap:anywhere}#sf .sf-del{color:#ff9a7a}#sf .sf-add{color:#8fd694}#sf .sf-keep li{margin:.2em 0}#sf .sf-save{position:sticky;bottom:0;background:#16191e;border:1px solid #444;padding:.5em .8em;margin:1em 0;z-index:2}
+@media (max-width:600px){#sf .sf-row{grid-template-columns:minmax(0,1fr)}}
+</style><div id="sf">
+<p class="sf-warn">This page is new. Its files were compared line by line and checked with the script checker. Keep your old file.</p>
+<div class="sf-drop" id="sfdrop"><b>1. Open your server file.</b> <input type="file" id="sffile" accept=".cs,.txt" aria-label="Open a server file"> or drop it here.
+<span class="sf-n">The server files of the game lie in the game folder itself (default <code>C:\Dynamix\Starsiege</code>). Their names begin with <code>Server_</code>.</span></div>
+<p id="sfmsg" role="status"></p>
+<div id="sfwork" hidden>
+<p><b>2. Change what you like.</b> A blue bar marks what you changed. <button type="button" id="sfundo">Undo all changes</button> <button type="button" id="sfclose">Close this file</button></p>
+<div id="sfadvice"></div>
+<h2>Name and password</h2><div id="sfg-name"></div>
+<h2>Limits</h2><div id="sfg-limits"></div>
+<h2>Teams</h2><div id="sfg-teams"></div>
+<h2>Vehicle rules</h2><div id="sfg-rules"></div>
+<h2>Maps, in the order they are played</h2><div id="sfmaps"></div><datalist id="sfstock"></datalist>
+<h2>Allowed vehicles, weapons and parts</h2><p id="sfplace"></p><div id="sfitems"></div>
+<h2>Left alone</h2><div id="sfother"></div>
+<div class="sf-save"><b>3.</b> <button type="button" id="sfsave">Save the file</button> <span id="sfcount" role="status"></span><div id="sferrs" class="sf-bad"></div></div>
+<details class="sf-box" id="sfdiffbox"><summary>The lines that change</summary><pre class="sf-diff" id="sfdiff"></pre></details>
+<h2>4. Use it</h2><ol>
+<li>Keep a copy of your old server file.</li>
+<li>Put the saved file into the game folder, in the place of the old one. The name must be the old one, not <code>Server_CTF (1).cs</code>.</li>
+<li>Start the server again: <code>Starsiege.exe -s Server_CTF.cs</code>, with the name of your file. A running server does not read it again.</li></ol>
+<p>Only the computer that runs the server needs the file; players need nothing. <b>To undo it</b>, put the copy of the old file back and start the server again.</p>
+</div></div><details id=offguide style='margin-top:2em;border-top:1px solid #333;padding-top:.6em'><summary><b>The guide to this tool</b> (one example, step by step)</summary><div class=doc><p><b>What this is.</b> The guide to the page &quot;Change my server file&quot;. You end up with your own server file, with a new name, other limits, other maps or other weapons, and with everything else in it as it was.</p>
+<p>A <b>server file</b> is a text file that tells a dedicated server what to play. Its name begins with <code>Server_</code>, for example <code>Server_CTF.cs</code>. A <b>dedicated server</b> is Starsiege started without a picture, only to host games.</p>
+<p><b>New.</b> The files the page writes were compared line by line with the old ones and checked with the script checker. Nobody has started a server with one yet. Keep your old file.</p>
+<h2 id="og-what-you-need">What you need</h2>
+<ul><li>A browser of today (the page was tested in Chrome). Nothing is installed, and no file leaves your computer.</li><li>A server file. The game brings twelve. They lie in the game folder itself (default <code>C:\Dynamix\Starsiege</code>).</li></ul>
+<h2 id="og-a-private-flag-server-for-friday-step-by-step">A private flag server for Friday, step by step</h2>
+<ol><li>Make a copy of <code>Server_CTF.cs</code> and keep it somewhere safe. It is your way back.</li><li>On the page, press <b>Choose File</b> and choose <code>Server_CTF.cs</code> in the game folder.</li><li><b>Name of the server</b>: the page shows <code>strcat($Location, &quot;: CTF&quot;)</code>. The file puts the name together from a place name and <code>: CTF</code>. Press <b>Write my own instead</b> and write <code>Friday CTF</code>.</li><li><b>Password</b>: write one if only friends shall come in, and tell it to them.</li><li><b>In the public server lists</b>: choose <b>Private</b>. Two lines are added to the file.</li><li><b>Most players</b>: write <code>12</code>.</li><li><b>Maps</b>: at <code>CTF_Circular_Logic</code>, press <b>Up</b>. It is now number 1, and &quot;first&quot; stands at number 1, so the server begins with it.</li><li>Open <b>Weapons</b> and take away the tick at a weapon you do not want.</li><li>Look at <b>The lines that change</b>. Red lines go, green lines come. Nothing else changes.</li><li>Press <b>Save the file</b>.</li></ol>
+<h2 id="og-put-it-into-the-game">Put it into the game</h2>
+<ol><li>Your browser saves the file, mostly into the folder Downloads. If it is called <code>Server_CTF (1).cs</code>, take the <code> (1)</code> out of the name.</li><li>Copy it into the game folder, over the old one.</li><li>Start the server: <code>Starsiege.exe -s Server_CTF.cs</code>. A server that is running does not read the file again: stop it first.</li></ol>
+<p><b>To undo it:</b> put your copy of the old file back and start the server again.</p>
+<p><b>Who needs the file:</b> only the computer that runs the server. Players need nothing for it. A map that is not from the game is another matter: the server needs its files.</p>
+<h2 id="og-good-to-know">Good to know</h2>
+<ul><li><b>Public or private.</b> A server reports itself to the list servers named in the file <code>master.cs</code>, unless the server file says no. In the original game these are Dynamix&#x27;s old list servers, and they are gone. A server of version 1.004 then stands still for about 30 seconds every 2 minutes. A private server does not. For a public one, put list servers that exist into <code>master.cs</code>.</li><li><b>A map that is not there stops the server.</b> It stays on, but without a map. The page names every map that is not from the original game. For each, a <code>.mis</code> and a <code>.cs</code> file must lie in the folder <code>multiplayer</code>.</li><li><b>Teams.</b> Flag maps need team play and the right colours. The page says when a map of the game and your teams do not fit.</li><li><b>The lists of vehicles, weapons and parts</b> stand in one of two places. In <code>setAllowedItems()</code>, the game reads them again before every map; only version 1.004 does this. In the open part of the file they are set once, when the server starts. The page keeps the place your file uses. A file without lists gets a <code>setAllowedItems()</code> when you choose something.</li><li>A map can allow or forbid things on its own, after the server file.</li><li>Forbidding a weapon does not take it from computer vehicles.</li></ul>
+<h2 id="og-what-the-page-leaves-alone">What the page leaves alone</h2>
+<ul><li>Lines it has no field for: other commands, functions, files that the server file runs. They are listed under <b>Left alone</b>, with their line numbers.</li><li>Settings under an <code>if</code>: the file decides by itself which one counts.</li><li>Maps that a loop puts in the list.</li></ul>
+<p>If the same setting stands in the file twice, the page changes the last one, because that one counts.</p>
+<h2 id="og-when-something-goes-wrong">When something goes wrong</h2>
+<table class=md><tr><th>The page says</th><th>What to do</th></tr><tr><td>no server setting was found</td><td>This is another kind of file, for example the script of a map. Open the one whose name begins with <code>Server_</code>.</td></tr><tr><td>the game cannot read this and leaves out everything below it; or: the { is never closed, a ; is missing</td><td>A sign is too many or missing in that line, or in the one above it. Open the file in Notepad, compare the line with its neighbours, mend it and come back.</td></tr><tr><td>saved as Unicode, or a hidden UTF-8 mark</td><td>In Notepad choose <b>Save as</b> and the coding ANSI.</td></tr><tr><td>This line has no value</td><td>Behind the <code>=</code> is nothing. The game then takes the value of the line below. Write a value.</td></tr><tr><td>Cannot save yet</td><td>The red text beside the field says what is wrong.</td></tr></table>
+<p>Your work stays in this browser when you close the page, the password too. <b>Close this file</b> removes it. If you open another file, undo or close with changes you have not saved, a button <b>Bring back my changes</b> stands beside the message until you close the page or do something else.</p></div></details><script>// Names of the maps, vehicles and parts of Starsiege, as Dynamix's server files and defaultVehicles.cs write them.
+// Made by server_file.py; do not change by hand.
+var ServerFileData = {
+"default_vehicles": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"10",
+"11",
+"12",
+"13",
+"14",
+"15",
+"16",
+"17",
+"20",
+"21",
+"22",
+"23",
+"24",
+"25",
+"26",
+"55",
+"56",
+"35",
+"36",
+"37",
+"38",
+"39",
+"30",
+"31",
+"32",
+"33",
+"41",
+"52"
+],
+"names": {
+"component": {
+"100": "Human Light Vehicle Engine",
+"101": "Human High Output Light Engine",
+"102": "Human Agile Light Engine",
+"103": "Human Standard Medium Engine",
+"104": "Human High Output Medium Engine",
+"105": "Human Medium Agility Engine",
+"106": "Human Standard Heavy Engine",
+"107": "Human Improved Heavy Engine",
+"108": "Human Heavy Cruise Engine",
+"109": "Human High Output Heavy Engine",
+"110": "Human Agile Heavy Engine",
+"111": "Human Standard Assault Engine",
+"112": "Human Improved Assault Engine",
+"113": "Human heavy turbine engine",
+"114": "High Output Turbine (HOT)",
+"115": "Human super heavy engine",
+"128": "Cybrid Alpha Light Vehicle Engine",
+"129": "Cybrid Beta Light Agility Engine",
+"130": "Cybrid Gamma Standard Medium Engine",
+"131": "Cybrid Delta Medium Cruise Engine",
+"132": "Cybrid Epsilon Improved Medium Engine",
+"133": "Cybrid Zeta Medium High Output Engine",
+"134": "Cybrid Eta Medium Agility Engine",
+"135": "Cybrid Theta Standard Heavy Engine",
+"136": "Cybrid Iota Heavy High Output Engine",
+"137": "Cybrid Kappa Heavy Agility Engine",
+"138": "Cybrid Lamda Standard Assault Engine",
+"139": "Cybrid Mu Improved Assault Engine",
+"140": "Cybrid Nu High Output Assault Engine",
+"141": "Cybrid Xi Heavy Assault Engine",
+"142": "Cybrid Omicron Heavy Assault Turbine",
+"143": "Cybrid Pi Super Heavy Turbine",
+"200": "Human Micro Reactor",
+"201": "Small Human Reactor 2 -- small",
+"202": "Medium Human Reactor 1 Standard",
+"203": "Medium Human Reactor 2 medium",
+"204": "Large Human Reactor 1 -- large",
+"205": "Large Human Reactor 2-- Maxim",
+"225": "Small Cybrid Reactor 1 -- Alpha",
+"226": "Small Cybrid Reactor 2-- Beta",
+"227": "Medium Cybrid Reactor 1 -- Gamma",
+"228": "Medium Cybrid Reactor 2--delta",
+"229": "Large Cybrid Reactor 1--epsilon",
+"230": "Large Cybrid Reactor 2--theta",
+"300": "Human Standard Shield",
+"301": "Human Protector Shield",
+"302": "Human Guardian Shield",
+"303": "Human FastCharge Shield",
+"304": "Human Centurian Shield",
+"305": "Human Repulsor Shield",
+"306": "Human Titan Shield",
+"307": "Human Medusa Shield",
+"326": "Cybrid Alpha Shield",
+"327": "Cybrid Beta Shield",
+"328": "Cybrid Gamma Shield",
+"329": "Cybrid Delta Shield",
+"330": "Cybrid Epsilon Shield",
+"331": "Cybrid Zeta Shield",
+"332": "Cybrid Eta Shield",
+"333": "Cybrid Theta Shield",
+"400": "Basic Human Sensor",
+"401": "Long Range Sensor -- Ranger",
+"408": "Standard Human Sensor",
+"409": "Human Longbow Sensor",
+"410": "Human Infiltrator Sensor",
+"411": "Human Crossbow Sensor",
+"412": "Human Ultralight Sensor",
+"413": "Human Hound Dog Sensor",
+"414": "Thermal Sensor",
+"426": "Basic Cybrid Sensor (Alpha)",
+"427": "Long Range Cybrid Sensor (Beta)",
+"428": "Standard Cybrid Sensor (Gamma)",
+"429": "Cybrid Longbow Sensor (Delta)",
+"430": "Cybrid Infiltrator Sensor (Epsilon)",
+"431": "Cybrid Crossbow Sensor (Zeta)",
+"432": "Cybrid Ultralight Sensor (Eta)",
+"433": "Cybrid Hound Dog Sensor (Theta)",
+"434": "Motion Detector (Iota)",
+"800": "Human Basic Computer",
+"801": "Human Improved Computer",
+"802": "Human Advanced Computer",
+"805": "Cybrid Basic Systems Control",
+"806": "Cybrid Enhanced Systems Control",
+"807": "Cybrid Advanced Systems Control",
+"810": "Guardian ECM",
+"811": "Doppleganger ECM",
+"812": "Cybrid Alpha ECM",
+"813": "Cybrid Beta ECM",
+"820": "Thermal Diffuser",
+"830": "Chameleon",
+"831": "Cuttlefish cloak",
+"840": "Shield Modulator",
+"845": "Shield Capacitor",
+"850": "Shield Amplifier (increases shield constant)",
+"860": "Laser Targeting Module",
+"865": "Extra Battery",
+"870": "Reactor Capacitor",
+"875": "Field Stabilizer",
+"880": "Rocket Booster",
+"885": "Turbine Boost",
+"890": "NanoRepair",
+"900": "Angel Life Support",
+"910": "Agrav Generator",
+"912": "ElectroHull",
+"914": "UAP",
+"926": "Carbon Fiber (CARLAM)",
+"927": "Quad Bonded Metaplas (QBM)",
+"928": "DURAC (Depleteted Uranium)",
+"929": "Ceramic",
+"930": "Crystaluminum",
+"931": "Quicksilver"
+},
+"vehicle": {
+"1": "Terran Apocalypse",
+"10": "Knight's Apocalypse",
+"11": "Knight's Minotaur",
+"110": "Knight's Banshee",
+"111": "Knight's Drop Ship",
+"12": "Knight's Gorgon",
+"13": "Knight's Talon",
+"130": "Drop ship",
+"131": "Draco Bomber",
+"132": "Conveyor",
+"133": "Nike Artillery",
+"134": "Supressor Tank",
+"135": "Terran Sovereign",
+"136": "Terran Surveyor",
+"137": "Rebel Artillery",
+"138": "Rebel bike",
+"14": "Knight's Basilisk",
+"15": "Knight Paladin",
+"150": "SUAV Bus",
+"16": "Knight Myrmidon",
+"17": "Knight Disrupter",
+"18": "Cargo ship",
+"19": "Escape ship",
+"2": "Terran Minotaur",
+"20": "Seeker",
+"21": "Goad",
+"22": "Shepherd",
+"23": "Adjudicator",
+"24": "Executioner",
+"25": "Bolo",
+"26": "Recluse",
+"27": "Platinum Adjudicator (SP version, not selectable)",
+"28": "Platinum Executioner (SP version, not selectable)",
+"29": "Prometheus",
+"3": "Terran Gorgon",
+"30": "Emancipator",
+"31": "Avenger",
+"32": "Dreadlock",
+"33": "Olympian",
+"35": "Metagen Seeker",
+"36": "Metagen Goad",
+"37": "Metagen Shepherd",
+"38": "Metagen Adjudicator",
+"39": "Metagen Executioner",
+"4": "Terran Talon",
+"40": "Harabec's Apocalypse",
+"41": "Predator",
+"42": "Caanan's Basilisk",
+"43": "Harabec's Apocalypse, cin",
+"44": "Caanan's Basilisk, cin",
+"45": "Harabec's Super Predator",
+"5": "Terran Basilisk",
+"50": "Pirate apocalypse",
+"51": "Pirate's Dreadlock",
+"52": "Pirate Emancipator",
+"55": "Player Plat Adjudicator",
+"56": "Player Plat Executioner",
+"6": "Paladin",
+"60": "Terran Empty Cargo",
+"61": "Terran Ammo Cargo",
+"62": "Terran Big Ammo Cargo",
+"63": "Terran Big Personnel Cargo",
+"64": "Terran Fuel Cargo",
+"65": "Terran Minotaur Cargo",
+"66": "Rebel Empty Cargo",
+"67": "Rebel Ammo Cargo",
+"68": "Rebel Big Cargo Transport",
+"69": "Rebel Bix Box Cargo Transport",
+"7": "Myrmidon",
+"70": "Rebel Box Cargo Transport",
+"71": "Terran Utility Truck",
+"72": "Rebel Thumper",
+"73": "Terran Starefield",
+"8": "Disrupter",
+"9": "Banshee Flyer",
+"90": "Cybrid Artillery",
+"91": "Cybrid Advocate",
+"92": "Cybrid Drop Ship",
+"93": "Cybrid Consul Bomber",
+"94": "Cybrid Omnicrawler",
+"95": "Cybrid Protector",
+"96": "Cybrid Jamma"
+},
+"weapon": {
+"101": "Laser",
+"102": "Heavy Laser",
+"103": "Comp Laser",
+"104": "Twin Laser",
+"105": "Emp",
+"106": "ELF",
+"107": "Blaster",
+"108": "Heavy Blaster",
+"109": "PBW",
+"110": "Plasma",
+"111": "Blink Gun",
+"112": "Qgun",
+"113": "MFAC",
+"114": "Nano Infuser",
+"115": "Nanite Cannon",
+"116": "Autocannon",
+"117": "Hvy Autocannon",
+"118": "EMC Autocannon",
+"119": "Blast Cannon",
+"120": "Hvy Blast Can",
+"121": "Rail Gun",
+"124": "Pit Viper 8",
+"125": "Pit Viper 12",
+"126": "Sparrow 6",
+"127": "Sparrow 10",
+"128": "SWARM 6",
+"129": "Minion",
+"130": "Shrike 8",
+"131": "Arachnitron 4",
+"132": "Arachnitron 8",
+"133": "Arachnitron 12",
+"134": "Proximity 6",
+"135": "Proximity 10",
+"136": "Proximity 15",
+"142": "Radiation Gun",
+"147": "Aphid",
+"150": "SMART Gun",
+"3": "Disrupter"
+}
+},
+"stock_maps": {
+"CTF_Balance_of_Power": {
+"team_play": true,
+"teams": [
+"blue",
+"purple"
+]
+},
+"CTF_Circular_Logic": {
+"team_play": true,
+"teams": [
+"blue",
+"purple"
+]
+},
+"CTF_City_on_the_Edge": {
+"team_play": true,
+"teams": [
+"blue",
+"purple"
+]
+},
+"CTF_Stab_n_Grab": {
+"team_play": true,
+"teams": [
+"blue",
+"purple"
+]
+},
+"CTF_Titanic_Assault": {
+"team_play": true,
+"teams": [
+"blue",
+"purple"
+]
+},
+"CTF_Winter_Wasteland": {
+"team_play": true,
+"teams": [
+"blue",
+"purple"
+]
+},
+"DM_Avalanche": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Bloody_Brunch": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_City_on_the_Edge": {
+"team_play": false,
+"teams": [
+"red",
+"blue"
+]
+},
+"DM_Cold_Titan_Night": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Fear_in_Isolation": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Heavens_Peak": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Impact": {
+"team_play": false,
+"teams": []
+},
+"DM_Lunacy": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Mercury_Rising": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Moonstrike": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Requiem_for_Gen_Lanz": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Sacrifice_to_Bast": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_State_of_Confusion": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Terran_Conquest": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_The_Guardian": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"DM_Twin_Siege": {
+"team_play": false,
+"teams": [
+"red",
+"yellow",
+"blue",
+"purple"
+]
+},
+"Starsiege_Football": {
+"team_play": true,
+"teams": [
+"red",
+"blue"
+]
+},
+"WAR_Martian_Standoff": {
+"team_play": true,
+"teams": [
+"red",
+"yellow"
+]
+}
+}
+};
+if (typeof module !== "undefined") module.exports = ServerFileData;
+</script><script>/* Read and change a Starsiege dedicated server file (Server_*.cs) without touching anything else in it.
+   server_file.py in JavaScript, function for function; no page in here. New, and not tried with a running server.
+   Text in and out: one character for each byte of the file (ServerFile.fromBytes, ServerFile.toBytes).
+   ServerFile.model(text), .advice(model, data), .check(model, changes), .apply(text, changes, data); data: serverfile_data.js. */
+var ServerFile = (function () {
+"use strict";
+var BIG = 999999, STAGE = "$missioncycling::stage", TEAMS = ["red", "yellow", "blue", "purple"];
+var SETTINGS = [
+  ["hostname", "$server::Hostname", "text", []],
+  ["password", "$server::Password", "text", ["hostname"]],
+  ["max_players", "$server::MaxPlayers", "number", ["password", "hostname"]],
+  ["frag_limit", "$server::FragLimit", "number", ["max_players"]],
+  ["time_limit", "$server::TimeLimit", "number", ["frag_limit", "max_players"]],
+  ["mass_limit", "$server::MassLimit", "number", ["time_limit"]],
+  ["combat_value_limit", "$server::CombatValueLimit", "number", ["mass_limit", "time_limit"]],
+  ["team_play", "$server::TeamPlay", "bool", ["combat_value_limit", "time_limit"]],
+  ["team_mass_limit", "$server::TeamMassLimit", "number", ["team_play"]],
+  ["team_combat_value_limit", "$server::TeamCombatValueLimit", "number", ["team_mass_limit", "team_play"]],
+  ["tech_level_limit", "$server::TechLevelLimit", "number", ["team_combat_value_limit"]],
+  ["drop_in_progress", "$server::DropInProgress", "bool", ["tech_level_limit"]],
+  ["allow_mixed_tech", "$server::AllowMixedTech", "bool", ["drop_in_progress"]],
+  ["factory_veh_only", "$server::FactoryVehOnly", "bool", ["allow_mixed_tech", "drop_in_progress"]],
+  ["team_red", "$server::AllowTeamRed", "bool", ["factory_veh_only", "drop_in_progress"]],
+  ["team_yellow", "$server::AllowTeamYellow", "bool", ["team_red", "factory_veh_only", "drop_in_progress"]],
+  ["team_blue", "$server::AllowTeamBlue", "bool", ["team_yellow", "factory_veh_only", "drop_in_progress"]],
+  ["team_purple", "$server::AllowTeamPurple", "bool", ["team_blue", "factory_veh_only", "drop_in_progress"]],
+  ["team_damage", "$server::TeamDamage", "bool", ["team_purple", "factory_veh_only", "drop_in_progress"]],
+  ["public_game", "$Server::HostPublicGame", "bool", ["password", "hostname"]],
+  ["heartbeat", "$ServerHeartBeat", "bool", ["public_game", "password", "hostname"]],
+  ["start", "$server::Mission", "start", []]
+];
+var KINDS = [["vehicles", "allowVehicle", "vehicle"], ["weapons", "allowWeapon", "weapon"], ["components", "allowComponent", "component"]];
+var SCREEN = "only the Create Game screen of the game reads this; a dedicated server does not";
+var OTHER = [["$server::disableteam", SCREEN], ["$server::allowdeathmatch", SCREEN], ["$server::allowteamplay", SCREEN],
+  ["$telnet", "opens the console of the server to another program"], ["$scoreboard::", "a column of the scoreboard"]];
+var NUMBERS = { max_players: [1, BIG], time_limit: [0, 1440], tech_level_limit: [0, 128] };
+
+function fromBytes(u) { var s = []; for (var i = 0; i < u.length; i += 8192) s.push(String.fromCharCode.apply(null, u.subarray(i, i + 8192))); return s.join(""); }
+function toBytes(t) { var u = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function trim(s) { return s.replace(/^ +| +$/g, ""); }
+function starts(s, t) { return s.slice(0, t.length) === t; }
+function ends(s, t) { return s.length >= t.length && s.slice(s.length - t.length) === t; }
+function count(s, t) { return s.split(t).length - 1; }
+function blank(n) { var s = ""; while (n-- > 0) s += " "; return s; }
+function last(a) { return a[a.length - 1]; }
+
+/* ---- reading ---- */
+function tokens(text) {
+  var re = /[ \t\r\n\f\v]+|(?:#|\/\/)[^\r\n]*|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|[$%]?[A-Za-z_][A-Za-z0-9_:]*|[0-9]+(?:\.[0-9]+)?|[\s\S]/g, out = [], x;
+  while ((x = re.exec(text))) {
+    var a = x.index, b = a + x[0].length, c = text[a], t;
+    if (" \t\r\n\f\v".indexOf(c) >= 0 || c === "#" || text.slice(a, a + 2) === "//") continue;
+    if ((c === '"' || c === "'") && b - a > 1) t = "s";
+    else if ((c === "$" || c === "%") && b - a > 1) t = "v";
+    else if (/[A-Za-z_]/.test(c)) t = "w";
+    else if (c >= "0" && c <= "9") t = "n";
+    else t = "p";
+    out.push([t, a, b]);
+  }
+  return out;
+}
+
+function Reading(text) {
+  this.text = text; this.toks = tokens(text); this.starts = [0];
+  for (var i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) this.starts.push(i + 1);
+  this.stmts = []; this.funcs = []; this.blocks = []; this.problem = "";
+  this.parse();
+}
+Reading.prototype = {
+  line: function (pos) { var lo = 0, hi = this.starts.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (this.starts[mid] <= pos) lo = mid + 1; else hi = mid; } return lo; },
+  of: function (k) { return k < this.toks.length ? this.text.slice(this.toks[k][1], this.toks[k][2]) : ""; },
+  skipParens: function (k) {
+    if (this.of(k) !== "(") return k;
+    for (var depth = 0; k < this.toks.length; k++) {
+      var t = this.of(k);
+      if (t === "(") depth++;
+      else if (t === ")") { if (--depth === 0) return k + 1; }
+      else if (t === "{" || t === "}") return k;
+    }
+    return k;
+  },
+  fail: function (pos, what) { if (!this.problem) this.problem = "line " + this.line(pos) + ": " + what; },
+  quote: function (k) { return this.toks[k][0] === "p" && (this.of(k) === '"' || this.of(k) === "'"); },
+  parse: function () {
+    var toks = this.toks, n = toks.length, stack = [{ fn: "", cond: false, a: 0, f: null }], i = 0, pend = false, j, f;
+    while (i < n) {
+      var a = toks[i][1], b = toks[i][2], t = this.of(i), cur = last(stack);
+      if (this.quote(i)) this.fail(a, "a text in quotes does not end");
+      if (t === "}") {
+        if (stack.length === 1) this.fail(a, "a } that closes nothing");
+        else { if (cur.f) cur.f.b = b; stack.pop(); }
+        pend = false; i++;
+      } else if (t === "{") {
+        stack.push({ fn: cur.fn, cond: cur.cond || pend, a: a, f: null }); pend = false; i++;
+      } else if (t === ";") { pend = false; i++; }
+      else if (t === "if" || t === "while" || t === "for" || t === "else") {
+        if (!pend && !cur.cond && t !== "else") this.blocks.push({ a: a, fn: cur.fn });
+        pend = true; i = t === "else" ? i + 1 : this.skipParens(i + 1);
+      } else if (t === "function" && i + 2 < n && toks[i + 1][0] === "w" && this.of(i + 2) === "(") {
+        j = this.skipParens(i + 2);
+        if (this.of(j) === "{") {
+          f = { name: this.of(i + 1), a: a, open: toks[j][2], b: this.text.length, cond: cur.cond || cur.fn !== "" };
+          this.funcs.push(f); stack.push({ fn: f.name, cond: false, a: toks[j][1], f: f }); i = j + 1;
+        } else { this.fail(a, "a function without its {"); i = j; }
+        pend = false;
+      } else {
+        for (j = i; j < n && [";", "{", "}"].indexOf(this.of(j)) < 0; j++) {
+          if (j > i && this.newBegins(j)) break;
+          if (this.quote(j)) this.fail(toks[j][1], "a text in quotes does not end");
+        }
+        var semi = j < n && this.of(j) === ";";
+        if (j < n && this.of(j) === "{") { stack.push({ fn: cur.fn, cond: true, a: toks[j][1], f: null }); i = j + 1; }
+        else {
+          this.stmts.push({ a: a, b: semi ? toks[j][2] : toks[j - 1][2], i: i, j: j, fn: cur.fn, cond: cur.cond || pend, semi: semi,
+            empty: !semi && j - i === 2 && j < n && this.newBegins(j) && ["function", "if", "for", "while"].indexOf(this.of(j)) < 0 });
+          i = semi ? j + 1 : j;
+        }
+        pend = false;
+      }
+    }
+    if (stack.length > 1) this.fail(last(stack).a, "the { is never closed");
+  },
+  newBegins: function (j) {                                  // the token j begins a new command on a new line: the ; before it is missing
+    var p = this.toks[j - 1], ty = this.toks[j][0];
+    if ((ty !== "v" && ty !== "w") || this.line(this.toks[j][1]) === this.line(p[1])) return false;
+    if (this.of(j - 1) === "=") return (ty === "v" && this.of(j + 1) === "=") || /^(exec|allow[a-z]+|function|if|for|while)$/.test(this.of(j).toLowerCase());
+    return p[0] !== "p" || this.of(j - 1) === ")";
+  },
+  assignment: function (s) { return (s.j - s.i >= 3 || (s.j - s.i === 2 && !s.semi)) && this.toks[s.i][0] === "v" && this.of(s.i + 1) === "=" && this.of(s.i + 2) !== "=" ? this.of(s.i).toLowerCase() : ""; },
+  value: function (s, kind) {
+    var i = s.i + 2, j = s.j, r, x;
+    if (!s.semi) return { state: s.empty ? "empty" : "broken", value: null, a: this.toks[i - 1][2], b: this.toks[j - 1][2] };
+    r = { state: "worked out", value: null, a: this.toks[i][1], b: this.toks[j - 1][2] };
+    var one = j - i === 1, ty = this.toks[i][0], t = this.of(i);
+    if (kind === "text") {
+      if (!one && j - i === 4 && t.toLowerCase() === "strcat" && this.of(i + 1) === "(" && this.toks[i + 2][0] === "s" && this.of(i + 3) === ")") { i += 2; one = true; ty = "s"; t = this.of(i); }
+      if (one && ty !== "v" && ty !== "p") r = { state: "set", value: ty === "s" ? t.slice(1, -1) : t, a: this.toks[i][1], b: this.toks[i][2] };
+    } else if (one && (ty === "s" || ty === "n" || ty === "w")) {
+      var bare = ty === "s" ? t.slice(1, -1) : t, low = bare.toLowerCase();
+      if (kind === "number" && /^[0-9]{0,15}$/.test(bare)) { r.state = "set"; r.value = Number(bare || "0"); }
+      else if (kind === "bool" && ["true", "false", "1", "0"].indexOf(low) >= 0) { r.state = "set"; r.value = low === "true" || low === "1"; }
+      else if (kind === "start" && ty === "s") { r.state = "name"; r.value = bare; }
+    } else if (one && kind === "start" && ty === "v" && (x = /^\$missioncycling::stage([0-9]{1,6})$/.exec(t.toLowerCase()))) { r.state = "set"; r.value = Number(x[1]); }
+    return r;
+  },
+  alone: function (s) {
+    return s.semi && (s.i === 0 || this.line(this.toks[s.i - 1][2] - 1) < this.line(s.a)) && this.line(s.a) === this.line(s.b - 1) && this.tailFree(s);
+  },
+  tailFree: function (s) { var k = s.j + 1; return s.semi && (k >= this.toks.length || this.line(this.toks[k][1]) > this.line(s.b - 1)); },
+  lineStart: function (pos) { return this.starts[this.line(pos) - 1]; },
+  lineEnd: function (pos) {
+    var n = this.line(pos), more = n < this.starts.length, e = more ? this.starts[n] - 1 : this.text.length;
+    return more && e > 0 && this.text[e - 1] === "\r" ? e - 1 : e;
+  },
+  nextLine: function (pos) { var n = this.line(pos); return n < this.starts.length ? this.starts[n] : this.text.length; }
+};
+
+/* ---- would the game read the whole file? ----
+   The rules a script must keep, or the game drops the command and everything below it. ends: the places of a missing ; that the
+   form can put right (the end of a setting's line). Gives [place, what is wrong] or null. */
+var LEVEL = { "||": 0, "&&": 1, "|": 2, "^": 3, "&": 4, "==": 5, "!=": 5, "<": 6, "<=": 6, ">": 6, ">=": 6, "@": 7, "$+": 7, "<<": 8, ">>": 8, "+": 9, "-": 9, "*": 10, "/": 10, "%": 10 };
+var SETS = ["+=", "-=", "*=", "/=", "%=", "&=", "^=", "|=", "<<=", ">>="];
+var RESERVED = ["break", "nil", "class", "return", "else", "global", "while", "if", "for", "continue", "function", "instant"];
+function grammar(text, endsAt) {
+  var re = /[ \t\r\n\f\v]+|(?:#|\/\/)[^\r\n]*|"(?:\\[^\r\n]|[^"\\\r\n])*"|'(?:\\[^\n]|[^'\\\n])*'?|[$%][A-Za-z_][A-Za-z0-9_:]*|[A-Za-z_][A-Za-z0-9_:]*|0[xX][0-9a-fA-F]+|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|<<=|>>=|==|!=|>=|<=|&&|\|\||::|--|\+\+|\$\+|<<|>>|[-+*\/%&^|]=|[\s\S]/g;
+  var t = [], k = 0, deep = 0, ifs = 0, x;
+  while ((x = re.exec(text))) if (" \t\r\n\f\v#".indexOf(x[0][0]) < 0 && x[0].slice(0, 2) !== "//") t.push([x[0], x.index, x.index + x[0].length]);
+  t.push(["", text.length, text.length]);
+  function of(more) { return t[Math.min(k + (more || 0), t.length - 1)][0]; }
+  function before() { return k ? t[k - 1][2] : 0; }
+  function stop() {
+    var w = of();
+    throw { sf: [t[k][1], "the game cannot read this and leaves out everything below it; it stops at " + (!w ? "the end of the file" : w.length === 1 ? "the sign " + w : short(w))] };
+  }
+  function take(w) { if (of() !== w) stop(); k++; }
+  function word(more) { var w = of(more); return /^[A-Za-z_]/.test(w) && RESERVED.indexOf(w) < 0; }
+  function down() { if (++deep > 100) stop(); }
+  function block() { if (of() === "{") { k++; while (of() !== "}") stmt(); k++; } else stmt(); }
+  function stmt() {
+    down();
+    var w = of(), a = k, kind;
+    if (w === "if" || w === "while") {
+      k++; take("("); expr(0); take(")");
+      if (w === "if" && ++ifs >= 24) stop();                 // the game reads no 24th if inside the others
+      if (w === "while" && ifs >= 24) stop();
+      block();
+      if (w === "if" && of() === "else") { k++; block(); }
+      if (w === "if") ifs--;
+    } else if (w === "for") {
+      k++; take("("); [";", ";", ")"].forEach(function (x) { expr(0); take(x); }); block();
+    } else if (w === "function") {
+      k++; if (!word() || of().slice(0, 2) === "ID") stop();
+      k++; take("(");
+      while (of() !== ")") {
+        if (!/^[$%][A-Za-z_]/.test(of())) stop();
+        k++;
+        if (of() === "," && of(1) !== ")") k++; else if (of() !== ")") stop();
+      }
+      k++; if (of() !== "{") stop();
+      block();
+    } else if (w === "break" || w === "continue") { k++; take(";"); }
+    else if (w === "return") { k++; if (of() !== ";") expr(0); take(";"); }
+    else if (word() && (of(1) === "{" || (word(1) && (of(2) === "{" || of(2) === ";")))) {      // a Pilot block
+      k += of(1) === "{" ? 1 : 2;
+      if (of() === "{") { k++; field(); while (of() !== "}") field(); k++; }
+      take(";");
+    } else {
+      kind = expr(0);
+      if (of() === "," && w.slice(0, 2) === "ID") { k++; expr(0); }        // IDSTR_X = 131072, "text";
+      if (kind !== "does") { k = a; stop(); }
+      if (of() === ";") k++;
+      else if (endsAt.indexOf(before()) < 0) throw { sf: [before() - 1, "a ; is missing, or something stands there that does not belong there. The game leaves out this command and everything below it"] };
+    }
+    deep--;
+  }
+  function field() { if (!word()) stop(); k++; index(); index(); take("="); expr(0); take(";"); }
+  function index() { if (of() === "[") { k++; commas("]"); } }
+  function commas(end) { expr(0); while (of() === ",") { k++; expr(0); } take(end); }
+  function call() { k++; if (of() === ")") k++; else commas(")"); return "does"; }
+  function expr(low) {                                       // "does" for a call or a setting, "" for a mere value
+    down();
+    var kind = unary();
+    while (has(LEVEL, of()) && LEVEL[of()] >= low) { k++; expr(LEVEL[t[k - 1][0]] + 1); kind = ""; }
+    deep--;
+    return kind;
+  }
+  function unary() {
+    var n = 0, w, kind = "";
+    while (["-", "!", "~", "*"].indexOf(of()) >= 0) { k++; n++; }
+    w = of();
+    if (w === "(") { k++; kind = expr(0); take(")"); }
+    else if (/^[$%][^=+]/.test(w)) { k++; index(); kind = tail(); }
+    else if (w[0] === "'" || (w[0] === '"' && w.length > 1) || /^[0-9]/.test(w)) k++;
+    else if (word() || w === "break") {                       // break: the name of a key, too
+      k++;
+      if (of() === "(") kind = call(); else if (w.slice(0, 2) === "ID" && of() === "=") kind = tail();
+    } else stop();
+    while (of() === ".") {
+      k++; if (!word()) stop();
+      k++;
+      if (of() === "(") kind = call(); else { index(); index(); kind = tail(); }
+    }
+    return n ? "" : kind;
+  }
+  function tail() {                                          // what may follow a variable: = and a value, ++, +=
+    var w = of();
+    if (w === "++" || w === "--") { k++; return "does"; }
+    if (w === "=" || SETS.indexOf(w) >= 0) { k++; if (endsAt.indexOf(before()) < 0) expr(0); return "does"; }
+    return "";
+  }
+  try { while (of() !== "") stmt(); } catch (e) { if (e && e.sf) return e.sf; throw e; }
+  return null;
+}
+
+function short(text) { var s = text.replace(/[ \t\r\n\f\v]+/g, " "); return s.length <= 110 ? s : s.slice(0, 106) + " ..."; }
+
+function execName(r, s) {
+  if (s.j - s.i < 3 || r.of(s.i).toLowerCase() !== "exec" || r.of(s.i + 1) !== "(") return "";
+  var k = s.i + 2;
+  if (s.j - s.i !== 4 || (r.toks[k][0] !== "s" && r.toks[k][0] !== "w")) return "?";
+  var t = r.toks[k][0] === "s" ? r.of(k).slice(1, -1) : r.of(k);
+  t = t.toLowerCase().replace(/.*[\\\/]/, "");
+  return ends(t, ".cs") ? t.slice(0, -3) : t;
+}
+
+function allowCall(r, s) {
+  if (s.j - s.i < 3 || r.of(s.i + 1) !== "(") return null;
+  var word = r.of(s.i).toLowerCase(), i = s.i;
+  for (var k = 0; k < 3; k++) if (word === KINDS[k][1].toLowerCase()) {
+    if (s.semi && s.j - i === 6 && r.of(i + 3) === "," && r.of(i + 5) === ")" && "nws".indexOf(r.toks[i + 2][0]) >= 0 && "nws".indexOf(r.toks[i + 4][0]) >= 0) {
+      var what = r.toks[i + 2][0] !== "s" ? r.of(i + 2).toLowerCase() : r.of(i + 2).slice(1, -1).toLowerCase();
+      var yes = r.toks[i + 4][0] !== "s" ? r.of(i + 4).toLowerCase() : r.of(i + 4).slice(1, -1).toLowerCase();
+      if (["true", "false", "1", "0"].indexOf(yes) >= 0 && (what === "all" || /^[0-9]{1,6}$/.test(what))) return [k, what === "all" ? "all" : String(Number(what)), yes === "true" || yes === "1", i + 4];
+      if (what === "display") return null;
+      return [k, null, /^[a-z_]+$/.test(what) ? 'the word "' + what + '"' : "a value it works out", 0];
+    }
+    return [k, null, "a value it works out", 0];
+  }
+  return null;
+}
+
+function model(text) {
+  var r = new Reading(text), m = { problem: r.problem, lines: r.starts.length, settings: {}, also: [], other: [], runs: [], broken: [], empty: [] }, keys = {}, k, n;
+  if (text.slice(0, 2) === "\xff\xfe" || text.slice(0, 2) === "\xfe\xff" || text[1] === "\0") m.problem = "the file is saved as Unicode (two bytes for a letter); the game wants plain text (in Notepad: ANSI)";
+  else if (text.slice(0, 3) === "\xef\xbb\xbf") m.problem = "line 1: the file begins with the hidden UTF-8 mark; the game stops there with a syntax error (in Notepad: save as ANSI)";
+  SETTINGS.forEach(function (row) { keys[row[1].toLowerCase()] = row; m.settings[row[0]] = { state: "absent", value: null, line: 0, a: 0, b: 0, raw: "" }; });
+  var stages = [], badStage = "", items = [], allows = r.funcs.filter(function (f) { return f.name.toLowerCase() === "setalloweditems"; });
+  var crlf = count(text, "\r\n");
+  m.eol = crlf * 2 >= count(text, "\n") && crlf > 0 ? "\r\n" : "\n";
+  for (n = 0; n < r.stmts.length; n++) {
+    var s = r.stmts[n], name = r.assignment(s), line = r.line(s.a), known = false, ex = execName(r, s), al = allowCall(r, s), v, num;
+    if (!s.semi) {
+      (s.empty ? m.empty : m.broken).push(line);
+      if (!m.problem && !s.empty && (!has(keys, name) || s.fn || s.cond)) m.problem = "line " + line + ": the ; at the end is missing, and the game stops reading there";
+    }
+    var inAllow = s.fn.toLowerCase() === "setalloweditems" && allows.length === 1 && !allows[0].cond;
+    if (name && has(keys, name)) {
+      var row = keys[name], old = m.settings[row[0]];
+      if (s.fn) m.also.push([row[0], line, s.fn]);
+      else if (s.cond) m.settings[row[0]] = { state: "if", value: null, line: line, a: 0, b: 0, raw: short(text.slice(s.a, s.b)) };
+      else { v = r.value(s, row[2]); v.line = line; v.raw = short(text.slice(v.a, v.b)); v.stmt = n; m.settings[row[0]] = v; }
+      known = true;
+      if (old.state !== "absent" && !s.fn) m.also.push([row[0], old.line, ""]);
+    } else if (r.toks[s.i][0] === "v" && starts(r.of(s.i).toLowerCase(), STAGE)) {
+      num = /^[0-9]{1,6}$/.exec(r.of(s.i).slice(STAGE.length));
+      if (name && num && !s.cond && !s.fn) {
+        v = r.value(s, "text");
+        if (v.state === "set" && s.j - s.i === 3 && r.toks[s.i + 2][0] === "s") { stages.push({ n: Number(num[0]), name: v.value, line: line, a: v.a, b: v.b, stmt: n }); known = true; }
+      }
+      if (!known && !badStage) badStage = "line " + line + " sets a map in a way the page cannot follow: " + short(text.slice(s.a, s.b));
+    } else if (al || ex === "defaultvehicles") {
+      if (!al) al = [0, "default", true, 0];
+      var bad = "";
+      if (al[1] === null) bad = "line " + line + " uses " + al[2];
+      else if (s.cond) bad = "line " + line + " stands under an if or in a loop";
+      else if (s.fn && !inAllow) bad = "line " + line + " stands in the function " + s.fn + "()";
+      items.push({ k: al[0], id: al[1], yes: al[2], tok: al[3], line: line, stmt: n, fn: !!s.fn, bad: bad });
+      known = !bad;
+    }
+    if (known) continue;
+    var why = "";
+    if (ex) {
+      why = ex !== "?" ? "runs another file" : "runs a file whose name is worked out";
+      if ((!s.fn || inAllow) && ex !== "serverlocation") m.runs.push([line, ex]);
+    } else if (name) OTHER.forEach(function (o) { if (starts(name, o[0])) why = o[1]; });
+    if ((s.fn === "" || inAllow) && !s.cond) m.other.push([line, short(text.slice(s.a, s.b)), why || (name ? "a setting this page has no field for" : "a command")]);
+  }
+  r.funcs.forEach(function (f) { if (allows.indexOf(f) < 0 || allows.length > 1) m.other.push([r.line(f.a), "function " + f.name + "()", "a function"]); });
+  r.blocks.forEach(function (b) { if (b.fn === "" || b.fn.toLowerCase() === "setalloweditems") m.other.push([r.line(b.a), short(text.slice(b.a, r.lineEnd(b.a))), "an if or a loop: the page does not work out what it does"]); });
+  m.other = m.other.map(function (o, i) { return [o, i]; }).sort(function (p, q) { return p[0][0] - q[0][0] || p[1] - q[1]; }).map(function (p) { return p[0]; });
+  if (!m.problem) {
+    var e = grammar(text, r.stmts.filter(function (s) { return !s.semi; }).map(function (s) { return s.b; }));
+    if (e) m.problem = "line " + r.line(e[0]) + ": " + e[1];
+  }
+  var h = m.settings.heartbeat, p = m.settings.public_game, ok = ["absent", "set"];
+  m["public"] = ok.indexOf(h.state) >= 0 && ok.indexOf(p.state) >= 0 ? h.value !== false && p.value !== false : null;
+  var ro = { state: "absent", why: "", maps: stages, end: false };
+  if (badStage) { ro.state = "left"; ro.why = badStage; }
+  else if (stages.length) {
+    ro.state = "list";
+    for (k = 0; k < stages.length; k++) {
+      if (stages[k].n !== k) { ro.state = "names"; ro.why = "the maps are not numbered 0, 1, 2 ... in order (line " + stages[k].line + ")"; break; }
+      if (!r.alone(r.stmts[stages[k].stmt])) { ro.state = "names"; ro.why = "line " + stages[k].line + " holds more than one command"; break; }
+    }
+    if (ro.state === "list" && stages.length > 1 && last(stages).name === "") ro.end = true;
+  }
+  m.rotation = ro;
+  var st = m.settings.start;
+  st.early = !!(st.state === "set" && stages.length && st.line < Math.max.apply(null, [0].concat(stages.filter(function (x) { return x.n === st.value; }).map(function (x) { return x.line; }))));
+  m.items = {};
+  m.items_place = allows.length === 1 && !allows[0].cond ? "function" : !allows.length ? "none" : "left";
+  var order = items.filter(function (x) { return !x.fn; }).concat(items.filter(function (x) { return x.fn; }));
+  for (k = 0; k < 3; k++) {
+    var it = { state: "list", why: "", all: null, ids: {}, at: {} };
+    order.forEach(function (x) {
+      if (x.k !== k) return;
+      if (x.bad) { if (it.state === "list") { it.state = "left"; it.why = x.bad; } return; }
+      if (x.id === "all" || x.id === "default") { it.all = x.id === "all" ? x.yes : "default"; it.ids = {}; it.at = {}; }
+      else { it.ids[x.id] = x.yes; it.at[x.id] = x.line; }
+    });
+    if (m.items_place === "left") { it.state = "left"; it.why = "the function setAllowedItems() is there more than once or under an if"; }
+    m.items[KINDS[k][0]] = it;
+  }
+  if (m.items_place === "none" && items.length) m.items_place = "top";
+  m.is_server = !!stages.length || !!items.length || SETTINGS.some(function (row) { return m.settings[row[0]].state !== "absent"; });
+  m._r = r; m._items = items; m._order = order;
+  return m;
+}
+
+function publicModel(m) { var o = {}; Object.keys(m).forEach(function (k) { if (k[0] !== "_") o[k] = m[k]; }); return o; }
+
+function allowed(m, data, kind, num) {
+  var it = m.items[kind];
+  if (has(it.ids, num)) return it.ids[num];
+  if (it.all === "default") return data.default_vehicles.indexOf(num) >= 0;
+  return it.all;
+}
+
+/* ---- checking what is asked for ---- */
+function textError(v, name) {
+  for (var i = 0; i < v.length; i++) {
+    var o = v.charCodeAt(i);
+    if (v[i] === '"' || v[i] === "\\") return 'cannot hold " or \\';
+    if (o < 32 || (o > 126 && o < 160) || o > 255) return "holds a sign the game cannot show";
+  }
+  if (name === "hostname") {
+    if (!trim(v)) return "must not be empty";
+    if (v.length >= 22) return "must be shorter than 22 letters (it has " + v.length + ")";
+  }
+  return "";
+}
+function mapError(v) {
+  var e = textError(v, "map"), low = v.toLowerCase();
+  if (e) return e;
+  if (!trim(v)) return "must not be empty";
+  if (ends(low, ".mis") || ends(low, ".cs")) return "is the name alone, without .mis or .cs";
+  for (var i = 0; i < v.length; i++) if ("/:*?<>|%".indexOf(v[i]) >= 0) return "cannot hold " + v[i];
+  return "";
+}
+function whole(v) { return typeof v === "number" && isFinite(v) && Math.floor(v) === v; }
+function yesNo(v) { return v === true || v === false; }
+
+function check(m, changes) {
+  var bad = [], kinds = {};
+  if (m.problem) return [["file", m.problem]];
+  if (!m.is_server) return [["file", "no server setting was found in this file"]];
+  SETTINGS.forEach(function (row) {
+    kinds[row[0]] = row[2];
+    if (m.settings[row[0]].state === "broken" && !has(changes, row[0])) bad.push([row[0], "line " + m.settings[row[0]].line + " has no ; at its end, and the game stops reading there: give it a value"]);
+    if (m.settings[row[0]].state === "empty" && !has(changes, row[0])) bad.push([row[0], "line " + m.settings[row[0]].line + " has no value, so the game gives it the value of the line below: write one"]);
+  });
+  Object.keys(changes).sort().forEach(function (key) {
+    var v = changes[key];
+    if (key === "public") {
+      if (!yesNo(v)) bad.push([key, "must be true or false"]);
+      else if (m["public"] === null) bad.push([key, "the file works this out by itself"]);
+    } else if (key === "rotation") bad = bad.concat(checkRotation(m, v));
+    else if (key === "vehicles" || key === "weapons" || key === "components") {
+      if (m.items[key].state === "left") bad.push([key, "left alone: " + m.items[key].why]);
+      Object.keys(v).forEach(function (num) { if (!/^[1-9][0-9]{0,5}$/.test(num) || !yesNo(v[num])) bad.push([key, "needs numbers with true or false"]); });
+    } else if (!has(kinds, key) || key === "public_game" || key === "heartbeat") bad.push([key, "is no setting of this form"]);
+    else {
+      var st = m.settings[key].state, kind = kinds[key], e;
+      if (st === "if") bad.push([key, "the file works this out by itself (line " + m.settings[key].line + ")"]);
+      else if (kind === "text") { e = typeof v === "string" ? textError(v, key) : "must be text"; if (e) bad.push([key, e]); }
+      else if (kind === "bool") { if (!yesNo(v)) bad.push([key, "must be true or false"]); }
+      else if (kind === "number") {
+        var lim = NUMBERS[key] || [0, BIG];
+        if (!whole(v) || v < lim[0] || v > lim[1]) bad.push([key, "must be a whole number from " + lim[0] + " to " + lim[1]]);
+      } else {
+        var n = has(changes, "rotation") ? changes.rotation.length : m.rotation.maps.length - (m.rotation.end ? 1 : 0);
+        if (!whole(v) || v < 0 || v >= n) bad.push([key, "must be one of the maps in the list"]);
+      }
+    }
+  });
+  return bad;
+}
+function from(x) { return has(x, "from") ? x.from : -1; }
+
+function checkRotation(m, v) {
+  var ro = m.rotation, n = ro.maps.length - (ro.end ? 1 : 0), bad = [], seen = {}, e;
+  if (ro.state === "left") return [["rotation", "left alone: " + ro.why]];
+  if (!v.length) return [["rotation", "needs at least one map"]];
+  if (ro.state === "names" && (v.length !== n || v.some(function (x, k) { return from(x) !== k; }))) return [["rotation", "only the names can change here: " + ro.why]];
+  v.forEach(function (x, k) {
+    var f = from(x);
+    if (f !== -1 && (f < 0 || f >= n || has(seen, f))) bad.push(["rotation", "map " + (k + 1) + " names no line of the old list"]);
+    seen[f] = true;
+    if (has(x, "name")) {
+      if (f < 0 || f >= n || ro.maps[f].name !== x.name) { e = mapError(x.name); if (e) bad.push(["rotation", "map " + (k + 1) + " " + e]); }
+    } else if (f === -1) bad.push(["rotation", "map " + (k + 1) + " has no name"]);
+  });
+  return bad;
+}
+
+/* ---- writing ---- */
+function boolLike(old, v) {
+  var q = "", t = old, w;
+  if (old[0] === '"' || old[0] === "'") { q = old[0]; t = old.slice(1, -1); }
+  if (t === "1" || t === "0") w = v ? "1" : "0";
+  else if (t === t.toUpperCase()) w = v ? "TRUE" : "FALSE";
+  else if (t === t.toLowerCase()) w = v ? "true" : "false";
+  else w = v ? "True" : "False";
+  return q + w + q;
+}
+function Edits(m) { this.m = m; this.r = m._r; this.text = m._r.text; this.list = []; }
+Edits.prototype = {
+  add: function (a, b, t) { this.list.push([a, b, t, this.list.length]); },
+  put: function (a, b, t) { if (this.text.slice(a, b) !== t) this.add(a, b, t); },
+  behind: function (stmt, line, plain) {
+    var s = this.r.stmts[stmt], eol = this.m.eol, at;
+    if (!this.r.tailFree(s)) { this.add(s.b, s.b, " " + plain); return; }
+    at = this.r.nextLine(s.b - 1);
+    if (at === this.text.length && (at === 0 || this.text[at - 1] !== "\n")) this.add(at, at, eol + line);
+    else this.add(at, at, line + eol);
+  },
+  result: function () {
+    var out = [], at = 0, text = this.text;
+    this.list.slice().sort(function (p, q) { return p[0] - q[0] || p[3] - q[3]; }).forEach(function (e) { out.push(text.slice(at, e[0]), e[2]); at = Math.max(at, e[1]); });
+    return out.join("") + text.slice(at);
+  }
+};
+function aligned(ed, stmt, name, value) {
+  var r = ed.r, s = r.stmts[stmt], a = r.lineStart(s.a), al = r.alone(s), lead = al ? ed.text.slice(a, s.a) : "";
+  var width = al ? r.toks[s.i + 2][1] - a - lead.length : 0, head = name + " =";
+  return lead + head + blank(Math.max(1, width - head.length)) + value + ";";
+}
+function putSetting(ed, key, v, newLines) {
+  var m = ed.m, s = m.settings[key], row = SETTINGS.filter(function (x) { return x[0] === key; })[0], kind = row[2], t, old;
+  if (s.state === "set" && s.value === v) return;
+  if (s.state !== "absent") {
+    old = ed.text.slice(s.a, s.b);
+    if (kind === "text") t = '"' + v + '"';
+    else if (kind === "number") t = s.state === "set" && (old[0] === '"' || old[0] === "'") ? '"' + v + '"' : String(v);
+    else if (kind === "bool") t = s.state === "set" ? boolLike(old, v) : v ? "TRUE" : "FALSE";
+    else t = "$MissionCycling::Stage" + v;
+    ed.put(s.a, s.b, unfinished(m, key) ? " " + t + ";" : t);
+    return;
+  }
+  if (kind === "text") t = '"' + v + '"';
+  else if (kind === "number") t = String(v);
+  else if (kind === "bool") {
+    t = v ? "TRUE" : "FALSE";
+    for (var i = 0; i < SETTINGS.length; i++) { var o = m.settings[SETTINGS[i][0]]; if (SETTINGS[i][2] === "bool" && o.state === "set") { t = boolLike(ed.text.slice(o.a, o.b), v); break; } }
+  } else t = "$MissionCycling::Stage" + v;
+  newLines.push([key, row[1], t, row[3]]);
+}
+function unfinished(m, key) { return m.settings[key].state === "broken" || m.settings[key].state === "empty"; }
+function anchor(ed, wanted) {
+  var m = ed.m, best = null, i, n;
+  for (i = 0; i < wanted.length; i++) if (has(m.settings[wanted[i]], "stmt") && !unfinished(m, wanted[i])) return m.settings[wanted[i]].stmt;
+  SETTINGS.forEach(function (x) { n = m.settings[x[0]].stmt; if (n !== undefined && x[0] !== "start" && !unfinished(m, x[0]) && (best === null || n > best)) best = n; });
+  if (best === null && m.rotation.maps.length) best = m.rotation.maps[0].stmt;
+  if (best === null && !unfinished(m, "start") && has(m.settings.start, "stmt")) best = m.settings.start.stmt;
+  return best;
+}
+function putRotation(ed, v) {
+  var m = ed.m, r = ed.r, text = ed.text, maps = m.rotation.maps, want = v.slice(), k, at;
+  if (m.rotation.end) want.push({ from: maps.length - 1 });
+  if (!maps.length) {
+    at = anchor(ed, []);
+    want.forEach(function (x, k) {
+      if (at === null) { ed.add(text.length, text.length, m.eol + "$MissionCycling::Stage" + k + ' = "' + x.name + '";'); return; }
+      var line = aligned(ed, at, "$MissionCycling::Stage" + k, '"' + x.name + '"');
+      ed.behind(at, line, line);
+    });
+    return;
+  }
+  if (m.rotation.state === "names") {
+    want.forEach(function (x, k) { if (has(x, "name") && x.name !== maps[k].name) ed.put(maps[k].a, maps[k].b, '"' + x.name + '"'); });
+    return;
+  }
+  for (k = 0; k < want.length; k++) {
+    var x = want[k], f = from(x), name = has(x, "name") && (f < 0 || x.name !== maps[f].name) ? '"' + x.name + '"' : null, part;
+    if (f >= 0) part = (name !== null ? name : text.slice(maps[f].a, maps[f].b)) + text.slice(maps[f].b, r.lineEnd(maps[f].a));
+    else part = name + ";";
+    if (k < maps.length) {
+      if (f === k) { if (name !== null) ed.put(maps[k].a, maps[k].b, name); }
+      else ed.put(maps[k].a, r.lineEnd(maps[k].a), part);
+    } else {
+      var s = r.stmts[last(maps).stmt], t = r.toks[s.i], old = text.slice(t[1], t[2]), head = old.slice(0, STAGE.length) + k;
+      var gap = text.slice(t[2], last(maps).a), more = head.length - old.length;
+      while (more > 0 && ends(gap, "  ")) { gap = gap.slice(0, -1); more--; }
+      ed.behind(last(maps).stmt, text.slice(r.lineStart(s.a), t[1]) + head + gap + part, head + " = " + part);
+    }
+  }
+  for (k = want.length; k < maps.length; k++) ed.put(r.lineStart(maps[k].a), r.nextLine(maps[k].a), "");
+}
+function itemLine(ed, stmt, kind, num, yes, name) {
+  var r = ed.r, text = ed.text, call = KINDS[kind][1], plain = call + "(" + num + ", " + (yes ? "TRUE" : "FALSE") + ");", note = name ? " //" + name : "";
+  if (stmt === null) return ["   " + plain + note, plain];
+  var s = r.stmts[stmt], a = r.lineStart(s.a), lead = r.alone(s) ? text.slice(a, s.a) : "", i = s.i, T = r.toks;
+  if (!allowCall(r, s)) return [lead + plain + note, plain];
+  var gap = text.slice(T[i + 1][2], T[i + 2][1]), old = text.slice(T[i + 2][1], T[i + 2][2]);
+  if (trim(gap) === "" && gap.length > 1) gap = blank(Math.max(1, gap.length + old.length - num.length));
+  var line = lead + call + "(" + gap + num + text.slice(T[i + 2][2], T[i + 4][1]) + boolLike(text.slice(T[i + 4][1], T[i + 4][2]), yes) + text.slice(T[i + 4][2], s.b);
+  if (name) {
+    var tail = text.slice(s.b, r.lineEnd(s.b - 1)), c = tail.indexOf("//");
+    line += (c > 0 && /^[ \t]*$/.test(tail.slice(0, c)) ? tail.slice(0, c) : " ") + "//" + name;
+  }
+  return [line, plain];
+}
+function putItems(ed, data, changes) {
+  var m = ed.m, r = ed.r, text = ed.text, block = [], eol = m.eol;
+  KINDS.forEach(function (K, k) {
+    var kind = K[0], want = changes[kind] || {};
+    Object.keys(want).sort(function (p, q) { return p - q; }).forEach(function (num) {
+      if (allowed(m, data, kind, num) === want[num]) return;
+      var name = data.names[K[2]][num] || "";
+      if (has(m.items[kind].ids, num)) {
+        var t = r.toks[last(m._order.filter(function (x) { return x.k === k && x.id === num; })).tok];
+        ed.put(t[1], t[2], boolLike(text.slice(t[1], t[2]), want[num]));
+        return;
+      }
+      var inside = m.items_place === "function", near = m._items.filter(function (x) { return x.fn === inside; }), same = near.filter(function (x) { return x.k === k; }), form, l;
+      if (near.length) {
+        form = same.filter(function (x) { return x.id !== "all" && x.id !== "default"; });
+        if (!form.length) form = same.filter(function (x) { return x.id === "all"; });
+        if (!form.length) form = near.filter(function (x) { return x.id !== "default"; });
+        if (!form.length) form = near;
+        l = itemLine(ed, last(form).stmt, k, num, want[num], name);
+        ed.behind(last(same.length ? same : near).stmt, l[0], l[1]);
+      } else if (inside) {
+        var f = r.funcs.filter(function (x) { return x.name.toLowerCase() === "setalloweditems"; })[0];
+        ed.add(f.open, f.open, eol + itemLine(ed, null, k, num, want[num], "")[0]);
+      } else block.push(itemLine(ed, null, k, num, want[num], name)[0]);
+    });
+  });
+  if (block.length) ed.add(text.length, text.length, (ends(text, "\n") || !text ? "" : eol) + eol
+    + "// These items will be allowed by default -- your mission script can change these" + eol
+    + "// by calling allowVehicle, allowComponent, or allowWeapon" + eol
+    + "function setAllowedItems()" + eol + "{" + eol + block.join(eol) + eol + "}" + eol);
+}
+function apply(text, changes, data) {
+  var m = model(text), ch = {}, errors, ed, newLines = [];
+  if (!Object.keys(changes).length) return { errors: [], text: text };
+  errors = check(m, changes);
+  if (errors.length) return { errors: errors, text: text };
+  ed = new Edits(m);
+  Object.keys(changes).forEach(function (k) { ch[k] = changes[k]; });
+  if (has(ch, "public") && ch["public"] !== m["public"]) ["public_game", "heartbeat"].forEach(function (key) {
+    if (ch["public"] === false || m.settings[key].value === false) putSetting(ed, key, ch["public"], newLines);
+  });
+  if (has(ch, "rotation")) {
+    putRotation(ed, ch.rotation);
+    var st = m.settings.start;
+    if (!has(ch, "start") && ((st.state === "set" && st.value >= ch.rotation.length) || (st.state === "absent" && !m.rotation.maps.length))) ch.start = 0;
+  }
+  SETTINGS.forEach(function (row) { if (has(ch, row[0])) putSetting(ed, row[0], ch[row[0]], newLines); });
+  newLines.forEach(function (x) {
+    var maps = m.rotation.maps, at = x[0] === "start" && maps.length ? last(maps).stmt : anchor(ed, x[3]);
+    if (at === null) ed.add(text.length, text.length, m.eol + x[1] + " = " + x[2] + ";");
+    else ed.behind(at, aligned(ed, at, x[1], x[2]), x[1] + " = " + x[2] + ";");
+  });
+  putItems(ed, data, ch);
+  return { errors: [], text: ed.result() };
+}
+
+/* ---- what a host should know ---- */
+function advice(m, data) {
+  var out = [], s = m.settings, maps = m.rotation.maps.filter(function (x) { return x.name; }).map(function (x) { return x.name; });
+  var team = s.team_play.state === "set" ? s.team_play.value : null, known = {}, own = [], teamed = [], colours = [], seen = {};
+  if (m.broken.length) out.push(["file", "Line " + m.broken.join(", ") + ": the ; at the end is missing. The game stops reading the file there, and nothing below it counts."]);
+  if (m.empty.length) out.push(["file", "Line " + m.empty.join(", ") + ": there is no value behind the =. The game reads on and takes the value of the line below."]);
+  if (s.hostname.state === "set" && s.hostname.value.length >= 22) out.push(["hostname", "The name has " + s.hostname.value.length + " letters. Dynamix's server files ask for fewer than 22."]);
+  if (s.max_players.state === "set" && s.max_players.value > 16) out.push(["max_players", "Dynamix's server files call 16 the highest number to recommend."]);
+  if (m["public"] === true) out.push(["public", "A public server reports to the list servers named in master.cs. In the original game these are Dynamix's old ones, which are gone: a server of version 1.004 then stands still for about 30 seconds every 2 minutes. Put list servers that exist into master.cs, or make the server private."]);
+  Object.keys(data.stock_maps).forEach(function (n) { known[n.toLowerCase()] = n; });
+  var on = TEAMS.filter(function (t) { return s["team_" + t].value !== false; });
+  maps.forEach(function (n) {
+    var low = n.toLowerCase();
+    if (has(seen, low)) return;
+    seen[low] = true;
+    if (!has(known, low)) { own.push(n); return; }
+    var row = data.stock_maps[known[low]];
+    if (row.team_play && team === false) teamed.push(n);
+    if (row.team_play && team === true && on.filter(function (t) { return row.teams.indexOf(t) >= 0; }).length < 2) colours.push(n + " (" + row.teams.join(", ") + ")");
+  });
+  if (own.length) out.push(["rotation", "Not maps of the original game: " + own.join(", ") + ". Their .mis and .cs files must lie in the multiplayer folder of the server. When one is missing, the server stops there without a map."]);
+  if (teamed.length) out.push(["team_play", "These maps are made for teams, but team play is off: " + teamed.join(", ") + "."]);
+  if (team === true && !on.length) out.push(["teams", "Team play is on, but no team is open to players."]);
+  else if (team === true && on.length === 1) out.push(["teams", "Team play is on and only one team is open to players. That is right for a game of all players against the computer; for any other game open a second team."]);
+  else if (colours.length) out.push(["teams", "These maps use other teams than the ones you opened: " + colours.join(", ") + "."]);
+  if (s.start.state === "set") {
+    if (s.start.early) out.push(["rotation", "Line " + s.start.line + " chooses the first map before the list of maps names it."]);
+    else if ((m.rotation.state === "list" || m.rotation.state === "names") && !m.rotation.maps.some(function (x) { return x.n === s.start.value && x.name; })) out.push(["rotation", "The server is to begin with map number " + s.start.value + " of the list, which is not there."]);
+  }
+  var runs = m.runs.filter(function (x) { return x[1] !== "?"; }).map(function (x) { return x[1] + ".cs (line " + x[0] + ")"; });
+  if (runs.length) out.push(["file", "This file also runs " + runs.join(", ") + ". Settings in there are not shown here, and can replace the ones above them."]);
+  if (m.items_place === "function") out.push(["items", "The lists stand in setAllowedItems(). Version 1.004 of the game calls it before every map; the first version, 1.000, never does."]);
+  else if (m.items_place === "top") out.push(["items", "The lists stand outside setAllowedItems(): they are set once, when the server starts. A map that changes them changes them for the maps after it too."]);
+  return out;
+}
+
+return { SETTINGS: SETTINGS, KINDS: KINDS, TEAMS: TEAMS, fromBytes: fromBytes, toBytes: toBytes, model: model, publicModel: publicModel, allowed: allowed, check: check, apply: apply, advice: advice, textError: textError, mapError: mapError };
+})();
+if (typeof module !== "undefined") module.exports = ServerFile;
+</script><script>
+(function () {
+"use strict";
+var F = ServerFile, D = ServerFileData, KEY = "starsiege-serverfile-1", $ = function (i) { return document.getElementById(i); };
+var S = null;        // {name, text, m: the file as opened, ch: the changes, own: settings with a value of the visitor's own, m2: the file as it will be}
+var LABEL = {
+  hostname: ["Name of the server", "What players see in the list. Fewer than 22 letters."], password: ["Password", "Empty: everybody can join. This browser keeps it with your work until you press \"Close this file\"."],
+  max_players: ["Most players", ""], frag_limit: ["Kills until the next map", "Counted for each player on his own: the first one to have so many ends the map. 0 = no limit"], time_limit: ["Minutes until the next map", "They count from the moment the first player drops in. At most 1440; 0 means a whole day."],
+  drop_in_progress: ["Join while a game is running", "No: players can join only while a game is being set up."],
+  team_play: ["Team play", "No: deathmatch, everybody against everybody."], team_damage: ["Damage between team-mates", "Yes: full damage. No: almost none. When the file does not say, it is no in version 1.004 and yes in 1.003; the first version (1.000) does not know this line."],
+  team_mass_limit: ["Mass limit of a team", "0 = no limit; counts only with team play"], team_combat_value_limit: ["Combat value limit of a team", "0 = no limit; counts only with team play"],
+  mass_limit: ["Mass limit of a vehicle", "0 = no limit"], combat_value_limit: ["Combat value limit of a vehicle", "0 = no limit"], tech_level_limit: ["Tech level limit", "0 = no limit; at most 128"],
+  allow_mixed_tech: ["Mix human and Cybrid parts", "No: each side uses only its own parts."], factory_veh_only: ["Only ready-made vehicles", "Yes: players cannot bring vehicles they built."]
+};
+var GROUPS = { name: ["hostname", "password"], limits: ["max_players", "frag_limit", "time_limit", "drop_in_progress"], teams: ["team_play", "team_damage", "team_mass_limit", "team_combat_value_limit"], rules: ["mass_limit", "combat_value_limit", "tech_level_limit", "allow_mixed_tech", "factory_veh_only"] };
+var TITLE = { vehicles: "Vehicles", weapons: "Weapons", components: "Parts" };
+var PARTS = [["Engines", 100, 199], ["Reactors", 200, 299], ["Shields", 300, 399], ["Sensors", 400, 499], ["Computers, ECM and special parts", 500, 925], ["Armor", 926, 931], ["Others", 932, 999999]];
+var FIELDS = { rotation: "Maps", start: "First map", file: "File", vehicles: "Vehicles", weapons: "Weapons", components: "Parts", "public": "Public lists", items: "Lists", teams: "Teams" };
+
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) { if (k === "text") e.textContent = attrs[k]; else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] === true) e.setAttribute(k, ""); else if (attrs[k] !== false && attrs[k] !== null) e.setAttribute(k, attrs[k]); });
+  [].concat(kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return e;
+}
+function empty(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+function say(t, bad) { $("sfmsg").textContent = t; $("sfmsg").className = bad ? "sf-bad" : ""; }
+function dirty() { return !!S && Object.keys(S.ch).length > 0 && JSON.stringify(S.ch) !== S.saved; }
+function snap() { return dirty() ? { name: S.name, text: S.text, ch: JSON.parse(JSON.stringify(S.ch)), own: JSON.parse(JSON.stringify(S.own)) } : null; }
+function offer(o) {       // changes that were not saved can be had back as long as the page is open
+  if (o) $("sfmsg").appendChild(el("button", { type: "button", id: "sfback", text: "Bring back my changes to " + o.name, onclick: function () { open(o.name, o.text, o.ch, o.own); } }));
+}
+function where(s) { return s.line ? "line " + s.line : ""; }
+function keep() { try { if (S) localStorage.setItem(KEY, JSON.stringify({ name: S.name, text: S.text, ch: S.ch, own: S.own })); else localStorage.removeItem(KEY); } catch (e) {} }
+
+/* ---- opening ---- */
+function open(name, text, ch, own) {
+  var m = F.model(text);
+  if (!m.is_server && text.indexOf("\0") < 0) { say(name + ": no server setting was found in this file. A server file has lines such as $server::Hostname = \"My Server\"; and its name mostly begins with Server_.", true); return; }
+  if (m.problem) { say(name + " cannot be changed here yet. " + m.problem.charAt(0).toUpperCase() + m.problem.slice(1) + ". Mend that in Notepad first, then open the file again. Nothing was changed.", true); return; }
+  var o = snap();
+  S = { name: name, text: text, m: m, ch: ch || {}, own: own || {}, m2: m, saved: "" };
+  $("sfwork").hidden = false;
+  say(ch ? "Your last work is back: " + name + "." : name + " is open: " + m.lines + " lines. ");
+  offer(o);
+  build();
+}
+function load(file) {
+  if (!file) return;
+  if (file.size > 1000000) { say(file.name + " is far too big for a server file.", true); return; }
+  var r = new FileReader();
+  r.onload = function () { open(file.name, F.fromBytes(new Uint8Array(r.result))); };
+  r.onerror = function () { say(file.name + " could not be read.", true); };
+  r.readAsArrayBuffer(file);
+}
+
+/* ---- the simple settings ---- */
+function put(key, v) {
+  var s = S.m.settings[key];
+  if (v === undefined || (s && s.state === "set" && s.value === v) || (key === "public" && S.m["public"] === v)) delete S.ch[key]; else S.ch[key] = v;
+  refresh();
+}
+function control(key) {
+  var row = F.SETTINGS.filter(function (x) { return x[0] === key; })[0], s = S.m.settings[key], v = key in S.ch ? S.ch[key] : s.state === "set" ? s.value : undefined, box;
+  if (row[2] === "bool") {
+    box = el("select", { id: "sf-" + key, onchange: function () { put(key, this.value === "" ? undefined : this.value === "yes"); } }, [["yes", "Yes"], ["no", "No"]].map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
+    if (s.state !== "set") box.insertBefore(el("option", { value: "", text: s.state === "absent" ? "the file does not say" : "choose" }), box.firstChild);
+    box.value = v === undefined ? "" : v ? "yes" : "no";
+  } else {
+    box = el("input", { type: "text", id: "sf-" + key, "class": row[2] === "number" ? "sf-num" : null, inputmode: row[2] === "number" ? "numeric" : null, autocomplete: "off", placeholder: s.state === "absent" ? "not in the file" : null, oninput: function () {
+      var t = this.value;
+      if (row[2] === "text") put(key, s.state === "absent" && t === "" ? undefined : t);
+      else put(key, t.trim() === "" ? undefined : /^\s*[0-9]{1,15}\s*$/.test(t) ? Number(t) : t);
+    } });
+    box.value = v === undefined ? "" : String(v);
+  }
+  return box;
+}
+function setting(key) {
+  var s = S.m.settings[key], L = LABEL[key], right = el("span", {}), note = L[1] + (s.line ? (L[1] ? " " : "") + "(" + where(s) + ")" : "");
+  if (s.state === "if") right.appendChild(el("span", {}, ["Left alone: ", el("code", { text: s.raw }), " stands under an if, so the file decides by itself."]));
+  else if (s.state === "worked out" && !(key in S.own)) {
+    right.appendChild(el("span", {}, ["The file works this out: ", el("code", { text: s.raw }), " "]));
+    right.appendChild(el("button", { type: "button", id: "sfown-" + key, text: "Write my own instead", onclick: function () {
+      var lit = /"([^"\\]*)"\s*\)?$/.exec(s.raw);
+      S.own[key] = true; if (key === "hostname") S.ch[key] = lit ? lit[1].replace(/^[: ]+/, "") : "My Server";
+      build(); $("sf-" + key).focus();
+    } }));
+    if (key === "hostname" && /\$location/i.test(s.raw)) note = "$Location is the short place name in the file serverLocation.cs. " + note;
+  } else {
+    right.appendChild(control(key));
+    if (s.state === "worked out") right.appendChild(el("button", { type: "button", text: "Leave it to the file", onclick: function () { delete S.own[key]; delete S.ch[key]; build(); } }));
+    if (s.state === "broken") right.appendChild(el("span", { "class": "sf-bad", text: " This line has no ; at its end. The game stops reading the file there: write a value." }));
+    if (s.state === "empty") right.appendChild(el("span", { "class": "sf-warn", text: " This line has no value, so the game gives it the value of the line below. Write one before you change anything else." }));
+  }
+  right.appendChild(el("span", { "class": "sf-n", text: note }));
+  right.appendChild(el("span", { "class": "sf-bad", id: "sferr-" + key }));
+  return el("div", { "class": "sf-row", "data-key": key }, [el("b", {}, [el("label", { "for": "sf-" + key, text: L[0] })]), right]);
+}
+function publicRow() {
+  var m = S.m, v = "public" in S.ch ? S.ch["public"] : m["public"], right = el("span", {});
+  if (m["public"] === null) right.appendChild(el("span", { text: "Left alone: the file works this out by itself (" + ["public_game", "heartbeat"].map(function (k) { return where(m.settings[k]); }).filter(Boolean).join(", ") + ")." }));
+  else [[true, "Public: the server reports itself to the lists"], [false, "Private: only players who know the address find it"]].forEach(function (o) {
+    var b = el("input", { type: "radio", name: "sfpublic", id: "sfpublic-" + (o[0] ? "yes" : "no"), onchange: function () { put("public", o[0]); } });
+    b.checked = v === o[0];
+    right.appendChild(el("label", { style: "display:block" }, [b, " " + o[1]]));
+  });
+  right.appendChild(el("span", { "class": "sf-n", text: m.settings.heartbeat.line || m.settings.public_game.line ? "Lines $ServerHeartBeat and $Server::HostPublicGame; private means both are false." : "The file does not say, and then the game reports it. \"Private\" adds two lines: $ServerHeartBeat and $Server::HostPublicGame, both false." }));
+  return el("div", { "class": "sf-row", "data-key": "public" }, [el("b", { text: "In the public server lists" }), right]);
+}
+function teamsRow() {
+  var right = el("span", {}), left = [];
+  F.TEAMS.forEach(function (t) {
+    var key = "team_" + t, s = S.m.settings[key], v = key in S.ch ? S.ch[key] : s.value !== false;
+    if (s.state === "if" || s.state === "worked out" && !(key in S.ch)) { left.push(t + " (line " + s.line + ")"); return; }
+    var b = el("input", { type: "checkbox", id: "sf-" + key, onchange: function () { put(key, s.state === "absent" && this.checked ? undefined : this.checked); } });
+    b.checked = v;
+    right.appendChild(el("label", { style: "margin-right:1em;white-space:nowrap" }, [b, " " + t.charAt(0).toUpperCase() + t.slice(1)]));
+  });
+  if (left.length) right.appendChild(el("span", { text: "Left alone, the file decides by itself: " + left.join(", ") + "." }));
+  right.appendChild(el("span", { "class": "sf-n", text: "Counts only with team play. A colour the file does not name is open. Computer vehicles can still be on a closed team." }));
+  return el("div", { "class": "sf-row", "data-key": "teams" }, [el("b", { text: "Teams players may join" }), right]);
+}
+
+/* ---- the maps ---- */
+function mapList() {      // the list as it will be: [{from, name}]
+  var ro = S.m.rotation, n = ro.maps.length - (ro.end ? 1 : 0);
+  return S.ch.rotation ? S.ch.rotation.slice() : ro.maps.slice(0, n).map(function (x, k) { return { from: k }; });
+}
+function mapName(x) { return "name" in x ? x.name : S.m.rotation.maps[x.from].name; }
+function putMaps(list, redraw) {
+  var ro = S.m.rotation, n = ro.maps.length - (ro.end ? 1 : 0);
+  list = list.map(function (x) { var o = {}; if ("from" in x) o.from = x.from; if ("name" in x && !("from" in x && ro.maps[x.from].name === x.name)) o.name = x.name; return o; });
+  if (list.length === n && list.every(function (x, k) { return x.from === k && !("name" in x); })) delete S.ch.rotation; else S.ch.rotation = list;
+  if ("start" in S.ch && S.ch.start >= list.length) delete S.ch.start;
+  if (redraw) maps();
+  refresh();
+}
+function maps() {
+  var box = empty($("sfmaps")), ro = S.m.rotation, st = S.m.settings.start, list = mapList();
+  if (ro.state === "left") {
+    box.appendChild(el("p", { text: "Left alone: " + ro.why + "." }));
+    if (ro.maps.length) box.appendChild(el("p", { text: "Maps named in the file: " + ro.maps.map(function (x) { return x.name; }).join(", ") + "." }));
+    return;
+  }
+  if (ro.state === "absent" && !list.length) box.appendChild(el("p", { text: "This file names no maps itself" + (S.m.runs.length ? "; a file it runs may do so (see \"Good to know\" above)" : "") + "." }));
+  if (ro.state === "names") box.appendChild(el("p", { "class": "sf-warn", text: "Only the names can change here: " + ro.why + "." }));
+  if (st.state === "if") box.appendChild(el("p", { text: "Which map comes first is left alone: the file decides by itself (line " + st.line + ")." }));
+  else if (st.state === "worked out") box.appendChild(el("p", {}, ["The file works out the first map: ", el("code", { text: st.raw }), ". Choose one below to replace that."]));
+  else if (st.state === "name" && !("start" in S.ch)) box.appendChild(el("p", { text: "The server begins with " + st.value + " (line " + st.line + "), then plays the list. Choose \"first\" below to begin with a map of the list." }));
+  var first = "start" in S.ch ? S.ch.start : st.state === "set" ? (st.value < list.length ? st.value : 0) : -1;
+  box.appendChild(el("ol", { "class": "sf-maps", id: "sfmaplist" }, list.map(function (x, k) {
+    var inp = el("input", { type: "text", list: "sfstock", "aria-label": "map " + (k + 1), autocomplete: "off", oninput: function () { var l = mapList(); l[k] = "from" in x ? { from: x.from, name: this.value } : { name: this.value }; putMaps(l); mark(); } });
+    var rad = el("input", { type: "radio", name: "sffirst", "aria-label": "begin with map " + (k + 1), disabled: st.state === "if", onchange: function () { if (st.state === "set" && st.value === k) delete S.ch.start; else S.ch.start = k; refresh(); } });
+    inp.value = mapName(x); rad.checked = k === first;
+    function move(d) { return function () { var l = mapList(), t = l[k]; l[k] = l[k + d]; l[k + d] = t; putMaps(l, true); }; }
+    var full = ro.state !== "names";
+    return el("li", {}, [el("span", { "class": "sf-no", text: k + 1 + "." }), inp, el("label", {}, [rad, " first"]),
+      full && el("button", { type: "button", text: "Up", "aria-label": "map " + (k + 1) + " up", disabled: k === 0, onclick: move(-1) }), full && el("button", { type: "button", text: "Down", "aria-label": "map " + (k + 1) + " down", disabled: k === list.length - 1, onclick: move(1) }),
+      full && el("button", { type: "button", text: "Take out", "aria-label": "take out map " + (k + 1), disabled: list.length === 1, onclick: function () { var l = mapList(); l.splice(k, 1); putMaps(l, true); } })]);
+  })));
+  if (ro.state !== "names") {
+    var add = el("input", { type: "text", id: "sfaddname", list: "sfstock", placeholder: "for example DM_Lunacy", "aria-label": "name of a new map", autocomplete: "off" });
+    box.appendChild(el("p", {}, [add, " ", el("button", { type: "button", id: "sfadd", text: "Add this map", onclick: function () { var v = add.value.trim(); if (!v) { add.focus(); return; } putMaps(mapList().concat([{ name: v }]), true); $("sfaddname").focus(); } })]));
+  }
+  box.appendChild(el("p", { "class": "sf-n", text: "The name of a map is its file name without .mis. After the last map the server goes back to the first. \"First\" belongs to the place in the list: when you move maps, it stays at its number." }));
+  box.appendChild(el("p", { "class": "sf-bad", id: "sferr-rotation" }));
+  mark();
+}
+function mark() { var ro = S.m.rotation; [].forEach.call($("sfmaps").querySelectorAll("li"), function (li, k) { var x = mapList()[k]; li.className = x && (x.from !== k || "name" in x) ? "sf-chg" : ""; }); }
+
+/* ---- vehicles, weapons, parts ---- */
+function nowAllowed(kind, num) { return S.ch[kind] && num in S.ch[kind] ? S.ch[kind][num] : F.allowed(S.m, D, kind, num); }
+function putItem(kind, num, v) {
+  var c = S.ch[kind] || {};
+  if (F.allowed(S.m, D, kind, num) === v) delete c[num]; else c[num] = v;
+  if (Object.keys(c).length) S.ch[kind] = c; else delete S.ch[kind];
+}
+function nameOf(K, num) { return D.names[K[2]][num] || ""; }
+function groupsOf(K) {
+  var ids = {}, list;
+  Object.keys(D.names[K[2]]).forEach(function (n) { ids[n] = 1; }); Object.keys(S.m.items[K[0]].ids).forEach(function (n) { ids[n] = 1; });
+  list = Object.keys(ids).sort(function (a, b) { return a - b; });
+  if (K[0] === "vehicles") return [["Vehicles a server mostly allows", list.filter(function (n) { return D.default_vehicles.indexOf(n) >= 0; })], ["Flyers, cargo, drones and special vehicles (the game's own list leaves them out)", list.filter(function (n) { return D.default_vehicles.indexOf(n) < 0; })]];
+  if (K[0] === "weapons") return [["", list]];
+  return PARTS.map(function (p) { return [p[0], list.filter(function (n) { return n >= p[1] && n <= p[2] || (p[1] === 932 && n < 100); })]; }).filter(function (g) { return g[1].length; });
+}
+function items() {
+  var box = empty($("sfitems")), was = {};
+  $("sfplace").textContent = S.m.items_place === "function" ? "Your file keeps these lists in setAllowedItems(). Version 1.004 of the game reads them again before every map; the first version (1.000) never does."
+    : S.m.items_place === "top" ? "Your file sets these lists once, when the server starts." : "Your file has no such lists. If you choose something here, a new part named setAllowedItems() is added at its end. Version 1.004 of the game reads it before every map; the first version (1.000) never does.";
+  F.KINDS.forEach(function (K) {
+    var kind = K[0], it = S.m.items[kind], d = el("details", { "class": "sf-box", id: "sfk-" + kind }, [el("summary", { id: "sfsum-" + kind })]);
+    if (it.state === "left") d.appendChild(el("p", { text: "Left alone: " + it.why + ", so the page does not know what is allowed." }));
+    else {
+      d.appendChild(el("p", { "class": "sf-n", text: "Tick = players may use it. A box with a line in it: the file does not say. A map can allow or forbid things on its own." }));
+      if (it.all === "default") d.appendChild(el("p", { "class": "sf-n", text: "Your file takes this list from defaultVehicles.cs. The ticks show that file as version 1.004 brings it; if yours was changed, it counts." }));
+      groupsOf(K).forEach(function (g) {
+        if (!g[1].length) return;
+        function all(v) { return function () { g[1].forEach(function (n) { putItem(kind, n, v); }); ticks(kind); refresh(); }; }
+        d.appendChild(el("h3", {}, [g[0] ? g[0] + " " : "", el("button", { type: "button", text: "Allow all", onclick: all(true) }), " ", el("button", { type: "button", text: "Forbid all", onclick: all(false) })]));
+        d.appendChild(el("div", { "class": "sf-items" }, g[1].map(function (n) {
+          var b = el("input", { type: "checkbox", id: "sfi-" + kind + "-" + n, "data-num": n, onchange: function () { putItem(kind, n, this.checked); ticks(kind); refresh(); } });
+          return el("label", {}, [b, el("span", {}, [nameOf(K, n) || "no name known", el("i", { text: " " + n })])]);
+        })));
+      });
+    }
+    box.appendChild(d); ticks(kind);
+  });
+}
+function ticks(kind) {
+  var d = $("sfk-" + kind), on = 0, n = 0, none = 0, changed = S.ch[kind] ? Object.keys(S.ch[kind]).length : 0;
+  [].forEach.call(d.querySelectorAll("input[data-num]"), function (b) {
+    var num = b.getAttribute("data-num"), v = nowAllowed(kind, num);
+    b.checked = v === true; b.indeterminate = v === null; n++; if (v) on++; if (v === null) none++;
+    b.parentNode.className = S.ch[kind] && num in S.ch[kind] ? "sf-chg" : "";
+  });
+  $("sfsum-" + kind).textContent = TITLE[kind] + ": " + (S.m.items[kind].state === "left" ? "left alone" : none === n ? "the file does not say" : on + " of " + n + " allowed" + (none ? ", " + none + " not named in the file" : "")) + (changed ? ", " + changed + " changed" : "");
+}
+
+/* ---- the rest of the page ---- */
+function build() {
+  Object.keys(GROUPS).forEach(function (g) { var b = empty($("sfg-" + g)); GROUPS[g].forEach(function (k) { b.appendChild(setting(k)); }); });
+  $("sfg-name").appendChild(publicRow()); $("sfg-teams").insertBefore(teamsRow(), $("sfg-teams").children[1]);
+  maps(); items();
+  var o = empty($("sfother")), L = S.m.other, also = S.m.also;
+  o.appendChild(el("p", { text: L.length ? "The page does not change these lines. They stay in the file as they are." : "The page has a field for every command in this file." }));
+  if (also.length) o.appendChild(el("p", { text: "Set more than once: " + also.map(function (x) { return (LABEL[x[0]] || FIELDS[x[0]] && [FIELDS[x[0]]] || [x[0].replace("team_", "team ")])[0] + " (line " + x[1] + (x[2] ? ", in " + x[2] + "()" : "") + ")"; }).join(", ") + ". The form shows and changes the last one outside a function." }));
+  if (L.length) o.appendChild(el("details", { "class": "sf-box" }, [el("summary", { text: L.length + (L.length === 1 ? " place" : " places") + " in the file" }), el("ul", { "class": "sf-keep" }, L.map(function (x) { return el("li", {}, ["Line " + x[0] + ": ", el("code", { text: x[1] }), " - " + x[2]]); }))]));
+  refresh();
+}
+function diff(a, b) {      // [sign, number, line]: the lines that differ
+  var x = a.split("\n"), y = b.split("\n"), s = 0, e = 0, out = [], i, j, n, m, T;
+  while (s < x.length && s < y.length && x[s] === y[s]) s++;
+  while (e < x.length - s && e < y.length - s && x[x.length - 1 - e] === y[y.length - 1 - e]) e++;
+  n = x.length - s - e; m = y.length - s - e;
+  if (n * m > 4000000) return null;
+  T = new Uint16Array((n + 1) * (m + 1));
+  for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) T[i * (m + 1) + j] = x[s + i] === y[s + j] ? T[(i + 1) * (m + 1) + j + 1] + 1 : Math.max(T[(i + 1) * (m + 1) + j], T[i * (m + 1) + j + 1]);
+  for (i = j = 0; i < n || j < m;) {
+    if (i < n && j < m && x[s + i] === y[s + j]) { i++; j++; }
+    else if (i < n && (j >= m || T[(i + 1) * (m + 1) + j] >= T[i * (m + 1) + j + 1])) { out.push(["-", s + i + 1, x[s + i]]); i++; }
+    else { out.push(["+", s + j + 1, y[s + j]]); j++; }
+  }
+  return out;
+}
+function refresh() {
+  var r = F.apply(S.text, S.ch, D), errs = r.errors, old = $("sferrs"), n = 0, d;
+  [].forEach.call(document.querySelectorAll("#sf [id^=sferr-]"), function (e) { e.textContent = ""; });
+  empty(old);
+  errs.forEach(function (e) { var f = $("sferr-" + e[0]), what = (LABEL[e[0]] || [FIELDS[e[0]] || e[0]])[0]; if (f) f.textContent += (f.textContent ? "; " : "") + e[1]; old.appendChild(el("div", { text: "Cannot save yet. " + what + ": " + e[1] + "." })); });
+  S.out = errs.length ? null : r.text;
+  S.m2 = errs.length ? S.m2 : F.model(r.text);
+  $("sfsave").disabled = !!errs.length;
+  [].forEach.call(document.querySelectorAll("#sf .sf-row"), function (row) { var k = row.getAttribute("data-key"), on = k === "teams" ? F.TEAMS.some(function (t) { return "team_" + t in S.ch; }) : k in S.ch; row.className = "sf-row" + (on ? " sf-chg" : ""); });
+  d = errs.length ? [] : diff(S.text, r.text);
+  var pre = empty($("sfdiff"));
+  if (d === null) pre.textContent = "Too many changes to show them here.";
+  else d.forEach(function (x) { n++; pre.appendChild(el("span", { "class": x[0] === "-" ? "sf-del" : "sf-add", text: x[0] + " " + x[1] + ": " + x[2].replace(/\r$/, "") + "\n" })); });
+  if (d && !d.length) pre.textContent = errs.length ? "" : "None. The saved file is the file you opened, byte for byte.";
+  $("sfcount").textContent = errs.length ? "" : n === 0 ? "Nothing is changed yet." : d.filter(function (x) { return x[0] === "+"; }).length + " new or changed lines, " + d.filter(function (x) { return x[0] === "-"; }).length + " old ones replaced or taken out.";
+  var ad = empty($("sfadvice")), A = F.advice(S.m2, D).filter(function (x) { return x[0] !== "items"; });
+  if (A.length) ad.appendChild(el("details", { "class": "sf-box", open: true }, [el("summary", { text: "Good to know (" + A.length + ")" }), el("ul", {}, A.map(function (x) { return el("li", { text: x[1] }); }))]));
+  keep();
+}
+
+$("sffile").addEventListener("change", function () { load(this.files[0]); });
+["dragover", "drop"].forEach(function (t) { document.addEventListener(t, function (e) { if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types, "Files") < 0) return; e.preventDefault(); if (t === "drop") load(e.dataTransfer.files[0]); }); });
+$("sfundo").addEventListener("click", function () { var o = snap(); S.ch = {}; S.own = {}; S.saved = ""; build(); say("All changes are undone. "); offer(o); });
+$("sfclose").addEventListener("click", function () { var o = snap(); S = null; keep(); $("sfwork").hidden = true; say("The file is closed. This browser no longer keeps it. "); offer(o); });
+$("sfsave").addEventListener("click", function () {
+  if (S.out === null) return;
+  S.saved = JSON.stringify(S.ch);
+  var a = document.createElement("a"), u = URL.createObjectURL(new Blob([F.toBytes(S.out)], { type: "application/octet-stream" }));
+  a.href = u; a.download = S.name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+  say(S.name + " is saved. Your browser puts it into the folder Downloads. The steps under \"Use it\" say where it goes.");
+});
+Object.keys(D.stock_maps).sort().forEach(function (n) { $("sfstock").appendChild(el("option", { value: n })); });
+try { var old = JSON.parse(localStorage.getItem(KEY) || "null"); if (old && typeof old.text === "string") open(String(old.name), old.text, old.ch || {}, old.own || {}); } catch (e) { try { localStorage.removeItem(KEY); } catch (e2) {} }
+})();
+</script><script>(function(){var Q='input[type=file]:not([webkitdirectory]):not(#extra)';function none(e){e.value='';}[].forEach.call(document.querySelectorAll('input[type=file]'),function(e){e.setAttribute('autocomplete','off');});document.addEventListener('click',function(e){if(e.target.matches&&e.target.matches(Q))none(e.target);},true);document.addEventListener('drop',function(e){var b=e.target.closest&&e.target.closest('.drop')||document;[].forEach.call(b.querySelectorAll(Q),none);},true);})();(function(){var D=null,Q='button,a[href],summary,[data-k],[data-a]';function kind(e){var p=e.closest('[id]');return e.tagName+'|'+(p?p.id:'')+'|'+e.className.toString().replace(/ ?\b(open|sel|on)\b/g,'')+'|'+JSON.stringify(e.dataset||{});}function words(e){return kind(e)+'|'+e.textContent.slice(0,200);}document.addEventListener('mousedown',function(e){D=null;if(e.button)return;var t=e.target.closest&&e.target.closest(Q);if(t)D={e:t,k:kind(t),w:words(t),x:e.clientX,y:e.clientY};},true);document.addEventListener('mouseup',function(e){var d=D;D=null;if(!d||d.e.isConnected||Math.abs(e.clientX-d.x)>6||Math.abs(e.clientY-d.y)>6)return;function only(f){var L=[].filter.call(document.querySelectorAll(d.e.tagName),f);return L.length===1?L[0]:null;}var n=only(function(x){return words(x)===d.w;}),u;if(!n){u=document.elementFromPoint(e.clientX,e.clientY);n=u&&u.closest(Q);if(n&&kind(n)!==d.k)n=null;}if(!n)n=only(function(x){return kind(x)===d.k;});if(n)setTimeout(function(){n.click();},0);},true);})();</script></main><footer>A tool of the Starsiege archive, saved as one file; made 2026-12-23. Other tools named here are pages of the same archive, and each can be saved like this one. Starsiege is a game by Dynamix (1999).</footer></body></html>

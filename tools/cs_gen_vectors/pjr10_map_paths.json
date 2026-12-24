@@ -1,0 +1,33 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "DM_Bots",
+   "objects": [
+    {
+     "id": "d1",
+     "kind": "drop",
+     "team": "none",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "ai_respawns": {
+     "groups": [
+      {
+       "group": "MissionGroup/AI/red",
+       "way": "pod"
+      }
+     ]
+    },
+    "game_type": "dm"
+   },
+   "terrain": {
+    "map": "DM_Avalanche"
+   }
+  }
+ ],
+ "type": "map"
+}

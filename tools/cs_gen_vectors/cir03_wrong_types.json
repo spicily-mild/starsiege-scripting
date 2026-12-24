@@ -1,0 +1,40 @@
+{
+ "author": "cs_gen vectors",
+ "end": 2,
+ "groups": {},
+ "kind": "cinematic",
+ "music": 5,
+ "name": "1cin",
+ "preload": "x",
+ "shots": [
+  "path1",
+  {
+   "camera": "path",
+   "code": " ",
+   "do": "x",
+   "path": "path1",
+   "points": "x",
+   "say": {},
+   "seconds": "5"
+  },
+  {
+   "camera": "path",
+   "code": 5,
+   "do": [
+    "x"
+   ],
+   "path": "path9",
+   "points": [
+    7,
+    {}
+   ],
+   "say": [
+    "x"
+   ],
+   "seconds": 1e+21
+  }
+ ],
+ "stars": "yes",
+ "where": "own_mission",
+ "widescreen": 1
+}

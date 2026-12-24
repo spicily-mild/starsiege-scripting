@@ -1,0 +1,38 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "shots": [
+  {
+   "camera": "path",
+   "code": "say( 0, 1, \"never closed );",
+   "path": "path1",
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "code": "if( $x )\n{\n   go();",
+   "path": "path2",
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "code": "go();\n}",
+   "path": "path3",
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "code": "go( 1 };",
+   "path": "path4",
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "code": "say( 0, 1, 'x\n');",
+   "path": "path5",
+   "seconds": 10
+  }
+ ],
+ "where": "own_mission"
+}

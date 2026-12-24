@@ -1,0 +1,181 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101,
+  "tech_level": 11
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "b",
+   "title": "a"
+  }
+ ],
+ "folder": "My Campaign",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "mc1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "end_date": 28300210,
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "short": ""
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  },
+  {
+   "groups": [
+    {
+     "id": "g1",
+     "name": "Raiders"
+    }
+   ],
+   "name": "mc1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "group": "@g1",
+     "id": "h1",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    }
+   ],
+   "script": {
+    "end_date": 28300110,
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "destroy": "@g1",
+      "short": "a"
+     },
+     {
+      "destroy": "@g1",
+      "short": "b",
+      "start": "ignore"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  },
+  {
+   "name": "mc3",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "own_code": true,
+   "script": {
+    "end_date": 28300110,
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "short": "Clear the road"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  },
+  {
+   "name": "MC3_code",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "end_date": 28300110,
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "short": "Clear the road"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28300102,
+   "source": "x",
+   "text": "b",
+   "ticker": "a"
+  }
+ ],
+ "type": "campaign"
+}

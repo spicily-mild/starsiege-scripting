@@ -1,0 +1,59 @@
+{
+ "author": 5,
+ "caf\u00e9": 1,
+ "campaign": [],
+ "colour": "red",
+ "format": "ss-project 1",
+ "missions": [
+  7,
+  {
+   "groups": [
+    {
+     "id": "a",
+     "nav": "b"
+    },
+    "x"
+   ],
+   "name": 1,
+   "objects": [
+    {
+     "id": "a",
+     "kind": "building",
+     "speed": 3,
+     "team": "green",
+     "x": "1",
+     "y": true
+    },
+    {
+     "id": "b",
+     "kind": "nav",
+     "label": "Alpha",
+     "points": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "points": 5
+    },
+    {
+     "points": [
+      [
+       "1",
+       2
+      ]
+     ]
+    }
+   ],
+   "own_mis": 1,
+   "script": [],
+   "terrain": {
+    "map": 1,
+    "sky": "x",
+    "world": "mars"
+   }
+  }
+ ],
+ "news": {}
+}

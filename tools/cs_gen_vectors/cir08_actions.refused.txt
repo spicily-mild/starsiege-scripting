@@ -1,0 +1,10 @@
+shots[1].do[1].action: is required: one of guard, attack, speed, damage, animation, drop_pod
+shots[1].do[1].who: is required: the path of an object of the map, such as MissionGroup/scene/herc1
+shots[1].do[2].action: "jump" is not one of: guard, attack, speed, damage, animation, drop_pod
+shots[1].do[3].target: does not belong to the action "guard", only to: attack
+shots[1].do[3].path: is required: the path of an object of the map, such as MissionGroup/scene/herc1
+shots[1].do[4].speed: is required: one of low, medium, high
+shots[1].do[5].amount: is required (the stock cinematics take 1000 to 4000 for a building, 4500 to 25000 for a Herc)
+shots[1].do[6].amount: must be a whole number from 1 to 999999
+shots[1].do[7].who: must not be longer than 200 characters (this tool's own limit)
+shots[1].do[7].marker: has an empty name in it, or a space at the end of a name: write one / or \ between two names (in the JSON, \ is written \\)

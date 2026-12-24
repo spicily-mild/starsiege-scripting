@@ -1,0 +1,115 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "shots": [
+  {
+   "camera": "path",
+   "path": "path1",
+   "points": [
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    }
+   ],
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "path": "path2",
+   "points": [
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 0,
+     "x": 0,
+     "y": 20,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 40,
+     "z": 90
+    }
+   ],
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "path": "path3",
+   "points": [
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 20,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 20,
+     "z": 90
+    }
+   ],
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "path": "path4",
+   "points": [
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 20,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    }
+   ],
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "path": "path5",
+   "points": [
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 0,
+     "z": 90
+    },
+    {
+     "speed": 5,
+     "x": 0,
+     "y": 0.0005,
+     "z": 90
+    }
+   ],
+   "seconds": 10
+  }
+ ],
+ "where": "own_mission"
+}

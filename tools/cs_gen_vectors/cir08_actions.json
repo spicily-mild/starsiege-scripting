@@ -1,0 +1,43 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "shots": [
+  {
+   "camera": "path",
+   "do": [
+    {},
+    {
+     "action": "jump",
+     "who": "MissionGroup/scene/herc1"
+    },
+    {
+     "action": "guard",
+     "target": "MissionGroup/a",
+     "who": "MissionGroup/scene/herc1"
+    },
+    {
+     "action": "speed",
+     "who": "MissionGroup/scene/herc1"
+    },
+    {
+     "action": "damage",
+     "who": "MissionGroup/scene/herc1"
+    },
+    {
+     "action": "damage",
+     "amount": 0.5,
+     "who": "MissionGroup/scene/herc1"
+    },
+    {
+     "action": "drop_pod",
+     "marker": "MissionGroup//a",
+     "who": "MissionGroup/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "path": "path1",
+   "seconds": 10
+  }
+ ],
+ "where": "own_mission"
+}

@@ -1,1 +1,1 @@
-folder: must be plain text: printable ASCII characters only, on one line
+folder: must be plain text: printable ASCII characters only, on one line. Character 6, after "Campa", is an accented letter: write the plain one (U+00F1)

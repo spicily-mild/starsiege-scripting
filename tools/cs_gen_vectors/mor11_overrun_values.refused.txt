@@ -1,0 +1,3 @@
+attacker_tech: must be a whole number from 1 to 3 (the maps' comment: "1 = Cybrid, 2 = Human, 3 = mixed")
+drop_zones: must be a list of eight whole numbers, one per direction: N, NE, E, SE, S, SW, W, NW ($OVdz[0] to $OVdz[7]; every Overrun map sets all eight)
+start_pad: "YellowHeal" is too far from the purple base: OVStdLib.cs destroys every player who is more than 2000 m from the marker NavPurple

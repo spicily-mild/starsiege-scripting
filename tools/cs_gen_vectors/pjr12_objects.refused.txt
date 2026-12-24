@@ -1,0 +1,12 @@
+missions[0].objects[0].team: is for the drop points of a map: in a campaign the player's team stands under "campaign"
+missions[0].objects[0].x: lies outside the ground, which ends 12288 m from the middle
+missions[0].objects[1].kind: a flag belongs on a multiplayer map only
+missions[0].objects[2].above: must not be below 0: it would stand in the ground
+missions[0].objects[2].vehicle: is not the number of a vehicle of the game
+missions[0].objects[2].pilot: must be 0, or 16 to 24: Dynamix's own pilots, which every game has
+missions[0].objects[3].above: is required for a flyer: how many metres over the ground it starts
+missions[0].objects[3].pilot: must be 0, or 16 to 24: Dynamix's own pilots, which every game has
+missions[0].objects[4].hidden: does not belong to a vehicle
+missions[0].objects[5].x: does not belong to a path
+missions[0].objects[5].points[1]: lies outside the ground, which ends 12288 m from the middle
+missions[0].objects[5].above: must not be below 0: it would stand in the ground

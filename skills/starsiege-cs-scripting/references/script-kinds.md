@@ -69,7 +69,8 @@ function win()
   parts the player may choose from [E]. Stock's tags [S]: `*IDSTR_PLANET_MARS`, `_MERCURY`, `_VENUS`, `_MOON`, `_TITAN`,
   `_PLUTO`, `_ICE`, `_DESERT` and `_TEMPERATE`.
 - Other `MissionBriefInfo` fields in stock missions: `planet`, `campaign`, `dateOnMissionEnd`, `media`, `location`,
-  `successWavFile`, `endCinematicSmk`, `soundvol`.
+  `successWavFile`, `soundvol`, and the scenes to show, `endCinematicRec`, `endCinematicSmk`, `preDebriefRec` (section
+  2, "Cinematics").
 - **`nextMission` holds the next mission's file name without the `.cs`**: plain text (`nextMission = "ha2";`, `HA1.cs`)
   or a tag with that text (`IDSTR_HA0_NEXTMISSION = 00206621, "HA1";`, `mission.strings.cs`). A campaign's last mission
   has the empty text (`IDSTR_HE3_NEXTMISSION = 00202349, "";`) [S].
@@ -223,7 +224,8 @@ function win()
 - **A save made inside a mission** (the console command `gameSave("name")`; no script of the corpus calls it) holds the
   campaign as that mission began: the `$mission::` values as the previous debrief left them, not what the mission has
   set since. Its load starts that mission again [R, 1.003r]. A save made before the debrief therefore carries the
-  previous mission's values.
+  previous mission's values. **Give the name without a folder:** with a folder in it the game opens a Windows message
+  box and waits [E, 1.004; R, a newer build made from 1.004].
 - The sim clock runs on from one mission to the next [R, retail 1.000]. In the campaign and in training the pause stops
   it, and one frame (one drawn picture) moves it by 0.1 s at most: scheduled lines wait with it, and come late when the
   computer is held up [E, 1.004; not run].
@@ -373,21 +375,7 @@ function win()
 - **Formations.** `newFormation(name, x,y,z, x,y,z, …)` gives one offset per slot. Stock pattern:
   `order(leader, MakeLeader, true);`, `order(leader, Speed, Low);`, then `order(groupPath, Formation, name);` on the
   whole group. `datFormation.cs` predefines `Att0`…`Att8`, `Delta`, `Pickup` and `SingleFile`.
-- **Cinematics** (`cin_*.cs`): `onMissionPreLoad()` calls `preLoadFile(...)`; `onCinematicStart()` sets the scene
-  (`setWidescreen(true)`, `setStarsVisibility`, `setSkyMaterialListTag`) and starts a camera path with
-  `focusCamera(splineCamera, path1);`. Each waypoint then fires `path1::camera::waypointN(%id)`, where the script
-  schedules fades, sounds, animations and the next `focusCamera`. The engine tries `<pathName>::camera::waypointN`
-  first, then a plain `camera::waypointN`; it passes one argument (an object id, which the stock scripts ignore) and
-  fires only on the server. Waypoints without a function are skipped silently, so only the numbers that matter need
-  one [E].
-- **Cinematic recipe** [S] (the twelve stock `cin_*.cs`): `onMissionPreLoad()` preloads the terrain blocks
-  (`preLoadFile("cin_xx.ted#N.dtb")`); `onCinematicStart()` turns on widescreen, starts the narration with
-  `say(0, 1, "scene1.wav")`, sets formations and orders, then `focusCamera(splineCamera, path1)`. Path changes are
-  always hidden behind a fade:
-  `schedule("fadeEvent(0, out, 1.0, 0, 0, 0);", 0.35); schedule("focusCamera(splineCamera, path2);", 1.75);`
-  and `fadeEvent(0, in, 1.0, 0, 0, 0)` in the next path's `waypoint1`. Narration lines use their own channel
-  (`say(0, 2, "cin_xx_01.wav")`). A global such as `$AllowHercsToMove` guards the `order` calls so the camera can be
-  tested alone.
+- **Cinematics:** the subsection at the end of this section.
 - **Drop pods** [E, S]: `dropPod(marker [, object])`, `dropPod(x, y, z [, object])` or
   `dropPod(x1, y1, z1, x2, y2, z2 [, object])` (server only) creates a pod that falls along the direction set by
   `setDropPodParams(dirX, dirY, dirZ [, height] [, speed] [, nearDist])`, or in the six-number form from the first
@@ -402,15 +390,18 @@ function win()
   `fx_cyPod.dts`) [S].
 - **Campaign inventory.** A mission's `win()` calls the library's `updatePlanetInventory(key)`, the key a bare word, the
   mission's name (`updatePlanetInventory(ha1);`). The function is one `if (%key == ha0) { … }` block per stock mission,
-  so a key with no block of its own grants nothing. A block grants rewards with
-  `inventoryVehicleAdjust(planet, vehicleId, n)`, `inventoryWeaponAdjust(-1, weaponId, n)` and
-  `inventoryComponentAdjust(planet, componentId, n)` (`-1` means the player's own stash), and can set data-block fields
-  (`campaignInfo.techlevel = 4;`). A campaign of your own makes the `...Adjust()` calls in the mission itself, as
-  Post-Prometheus does in a `doInventory()` called at the win (`ab1.cs`) [C]. These work only with a saved game loaded.
-  A vehicle id handed out so must be below 64 (`starsiege-data-scripts`, "Adding or changing a vehicle"). Planet
-  start-up inventories (`cy_planet_init.cs`) use the `…Set` forms: `InventoryComponentSet`, `InventoryWeaponSet`,
-  `InventoryPilotSet(planet, pilotId, bool)`. To check a grant from the console, `inventoryList(planet, id);` (`-1` for
-  the stash) prints the component, weapon, vehicle and pilot entries of that number [R, an improved 1.004 build]; it too
+  so a key with no block of its own grants nothing. A block grants rewards with `inventoryVehicleAdjust(planet,
+  vehicleId, n)`, `inventoryWeaponAdjust(-1, weaponId, n)` and `inventoryComponentAdjust(planet, componentId, n)` (as
+  the planet, `-1` means the player's own stash), and can set data-block fields (`campaignInfo.techlevel = 4;`). **As
+  the amount, -1 means an infinite supply** (comments of `hu_planet_init.cs` and `cy_planet_init.cs`) [S]. The
+  `...Adjust()` commands leave such an entry alone and never go below 0 [E, retail 1.000; not run]. A campaign of your
+  own makes the `...Adjust()` calls in the mission itself, as Post-Prometheus does in a `doInventory()` called at the
+  win (`ab1.cs`) [C]. These work only with a saved game loaded. A vehicle id handed out so must be below 64
+  (`starsiege-data-scripts`, "Adding or changing a vehicle"). Planet start-up inventories (`cy_planet_init.cs`) use the
+  `…Set` forms: `InventoryComponentSet`, `InventoryWeaponSet`, `InventoryPilotSet(planet, pilotId, bool)`. **There -1 as
+  the id means all** components, weapons or vehicles; vehicles and pilots need a planet's name: they cannot go into the
+  stash [S, the same comments; not run]. To check a grant from the console, `inventoryList(planet, id);` (`-1` for the
+  stash) prints the component, weapon, vehicle and pilot entries of that number [R, an improved 1.004 build]; it too
   needs a saved game loaded [R, retail 1.000].
 - **Salvage** [S]: nothing is salvaged automatically. A mission calls the library's `vehicle::salvage(%vehicle)` from a
   destroy callback (`ambush::vehicle::onDestroyed(%this, %who) { vehicle::salvage(%this); }`, sometimes only on
@@ -422,6 +413,175 @@ function win()
   of the function should use `inventoryWeaponAdjust` there.
 - **Speaker helper.** Missions define `actorTalks(%id, %tag, %wav)` as `say(0, %id, *(%tag), %wav);` and call
   `killChannel(%id)` when that actor dies.
+
+### Cinematics
+
+A cinematic is a scene the game plays with its own engine, from a map, a script and a camera. The release's guide
+`CINEMATICS.md` builds one step by step and has four outlines to copy. The rules here come from the twelve stock
+`cin_*.cs` with their `.mis`, from Dynamix's recordings of them, and from the missions that show a scene in play [S].
+The cameras one by one: `commands.md` 10.
+
+**A scene stands in one of three places:**
+
+| Where | What starts it | How it ends |
+|---|---|---|
+| a map of its own (`cin_*.cs`), recorded and shown by the campaign as a `.rec` (below) | `onCinematicStart()` | the last fade out; none of the twelve ends itself or gives the view back [S] |
+| inside a mission: at its start (`HE1.cs`, `ca0.cs`) or in play (`CA4.cs`) | `onSPClientInit()` at the start, a function of the mission in play; **not `onCinematicStart()`** | the script gives the cockpit back, or `forceToDebrief()` follows (`cd1.cs`) [S] |
+| a map to host yourself (Hetch's `MartianNight.cs`, {HM} Sabre's `SP_Dragonfly.cs`) [C] | `onCinematicStart()` (MartianNight) or an event of the map | `setPlayerCamera()` |
+
+**A scene started by `onCinematicStart()` needs a run-once flag** wherever a player can open the map view: closing it
+calls the function again [R, 1.003r, joined client and campaign]. `MartianNight.cs` has one (`$cinStart`) [C]. On a
+dedicated server nothing calls it: start the scene from something the server sees (`client-server.md` 7).
+
+**The order in `onCinematicStart()`** [S]: `setWidescreen(true);`, the sky and stars if the first shot is in space,
+`focusCamera(splineCamera, path1);`, the music with `say(0, 1, "scene1.wav");`, the first voice, then formations and
+orders. `onMissionPreLoad()` with its `preLoadFile("cin_ha.ted#2.dtb");` lines may stay out: `cin_CE.cs` has none.
+
+**Camera paths.** A path is made in the mission editor: a Camera Path Group with one Camera Path Rep and two or more
+Camera Waypoints. A script can make one too (below, "A path made by script"); none of the corpus does.
+
+- **The script uses the name of the rep, not of the group,** as a bare word at any depth: in `CA4.mis` the group is
+  `cameraPathGroup1`, the rep `path1`, and the script says `path1` [S]. So each rep needs a name of its own.
+- **Points count from 1, and `waypoint1` runs at once** when `focusCamera()` starts the path [S, the recordings]. It is
+  the place for the fade in and for the schedule of the shot. **For the first path put those lines into
+  `onCinematicStart()` itself,** as stock does [S].
+  - A `waypoint1` of that first path runs too [R, a newer build made from 1.004, a joined client]. In a game you host it
+    comes just after `onCinematicStart()` has ended, never inside it [E, 1.004; not run].
+  - If the path has not reached the player's machine yet, `focusCamera()` gives `False` and nothing runs [E, 1.004].
+- Each point calls `path1::camera::waypointN(%this)`, else `camera::waypointN(%this)`, on the server only; a point
+  without a function is passed over [E]. Show each path once: its functions would run again.
+- **A point stores a place, a direction, a field of view and a speed in m/s.** It stores no target and no time. The
+  field of view is half the angle across the picture, in radians: 0.6, the usual one, is 68.75 degrees in all. The
+  mission editor shows the whole angle in degrees [E, 1.004; not run].
+- **Seconds to a point = each leg's length divided by the speed of the point the leg starts at, summed, and about 0.65 s
+  once for the start.** The length is that of the curve (next point), longer than the straight line at a bend. This fits
+  28 of 29 stretches in Dynamix's recordings within 0.15 s. The 0.65 s come from the start: every path begins from rest,
+  and the camera closes 5 percent of the gap to the set speed every 1/30 s [E, 1.004].
+- **The path is a closed curve:** after the last point the camera flies back to the first, at the last point's speed,
+  and `waypoint1` is called again [R, a newer build made from 1.004, one joined client; dun_Starscaper's tutorial, C].
+  **So cut before the last point,** as every shot of the twelve but one does [S]. Where the last point stands behind
+  the first to make the first leg straight (29 of the 38 stock paths of three points or more), cut before the last
+  point but one [S].
+- **To hold the camera still, give a point the speed 0.000001,** as 17 stock paths do; it stays until the script changes
+  it [S]. Stock never writes a plain 0. In a run on a newer build made from 1.004 a true 0 at the last point ended the
+  path too: the point's function still ran on arrival. At the first point it leaves the camera there for good [R, the
+  same build].
+  - **The camera coasts on past the stop,** about 0.65 m for each m/s it came with, along the curve towards point 1
+    (from 20 m/s it stood 12.9 m further on) [R, the same build]. So place the stop that much before the spot where
+    the camera shall stand (a proposal).
+- **Never put two points on one spot.** The game finds the next point by its place, so it would fly the wrong leg or
+  hang [E, 1.004; not run]. Post-Prometheus's `cin_ab2.cs` gave up such a path: "Camera path screwed up here, causes
+  SS to freeze" [C]. Stock's nearest pair is 0.08 m apart.
+- **Let no point look exactly south (heading 180).** The game divides by zero, and the direction of the view is lost
+  along the whole path. Use 179.7, or 179.4 when the camera looks steeply up or down (more than about 73 degrees). A
+  turn that passes through south stalls and swings; the same turn through north is even [R, a newer build made from
+  1.004; E, the same code in 1.004].
+
+**A path made by script** (a proposal, in no script of the corpus):
+
+```
+newObject("my_pathGroup", SimCameraPathGroup);
+newObject("path9", SimCameraPathRep);                      // the name focusCamera() uses
+newObject("my_p1", SimCameraWaypoint);
+newObject("my_p2", SimCameraWaypoint);
+setPosition("my_p1", 0, 0, 150, 0, 0);                     // x, y, z, heading, pitch, in degrees
+setPosition("my_p2", 0, 200, 150, 0, 0);
+addToSet("my_pathGroup", "path9");                         // the rep first
+addToSet("my_pathGroup", "my_p1");                         // then the points, in their order
+addToSet("my_pathGroup", "my_p2");
+```
+
+- Later: `focusCamera(splineCamera, path9);`. In the run that was 40 s after the path was made; how soon it works was
+  not tried [R, a newer build made from 1.004].
+- **Such points keep the field of view 0.6 and the speed 20:** no command that sets them was found. So the path has no
+  stop at its end: change the camera in time.
+- Like everything a script makes, the group is the script's to clear: `deleteObject("my_pathGroup");` when the mission
+  ends.
+
+**From one shot to the next.** 40 of the 52 changes of path in the twelve are hidden by a fade, 12 are hard cuts
+(`cin_HB3.cs` cuts six times in a row) [S].
+
+- **With a fade:** fade out, change the camera 0.1 or 0.5 s after the fade has ended, fade in with the same colour in
+  the next path's `waypoint1`. The usual fade lasts 1.0 s (cut at +1.1 or +1.5), a short one 0.5 s (cut at +0.6) [S].
+- **A hard cut** is the next `focusCamera()` alone. An object camera calls no waypoint, so schedule the way out of it
+  before you go to it.
+- Change the sky or the stars in the new path's `waypoint1`, while the screen is still black [S].
+- **Sound:** the music on channel 1, the narrator or first speaker on 2, a second speaker on 3 [S]. A file name inside
+  `schedule()` text is written `\"voice.wav\"`, or put into a `$global` first, as the twelve do.
+- All twelve set `$AllowHercsToMove = True;` in line 1, but only `cin_HA.cs` reads it, to try the camera alone [S].
+
+**Two shots inside a mission, and the view given back.** The way in and out has the times of `CA4.cs`, the change of
+shot those of the twelve [S]; the whole is put together here (a proposal, not run):
+
+```
+$my_sceneShown = false;
+
+function my_scene()                                          // called by the mission, for example at an arrival
+{
+   if ($my_sceneShown == true)
+      return;
+   $my_sceneShown = true;
+
+   schedule("fadeEvent(0, out, 0.5, 0, 0, 0);", 0.5);
+   schedule("setWidescreen(true);", 1.0);
+   schedule("focusCamera(splineCamera, path1);", 1.25);      // black since 1.0
+   schedule("cameraLockFocus(true);", 1.3);
+   schedule("my_sceneEnd();", 17.5);                         // by the clock, not by a waypoint
+}
+
+function path1::camera::waypoint1(%this)                     // runs as path1 starts
+{
+   fadeEvent(0, in, 1.0, 0, 0, 0);
+   schedule("fadeEvent(0, out, 1.0, 0, 0, 0);", 7.0);
+   schedule("focusCamera(splineCamera, path2);", 8.1);       // the fade is over at 8.0
+}
+
+function path2::camera::waypoint1(%this)
+{
+   fadeEvent(0, in, 1.0, 0, 0, 0);
+}
+
+function my_sceneEnd()
+{
+   fadeEvent(0, out, 0.5, 0, 0, 0);
+   schedule("cameraLockFocus(false);", 0.5);
+   schedule("setPlayerCamera();", 0.75);                     // black since 0.5
+   schedule("setWidescreen(false);", 0.85);
+   schedule("fadeEvent(0, in, 1.0, 0, 0, 0);", 1.0);
+}
+```
+
+- **The end by the clock** is the moment of the last cut plus the seconds its shot is to be seen. Here `path1` begins at
+  1.25 and its cut comes 8.1 s later, at 9.35; so 17.5 leaves `path2` 8.15 s before the last fade starts. Change the 8.1
+  and the 17.5 together.
+- **Give everything back:** the camera, the widescreen, the picture, the keys if you locked them, the player's place if
+  you moved the vehicle. The order in `CA4.cs` and `ca0.cs`: fade out, wait until the screen is black (0.25 and 0.5 s
+  more), then `cameraLockFocus(false);` and `setPlayerCamera();` in either order, widescreen off, fade in. Do not copy
+  this part from `HE1.cs`: it changes the view 0.25 s into its 0.5 s fade [S].
+- **Do not hang the way back on a waypoint alone.** A player can skip a scene in play by opening the map view, a trick
+  of the speedrunners; whether the path's functions still run then is not known, a scheduled line does. `ca0.cs` works
+  by the clock, `CA4.cs` and `HE1.cs` by a waypoint [S].
+- At a mission's start: `onSPClientInit()`, `lockUserInput(true);` at the beginning and `lockUserInput(false);` about
+  when the last fade in begins (`HE1.cs`, `ca0.cs`) [S]. The game fades in by itself 1.5 s after `onSPClientInit()` is
+  called (Dynamix's comment in `ca0.cs`) [S].
+- One look at a thing needs no path and no fade: `setTowerCamera(...)`, then `schedule("setPlayerCamera();", 4);`
+  (`HA4.cs`) [S].
+
+**What the campaign shows** is a recording, named in a block. The file lies in the campaign's own folder, beside the
+missions [S]:
+
+| Line | Block | When it plays |
+|---|---|---|
+| `cinematicRec = "cinHA.rec";` | `Campaign` (`campaign.cs`) | when a new campaign starts [S; R, 1.003r] |
+| `endCinematicRec = "cinHB.rec";` | `MissionBriefInfo` | after the debriefing, before the next chapter: accepting it copies the name into the campaign's `cinematicRec` [S; E, retail 1.000] |
+| `preDebriefRec = "cinHB3.rec";` | `MissionBriefInfo` | before the debriefing, when all objectives are completed [E, retail 1.000; not run]; one stock use, `HB3.cs` [S] |
+
+- While a recording plays `onCinematicStart()` is not called [R, 1.003r]. A `.cs` with the recording's name is run
+  (section 9, attract mode); stock's names differ (`cinHA.rec`, `cin_HA.cs`), so `cin_HA.cs` is not.
+- **Write the `.rec` line only.** Nine stock missions also name a film (`endCinematicSmk = "cin_HB.smk";`), but those
+  films are on Dynamix's test discs of November 1998 to January 1999 and not on the retail discs [S]. The closing films
+  of `campaignEndSmk` (`human_finale.smk`, `cybrid_finale.smk`) are there.
+- Record on 1.000 to 1.003, not on 1.004: `commands.md` 8, `record`.
 
 ## 3. Dedicated server configs [S]
 
@@ -448,6 +608,11 @@ function setAllowedItems()
    allowWeapon(all, TRUE);
 }
 ```
+
+**The stock files put your place in front of the name:** they begin with `exec(serverLocation);` and write
+`strcat($Location, ": CTF")` as `$server::Hostname`. Set it in `serverLocation.cs`, to something short: `$Location =
+"OR";`. The 1.004 patch brings that file, with "US" in it. If your copy does not have it, write the name out in
+`$server::Hostname` instead, or the name begins with a colon [S; the last point read, not run].
 
 Retail 1.000's configs make the `allow*` calls at the file's top level instead, and its `loadMission()` never calls
 `setAllowedItems()` (below, "Where the allow calls go").
@@ -517,6 +682,10 @@ Not known: a way to refuse a drop that keeps the player joined other than destro
 - **The game steps through `$MissionCycling::Stage0`, `Stage1`, ... by itself** when a mission ends (the time or frag
   limit, or a script's `missionEndConditionMet();`), and after the last stage goes back to `Stage0`. No script has to
   cycle the maps.
+- **The list may be changed while a map runs,** before `missionEndConditionMet();`: Orogogus set the stage that comes
+  next (`$MissionCycling::Stage1` while `Stage0` ran), the `DED_` maps set `$server::Mission` and
+  `$MissionCycling::Stage0` [C] (`commands.md`, section 6). A different map for each winner is Orogogus's proposal: no
+  script of the corpus does it.
 - A `$server::Mission` that is not in the list is played first, then `Stage0`.
 - **A stage naming a map that does not exist stops the cycle:** `exec: invalid script file <name>.cs.` and
   `loadObject: Error reading file`, then the server stays up with no mission and no fall-back to `Stage0`. Check every
@@ -688,8 +857,8 @@ enabled, Cybrid vehicles are not allowed to use human components", reads the oth
 | File | Holds |
 |---|---|
 | `quickchat.cs` | `function QuickChat1()` … `QuickChat9()`, each one `say(...)` call. The client also calls `InitQuickChat()` if the file defines it, at each join, in the wait room [E; R, 1.003r client] |
-| `deathmessages.cs` | `$deathMessage::genericCount`, `generic0…`, `activeCount`, `active0…` (killer `%s` first), `passiveCount`, `passive0…` (victim first) |
-| `censor.cs` | `$censor::word0…`, lower case, longest form of a word first. Server admins add `<r`, `<y`, `<s`, `<l`, `<b` here to block formatting tags in chat; `<L#>`/`<R#>` wider than the line crash clients [E, not run] |
+| `deathmessages.cs` | `$deathMessage::genericCount`, `generic0…`, `activeCount`, `active0…` (killer `%s` first), `passiveCount`, `passive0…` (victim first). **A file of your own keeps the three counts:** without them a death message ends the server (`commands.md` 9) |
+| `censor.cs` | `$censor::word0`..., lower case, the longest form of a word first. The words are blanked in the chat of the player who has the file, with Options, "Censor Chat Messages" on. Adding `<r`, `<y`, `<s`, `<l`, `<b` there protects that player from chat lines that hang the game (`patterns.md` 8) [C; R, retail 1.000]; it protects nobody else |
 | `autoexec.cs` | the user's start-up file, loose in the game's `Scripts` folder (not in `scripts.vol`): runs `defaultPrefs.cs`, sets the `$Console::*` settings and binds Dynamix's alt camera views (below) [S] |
 | `keyMaps\*.cs` | `newActionMap(Herc)` / `editActionMap(Herc)` then `bindAction(keyboard0, make\|break, [shift\|control\|alt,] key, TO, IDACTION_NAME [, value])` |
 | `master.cs` | the master server lists, the broadcast addresses and the ping settings (below) [S] |
@@ -737,6 +906,8 @@ scripts: a pack takes the addresses its community gives. Stock `console.cs` runs
   (`"IP:<addr>:<port>"`), with `$client::autoDrop` first when set [R], and the column widths of the game's lists,
   `$client::GFLServerList0` ... (with `...Pos0`, `...Sort`, `...SortInc` in a later form).
 - Names are not case-sensitive (SKILL.md 1.1): the file writes `$Client::Camera` and `$client::Name` side by side.
+- **Keep the call sign to plain letters:** one with an accent can cost the player his saved name and vehicle
+  (`commands.md` 8, `export`).
 - It holds no `$pref::` value; two installers ship one (ATR 2's `Starsiege/playerPrefs.cs`, Nightfall 1.1's) [C].
 - Stock `stdlib.cs`'s `loadPlayerPref()` runs it, `if( isFile("playerPrefs.cs")) exec( "playerPrefs.cs" );`, at each
   entry to the vehicle bay [S, R]; no other stock line runs it. The game first calls it at the main menu, after
@@ -898,7 +1069,7 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
 
 | Function | Use |
 |---|---|
-| `randomTransport(%obj, %x1, %y1, %x2, %y2)` | teleport to a random spot in the rectangle, with sound and fade: `setPosition()` 1 s later at `getTerrainHeight(%x, %y) + 60`. Its comment and Dynamix's `STDLIBIN.DOC` say 40 m; the code, which is what runs, adds 60 [S] |
+| `randomTransport(%obj, %x1, %y1, %x2, %y2)` | teleport to a random spot in the rectangle, with sound and fade: `setPosition()` 1 s later at `getTerrainHeight(%x, %y) + 60`. Its comment and Dynamix's `STDLIBIN.DOC` say 40 m; the code, which is what runs, adds 60 [S]. **Scripts from the betas call it with seven arguments** (the object, then x1, y1, z1, x2, y2, z2): in 1.004 take the two z values out, or the vehicle lands in the wrong place [S; read, not run] |
 | `warp(%obj1, %obj2)` | move obj1 to obj2's position |
 | `withinDistance(%obj1, %obj2, %distance)` | true/false |
 | `blast(%exploder, %range, %damage [, %exclude])` | damage players' vehicles within `%range` of an object, falling off linearly to 0 at `%range`; vehicles only (use `damageArea` for structures); it calls `resetLastHitBy()` before each `damageObject()`, so nobody is credited [S]: a vehicle it destroys is its own `%destroyer` [E, 1.004; not run] |
@@ -915,7 +1086,7 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
 | `checkDistance(%obj1, %obj2, %distance, %callback, %time)` | calls `%callback()` at every check (every 5 s) while the two are within `%distance`, and never stops by itself; `%time` is ignored. It called back at every check while the objects stayed in range, stopped while one was out of range, and a second `checkDistance` with the same callback doubled the calls [R, 1.004 and 1.000]: the callback sets a flag and ignores later calls |
 | `checkBoundary("enter"\|"leave", %a, %b, %distance, %callback)` | the same for entering or leaving a range (it uses `getGroupDistance`); it calls back at every 5 s check like `checkDistance` [R, 1.004 and 1.000] |
 | `cycleNavPoint(%player, %nav, %next)` | switches from `%nav` to `%next` (and selects it) whenever the player is within 250 m, checking every 2 s, forever |
-| `missionLog(...)` | logging; writes only when `$missionLogFile` names a file [C] |
+| `missionLog(...)` | one line in the mission log; writes only when `$missionLogFile` names a file [S]. What the stock maps write: section 10, "The mission log" |
 | `getPlayerScore(%p)`, `getTeamScore(%t)`, `initScoreBoard()`, `setRules()`, `teamToColor(%team)` | defined by the game-type library, `DMstdLib.cs` or `CTFstdLib.cs` (`teamToColor` by `CTFstdLib.cs` only) |
 
 **`dropMeteor()`** [S, `multiplayerStdLib.cs` and its comment]:
@@ -944,11 +1115,13 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
   of 0 or below never ends the shower, and the library has no call to stop it (stock `DM_Impact.cs`:
   `dropMeteor("default", -40, -1, ...)`). A dedicated server drops pending schedules at a mission change
   (`servers-and-lifecycle.md`).
-- **The map supplies the meteorite:** each one is `dropPod()` of the shape `MissionGroup\meteorite` from z 1800 to the
-  ground, and `blast()` of 120 m and 7000 at its landing (the distance / 400 s later). Stock `DM_Impact.mis` holds a
-  StaticShape `MissionGroup/Meteorite` [S]. A map can make it by script: `$meteorite=newObject("meteorite",staticshape,
+- **What falls is the game's own burning pod,** as in every `dropPod()`. The map supplies the shape that lies there
+  afterwards, `MissionGroup\meteorite`: it is not drawn while it falls, the server puts it at the landing point when the
+  pod lands [E, 1.004; not run]. Each meteorite is a `dropPod()` of that shape from z 1800 to the ground, and `blast()`
+  of 120 m and 7000 at its landing (the distance / 400 s later). Stock `DM_Impact.mis` holds a StaticShape
+  `MissionGroup/Meteorite` [S]. A map can make it by script: `$meteorite=newObject("meteorite",staticshape,
   "xobstacle.dts");`, then `addToSet("MissionGroup",$meteorite);` and `setShapeVisibility($meteorite,false);` (community
-  `CTF_Red_Star.cs`, RedStar.zip) [C].
+  `CTF_Red_Star.cs`, RedStar.zip) [C]; the last line hides it.
 
 **The Zen, heal and ammo pads** [S]:
 - Triggers with script class `ZenHeal`, `ZenAmmo`, `ZenAll` are already wired. So are twelve pads with a power
@@ -962,6 +1135,10 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
 - **Who is served** (`Zen::work()`): only a vehicle that is shut down. `ZenHeal`, `ZenAmmo`, `ZenAll` and the
   `<Color>Heal` pads have no wait and serve everyone on them at once. A `<Color>Ammo` or `<Color>Zen` pad serves the
   first vehicle alone, for a third of its wait (13 and 23 s), and nobody after that until the wait is over.
+- **Give a pad of your own that has a wait an `onLeave` too:**
+  `function MyPad::trigger::onLeave(%this, %object) { Zen::onLeave(%this, %object); }`. It matters most for a pad that
+  works without shutting down (last argument of `Zen::work()` false): there nothing else forgets the player who left,
+  and he goes on getting the "depleted" and "recharged" messages [S, read; not run].
 - The colour is not a team's: any player can use any pad. Each colour's rate is one `$global`, shared by every trigger
   of that class.
 - **Dynamix's set-up** (`STDLIBIN.DOC`, "Multiplayer Standard Library", Ryan R. Phay, 1999-04-23, on the retail 1.02
@@ -1110,8 +1287,12 @@ Read from the stock scripts themselves (`console.cs`, `datLoad.cs`, `stdlib.cs`,
    - **`exec(stdlib);`**: `stdlib.cs` is loaded once, here, and stays for the whole session. It holds `loadMission()`,
      which loads **every** mission, plus `kick`, `guiLoad`, `loadPlayerPref`, `loadServerPref`, the editor helpers;
    - the canvas, `sound.cs`, `quickchat.cs` (not on a dedicated server); the volumes (`patch.vol` if present, `Darkstar.vol`,
-     `Editor.vol`, `gameObjects.vol`, `shell.vol`); the splash screen (on a client the engine runs `defaultPrefs.cs`
-     once here [R, 1.004, 1.003r and 1.000 clients]); `master.cs`; `$pref::PacketRate = 10;`;
+     `Editor.vol`, `gameObjects.vol`, `shell.vol`, then `Missions.vol` if present); the splash screen (on a client the
+     engine runs `defaultPrefs.cs` once here [R, 1.004, 1.003r and 1.000 clients]); `master.cs`; `$pref::PacketRate = 10;`;
+   - **`Missions.vol` is a free place for a mod's volume.** Stock `console.cs` opens a volume of that name when the game
+     finds one: `if (isFile("Missions.vol")) { newObject( Missions, SimVolume, "Missions.vol" ); }`. So a mod's files
+     packed under that name would be there at the start, before `datLoad.cs`, with no script changed [S, read in the
+     1.000 and 1.004 `console.cs`; not run]. Dynamix's test releases of 1998 kept their maps in it; no mod we know of uses it;
    - between the splash screen and `master.cs`, Dynamix's `console.cs` calls `regOk(...)`: in a game folder copied, not
      installed, it plants a crash 4 to 7 minutes after the start; the community's "5-Min & Portable Crash Fix" `console.cs`
      comments it out, the other copies in the corpus still call it (`patterns.md` 8);
@@ -1234,7 +1415,10 @@ before a dot reaches the block's fields, to read and to write:
   though as the name at the client's receipt, not at `setPilotId()`.
 - **The fields are those of Dynamix's list** (the comment that opens `datPilot_hu.cs`): the twelve a multiplayer block
   sets, and the campaign's `callsign`, `headMedia`, `race`, `personality`, `soundVolName`, the voice lines `CR1` … `DC1`
-  and the rest [S]. In the stock blocks each voice line holds a `.wav` file name in the volume `soundVolName` names
+  and the rest [S]. **Two more are the campaign's alone,** in Dynamix's words: `generic = true;` marks 'a "selectable"
+  generic pilot', one of "the initial pilots"; `isGenericReservoir = true;` marks a replacement, which "cannot be
+  explicitly added to the missions" and appears only when a squad mate dies [S; not run]. A multiplayer block needs
+  neither. In the stock blocks each voice line holds a `.wav` file name in the volume `soundVolName` names
   (`CR1 = "sm_Jaguar_CR1.wav";`, `datpilot_hu.cs`) [S]. A campaign field can hold text a script uses: Orogogus's wingman
   script (tJY forum, "Notes on AI profiles", 2000) sets `CR1 = "My honor is to obey";` in its `Pilot Spirit` block and
   reads it back as `%wingmanName.CR1`, `%wingmanName` holding `getHudName(%wingman)` (so the block's bare name and its
@@ -1322,6 +1506,16 @@ carries from one mission to the next: section 1.
     the same build].
 - **Picking a map in Create Game runs its `.cs` at once** (section 7, step 2). An unchanged copy of a stock `.mis` under
   a new name, with a new `.cs`, is listed as a new map [R, 1.004].
+- **The picture of a map on the server set-up screen** is `prev_MAPNAME.bmp`, MAPNAME being the `.mis` name without its
+  ending. It lies loose in a searched folder or in an open volume. A new map can have one; without it the place stays
+  empty. Dynamix's are 196 x 132 with 8 bits, in Dynamix's own bitmap form; whether the colours of a plain 8-bit `.bmp`
+  come out right is not known. The screen lists only `Multiplayer\*.mis` [E, 1.004; not run with a new map].
+- **A pilot's face or a squad logo of your own** has to be an 8-bit `.bmp` made for the menu's colours; a plain
+  picture from a paint program most likely shows wrong ones [E, 1.004; not run]. Dynamix's `RemapArt.exe`, in the game
+  folder, makes the right form: put a 24-bit picture into `faces\` (100 x 100) or `logos\` (50 x 50), then run it. It
+  changes the file, so keep a copy [S, Pilot Guide]. Other players see neither [E, 1.004].
+- **A shape in another size** on the stock game is an enlarged copy of the model as a file of its own, under a new name;
+  every player needs that file [E, 1.004; not run].
 - **Attract mode:** left untouched at the main menu, the game plays the `.rec` files of its `Recordings` folder [R,
   1.004] (one made on a 1.004 server does not play: `commands.md` 8, `record`). No stock script sets the prefs below; a
   client sets them in `autoexec.cs` below its `exec("defaultPrefs.cs");`, which comes after stock `console.cs` sets
@@ -1342,8 +1536,12 @@ carries from one mission to the next: section 1.
     prints `obsolete recording (V 000.305r, current is V 001.000r)` and the game goes back to the menu; true: it plays.
     The four shipped recordings say `V 000.305r`; a recording made on 1.000 plays on 1.000 with it false [R, retail 1.000
     client alone]. Stock `console.cs` sets it true at every start without `-s`.
-  - Before the play the exe issues `exec($tempVar);` (`exec: invalid script file recordings\<name>.cs`): it looks for a
-    `.cs` of the recording's name beside it (a reading, not tested).
+  - **Before the play the game runs a `.cs` with the recording's name,** if one lies beside it: "playing "test.rec"
+    causes Starsiege to try to run the script "test.cs"" (Dave Scott of Dynamix, "Fun with the recorder") [S]. With none
+    the console prints `exec: invalid script file recordings\<name>.cs` [R, retail 1.000 client]. Its use: `ffEvent(10,
+    2, 20, 3);` skips from second 10 to 20, with a fade out of 2 s and a fade in of 3 s that is done at 20, as three
+    recordings on Dynamix's 1998 test discs do (`No Guns 4U.cs`); `ppStart();` in the console shows the seconds while a
+    recording plays [S].
 
 **Testing** [C]: enable the console (click the small white mark under the version number on the
 main menu, or put `console::enable(true);` in `autoexec.cs`), host the map, and open the console
@@ -1353,7 +1551,10 @@ Functions can be redefined live by typing them on one console line. `$Console::l
 - **Cinematic shapes on a dedicated server.** Stock `sound.cs` opens `cinematic.vol` at start-up, but `console.cs` runs
   `sound.cs` only when the game is not a command-line server, so a dedicated server never opens it [S]. A mission that
   uses cinematic shapes opens it in its own `.cs`: `newObject(cinematicsVol, SimVolume, "cinematic.vol");` [S, Mission
-  Editor readme; community maps do it, C].
+  Editor readme; community maps do it, C]. **The shapes themselves lie in `gameObjects.vol`,** which every start opens,
+  a dedicated server's too: in all copies looked at (the American, German and French discs, the test discs, community
+  installs) `cin_drop.dts` and `cin_cydrop.dts` are there and `cinematic.vol` holds only sounds [S]. So the shapes
+  probably load without the line (not run); Dynamix asks for it, so keep it.
 
 **The terrain editor's `$TED::` values** [S; the engine side E]. Only the stock editor scripts set or read them; no
 map, server or client script of the corpus does. In the mission editor (`-me`) F4 runs `MEShowTed()` (stock `move.cs`)
@@ -1488,6 +1689,9 @@ line (`stdlib.cs`'s: `( 1 << 13 ); // from defs.h`), and it shows its window onl
   but can change each time you load the mission": type it at the console to test (`damageObject(8284, 1000);`), but a
   script names the object by its full path (`damageObject("MissionGroup/RedBase/Command Center", 1000);`; a name may
   hold spaces).
+- **Whose a nav marker is** stands in its `navType` in the `.mis`. On the stock multiplayer maps 240 is yellow, 241
+  blue, 242 red, 243 purple and 249 nobody's, with a few exceptions. The campaign mostly uses 241, for the human and
+  the Cybrid side alike [S, counted over the 75 stock missions]. Which picture each number draws is not known.
 - **Drop points:** vehicles drop at the drop points of the group in turn (the first vehicle at the first, the second at
   the second; after the last the first again), facing the way the point's arrow points. A Herc or tank whose point lies
   a little below the ground is lifted onto it [E, 1.004; not run]. `mis_tree.py --find DropPoint map.mis` lists a map's
@@ -1644,6 +1848,13 @@ starts from a copy of the library's function, as the community's edited librarie
 `missionStdLib.cs` has no `player::onAdd` of its own: `DMstdLib.cs`'s calls it, `CTFstdLib.cs`'s does not. Each writes only when
 `$missionLogFile` is set. 23 of the 24 stock maps with an `onMissionLoad()` of their own leave `logStandardMissionStart();`
 out (`CTF_Balance_of_Power.cs` keeps it), so on those maps the log has no "Mission Started".
+
+**The mission log: what the stock maps write** when `$missionLogFile` names a file [S, read; not run]:
+- each kill (all maps but `Starsiege_Football`), each join (the `DM_` maps only), and the final scores (all maps, but
+  the map's name is not in them);
+- nothing when a player leaves: `multiplayerStdLib.cs`'s own `player::onRemove` replaces the one above.
+- **It holds the players' network addresses: do not pass it on.**
+
 **The checker warns on any callback a map defines again that calls none of what the chain's earlier definition calls**
 (itself or through the map's own functions), and names those calls; a call the map makes in another of its functions
 counts as kept (stock `CTF_Stab_n_Grab.cs` calls CTFstdLib's `initGlobalVars()` in its `onMissionLoad()`, not in its

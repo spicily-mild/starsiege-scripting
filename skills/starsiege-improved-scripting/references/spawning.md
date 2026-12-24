@@ -114,17 +114,21 @@ It is a proposal, not run as a whole. It needs a `Pilot` block with the id 28.
 |---|---|
 | `Loadout::new(name, chassis)` | `True`; a record with the default parts |
 | `Loadout::load(name, file)` | `True` or `False`; a record from a vehicle file |
-| `Loadout::fromVehicle(name, vehicle)` | a record copied from a vehicle in play |
+| `Loadout::fromVehicle(name, vehicle)` | `True` or `False`; a record copied from a vehicle in play |
 | `Loadout::set(name, field, value)` | `True` when the value was accepted |
 | `Loadout::get(name, field)` | the value |
 | `Loadout::check(name)` | `True`, or one console line for each fault |
 | `Loadout::spawn(name, objectName, x, y, z [, rotation])` | the vehicle ID, or `0` |
-| `Loadout::save(name, file)` | writes a vehicle file |
-| `Loadout::replace(name, vehicle)` | a new vehicle in place of an AI one |
-| `Loadout::delete(name)` | frees the record |
+| `Loadout::save(name, file)` | `True` or `False`; writes a vehicle file |
+| `Loadout::replace(name, vehicle)` | the new vehicle's ID, or `0`; a new vehicle in place of an AI one |
+| `Loadout::delete(name)` | `True` or `False`; frees the record |
 
 - The rotation is in degrees.
+- **Nearly every `False` or `0` comes with a console line that names the reason.** Two cases are silent: `delete` of a
+  record that does not exist, and `fromVehicle` when all 64 records are in use (built).
 - There is room for 64 records. The same name can be used again for the next vehicle.
+- **A record outlives a map change** (run). It ends with `Loadout::delete`, with a `Loadout::new` of the same name, or
+  when the program ends. So delete what you no longer need.
 - **`check` tests everything, `spawn` less:** the weight, and the parts you set. Default parts you did not touch are not
   tested at the spawn, so that a stock vehicle which breaks a rule still appears.
 
@@ -151,6 +155,10 @@ function my_fromFile(%file, %name, %x, %y)
 ```
 
 - The path counts from the game folder, for example `"vehicles\\guard1.veh"`.
+- `Loadout::load` looks on the disk first, then in the open volumes. There the file has to be stored without compression
+  (built).
+- **`True` does not mean that every part fits.** `load` names the parts that do not, and `Loadout::spawn` refuses the
+  record until they are mended (built). So ask `Loadout::check` after it.
 - `Loadout::save` writes a file that `loadObject()` and the vehicle lab read. The file holds no place: `loadObject()`
   puts such a vehicle at 0,0,0. A chassis number above 255 is refused.
 
@@ -169,13 +177,14 @@ function my_rearm(%v)
 ```
 
 - **It is a new vehicle.** Do in `vehicle::onAdd` what the new one needs, such as an order.
-- What `replace` gives when it worked is not said. `0` means refused.
+- **`replace` answers the new vehicle's ID,** and the old vehicle is gone. `0` means refused, and the old one stays
+  (run).
 - **A player's vehicle is refused.** Nothing changes the parts of a player's vehicle in play.
 
 | Form | Does | Sure |
 |---|---|---|
 | `Spawn::setSkin(vehicle, skin)` | another skin | built: how it looks was not checked |
-| `Spawn::setClass(vehicle, class)` | another script class | built: its handler was never seen to run |
+| `Spawn::setClass(vehicle, class)` | another script class; answers `True` or `False` | run; its handler was never seen to run |
 
 **A skin has to be a picture file.** With another kind of file stock 1.004 does not draw the vehicle at all. Improved
 shows the stock skin instead, build 52 on (built). A stock player still does not see such a vehicle.
@@ -192,8 +201,9 @@ function my_quick(%x, %y)
 }
 ```
 
-- The values are: chassis, object name, x, y, z, rotation, team, class, pilot. Which of the last ones may be left out is
-  not said, so give all nine.
+- The values are: chassis, object name, x, y, z, rotation, team, class, pilot. **The first five are needed.** The
+  others may be left out from the end, or given as `""` to skip one. Without a team the vehicle is Yellow.
+- **The team is a number from 0 to 4 or a starred tag,** `*IDSTR_TEAM_RED`. The word `red` is refused and gives `0`.
 - `Spawn::object(objectName, className, x, y, z, rotation, team, ...)` is `newObject()` with a place and a team.
 
 Both were run.
@@ -210,7 +220,5 @@ during the mission is unknown to the players' games and can hang them. So `Loado
 
 ## 9. Not known
 
-- Whether a vehicle file may lie inside a volume, and whether a record outlives a map change.
 - Whether `allowVehicle()` limits a spawn.
-- What `fromVehicle`, `save`, `delete`, `replace` and `setClass` give when they worked.
 - Whether the commands work in single player.

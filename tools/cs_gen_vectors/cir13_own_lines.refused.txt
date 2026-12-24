@@ -1,0 +1,5 @@
+shots[1].code: has a text without its closing ": the lines after it would be lost
+shots[2].code: has a { that is never closed: the lines after it would be lost
+shots[3].code: has a } with no { before it: the lines after it would be lost
+shots[4].code: has a } with no { before it: the lines after it would be lost
+shots[5].code: has a text without its closing ': the lines after it would be lost

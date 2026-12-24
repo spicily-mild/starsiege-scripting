@@ -1,0 +1,27 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "DM_Bots",
+   "own_mis": true,
+   "script": {
+    "ai_respawns": {
+     "groups": [
+      5,
+      {
+       "group": "@red",
+       "way": "pod"
+      },
+      {
+       "group": "MissionGroup/AI/blue",
+       "way": "pod"
+      }
+     ]
+    },
+    "game_type": "dm"
+   }
+  }
+ ],
+ "type": "map"
+}

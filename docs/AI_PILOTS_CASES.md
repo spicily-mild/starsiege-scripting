@@ -1,12 +1,14 @@
 # Starsiege AI pilots: the cases behind the rules
 
-This file is the AI skill's [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md). It holds the detail behind the rules of the skill's [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md):
-measured values, the stock and community scripts' worked forms, and the readings of the exe that a rule rests on. The
-rules themselves, what each `Pilot` field and each order does and what a script must do, are in [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md); each
-section here is named from there ("[`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section N"). What a script types (the `Pilot` block's
-syntax, `setPilotId()`, the order keywords, the callbacks) is in the skill `starsiege-cs-scripting`, not here.
+This file is the [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md) of the skill [`starsiege-ai-pilots`](AI_PILOTS.md). It holds the detail behind that skill's
+rules: measured values, the stock and community scripts' worked forms, and the readings of the exe that a rule rests on.
 
-Evidence marks as in [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md): no mark, a rule of the game as experienced scripters teach it; **[S]** the stock
+The rules themselves are in the skill's main file, which is also a document of its own, [`AI_PILOTS.md`](AI_PILOTS.md): what each `Pilot`
+field and each order does and what a script must do. **"The AI rules" below means that file.** It names the sections
+here ("[`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section N"). What a script types (the `Pilot` block's syntax, `setPilotId()`, the order
+keywords, the callbacks) is in the skill `starsiege-cs-scripting`, not here.
+
+Evidence marks as in the AI rules: no mark, a rule of the game as experienced scripters teach it; **[S]** the stock
 scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]** seen in a game run, with its exe;
 **[E, exe]** read in the exe (it explains, it never overrules the others).
 
@@ -29,7 +31,7 @@ scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]
   At `aggressiveness` 1.0 an AI retreats only below about a third of its health, and only when every mount is empty,
   charge included. Like every retreat this needs a target, and an artillery vehicle never retreats [E, 1.004; not
   run].
-- **`aggressiveness` in the maneuver choice** [E, 1.004; not run]: of the maneuvers (section 5 of [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md)) only
+- **`aggressiveness` in the maneuver choice** [E, 1.004; not run]: of the maneuvers (section 5 of the AI rules) only
   Snipe and Ram read it. Snipe: a rookie first attacker weighs it 0.8 when cautious against 0.2 when aggressive; a
   veteran second attacker 1.0 aggressive against 0.8. Ram: the cautious pilot gets the higher weight (veteran 0.7-0.8
   against 0.4-0.6), but the ram weight does not simply fall as `aggressiveness` rises: it neither rises nor falls
@@ -58,9 +60,9 @@ scripts; **[C]** community scripts and documents, credited by handle; **[R, exe]
 
 ## 2. Guards and targets: the measured values
 
-Each item gives the values behind a rule of [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 4 or 5.
+Each item gives the values behind one of the AI rules, section 4 or 5.
 
-- **What each part of the target choice is worth** ([`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 5) [E, 1.004; not run]:
+- **What each part of the target choice is worth** (the AI rules, section 5) [E, 1.004; not run]:
 
   | part | points |
   |---|---|
@@ -78,7 +80,7 @@ Each item gives the values behind a rule of [`SKILL.md`](../skills/starsiege-cs-
   and at `skill` 1.0 an AI's choice holds no chance.
 - **A guard holding a target, with a nearer enemy coming in** [R, 1.003r]: with its target put 450 m off and an enemy
   100 m off (inside `activateDist` 400), the guard switched where `activateDist` + `deactivateBuff` was 500 or 800,
-  and kept the old target where it was 400 (400 + 0). The exe reading of the target choice ([`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 5)
+  and kept the old target where it was 400 (400 + 0). The exe reading of the target choice (the AI rules, section 5)
   does not explain the keeping. Not known: a sum between 400 and 500.
 - **A second enemy coming in while a guard fights a first** [R, 1.003r], with `activateDist` 800, `deactivateBuff`
   100 and the first target 700 m off (inside the sum):
@@ -136,7 +138,7 @@ Each item gives the values behind a rule of [`SKILL.md`](../skills/starsiege-cs-
 ## 3. How Dynamix's campaign scripts bound a chase [S; not run]
 
 The stock campaign gives a new order rather than leave the end of a fight to the pilot. Their pilots are set in the
-`.mis` ([`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 3). The forms:
+`.mis` (the AI rules, section 3). The forms:
 
 - A timer that re-orders while a distance holds: `CA1.cs`, `boundCheck()` every 15 s: within 2000 m of the base,
   `HoldPosition` true, false 10 s later, and `Guard` on the base's power.
@@ -145,7 +147,7 @@ The stock campaign gives a new order rather than leave the end of a fight to the
 - The script choosing the target by distance and ordering `Attack` itself: `HE1.cs`, `updateOrder()`, the player within
   400 m.
 - `Attack` with `HoldPosition` true after it: `HB1.cs`, the patrols; `hc3.cs`; the squad menu's `onAttackMyTarget()`
-  in `missionStdLib.cs`. What the hold does there: [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 4, `HoldPosition`.
+  in `missionStdLib.cs`. What the hold does there: the AI rules, section 4, `HoldPosition`.
 - `HoldFire` true to end a fight: `HA0.cs`, `imperialsRetreat()`.
 - Vehicles more than 1500 m from the player destroyed with `damageObject(%id, 50000)`: `CE2.cs`,
   `metagensAreEscaping()`.
@@ -360,7 +362,7 @@ domain"; 2.0 "Added the AI Auto-Scapping"). The oldest surviving script that pos
   one at once and five scheduled 0.1 s apart
   (`schedule("postAction(" @ %vehicleId @ ",  IDACTION_SHIELD_FOCUS_ADJ, 1);", 0.1);` ...), and
   `IDACTION_SHIELD_TRACK` 1 at once, before the scheduled ones: a single track post, which is not enough for an AI
-  ([`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 8, "Why the tracking is posted on a loop").
+  (the AI rules, section 8, "Why the tracking is posted on a loop").
 - **A fragment in `dm_avalanche.cs`** (mkhcybrids): `vehicle::onAdd()` calls `actiontest()`, which posts
   `IDACTION_SHIELD_FOCUS_SET` 1 and `IDACTION_SHIELD_TRACK` 1 to `$THIS`. Its SCAP post and its repeating
   `schedule("actiontest();",1);` are commented out. `$THIS` is set after the call, so each post goes to the vehicle

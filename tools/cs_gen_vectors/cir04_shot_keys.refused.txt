@@ -1,0 +1,17 @@
+shots[1].camera: is required: one of path, flyby, tower, orbit, dominant
+shots[1].seconds: is required: how long this camera is on
+shots[2].object: does not belong to the camera "path", only to: flyby, tower, orbit, dominant
+shots[2].offset: does not belong to the camera "path", only to: flyby, dominant
+shots[2].path: is required: the name of the Camera Path Rep in the map, such as path1
+shots[3].path: does not belong to the camera "flyby", only to: path
+shots[3].seconds: must be a number from 1 to 600 with at most 2 digits after the point
+shots[3].object: is required: the path of an object of the map, such as MissionGroup/scene/herc1
+shots[4].seconds: must be a number from 1 to 600 with at most 2 digits after the point
+shots[4].object: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+shots[4].place: is required: the place of the camera on the map, three numbers
+shots[5].place: does not belong to the camera "orbit", only to: tower
+shots[5].seconds: must be a number from 1 to 600 with at most 2 digits after the point
+shots[5].distance: must be a number from 1 to 10000 with at most 3 digits after the point
+shots[6].zoom: is not a key of this kind (see the manual for the keys)
+shots[6].other: is required: the path of an object of the map, such as MissionGroup/scene/herc1
+shots[6].offset: must be a list of three numbers from -99999 to 99999, with at most 3 digits after the point: metres to the side, ahead and up

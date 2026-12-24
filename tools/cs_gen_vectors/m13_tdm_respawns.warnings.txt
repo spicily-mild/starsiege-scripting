@@ -1,0 +1,2 @@
+planet_sound: "titan" is silent: titanSounds() of the stock missionStdLib.cs plays no sound. It does no harm. For sound, write meteorSounds(); (a meteor every 1 to 3 minutes): the library's own comment says "for Titan", and the stock mission hd2.cs starts it there. Here that is "weather_sound": "meteor" beside it
+ai_respawns.groups: a group that comes back by ship should have as many vehicles as a ship carries, or more (ship_load; 4 when you leave it out). A smaller group comes back only when all of it is destroyed, or after the time ship_longest

@@ -1,0 +1,1 @@
+shots[4].out: a cut has no colour and no pause: "black" and "colour" of this shot change nothing

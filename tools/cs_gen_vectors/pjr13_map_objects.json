@@ -1,0 +1,66 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "CTF_Bad",
+   "objects": [
+    {
+     "id": "f1",
+     "kind": "flag",
+     "name": "myFlag",
+     "team": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "f2",
+     "kind": "flag",
+     "team": "blue",
+     "x": 9,
+     "y": 0
+    },
+    {
+     "id": "f3",
+     "kind": "flag",
+     "team": "red",
+     "x": 9,
+     "y": 0
+    },
+    {
+     "id": "z",
+     "kind": "zen",
+     "team": "none",
+     "x": 9,
+     "y": 0
+    },
+    {
+     "id": "h",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "d1",
+     "kind": "drop",
+     "team": "blue",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "game_type": "ctf",
+    "teams": [
+     "blue",
+     "yellow"
+    ]
+   },
+   "terrain": {
+    "map": "DM_Avalanche"
+   }
+  }
+ ],
+ "type": "map"
+}

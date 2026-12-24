@@ -1,0 +1,35 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  {
+   "name": "the Red Base",
+   "pad": "MissionGroup/Triggers/RedHeal",
+   "points": 15,
+   "seconds_to_hold": 30.0,
+   "spoils": [
+    "MissionGroup/RedBase/Turrets/T1",
+    "missiongroup\\redbase\\turrets\\t2"
+   ]
+  },
+  {
+   "name": "the Blue Base",
+   "pad": "missiongroup\\triggers\\blueammo",
+   "spoils": []
+  }
+ ],
+ "exe": "1000",
+ "kind": "mode_on_stock_map",
+ "line_end": "crlf",
+ "mission_name": "cnh_Guardian",
+ "mode": "capture_and_hold",
+ "music": [
+  "Purge"
+ ],
+ "planet_sound": "mars",
+ "stock_map": "dm_the_guardian",
+ "teams": [
+  "red",
+  "blue",
+  "purple"
+ ]
+}

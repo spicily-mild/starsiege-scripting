@@ -1,0 +1,1 @@
+log_file: "Console.log" is a file of the game's own. Give the log a name that no file in the game's folder has yet

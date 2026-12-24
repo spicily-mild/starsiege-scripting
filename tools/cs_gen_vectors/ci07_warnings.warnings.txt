@@ -1,0 +1,9 @@
+shots[1].in: changes nothing: no stock cinematic fades its first shot in, and this tool does not either
+shots[2].out: changes nothing: the last shot ends with the fade of "end"
+shots[2].black: changes nothing: the last shot ends with the fade of "end"
+shots[1].out: a cut has no colour and no pause: "black" and "colour" of this shot change nothing
+shots[1].seconds: longer than its camera path: by reckoning the camera is at the last point after about 11.08 seconds and then turns back towards the first. Make the path longer or slower, or the shot shorter
+shots[1].say[2]: starts less than 2 seconds from another sound on the same channel: the second waits until the first has ended. Two speakers take the channels 2 and 3
+shots[1].say[4]: by reckoning the camera is not at that point in time: the shot ends first, and this never happens. Take an earlier point, or leave waypoint out
+shots[2].path: this is the last camera path. Its last point needs the speed 0.000001, or the camera goes round and the functions of the path run again: none of the points you gave has it
+shots[2].do[1]: by reckoning the camera is not at that point in time: the shot ends first, and this never happens. Take an earlier point, or leave waypoint out

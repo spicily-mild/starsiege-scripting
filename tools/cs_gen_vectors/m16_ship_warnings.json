@@ -1,0 +1,18 @@
+{
+ "ai_respawns": {
+  "groups": [
+   {
+    "group": "MissionGroup/AI/red",
+    "orders": "missiongroup\\ai\\red\\path",
+    "way": "ship"
+   }
+  ],
+  "pod_height": 100,
+  "wait": 45
+ },
+ "allow_deathmatch": true,
+ "author": "cs_gen vectors",
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_Either_Way"
+}

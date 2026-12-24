@@ -1,0 +1,762 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evening report - Starsiege archive</title><style>body{background:#0d0f12;color:#d6d6d6;font:14px/1.55 Verdana,Arial,sans-serif;margin:0}
+a{color:#8cf}a:visited{color:#b9a3e6}header{background:#16191e;border-bottom:1px solid #333;padding:8px 18px}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;position:relative;z-index:10}header b{color:#fc6;font-weight:normal;margin-right:6px}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px 4px}nav>a,.dd>span{padding:3px 9px;border-radius:3px;white-space:nowrap;cursor:pointer}
+.dd{position:relative}.dd>span{color:#8cf;outline:none}.dd>span::after{content:" \25BE";color:#888}.dd.cur>span,nav>a.cur{background:#262b33;color:#fc6}
+.dd>div{display:none;position:absolute;left:0;top:100%;background:#16191e;border:1px solid #333;padding:4px 0;min-width:12em;box-shadow:0 4px 12px #000a}
+.dd:hover>div,.dd:focus-within>div{display:block}.dd>div a{display:block;padding:3px 12px;white-space:nowrap}.dd>div a:hover,.dd>div a.cur{background:#262b33}
+main{padding:14px 22px;max-width:1400px}h1{color:#fc6;font-weight:normal;font-size:24px}h2{color:#e9b75a;font-weight:normal;font-size:18px;border-bottom:1px solid #2a2a2a}
+table{border-collapse:collapse}td,th{padding:3px 9px;border-bottom:1px solid #262626;text-align:left;vertical-align:top}th{color:#fc6}
+td.n{text-align:right}pre{background:#111317;border:1px solid #2a2a2a;padding:10px;overflow:auto;white-space:pre-wrap;font:12px/1.45 Consolas,monospace}
+.grid{display:flex;flex-wrap:wrap;gap:10px}.card{background:#15181d;border:1px solid #2a2a2a;padding:6px;width:150px;font-size:11px;word-break:break-all}
+.card img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;background:#000;display:block}
+.muted{color:#888}.tag{background:#262b33;padding:0 5px;border-radius:3px;margin-right:4px}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px solid #2a2a2a}ul.tree li{margin:1px 0}ul.tree summary{cursor:pointer}table.md{margin:8px 0}table.md td,table.md th{border:1px solid #262626}.doc{max-width:1100px}.doc pre{overflow:auto}.toc{margin:8px 0}.guide td:nth-child(1){min-width:15em}.guide td:nth-child(3){white-space:nowrap}blockquote{margin:8px 0;padding:2px 14px;border-left:3px solid #444;color:#bbb}hr{border:0;border-top:1px solid #333}.fl{padding-left:18px;border-left:1px dotted #333}.hex{font-family:monospace;font-size:11px;word-break:break-all;max-width:60em}input.filter{background:#1a1d22;color:#eee;border:1px solid #444;padding:4px;width:22em}footer{color:#777;font-size:11px;padding:16px 22px}.dd.wide>div{columns:2;column-gap:0;width:max-content}.dd.wide .mg{break-inside:avoid;padding-bottom:4px}.dd.wide .mg b{display:block;padding:3px 12px 0;color:#888;font-size:12px}
+@media (min-width:1280px){.dd.wide>div{columns:3}}
+@media (max-width:700px){.dd.wide>div{columns:auto;width:auto;max-height:75vh;overflow:auto}
+main{padding:12px 14px}table{display:block;max-width:100%;overflow-x:auto}
+main,main p,main li,main h1,main h2,main h3{overflow-wrap:anywhere}main td,main th{overflow-wrap:normal}main td:has(>code){overflow-wrap:anywhere;min-width:9em}
+main img,main canvas,main video,main select,main input{max-width:100%}
+.dd{position:static}.dd>div{left:8px;right:8px;min-width:0}}
+</style></head><body><header><b>Starsiege archive</b><span class=muted>Evening report, as one file: it works without the site and without the internet.</span></header><main><script>(function(){var P=null,H=document.head,A=H.appendChild;
+function b64(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}
+function part(k){if(!P)P=JSON.parse(document.getElementById('offpack').textContent);return P[k];}
+H.appendChild=function(n){var m=n.tagName==='SCRIPT'&&/^pack\/(.+)\.js$/.exec(n.getAttribute('src')||''),v;if(!m)return A.call(H,n);
+  function bad(){if(n.onerror)n.onerror(new Event('error'));}
+  v=part(m[1]);if(!v||!window.DecompressionStream){setTimeout(bad,0);return n;}
+  var t=atob(v.slice(1)),u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);
+  new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function(b){
+    if(v.charAt(0)==='j')(0,eval)(new TextDecoder().decode(b));else (window.SSDATA=window.SSDATA||{})[m[1]]=b64(new Uint8Array(b));
+    if(n.onload)n.onload(new Event('load'));},bad);return n;};
+function plain(a){var h=a.getAttribute('href');if(h===null||/^(#|[a-z][a-z0-9+.-]*:)/i.test(h))return;var s=document.createElement('span');while(a.firstChild)s.appendChild(a.firstChild);if(a.parentNode)a.replaceWith(s);}
+new MutationObserver(function(L){L.forEach(function(r){[].forEach.call(r.addedNodes,function(n){if(n.nodeType!==1)return;if(n.tagName==='A')plain(n);else [].forEach.call(n.querySelectorAll('a[href]'),plain);});});})
+  .observe(document.documentElement,{childList:true,subtree:true});
+if(!window.DecompressionStream)document.addEventListener('DOMContentLoaded',function(){var p=document.createElement('p');p.style.color='#e0a060';
+  p.textContent='This browser is too old for a part of this tool. Use a current Chrome, Edge, Firefox or Safari.';document.querySelector('h1').after(p);});})();</script><h1>Evening report</h1><p>Open the log of your Starsiege server and get the evening back: the maps with their results, who destroyed whom, the longest runs, the time played, and a season table over many evenings.</p><p>First time here? The <a href="#offguide" onclick="document.getElementById('offguide').open=true">guide</a> at the end of this page goes through one example, step by step.</p><!--offline--><p class=muted>No file you open leaves your computer.</p><style>
+#ev{max-width:1100px}#ev .evrow{margin:.7em 0}#ev .evdrop{border:1px dashed #888;padding:.8em}#ev [hidden]{display:none!important}#ev #evmsg{min-height:1.4em}#ev #evmsg.evbad,#ev .evwarn{color:#e0a060}#ev details{margin:.6em 0}#ev summary{cursor:pointer}#ev button{margin:.15em 0}
+#ev .evwide{display:block;overflow-x:auto;max-width:100%}#ev table{display:table;border-collapse:collapse;margin:.4em 0}#ev td,#ev th{padding:3px 8px;border-bottom:1px solid #8885;text-align:left;white-space:nowrap;overflow-wrap:normal}#ev td.n{text-align:right}
+#ev .evgrid th:first-child,#ev .evgrid td:first-child{position:sticky;left:0;background:#15181d;color:#fc6}#ev .evgrid td:not(:first-child){text-align:center}
+#ev .evmap{border:1px solid #8885;padding:.4em .7em;margin:.5em 0}#ev .evmap.evoff{opacity:.6}#ev pre{white-space:pre-wrap;overflow-wrap:anywhere}#ev input[type=number]{width:4.5em}#ev select,#ev input{max-width:100%}#ev .evset label{display:inline-block;margin:.2em 1em .2em 0}
+</style><div id="ev">
+<p><b>New, and not tried with a real server's log yet:</b> no such log was found. The page was made after the script that writes it, and tested with logs made in the same form.</p>
+<p>A server log also holds the addresses of the players. The page drops them while it reads: they are never shown and never saved.</p>
+<div class="evrow evdrop" id="evdrop"><b>1. Open logs.</b> <input type="file" id="evfile" multiple accept=".txt,.log,.cs,.json" aria-label="Open logs"> One or many. You can also drop them here, and add more later.<br>
+No log yet? <button type="button" id="evtry">Try it with a made example</button></div>
+<p id="evmsg" role="status">Open a log, or try the example.</p>
+<ul id="evfiles"></ul>
+<details id="evhow"><summary><b>How to switch the log on</b> (once, on the computer that runs the server)</summary>
+<ol><li><b>A dedicated server</b> (started with a file such as <code>Server_DM_ALL.cs</code>): open that file in Notepad and add this line at its end:<pre>$missionLogFile = "log.txt";</pre></li>
+<li><b>A game you host from the menu:</b> open <code>autoexec.cs</code> in the folder <code>scripts</code> of the game. It holds the same line, switched off by two strokes: <code>// $missionLogFile = "log.txt";</code>. Take the two strokes away.</li>
+<li>Start the server again. After the first map, look in the game folder for <code>log.txt</code>. Every map adds to it. If it does not appear, make an empty text file of that name there and try again.</li></ol>
+<p><b>To undo it:</b> take the line out, or put the two strokes back.</p>
+<p><b>So that the log names the maps:</b> most maps leave their own name out of it. Of the 24 maps that come with the game only <code>CTF_Balance_of_Power</code> writes it. On your server you can add this line to a map's <code>.cs</code> file, as the first line inside <code>function onMissionLoad()</code>, after its <code>{</code>:<pre>   logStandardMissionStart();</pre>Keep a copy of the file first. Players need nothing. Or leave the maps alone and type the names on this page.</p>
+<p>With Rock's Server Admin: it switches this log off by itself. In its settings set both <code>$RocksAdminLog</code> and <code>$RocksSSLog</code> to <code>TRUE</code> to get the game's own log. It then goes into the file named by <code>$RocksLogFilename</code> there, not into <code>log.txt</code>.</p></details>
+<details><summary><b>What such a log cannot tell</b></summary><ul>
+<li><b>A name is all it knows of a player.</b> Two people with one name are one player here. One person with two names is two, until you join them below.</li>
+<li><b>Not every map writes everything.</b> The game's deathmatch maps write who joins, who destroys whom and the final table. Its capture the flag maps do not write who joins. Neither writes who leaves. The football map writes only the table. A map with its own functions may write less, or nothing.</li>
+<li><b>The final table holds only those who were there at the end.</b> Who left before gets no points for that map.</li>
+<li><b>A vehicle that is given up is written as destroyed:</b> somebody leaves the server, or goes back to the vehicle bay, while his vehicle stands in the field.</li>
+<li><b>Times are about right, not exact,</b> because leaving is often not written.</li>
+<li><b>A destroyed teammate counts like an enemy.</b> The log does not say which side somebody was on at that moment, nor which side won: the page adds up the table for each side.</li></ul>
+<p>It also reads <code>serverlog.txt</code> (written by <i>PlayerLog.cs</i> and <i>Overrun</i> by Orogogus, <i>OVStdLib.cs</i> by Orogogus, [OF] Pincushion and SDS Dolf Kooz, and maps with the same lines), <code>BoP_ServerLog.txt</code> (<i>BoPstdlib.cs</i> by ~BoP~Crow) and the log of <i>Rock's Server Admin</i>. The first and the last hold no line about who destroyed whom.</p></details>
+<div id="evwork" hidden>
+<h2>2. Look at it</h2>
+<div class="evrow"><label>Show <select id="evscope"></select></label> <label>Title <input id="evtitle" type="text" size="28" maxlength="100" placeholder="for the page to post"></label></div>
+<h3>Players</h3><div id="evplayers"></div>
+<p>"In a row": the most others destroyed on one map without being destroyed in between.</p>
+<h3>Maps played</h3><p>Open a map for its final table. Type its name if the log does not have it. Take the tick away if it should not count in the season.</p><div id="evmaps"></div><datalist id="evstock"></datalist>
+<h3>Who destroyed whom</h3><div id="evgridbox"></div>
+<h2>3. The season</h2>
+<div class="evrow evset"><label>Points by place, the first place first <input id="evpoints" type="text" size="24" maxlength="200"></label> <label>for being in the table <input id="evthere" type="number" min="0" max="1000"></label> <label>players a map needs to count <input id="evmin" type="number" min="1" max="64"></label>
+<label>best evenings that count (0: all) <input id="evbest" type="number" min="0" max="999"></label> <label>a new day begins at <input id="evhour" type="number" min="0" max="23"> o'clock</label></div>
+<p id="evrules"></p><div id="evseason"></div>
+<h3>One player, two names?</h3>
+<div class="evrow"><label>The name <select id="evfrom"></select></label> <label>is the same player as <select id="evto"></select></label> <button type="button" id="evjoin">Join them</button></div><ul id="evjoined"></ul>
+<h2>4. Save</h2>
+<div class="evrow"><button type="button" id="evhtml">Page to post (.html)</button> <label><input type="checkbox" id="evwith" checked> with the season table</label></div>
+<div class="evrow">For a spreadsheet: <button type="button" id="evcsv1">Players (.csv)</button> <button type="button" id="evcsv2">Maps (.csv)</button> <button type="button" id="evcsv3">Who destroyed whom (.csv)</button> <button type="button" id="evcsv4">Season (.csv)</button></div>
+<div class="evrow"><button type="button" id="evkeep">Season file (.json)</button> Everything on this page in one file, without the addresses. Open it here next week, then add the new log.</div>
+<p>In a .csv, a name that begins with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> gets a <code>'</code> in front. Without it a spreadsheet would take the name for a formula.</p>
+<p>This browser also remembers the page until you press <button type="button" id="evforget">Forget everything</button></p>
+</div></div><details id=offguide style='margin-top:2em;border-top:1px solid #333;padding-top:.6em'><summary><b>The guide to this tool</b> (one example, step by step)</summary><div class=doc><p><b>What you end up with:</b> the maps your server played with their results, who destroyed whom, the time played, and a season table over many evenings. You can save it as a small page to post, or as <code>.csv</code> files for a spreadsheet.</p>
+<p><b>New, and not tried with a real server&#x27;s log yet.</b> No such log was found. The page was made after the script of the game that writes the log, and tested with logs made in the same form.</p>
+<p>Your files stay on your computer: the page sends nothing anywhere. A server log also holds the addresses of the players. The page drops them while it reads, and never shows or saves them.</p>
+<h2 id="og-what-you-need">What you need</h2>
+<ul><li>A Starsiege server of your own, version 1.004. A game you host from the menu is one too. The players need nothing.</li><li>A current browser. The page was tested in Chrome.</li></ul>
+<p>You only want to look first? Open the page and press <b>Try it with a made example</b>: two evenings that never were, with invented players.</p>
+<h2 id="og-switch-the-log-on-once">Switch the log on (once)</h2>
+<p>The game can write a log of every map. As it comes, that is switched off.</p>
+<p><b>A dedicated server</b>, started with a file such as <code>Server_DM_ALL.cs</code>:</p>
+<ol><li>Make a copy of that file, so that you can go back.</li><li>Open it in Notepad and add this line at its end:</li></ol>
+<pre>$missionLogFile = &quot;log.txt&quot;;</pre>
+<ol start="3"><li>Save it and start the server again.</li></ol>
+<p><b>A game you host from the menu:</b></p>
+<ol><li>In the game folder open the folder <code>scripts</code>, and make a copy of <code>autoexec.cs</code>.</li><li>Open <code>autoexec.cs</code> in Notepad. It holds the line already, switched off by two strokes: <code>// $missionLogFile = &quot;log.txt&quot;;</code></li><li>Take the two strokes away, save, and start the game again.</li></ol>
+<p>After the first map, look for <code>log.txt</code> in the game folder. Every map adds to it, and nothing ever makes it shorter. If it does not appear, make an empty text file of that name there and try again.</p>
+<p><b>To undo it,</b> take the line out again, or put the two strokes back.</p>
+<p><b>Do you use Rock&#x27;s Server Admin?</b> It switches this log off by itself. In its settings set both <code>$RocksAdminLog</code> and <code>$RocksSSLog</code> to <code>TRUE</code>. The log then goes into the file that <code>$RocksLogFilename</code> names there (<code>RocksDMGameLog.txt</code> in its deathmatch example), not into <code>log.txt</code>.</p>
+<h2 id="og-so-that-the-log-names-the-maps">So that the log names the maps</h2>
+<p>Most maps leave their own name out of the log. Of the 24 maps that come with the game only <code>CTF_Balance_of_Power</code> writes it. You have two ways:</p>
+<ul><li><b>Type the names on the page.</b> Each map has a field for it. Nothing on the server changes.</li><li><b>Add one line to the map&#x27;s <code>.cs</code> file on the server.</b> Keep a copy of the file. Find <code>function onMissionLoad()</code> and put the line right after its <code>{</code>:</li></ul>
+<pre>function onMissionLoad()
+{
+   logStandardMissionStart();</pre>
+<p>Leave the rest of the function as it is. That is how <code>CTF_Balance_of_Power.cs</code> does it. To undo it, take the line out.</p>
+<h2 id="og-from-the-log-to-the-table">From the log to the table</h2>
+<ol><li>Copy <code>log.txt</code> from the server to your computer. You need not empty it: an evening the page has already is not counted twice.</li><li>Open the page and choose the file under <b>1. Open logs</b>. Below it the page says how many lines it understood.</li><li>Under <b>2. Look at it</b> choose the evening.</li><li>Open a map to see its final table. Type its name if it is missing. Take the tick <b>counts in the season</b> away for a map that was only a test.</li><li>Under <b>3. The season</b> type your points, the first place first: <code>10, 6, 4, 3, 2, 1</code> is only a beginning.</li><li>Did somebody play under two names? Choose both under <b>One player, two names?</b> and press <b>Join them</b>. <b>Undo</b> parts them again.</li><li>Press <b>Page to post (.html)</b>. You get one small file without scripts, to put on your site.</li><li>Press <b>Season file (.json)</b> and keep that file. Next week open it first, then the new log.</li></ol>
+<p>Your browser also remembers everything on the page until you press <b>Forget everything</b>. On a computer you share, press it when you are done.</p>
+<h2 id="og-how-the-points-work">How the points work</h2>
+<ul><li>The place comes from the score in the final table. If a table has no score, its kills decide.</li><li>Equal scores share a place, and each gets the points of that place.</li><li>A map counts only if enough players are in its final table. You choose the number.</li><li>With <b>best evenings that count</b> at 5, each player&#x27;s five best evenings are added up. Then nobody has to come every time.</li><li><b>A new day begins at</b> 6 o&#x27;clock, so a game after midnight still belongs to the evening before.</li></ul>
+<h2 id="og-what-such-a-log-cannot-tell">What such a log cannot tell</h2>
+<ul><li><b>A name is all it knows of a player.</b> Two people with one name are one player here.</li><li><b>Not every map writes everything:</b></li></ul>
+<table class=md><tr><th>Maps</th><th>Joining</th><th>Who destroyed whom</th><th>Final table</th></tr><tr><td>The game&#x27;s deathmatch maps</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>The game&#x27;s capture the flag maps, and <code>WAR_Martian_Standoff</code></td><td>no</td><td>yes</td><td>yes</td></tr><tr><td><code>Starsiege_Football</code></td><td>no</td><td>no</td><td>yes</td></tr><tr><td>Maps by players</td><td>depends on the map</td><td>depends</td><td>mostly</td></tr></table>
+<ul><li><b>Leaving is not written by any of the game&#x27;s maps.</b> So the time played is about right, not exact.</li><li><b>A vehicle that is given up is written as destroyed.</b> Somebody who leaves the server, or goes back to the vehicle bay, while his vehicle stands in the field, gets such a line. It names the last one who hit him, or himself.</li><li><b>Only those who were there at the end</b> stand in the final table. Who left before gets no points for that map.</li><li><b>A destroyed teammate counts like an enemy,</b> because the log does not say who was on which side at that moment.</li><li><b>The log does not say which side won.</b> The page adds up the final table for each side. Players who left are missing from that.</li><li><b>A name longer than 20 signs is cut in the final table.</b> The page puts the rest back when another line of the same file has the full name. If not, the player stands there twice: use <b>Join them</b>.</li><li><b>A score is cut to the width of its heading:</b> <code>Score</code> leaves room for five signs.</li></ul>
+<h2 id="og-other-logs-it-reads">Other logs it reads</h2>
+<p>Some map makers wrote logs of their own. The page knows these, from the scripts that write them:</p>
+<table class=md><tr><th>File</th><th>Written by</th><th>What is in it</th></tr><tr><td><code>serverlog.txt</code></td><td><code>PlayerLog.cs</code> and <i>Overrun</i> by Orogogus, <code>OVStdLib.cs</code> by Orogogus, [OF] Pincushion and SDS Dolf Kooz, and other maps with the same lines</td><td>who came and left; for <i>Overrun</i> also the result</td></tr><tr><td><code>BoP_ServerLog.txt</code></td><td><code>BoPstdlib.cs</code> by ~BoP~Crow</td><td>nearly everything</td></tr><tr><td>the log of Rock&#x27;s Server Admin</td><td><code>RocksServerAdmin.cs</code> by Rock</td><td>who came and left, and the maps</td></tr></table>
+<h2 id="og-when-something-looks-wrong">When something looks wrong</h2>
+<ul><li><b>&quot;has no line of a server log this page knows&quot;:</b> you may have chosen <code>console.log</code>. That is another file, about the game itself.</li><li><b>Lines &quot;not understood&quot;:</b> open the list on the page. A map with lines of its own is no trouble; they are left out.</li><li><b>A date the page cannot read, or no time of day:</b> the results are still right, but the evenings or the time played are missing. Please tell us what such a line looks like, without the addresses.</li><li><b>The same map stands there twice:</b> the log was changed by hand in between. Take the tick away from one of them.</li></ul>
+<p>The idea comes from log readers for Starsiege: Tribes, the score book of Red Baron 3-D servers, and the season points of Front Page Sports: Ski Racing.</p></div></details><script>/* Evening report: the rules, without the page. Reads what a Starsiege server wrote about its games and works out results, kills, streaks,
+   time and a season table. Plain JavaScript, no page needed: window.Evening.
+
+   The forms it reads, and the script that writes each:
+   stock      missionStdLib.cs of the game (1.004): missionLog(), missionMsg(), logStandardMissionStart(), logStandardMissionEnd(),
+              player::onAddLog(), player::onRemoveLog(), vehicle::onDestroyedLog()
+   serverlog  multiplayer\serverlog.txt: PlayerLog.cs and Overrun.cs (Orogogus), OVStdLib.cs (Orogogus, [OF] Pincushion, SDS Dolf Kooz), and the
+              maps that carry the same lines
+   bop        BoP_ServerLog.txt: BoPstdlib.cs (~BoP~Crow)
+   rock       the game log of RocksServerAdmin.cs (Rock)
+
+   Addresses of players are dropped here, while a line is read: no game, note or example line holds one. */
+(function (W) {
+"use strict";
+var bare = function () { return Object.create(null); };   // for names as keys: somebody may be called constructor
+var HOUR = 3600000, NAMEW = 20;
+var HEADS = ["Carrier Kills", "Ball Carrier", "Take Ups", "# of Fumbles", "Buildings Destroyed", "Average Ping", "King Kills",
+             "Team", "Squad", "Score", "Kills", "Deaths", "Flags", "Ping", "Crowns", "Taxes", "Executions", "Sacks", "Snuffs", "Chokes", "Claims", "Holds", "Players", "Touchdowns"];
+var SIDES = { "red": "Red", "blue": "Blue", "yell": "Yellow", "purp": "Purple", "neut": "Neutral" };
+var KEYS = /^ {3}(Mission|MaxPlayers|SpawnLimit|FragLimit|TimeLimit|TechLevelLimit|CombatValueLimit|MassLimit|TeamCombatValueLimit|TeamMassLimit|DropInProgress|TeamPlay) ?: *(.*)$/;
+var MONTHS = "janfebmaraprmayjunjulaugsepoctnovdec";
+
+function scrub(s) {                                  // no address leaves this function, a damaged one neither
+  return String(s).replace(/\bIPX?:[0-9A-Fa-f.:]*/g, "[address]").replace(/(^|[^\d.])\d{1,3}(?:\.\d{1,3}){2,3}(?![\d.]*\d)\.?(?::\d*)?/g, "$1[address]");
+}
+function clean(s) { return scrub(String(s).replace(/<f\d>/gi, "").replace(/[\x00-\x1f\x7f]/g, "")).trim(); }
+
+function when(s) {                                   // -> {t: ms, clock: true if a time of day is there}, or null
+  var m, y, mo, d, h = 12, mi = 0, se = 0, c;
+  s = String(s);
+  if ((m = /(?:^|\D)(\d{4})-(\d\d?)-(\d\d?)(?=\D|$)/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = /(?:^|\D)(\d\d?)[\/.-](\d\d?)[\/.-](\d{4}|\d\d)(?=\D|$)/.exec(s))) { mo = +m[1]; d = +m[2]; y = +m[3]; }
+  else if ((m = /([A-Za-z]{3})[a-z]*\.? +(\d\d?)(?!\d|:)/.exec(s.replace(/^[A-Za-z]{3,9},? +(?=[A-Za-z])/, ""))) && MONTHS.indexOf(m[1].toLowerCase()) % 3 === 0 && (y = /(?:^|\D)((?:19|20)\d\d)(?=\D|$)/.exec(s))) {
+    mo = MONTHS.indexOf(m[1].toLowerCase()) / 3 + 1; d = +m[2]; y = +y[1];
+  } else return null;
+  if (y < 100) y += y < 70 ? 2000 : 1900;
+  c = /(\d\d?):(\d\d)(?::(\d\d))? ?([AaPp][Mm])?/.exec(s);
+  if (c) { h = +c[1]; mi = +c[2]; se = +(c[3] || 0); if (c[4]) h = h % 12 + (/p/i.test(c[4]) ? 12 : 0); }
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 59) return null;
+  return { t: Date.UTC(y, mo - 1, d, h, mi, se), clock: !!c };
+}
+
+function heads(s) {                                  // the headings of the final table, as the script wrote them one space apart -> [[text, width]]
+  var out = [], i = 0, k, w;
+  while (i < s.length) {
+    if (s[i] === " ") i++;                           // the one space in front of every column
+    w = null;
+    for (k = 0; k < HEADS.length; k++) if (s.substr(i, HEADS[k].length) === HEADS[k] && (i + HEADS[k].length >= s.length || s[i + HEADS[k].length] === " ")) { w = HEADS[k]; break; }
+    if (w === null) w = /^ *[^ ]*/.exec(s.slice(i))[0];
+    if (!w) break;
+    out.push([w, w.length]); i += w.length;
+  }
+  return out;
+}
+function cells(s, hs) { var out = [], i = 0; hs.forEach(function (h) { out.push(s.substr(i + 1, h[1]).trim()); i += 1 + h[1]; }); return out; }
+function mergeHeads(g) {                             // a heading of two words that is not in HEADS falls apart: its first word then stands over nothing in every row
+  for (var i = 0; i + 1 < g.cols.length;) {
+    if (HEADS.indexOf(g.cols[i]) < 0 && g.rows.length && g.rows.every(function (r) { return !r.c[i]; })) {
+      g.cols.splice(i, 2, g.cols[i] + " " + g.cols[i + 1]); g.rows.forEach(function (r) { r.c.splice(i, 1); });
+    } else i++;
+  }
+}
+function secs(s) {                                   // "1 minute, 32 seconds" -> 92
+  var m = /^(?:(\d+) minutes?)?(?:, )?(?:(\d+) seconds?)?$/.exec(String(s).trim());
+  return m && (m[1] || m[2]) ? (+(m[1] || 0)) * 60 + (+(m[2] || 0)) : null;
+}
+
+/* one log -> {games, lines, read, other: [example lines], others: n, forms: {}, clock, empty, bad}
+   game: {id, form, map, set, t0, t1, clock, end, start, on: [names there at the start], cols, rows: [{n, c, left}], ev, file}
+   ev:   ["j", t, name], ["l", t, name], ["k", t, victim, 1 if a player, killer, 1 if a player], ["s", t, victim] destroyed by nobody else */
+function read(text, file) {
+  var R = { file: String(file || "log").replace(/^.*[\\\/]/, ""), games: [], lines: 0, read: 0, other: [], others: 0, forms: {}, clock: true, empty: 0, bad: "" };
+  if (/\x00/.test(String(text).slice(0, 4000))) { R.bad = "is not a text file"; return R; }
+  var ls = String(text).split(/\r\n|\n|\r/), cur = null, tab = null, prev = null, table = null, block = false, on = bare(), form = "", i;
+
+  function game(t, implicit) {
+    var g = { form: form, map: "", set: {}, t0: t, t1: t, clock: true, end: false, start: !implicit, on: [], cols: [], rows: [], ev: [], file: R.file };
+    if (implicit && prev && prev.t1 !== null && t !== null && t - prev.t1 >= 0 && t - prev.t1 < 2 * HOUR) g.t0 = prev.t1;
+    if (form !== "stock") g.on = Object.keys(on);
+    return g;
+  }
+  function need(t) {
+    if (cur && !cur.start && t !== null && cur.t1 !== null && t - cur.t1 > 2 * HOUR) close(false);        // a log of comings and goings alone has no maps: a long quiet parts it
+    if (!cur) cur = game(t, true); if (t !== null) { if (cur.t0 === null) cur.t0 = t; cur.t1 = t; } tab = null; return cur;
+  }
+  function close(done) {
+    if (!cur) return;
+    cur.end = done;
+    if (cur.ev.length || cur.rows.length || done) R.games.push(cur);
+    prev = cur; tab = done ? cur : null; cur = null;
+  }
+  function start(t, map) {
+    if (cur && !cur.start && !cur.named) {           // what came after the last end belongs to this map; a kill in those few seconds to the one before
+      var late = prev && t !== null && prev.t1 !== null && t - prev.t1 < 120000, keep = cur.ev.filter(function (e) { return e[0] === "j" || e[0] === "l"; });
+      if (keep.length === cur.ev.length || late) {
+        if (late) prev.ev = prev.ev.concat(cur.ev.filter(function (e) { return e[0] === "k" || e[0] === "s"; }));
+        cur.ev = keep; cur.start = true; cur.t0 = t; cur.t1 = t; cur.map = map || cur.map; tab = null; return;
+      }
+    }
+    close(false); cur = game(t, false); cur.map = map || ""; tab = null;
+  }
+  function join(t, n) { need(t).ev.push(["j", t, n]); on[n] = 1; }
+  function leave(t, n, d) { var g = need(t); if (d && g.on.indexOf(n) < 0 && !g.ev.some(function (e) { return e[2] === n; })) g.ev.push(["j", Math.max(g.t0, t - d * 1000), n]); g.ev.push(["l", t, n]); delete on[n]; }
+  function put(n, col, v, left) {                    // BoP: one line per number
+    var g = left ? need(null) : (cur || tab), r;
+    if (!g) return;
+    if (!g.cols.length) g.cols = ["Score", "Kills", "Deaths"];
+    r = g.rows.filter(function (r) { return r.n === n; })[0];
+    if (!r) g.rows.push(r = { n: n, c: ["", "", ""], left: left });
+    r.c[col] = v;
+  }
+
+  var gone = bare();
+  function line(s) {
+    var m, w, t, r, k;
+    if (table) {                                     // rows of the final table: 3 spaces, the name in 20 places, the address in 20, then the columns
+      if (/^ {3}/.test(s) && s.length >= 43 && !KEYS.test(s)) {
+        tab.rows.push({ n: clean(s.substr(3, NAMEW)), raw: s.substr(3, NAMEW).replace(/ +$/, ""), c: cells(s.slice(43), table).map(clean) }); return true;
+      }
+      mergeHeads(tab); table = null;
+    }
+    if (tab && /^ {3}Name {16}Connection {10}/.test(s)) { table = heads(s.slice(43)); tab.cols = table.map(function (h) { return h[0].trim(); }); tab.rows = []; return true; }
+    if (/^-{60,}$/.test(s)) { block = true; return true; }
+    if (block && (m = KEYS.exec(s))) {
+      if (cur) { if (m[1] === "Mission") cur.map = clean(m[2]); else cur.set[m[1]] = clean(m[2]); }
+      return true;
+    }
+    // Rock's Server Admin: date time - text
+    if ((m = /^(\d\d?\/\d\d?\/\d\d(?:\d\d)?) (\d\d?:\d\d:\d\d) - (.*)$/.exec(s))) {
+      w = when(m[1] + " " + m[2]); t = w && w.t; s = m[3]; form = "rock"; R.forms.rock = 1;
+      if ((m = /^\tEntered\t([^\t]*)/.exec(s))) { join(t, clean(m[1])); return true; }
+      if (/^\tExited\tDropped Connection/.test(s)) return true;
+      if ((m = /^\tExited\t([^\t]*)/.exec(s))) { leave(t, clean(m[1])); return true; }
+      if ((m = /^New Game Start: (.*?)(?: \(\d+ of \d+\))?$/.exec(s))) { start(t, clean(m[1])); return true; }
+      if ((m = /^Game Complete: (.*?)(?: \(\d+ of \d+\))?$/.exec(s))) { need(t).map = clean(m[1]); close(true); return true; }
+      if (/^Server Start: /.test(s)) { on = bare(); return true; }
+      return /^(Log (Opened|Closed)|Server Auto-Restart|\t(Admin[+-]|Idle|Unk|AutoBan|R99Ban|RigBan|Banned|Kicked)\t)/.test(s);
+    }
+    // serverlog.txt: date, time -- text
+    if ((m = /^(\d\d?\/\d\d?\/\d\d(?:\d\d)?), (\d\d?:\d\d:\d\d) -- (.*)$/.exec(s))) {
+      w = when(m[1] + " " + m[2]); t = w && w.t; s = m[3]; form = "serverlog"; R.forms.serverlog = 1;
+      if ((m = /^(.*) joined the game(?: \([^()]*\))? *$/.exec(s)) || (m = /^(.*) entered the game and his IP is.*$/.exec(s))) { join(t, clean(m[1])); return true; }
+      if ((m = /^(.*) left the game(?: \(([^()]*)\))?(?: -- (.*))? *$/.exec(s)) || (m = /^(.*) left the game and his IP is.*$/.exec(s))) { leave(t, clean(m[1]), secs(m[3] || m[2] || "")); return true; }
+      if (s === "server start" || s === "MissionLoad") { start(t, ""); return true; }
+      if ((m = /^OVStart (.*)$/.exec(s))) { need(t).map = clean(m[1]); cur.named = true; return true; }
+      if ((m = /^Game Over (.*), (\d+) kills, (\d+) waves$/.exec(s))) { need(t).set = { lasted: clean(m[1]), kills: m[2], waves: m[3] }; close(true); return true; }
+      return false;
+    }
+    if (form === "serverlog" && tab) {
+      if (s === "Name: Score Kills") { tab.cols = ["Score", "Kills"]; return true; }
+      if (tab.cols.length && (m = /^ {2}(.*): (-?[\d.]*) (-?[\d.]*)$/.exec(s))) { tab.rows.push({ n: clean(m[1]), c: [m[2], m[3]] }); return true; }
+    }
+    // BoP: date time WORD "name" ...
+    if ((m = /^(\d\d?\/\d\d?\/\d\d(?:\d\d)?) (\d\d?:\d\d:\d\d) ([A-Z][A-Z ]*?) +(.*)$/.exec(s))) {
+      w = when(m[1] + " " + m[2]); t = w && w.t; k = m[3]; r = m[4]; form = "bop"; R.forms.bop = 1;
+      if (k === "LOADING") { start(t, clean(r)); gone = bare(); return true; }
+      if (k === "ENDING") { need(t).map = clean(r) || cur.map; close(true); return true; }
+      if (k === "ADDING" && (m = /^"(.*)" From /.exec(r))) { delete gone[clean(m[1])]; join(t, clean(m[1])); return true; }
+      if (k === "REMOVING" && (m = /^"(.*)" Duration : (.*)$/.exec(r))) { leave(t, clean(m[1]), secs(m[2])); gone[clean(m[1])] = 1; return true; }
+      if (k === "PERFORMANCE" && (m = /^"(.*)" kills  : (\S*) deaths : (\S*)$/.exec(r))) { put(clean(m[1]), 1, clean(m[2]), !!gone[clean(m[1])]); put(clean(m[1]), 2, clean(m[3]), !!gone[clean(m[1])]); return true; }
+      if (k === "POINTS" && (m = /^"(.*)" scored : (\S*)$/.exec(r))) { put(clean(m[1]), 0, clean(m[2]), !!gone[clean(m[1])]); return true; }
+      if (k === "KILL" && (m = /^"(.*)" killed "(.*)"$/.exec(r))) { need(t).ev.push(["k", t, clean(m[2]), 1, clean(m[1]), 1]); return true; }
+      if (k === "SUICIDE" && (m = /^"(.*)" killed themself$/.exec(r))) { need(t).ev.push(["s", t, clean(m[1])]); return true; }
+      return /^(UNAUTH|ADMIN|BANN)/.test(k);
+    }
+    // the game's own log: date: text
+    k = s.indexOf(": ");
+    if (k > 0 && k < 60 && /\d/.test(s.slice(0, k))) {
+      w = when(s.slice(0, k)); t = w ? w.t : null; s = s.slice(k + 2); r = true;
+      var was = form; form = "stock";
+      if (s === "Mission Started") { start(t, ""); block = true; }
+      else if (/^Mission Ended\. +Final Scores:$/.test(s)) { need(t); close(true); }
+      else if ((m = /^(.*) \((-?\w*), ?([^()]*)\) {1,2}killed by (.*) \((-?\w*), ?([^()]*)\)\.?$/.exec(s))) {
+        var vp = +m[2] > 0 ? 1 : 0, kp = +m[5] > 0 ? 1 : 0, v = clean(m[1]), n = clean(m[4]);
+        need(t).ev.push(vp && m[2] === m[5] ? ["s", t, v] : ["k", t, vp ? v : "", vp, n === "False" ? "" : n, kp]);
+        if (vp) raws[m[1]] = v;
+        if (kp) raws[m[4]] = n;
+      }
+      else if ((m = /^(.*) \((-?\w*), ?([^()]*)\) joined the game\.$/.exec(s))) { raws[m[1]] = clean(m[1]); join(t, clean(m[1])); }
+      else if ((m = /^(.*) \((-?\w*), ?([^()]*)\) left the game\.$/.exec(s))) { raws[m[1]] = clean(m[1]); leave(t, clean(m[1])); }
+      else { r = false; form = was; }
+      if (r) { R.forms.stock = 1; if (w && !w.clock) R.clock = false; if (!w) R.undated = (R.undated || 0) + 1; }
+      return r;
+    }
+    return /^#{12}$/.test(s);                        // BoP's line before LOADING
+  }
+  var raws = bare();                                     // a name as the log wrote it -> as shown
+  for (i = 0; i < ls.length; i++) {
+    if (!ls[i].trim()) continue;
+    R.lines++;
+    if (line(ls[i])) R.read++;
+    else { R.others++; if (R.other.length < 20) R.other.push(scrub(ls[i].replace(/[\x00-\x1f\x7f]/g, " ")).slice(0, 160)); }
+  }
+  if (table) mergeHeads(tab);
+  close(false);
+
+  // the final table holds only the first 20 letters of a name; the other lines hold all of it
+  var full = bare();
+  Object.keys(raws).forEach(function (n) { var c = n.slice(0, NAMEW).replace(/ +$/, ""); (full[c] = full[c] || bare())[raws[n]] = 1; });
+  R.games.forEach(function (g) {
+    var known = bare();
+    g.rows.forEach(function (r) {
+      var f = r.raw && full[r.raw] ? Object.keys(full[r.raw]) : [], here;
+      if (f.length > 1) { here = f.filter(function (n) { return g.ev.some(function (e) { return e[2] === n || e[4] === n; }); }); f = here.length === 1 ? here : []; }
+      if (f.length === 1) r.n = f[0];
+      delete r.raw; r.left = !!r.left; known[r.n] = 1;
+    });
+    if (g.form === "bop") {                          // its kills name the vehicle: a name that never joined and has no line of points is no player's
+      g.on.forEach(function (n) { known[n] = 1; });
+      g.ev.forEach(function (e) { if (e[0] === "j" || e[0] === "l") known[e[2]] = 1; });
+      g.ev.forEach(function (e) { if (e[0] === "k") { e[3] = known[e[2]] ? 1 : 0; e[5] = known[e[4]] ? 1 : 0; } });
+    }
+    g.clock = R.clock && g.t0 !== null; delete g.named;
+    g.id = hash(JSON.stringify([g.ev[0] || g.t1, g.ev.length ? 0 : g.rows]));
+  });
+  // people who came or left after the last map, before the next one began: not a map
+  var real = R.games.filter(function (g) { return g.start || g.end || g.rows.length || g.ev.some(function (e) { return e[0] === "k" || e[0] === "s"; }); });
+  if (real.length) R.games = real;
+  R.empty = R.games.filter(function (g) { return !g.ev.length && !g.rows.length; }).length;
+  R.games = R.games.filter(function (g) { return g.ev.length || g.rows.length; });
+  if (!R.read) R.bad = "has no line of a server log this page knows";
+  return R;
+}
+function hash(s) { var a = 0xdeadbeef, b = 0x41c6ce57, i, c; for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
+
+/* what the page keeps */
+function fresh() { return { v: 1, games: [], alias: bare(), maps: bare(), skip: bare(), points: "10, 6, 4, 3, 2, 1", there: 0, min: 2, best: 0, hour: 6, title: "" }; }
+function short(g, n) { return JSON.stringify(g.rows.slice(0, n).map(function (r) { return [r.n.slice(0, NAMEW).trim(), r.c]; })); }
+function weight(g) { return (g.ev.length + g.rows.length) * 1e6 + g.rows.reduce(function (n, r) { return n + r.n.length; }, 0); }      // of two copies the one with more lines is kept, then the one with the longer names
+function same(a, b) {                                // one game out of two copies of a log, one of them perhaps saved before the game was over
+  var n = Math.min(a.ev.length, b.ev.length), i;
+  if (a.form !== b.form) return false;
+  i = Math.min(a.rows.length, b.rows.length); if (short(a, i) !== short(b, i)) return false;      // an older copy may stop inside the table, or know a long name only by its first 20 letters
+  if (!n) return a.ev.length === b.ev.length && a.t1 === b.t1 && i > 0;
+  if (a.t0 === null || !a.clock) { if (a.ev.length !== b.ev.length || n < 3) return false; }
+  for (i = 0; i < n; i++) if (JSON.stringify(a.ev[i]) !== JSON.stringify(b.ev[i])) return false;
+  return true;
+}
+function add(st, games) {                            // -> {added, twice}
+  var old = st.games.slice(), twice = 0, added = 0, used = bare();
+  st.games.forEach(function (g) { used[g.id] = 1; });
+  games.forEach(function (g) {
+    var h = old.filter(function (o) { return same(o, g); })[0], id = g.id, i = 2;
+    if (h) { twice++; if (weight(g) > weight(h)) { id = h.id; Object.keys(g).forEach(function (k) { h[k] = g[k]; }); h.id = id; } return; }
+    while (used[g.id]) g.id = id + "-" + i++;
+    used[g.id] = 1; st.games.push(g); added++;
+  });
+  st.games = st.games.map(function (g, i) { return [g, i]; }).sort(function (a, b) { return a[0].t0 !== null && b[0].t0 !== null ? a[0].t0 - b[0].t0 || a[1] - b[1] : a[1] - b[1]; }).map(function (x) { return x[0]; });
+  return { added: added, twice: twice };
+}
+function load(text) {                                // a season file -> a state, or null; nothing in it is trusted
+  var o, s = fresh(), str = function (x) { return clean(x === undefined || x === null ? "" : x).slice(0, 200); }, num = function (x) { return typeof x === "number" && isFinite(x) ? x : null; };
+  try { o = JSON.parse(text); } catch (e) { return null; }
+  if (!o || o.v !== 1 || !Array.isArray(o.games)) return null;
+  try {
+    s.games = o.games.map(function (g) {
+      var set = {}; Object.keys(g.set || {}).slice(0, 20).forEach(function (k) { set[str(k)] = str(g.set[k]); });
+      return { form: /^(stock|serverlog|bop|rock)$/.test(g.form) ? g.form : "stock", map: str(g.map), set: set, t0: num(g.t0), t1: num(g.t1), clock: !!g.clock && num(g.t0) !== null, end: !!g.end, start: !!g.start,
+        on: (g.on || []).map(str), cols: (g.cols || []).map(str), rows: (g.rows || []).map(function (r) { return { n: str(r.n), c: (r.c || []).map(str), left: !!r.left }; }),
+        ev: (g.ev || []).filter(function (e) { return /^[jlks]$/.test(e[0]); }).map(function (e) { return e[0] === "k" ? ["k", num(e[1]), str(e[2]), e[3] ? 1 : 0, str(e[4]), e[5] ? 1 : 0] : [e[0], num(e[1]), str(e[2])]; }), file: str(g.file), id: str(g.id) };
+    });
+    ["alias", "maps", "skip"].forEach(function (k) { Object.keys(o[k] || {}).forEach(function (n) { s[k][str(n)] = k === "skip" ? 1 : str(o[k][n]); }); });
+    s.points = str(o.points) || s.points; ["there", "min", "best", "hour"].forEach(function (k) { if (num(o[k]) !== null && o[k] >= 0) s[k] = Math.floor(o[k]); }); s.title = str(o.title);
+  } catch (e) { return null; }
+  return s;
+}
+function who(st, n) { var i = 0; while (Object.prototype.hasOwnProperty.call(st.alias, n) && i++ < 50) n = st.alias[n]; return n; }
+function allNames(st) {
+  var o = bare();
+  st.games.forEach(function (g) { g.rows.forEach(function (r) { o[r.n] = 1; }); g.on.forEach(function (n) { o[n] = 1; }); g.ev.forEach(function (e) { if (e[0] !== "k" || e[3]) o[e[2]] = 1; if (e[0] === "k" && e[5]) o[e[4]] = 1; }); });
+  delete o[""]; return Object.keys(o).sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+}
+function points(s) { return String(s).split(/[,;\s]+/).filter(Boolean).map(Number).filter(function (n) { return isFinite(n); }); }
+function side(s) { return SIDES[String(s).toLowerCase().slice(0, 4).trim()] || s; }
+function evening(st, g) {
+  if (g.t0 === null) return "file " + g.file;
+  return new Date(g.t0 - (g.clock ? st.hour * HOUR : 0)).toISOString().slice(0, 10);
+}
+function kind(g) {
+  var c = g.cols.join(",");
+  return c === "Squad,Score,Kills,Deaths" ? "a deathmatch map" : c === "Team,Squad,Score,Kills,Deaths" ? "a team deathmatch map" : c === "Team,Score,Flags,Carrier Kills,Kills,Deaths" ? "a capture the flag map" : "a map";
+}
+
+/* one game worked out: players, places, sides */
+function sum(st, g) {
+  var P = bare(), order = [], out = { g: g, id: g.id, map: st.maps[g.id] || g.map, kind: kind(g), skip: !!st.skip[g.id], ev: evening(st, g), lines: 0, pairs: [], sides: null, first: [], by: "" };
+  function p(n) { n = who(st, n); if (!P[n]) { P[n] = { n: n, k: 0, d: 0, self: 0, ck: 0, cd: 0, run: 0, best: 0, ms: 0, on: null, last: null, seen: false, rows: [], place: 0, score: null }; order.push(n); } return P[n]; }
+  g.on.forEach(function (n) { var x = p(n); x.on = g.t0; x.seen = true; });
+  function here(x, t) { if (!x.seen) { x.on = g.t0; x.seen = true; } else if (x.on === null) x.on = t; x.last = t; }
+  g.ev.forEach(function (e) {
+    var a, b;
+    if (e[0] === "j") { a = p(e[2]); if (a.on === null) a.on = e[1]; a.seen = true; a.last = e[1]; }
+    else if (e[0] === "l") { a = p(e[2]); here(a, e[1]); if (g.clock) a.ms += Math.max(0, e[1] - a.on); a.on = null; }
+    else if (e[0] === "s") { out.lines++; if (!e[2]) return; a = p(e[2]); here(a, e[1]); a.d++; a.self++; a.run = 0; out.pairs.push([a.n, a.n]); }
+    else {
+      out.lines++;
+      a = e[3] ? p(e[2]) : null; b = e[5] ? p(e[4]) : null;
+      if (a) { here(a, e[1]); a.d++; a.run = 0; }
+      if (b) here(b, e[1]);
+      if (a && a === b) a.self++;                    // two joined names of one person
+      else if (b) { if (a) { b.k++; if (++b.run > b.best) b.best = b.run; } else b.ck++; }
+      else if (a) a.cd++;
+      if (a || b) out.pairs.push([b ? b.n : "", a ? a.n : ""]);
+    }
+  });
+  g.rows.forEach(function (r) { p(r.n).rows.push(r); });
+  var ps = g.cols.indexOf("Score"), kc = g.cols.indexOf("Kills"), dc = g.cols.indexOf("Deaths"), tc = g.cols.indexOf("Team"), fc = g.cols.indexOf("Flags"), by = ps >= 0 ? ps : kc;
+  out.by = by >= 0 ? g.cols[by] : "";
+  var logged = g.form !== "stock";                   // these forms write every leaving, the game's own libraries do not
+  order.forEach(function (n) {
+    var x = P[n], still = x.rows.some(function (r) { return !r.left; });
+    if (x.on === null && !x.seen && still) x.on = g.t0;
+    if (x.on !== null && g.clock) x.ms += Math.max(0, (still || logged ? g.t1 : x.last === null ? x.on : x.last) - x.on);
+    if (!out.lines) x.rows.forEach(function (r) { if (kc >= 0) x.k += parseFloat(r.c[kc]) || 0; if (dc >= 0) x.d += parseFloat(r.c[dc]) || 0; });
+    x.rows.forEach(function (r) { var v = by >= 0 && !r.left ? parseFloat(r.c[by]) : NaN; if (!isNaN(v) && (x.score === null || v > x.score)) x.score = v; });
+    if (tc >= 0 && x.rows.length) x.side = side(x.rows[0].c[tc]);
+  });
+  var rank = order.map(function (n) { return P[n]; }).filter(function (x) { return x.score !== null; }).sort(function (a, b) { return b.score - a.score; });
+  rank.forEach(function (x, i) { x.place = i && rank[i - 1].score === x.score ? rank[i - 1].place : i + 1; });
+  out.players = rank.concat(order.map(function (n) { return P[n]; }).filter(function (x) { return x.score === null; }));
+  out.ranked = rank.length;
+  out.first = rank.filter(function (x) { return x.place === 1; });
+  if (tc >= 0) {
+    var S = bare();
+    g.rows.forEach(function (r) { if (r.left || by < 0) return; var s = side(r.c[tc]) || "?"; S[s] = S[s] || { side: s, n: 0, sum: 0, flags: 0 }; S[s].n++; S[s].sum += parseFloat(r.c[by]) || 0; if (fc >= 0) S[s].flags += parseFloat(r.c[fc]) || 0; });
+    out.sides = Object.keys(S).map(function (k) { return S[k]; }).sort(function (a, b) { return b.flags - a.flags || b.sum - a.sum; }); out.flags = fc >= 0;
+  }
+  return out;
+}
+
+/* everything. scope: "" for all games, or an evening's key */
+function report(st, scope) {
+  var all = st.games.map(function (g) { return sum(st, g); }), R = { evenings: [], games: [], players: [], names: [], grid: {}, season: [], clock: true, comp: false }, seen = bare(), P = bare(), S = bare(), pts = points(st.points);
+  all.forEach(function (x) { if (!seen[x.ev]) { seen[x.ev] = 1; R.evenings.push({ key: x.ev, label: label(x.ev) }); } });
+  R.games = all.filter(function (x) { return !scope || x.ev === scope; });
+  R.games.forEach(function (x) {
+    if (!x.g.clock) R.clock = false;
+    x.players.forEach(function (q) {
+      var a = P[q.n] = P[q.n] || { n: q.n, maps: 0, wins: 0, k: 0, d: 0, self: 0, ck: 0, cd: 0, best: 0, ms: 0 };
+      a.maps++; if (q.place === 1 && x.ranked > 1) a.wins++;
+      a.k += q.k; a.d += q.d; a.self += q.self; a.ck += q.ck; a.cd += q.cd; a.ms += q.ms; if (q.best > a.best) a.best = q.best;
+    });
+    x.pairs.forEach(function (p) { var k = JSON.stringify(p); R.grid[k] = (R.grid[k] || 0) + 1; if (!p[0] || !p[1]) R.comp = true; });
+  });
+  R.players = Object.keys(P).map(function (n) { return P[n]; }).sort(function (a, b) { return b.k - a.k || a.d - b.d || (a.n < b.n ? -1 : 1); });
+  R.names = R.players.filter(function (a) { return Object.keys(R.grid).some(function (k) { return JSON.parse(k).indexOf(a.n) >= 0; }); }).map(function (a) { return a.n; });
+  all.forEach(function (x) {
+    if (x.skip) return;
+    var counts = x.ranked >= Math.max(1, st.min);
+    x.players.forEach(function (q) {
+      var a = S[q.n] = S[q.n] || { n: q.n, by: {}, maps: 0, wins: 0, k: 0, d: 0, ms: 0, best: 0 };
+      a.by[x.ev] = a.by[x.ev] || 0; a.maps++; a.k += q.k; a.d += q.d; a.ms += q.ms; if (q.best > a.best) a.best = q.best;
+      if (counts && q.place) { a.by[x.ev] += (pts[q.place - 1] || 0) + (st.there || 0); if (q.place === 1) a.wins++; }
+    });
+  });
+  R.season = Object.keys(S).map(function (n) {
+    var a = S[n], v = Object.keys(a.by).map(function (k) { return a.by[k]; }).sort(function (x, y) { return y - x; });
+    a.ev = v.length; a.pts = (st.best > 0 ? v.slice(0, st.best) : v).reduce(function (x, y) { return x + y; }, 0); return a;
+  }).sort(function (a, b) { return b.pts - a.pts || b.wins - a.wins || b.k - a.k || (a.n < b.n ? -1 : 1); });
+  R.season.forEach(function (a, i) { var b = R.season[i - 1]; a.place = i && b.pts === a.pts ? b.place : i + 1; });
+  return R;
+}
+
+/* text for people */
+var DAY = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" "), MON = "January February March April May June July August September October November December".split(" ");
+function label(key) { var d = new Date(key + "T00:00:00Z"); return /^\d{4}-/.test(key) && !isNaN(d) ? DAY[d.getUTCDay()] + ", " + d.getUTCDate() + " " + MON[d.getUTCMonth()] + " " + d.getUTCFullYear() : key.replace(/^file /, "No date read: "); }
+function hm(t) { return t === null ? "" : new Date(t).toISOString().slice(11, 16); }
+function dur(ms) { var m = Math.round(ms / 60000); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + ("0" + m % 60).slice(-2); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+function numb(n) { return String(Math.round(n * 100) / 100); }
+function tbl(head, rows, cls) {                      // rows: arrays; a number goes to the right
+  return '<div class="evwide"><table class="' + (cls || "evt") + '"><thead><tr>' + head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    rows.map(function (r) { return "<tr>" + r.map(function (c) { return typeof c === "number" ? '<td class="n">' + numb(c) + "</td>" : "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+}
+function mapName(x) { return x.map || x.kind.replace(/^a /, "A ") + " (the log does not name it)"; }
+function result(x) {                                 // one sentence
+  var s = "";
+  if (!x.g.rows.length) return x.g.end ? "No final table." : "The log stops before the end of this map: no result.";
+  if (!x.ranked) return "The final table has no score to compare.";
+  if (x.first.length > 1) s = "Shared first place: " + x.first.map(function (p) { return p.n; }).join(", ") + ", " + numb(x.first[0].score) + " each";
+  else s = "First: " + x.first[0].n + ", " + x.by.toLowerCase() + " " + numb(x.first[0].score);
+  if (x.sides && x.sides.length > 1) s += ". Added up by side: " + x.sides.map(function (t) { return t.side + " " + (x.flags ? t.flags + (t.flags === 1 ? " flag, " : " flags, ") : "") + numb(t.sum); }).join("; ");
+  if (x.g.set.waves) s += ". It lasted " + x.g.set.lasted + ": " + x.g.set.waves + " waves, " + x.g.set.kills + " destroyed";      // Overrun
+  return s + ".";
+}
+function table(x) {                                  // the final scoreboard as the log has it, best first
+  var rows = [], tc = x.g.cols.indexOf("Team");
+  x.players.forEach(function (p) { p.rows.forEach(function (r) { rows.push([r.left ? "left" : p.place ? p.place : "", r.n === p.n ? p.n : p.n + " (as " + r.n + ")"].concat(r.c.map(function (c, i) { return i === tc ? side(c) : /^-?\d+(\.\d+)?$/.test(c) ? +c : c; }))); }); });
+  return tbl(["Place", "Name"].concat(x.g.cols), rows);
+}
+function playersT(R) {
+  var h = ["Name", "Maps", "First places", "Destroyed", "Was destroyed", "In a row"], comp = R.players.some(function (a) { return a.ck; });
+  if (comp) h.splice(4, 0, "Computer vehicles");
+  h.push("Time, about");
+  return [h].concat(R.players.map(function (a) { var r = [a.n, a.maps, a.wins, a.k, a.d, a.best]; if (comp) r.splice(4, 0, a.ck); r.push(R.clock ? dur(a.ms) : "not known"); return r; }));
+}
+var COMP = "Computer or object";
+function gridT(R) {
+  var rows = R.names.slice(), cols = R.names.slice(), G = function (a, b) { return R.grid[JSON.stringify([a, b])] || 0; };
+  if (rows.some(function (n) { return G("", n); })) rows.push("");
+  if (cols.some(function (n) { return G(n, ""); })) cols.push("");
+  return [["Destroyed by"].concat(cols.map(function (n) { return n || COMP; }), "Together")].concat(rows.map(function (a) {
+    var t = 0; return [a || COMP].concat(cols.map(function (b) { var v = G(a, b); if (a !== b) t += v; return v || ""; }), t); }));
+}
+function seasonT(st, R) {
+  var ev = R.evenings.filter(function (e) { return R.season.some(function (a) { return a.by.hasOwnProperty(e.key); }); });
+  return [["Place", "Name", "Points"].concat(ev.map(function (e) { return /^\d/.test(e.key) ? e.key : e.label; }), "Evenings", "Maps", "First places", "Destroyed", "Was destroyed", "In a row", "Time, about")].concat(R.season.map(function (a) {
+    return [a.place, a.n, a.pts].concat(ev.map(function (e) { return a.by.hasOwnProperty(e.key) ? a.by[e.key] : ""; }), a.ev, a.maps, a.wins, a.k, a.d, a.best, R.allclock ? dur(a.ms) : "not known"); }));
+}
+function rules(st) {
+  var p = points(st.points);
+  return "Points for each map by place in its final table: " + (p.length ? p.join(", ") : "none") + (st.there ? "; " + st.there + " more for being in the table" : "") + ". A map counts with " + Math.max(1, st.min) + " or more players in the table" + (st.best ? "; only the best " + st.best + " evenings of each player count" : "") + ". Equal scores share a place.";
+}
+function full(st, scope) { var R = report(st, scope); R.allclock = st.games.every(function (g) { return g.clock; }); return R; }
+
+function csvCell(c, first) {
+  if (typeof c === "number") return numb(c);
+  c = String(c); if (/^[=+\-@\t]/.test(c) && !/^-?\d+(\.\d+)?$/.test(c)) c = "'" + c;      // else a spreadsheet takes a name such as =XX=Fred for a formula
+  return /[",;\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c;
+}
+function csv(rows) { return "\ufeff" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n"; }
+function mapsT(R) {
+  var rows = [["Evening", "Begin", "End", "Map", "Place", "Name", "Side", "Score", "Destroyed", "Was destroyed", "In a row", "Minutes, about", "Counts in the season"]];
+  R.games.forEach(function (x) { x.players.forEach(function (p) { rows.push([/^\d/.test(x.ev) ? x.ev : label(x.ev), x.g.clock ? hm(x.g.t0) : "", x.g.clock ? hm(x.g.t1) : "", mapName(x), p.place || "", p.n, p.side || "", p.score === null ? "" : p.score, p.k, p.d, p.best, x.g.clock ? Math.round(p.ms / 60000) : "", x.skip ? "no" : "yes"]); }); });
+  return rows;
+}
+function post(st, scope, withSeason) {               // one small page, no script, no outside address
+  var R = full(st, scope), t = st.title || (scope ? "Starsiege, " + label(scope) : "Starsiege season"), g;
+  var o = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(t) + "</title><style>" +
+    "body{background:#0d0f12;color:#d6d6d6;font:14px/1.5 Verdana,Arial,sans-serif;margin:0 auto;padding:12px;max-width:1100px}h1,h2{color:#fc6;font-weight:normal}h3{color:#e9b75a;font-weight:normal;margin-bottom:.2em}.evwide{overflow-x:auto}table{border-collapse:collapse}td,th{padding:3px 8px;border-bottom:1px solid #333;text-align:left;white-space:nowrap}td.n{text-align:right}th{color:#fc6}.s{color:#999;font-size:12px}</style></head><body><h1>" + esc(t) + "</h1>";
+  if (scope && st.title) o += "<p>" + esc(label(scope)) + "</p>";
+  g = gridT(R);
+  o += "<h2>Maps played</h2>" + R.games.map(function (x) { return "<h3>" + esc(mapName(x)) + "</h3><p>" + (x.g.clock ? esc((scope ? "" : label(x.ev) + ", ") + hm(x.g.t0) + " to " + hm(x.g.t1)) + ". " : "") + esc(result(x)) + "</p>" + (x.g.rows.length ? table(x) : ""); }).join("");
+  var pl = playersT(R); o += "<h2>Players</h2>" + tbl(pl[0], pl.slice(1));
+  if (g.length > 1) o += "<h2>Who destroyed whom</h2><p>Read along a line: how often this player destroyed the one named above. The field where a name meets itself: destroyed with nobody else to blame.</p>" + tbl(g[0], g.slice(1));
+  if (withSeason) { var s = seasonT(st, R); o += "<h2>Season table</h2><p>" + esc(rules(st)) + "</p>" + tbl(s[0], s.slice(1)); }
+  return o + '<p class="s">Worked out from the log of the server. A name is all the log knows of a player, and times are about right, not exact.</p></body></html>\n';
+}
+W.Evening = { read: read, add: add, load: load, fresh: fresh, report: full, sum: sum, when: when, scrub: scrub, names: allNames, who: who, points: points, label: label, hm: hm, dur: dur, esc: esc, tbl: tbl, mapName: mapName, result: result, table: table,
+  playersT: playersT, gridT: gridT, seasonT: seasonT, mapsT: mapsT, rules: rules, csv: csv, post: post, evening: evening,
+  FORMS: { stock: "the game's own log (missionStdLib.cs)", serverlog: "serverlog.txt (PlayerLog.cs, Overrun and related maps)", bop: "BoP_ServerLog.txt (BoPstdlib.cs)", rock: "the log of Rock's Server Admin" } };
+})(window);
+</script><script>/* A MADE log for trying the evening report: no such evening was played, the players are invented, the addresses are from the ranges kept for examples.
+   The functions carry the names of those in the game's missionStdLib.cs (1.004) and write the same text, line by line. No log of a real server
+   was found, so two things are taken from elsewhere: getDate(1) gives the date as the C function ctime() writes it (read in the code of the 1.004 game,
+   not seen in a run), and getName() of a number that is no player's gives the word unknown (seen in runs of 1.000 and 1.004).
+   window.EveningSample.make() -> {files: [{name, text}], truth: [...]}: truth holds what was "played", for the test. */
+(function (W) {
+"use strict";
+function make() {
+  var out, clock, server, players, seed = 7, truth = [], cols, files = [], round;
+  function rnd(n) { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; }
+  function pad(n) { return ("0" + n).slice(-2); }
+  function getDate() { var d = new Date(clock); return "SunMonTueWedThuFriSat".substr(3 * d.getUTCDay(), 3) + " " + "JanFebMarAprMayJunJulAugSepOctNovDec".substr(3 * d.getUTCMonth(), 3) + " " + pad(d.getUTCDate()) + " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) + " " + d.getUTCFullYear(); }
+  function strAlign(w, side, s) { s = String(s).slice(0, w); while (s.length < w) s = side === "l" ? s + " " : " " + s; return s; }
+  function missionMsg() { out.push([].join.call(arguments, "")); }
+  function missionLog() { out.push(getDate() + ": " + [].join.call(arguments, "")); }
+  function getName(p) { return p.name; }
+  function getConnection(p) { return p.num ? p.ip : ""; }
+
+  function logStandardMissionStart() {
+    missionMsg("----------------------------------------------------------------------");
+    missionLog("Mission Started");
+    missionMsg("   Mission:              ", server.Mission);
+    if (server.MaxPlayers !== "") missionMsg("   MaxPlayers:           ", server.MaxPlayers);
+    if (server.FragLimit !== "") missionMsg("   FragLimit :           ", server.FragLimit);
+    if (server.TimeLimit !== "") missionMsg("   TimeLimit :           ", server.TimeLimit);
+    if (server.MassLimit !== "") missionMsg("   MassLimit:            ", server.MassLimit);
+    if (server.TeamPlay !== "") missionMsg("   TeamPlay:             ", server.TeamPlay);
+  }
+  function logStandardMissionEnd() {
+    var widths = cols.map(function (c) { return c[0].length; }), buffer;
+    missionLog("Mission Ended.  Final Scores:");
+    buffer = "   " + strAlign(20, "l", "Name") + strAlign(20, "l", "Connection");
+    cols.forEach(function (c, i) { buffer += " " + strAlign(widths[i], "r", c[0]); });
+    missionMsg(buffer);
+    players.forEach(function (p) {
+      buffer = "   " + strAlign(20, "l", getName(p)) + strAlign(20, "l", getConnection(p));
+      cols.forEach(function (c, i) { buffer += " " + strAlign(widths[i], "r", c[1](p)); });
+      missionMsg(buffer);
+    });
+  }
+  function onAddLog(p) { missionLog(getName(p), " (", p.num, ", ", getConnection(p), ") joined the game."); }
+  function onDestroyedLog(a, b) { missionLog(getName(a) + " (" + a.num + ", " + getConnection(a) + ")  killed by " + getName(b) + " (" + b.num + ", " + getConnection(b) + ")."); }
+
+  var get = function (k) { return function (p) { return p[k]; }; }, dm = function (p) { return p.k * 3 - p.d * 2; };
+  var DM = [["Squad", get("squad")], ["Score", dm], ["Kills", get("k")], ["Deaths", get("d")]], TDM = [["Team", get("team")]].concat(DM);
+  var CTF = [["Team", get("team")], ["Score", function (p) { return p.f * 5 + p.ck * 3 + p.k * 2 - p.d; }], ["Flags", get("f")], ["Carrier Kills", get("ck")], ["Kills", get("k")], ["Deaths", get("d")]];
+  var AI = { name: "unknown", num: 0 };
+  // stock libraries: a deathmatch map logs joins, a capture the flag map does not; neither logs who leaves. named: the map keeps logStandardMissionStart()
+  function play(map, type, named, minutes, kills, comers, goers, flags, bots) {
+    var t = clock, i, v, a, b;
+    cols = type === "CTF" ? CTF : type === "TDM" ? TDM : DM;
+    server = { Mission: map, MaxPlayers: 16, FragLimit: 0, TimeLimit: minutes, MassLimit: 0, TeamPlay: type === "DM" ? "False" : "True" };
+    players.forEach(function (p, i) { p.k = p.d = p.f = p.ck = 0; p.team = i % 2 ? "Blue Team" : "Red Team"; });
+    round = { map: named ? map : "", kills: {}, deaths: {}, self: {}, lines: 0 };
+    if (named) logStandardMissionStart();
+    function come(p) { p.k = p.d = p.f = p.ck = 0; p.team = players.length % 2 ? "Blue Team" : "Red Team"; players.push(p); if (type !== "CTF") onAddLog(p); }
+    if (!players.length) while (comers.length > 1) { clock += 4000 + rnd(20) * 1000; come(comers.shift()); }
+    for (i = 0; i < kills; i++) {
+      clock = t + Math.floor((i + 1) * minutes * 60000 / (kills + 1)) + rnd(9) * 1000;
+      if (comers.length && i === 3) come(comers.shift());
+      if (goers.length && i === kills - 4) { v = goers.shift(); players = players.filter(function (p) { return p.name !== v; }); }
+      a = players[rnd(players.length)]; b = players[Math.min(rnd(players.length), rnd(players.length))];
+      if (type !== "DM" && a !== b && a.team === b.team) b = players.filter(function (p) { return p.team !== a.team; })[0];
+      if (bots && i % 9 === 5) { onDestroyedLog(AI, b); round.lines++; continue; }
+      a.d++; round.deaths[a.name] = (round.deaths[a.name] || 0) + 1;
+      if (a === b) round.self[a.name] = (round.self[a.name] || 0) + 1; else { b.k++; round.kills[b.name] = (round.kills[b.name] || 0) + 1; }
+      onDestroyedLog(a, b); round.lines++;
+    }
+    for (i = 0; i < flags; i++) players[rnd(players.length)].f++;
+    clock = t + minutes * 60000; logStandardMissionEnd();
+    round.table = players.map(function (p) { return p.name; }); truth.push(round); clock += 9000;
+  }
+  function man(name, squad, n) { return { name: name, squad: squad, num: 0, ip: "IP:192.0.2." + n + ":" + (27000 + n) }; }
+  function evening(file, start, list, rounds) {
+    out = []; clock = start; players = [];
+    var all = list.map(function (p, i) { p.num = 2049 + i; return p; });
+    rounds(all); files.push({ name: file, text: out.join("\r\n") + "\r\n" });
+  }
+  var ember = man("Ember", "[TC]", 11), rook = man("=IX= Rook", "=IX=", 12), grey = man("Lady Grey", "", 13), kes = man("Kestrel", "[TC]", 14), long = man("Sergeant Longname the Second", "", 15), tum = man("Tumble (of Titan)", "=IX=", 16);
+  evening("log-made-example-1.txt", Date.UTC(2026, 11, 4, 20, 0, 0), [ember, rook, grey, kes, long], function (c) {
+    play("DM_Old_Quarry", "DM", true, 20, 26, c, [], 0, true);
+    play("DM_Impact", "DM", false, 15, 18, [], ["Lady Grey"], 0, false);
+    play("CTF_Balance_of_Power", "CTF", true, 25, 24, [], [], 4, false);
+  });
+  evening("log-made-example-2.txt", Date.UTC(2026, 11, 11, 23, 10, 0), [ember, rook, man("Kestrel[TC]", "[TC]", 14), long, tum, grey], function (c) {
+    play("DM_Old_Quarry", "DM", true, 20, 24, c, [], 0, true);
+    play("DM_Terran_Conquest", "TDM", true, 20, 22, [], ["=IX= Rook"], 0, false);
+    play("CTF_Balance_of_Power", "CTF", true, 25, 20, [], [], 3, false);
+  });
+  return { files: files, truth: truth };
+}
+W.EveningSample = { make: make };
+})(window);
+</script><script>
+(function () {
+"use strict";
+var E = Evening, $ = function (i) { return document.getElementById(i); }, KEY = "evening-report-1", st = E.fresh(), scope = null, open = {}, warned = false;
+var STOCK = "CTF_Balance_of_Power CTF_Circular_Logic CTF_City_on_the_Edge CTF_Stab_n_Grab CTF_Titanic_Assault CTF_Winter_Wasteland DM_Avalanche DM_Bloody_Brunch DM_City_on_the_Edge DM_Cold_Titan_Night DM_Fear_in_Isolation DM_Heavens_Peak DM_Impact DM_Lunacy DM_Mercury_Rising DM_Moonstrike DM_Requiem_for_Gen_Lanz DM_Sacrifice_to_Bast DM_State_of_Confusion DM_Terran_Conquest DM_The_Guardian DM_Twin_Siege Starsiege_Football WAR_Martian_Standoff".split(" ");
+function say(t, bad) { $("evmsg").textContent = t; $("evmsg").className = bad ? "evbad" : ""; }
+function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+function keep() {
+  try { localStorage.setItem(KEY, JSON.stringify(st)); }
+  catch (e) { if (!warned) { warned = true; say("This browser cannot remember so much. Save the season file before you leave the page.", true); } }
+}
+function options(sel, list, val) { sel.innerHTML = list.map(function (o) { return '<option value="' + E.esc(o[0]) + '">' + E.esc(o[1]) + "</option>"; }).join(""); if (val !== undefined) sel.value = val; }
+function draw(all) {
+  $("evwork").hidden = !st.games.length;
+  if (!st.games.length) return;
+  var R = E.report(st, ""), keys = R.evenings.map(function (e) { return e.key; }), names, a = document.activeElement;
+  if (scope === null || scope && keys.indexOf(scope) < 0) scope = keys[keys.length - 1];
+  options($("evscope"), R.evenings.map(function (e) { return [e.key, e.label]; }).reverse().concat([["", "All evenings together"]]), scope);
+  R = E.report(st, scope);
+  [["evtitle", "title"], ["evpoints", "points"], ["evthere", "there"], ["evmin", "min"], ["evbest", "best"], ["evhour", "hour"]].forEach(function (x) { if ($(x[0]) !== a) $(x[0]).value = st[x[1]]; });
+  var t = E.playersT(R); $("evplayers").innerHTML = E.tbl(t[0], t.slice(1));
+  t = E.gridT(R);
+  $("evgridbox").innerHTML = t.length > 1 ? "<p>Read along a line: how often this player destroyed the one named above. The field where a name meets itself: destroyed with nobody else to blame. It is not in \"Together\".</p>" + E.tbl(t[0], t.slice(1), "evgrid")
+    : "<p>These logs have no line about who destroyed whom.</p>";
+  if (all !== false) maps(R);
+  $("evrules").textContent = E.rules(st);
+  t = E.seasonT(st, R); $("evseason").innerHTML = E.tbl(t[0], t.slice(1));
+  names = E.names(st).filter(function (n) { return E.who(st, n) === n; }).map(function (n) { return [n, n]; });
+  var f = $("evfrom").value, o = $("evto").value; options($("evfrom"), names); options($("evto"), names); if (f) $("evfrom").value = f; if (o) $("evto").value = o;
+  $("evjoined").innerHTML = Object.keys(st.alias).map(function (n) { return "<li>" + E.esc(n) + " counts as " + E.esc(E.who(st, n)) + ' <button type="button" data-undo="' + E.esc(n) + '">Undo</button></li>'; }).join("");
+}
+function maps(R) {
+  [].forEach.call($("evmaps").children, function (m) { open[m.dataset.id] = m.querySelector("details").open; });      // what is open stays open
+  $("evmaps").innerHTML = R.games.map(function (x) {
+    var time = x.g.clock ? E.hm(x.g.t0) + " to " + E.hm(x.g.t1) + ", " : "";
+    return '<div class="evmap' + (x.skip ? " evoff" : "") + '" data-id="' + E.esc(x.id) + '"><details' + (open[x.id] ? " open" : "") + "><summary><b>" + E.esc(E.mapName(x)) + "</b> " + time + plural(x.players.length, "player") + ". " + E.esc(E.result(x)) + "</summary>" +
+      (x.g.rows.length ? E.table(x) : "") + "<p>" + (x.lines ? plural(x.lines, "line") + " about somebody destroyed." : "No line about somebody destroyed" + (x.g.rows.length ? ": the numbers are those of the table." : ".")) + "</p></details>" +
+      '<label>Map <input type="text" class="evname" list="evstock" size="24" maxlength="100" value="' + E.esc(x.map) + '"></label> <label><input type="checkbox" class="evcount"' + (x.skip ? "" : " checked") + "> counts in the season</label></div>";
+  }).join("");
+}
+function changed(all) { keep(); draw(all); }
+function takeSeason(s) {
+  var r;
+  if (!st.games.length) { st = s; return { added: s.games.length, twice: 0 }; }
+  r = E.add(st, s.games);
+  ["alias", "maps", "skip"].forEach(function (k) { Object.keys(s[k]).forEach(function (n) { if (!(n in st[k]) && !(k === "alias" && E.who(s, n) === n)) st[k][n] = s[k][n]; }); });
+  return r;
+}
+function take(files) {                               // [{name, text}]
+  var added = 0, twice = 0, bad = 0, li = [];
+  files.forEach(function (f) {
+    var s = /^\s*\{/.test(f.text) ? E.load(f.text) : null, r, L, t;
+    if (s) { r = takeSeason(s); added += r.added; twice += r.twice; li.push("<li><b>" + E.esc(f.name) + "</b>: a season file, " + plural(s.games.length, "map") + ".</li>"); return; }
+    L = E.read(f.text, f.name);
+    if (L.bad) { bad++; li.push('<li class="evwarn"><b>' + E.esc(L.file) + "</b> " + E.esc(L.bad) + ". Nothing was taken from it.</li>"); return; }
+    r = E.add(st, L.games); added += r.added; twice += r.twice;
+    t = "<li><b>" + E.esc(L.file) + "</b>: " + Object.keys(L.forms).map(function (k) { return E.esc(E.FORMS[k]); }).join(" and ") + ". " + plural(L.games.length, "map") + " with players" + (L.empty ? ", " + L.empty + " with nobody" : "") + ". " + L.read + " of " + plural(L.lines, "line") + " understood.";
+    if (!L.clock) t += ' <span class="evwarn">Its lines have no time of day, so no time played can be worked out.</span>';
+    if (L.undated) t += ' <span class="evwarn">' + plural(L.undated, "line") + " with a date this page cannot read.</span>";
+    if (L.others) t += "<details><summary>" + plural(L.others, "line") + " not understood and not counted</summary><pre>" + E.esc(L.other.join("\n")) + (L.others > L.other.length ? "\n..." : "") + "</pre></details>";
+    li.push(t + "</li>");
+  });
+  $("evfiles").innerHTML = li.join("");
+  scope = null; draw();
+  say((added ? plural(added, "map") + " added" : "No map added") + (twice ? ", " + twice + " already here" : "") + (bad ? ". " + plural(bad, "file") + " could not be used, see below" : "") + ".", !added && !twice);
+  keep();
+}
+function read(list) {
+  Promise.all([].map.call(list, function (f) { return f.arrayBuffer().then(function (b) {
+    var u = new Uint8Array(b), s; b = u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF || u[0] === 123 ? "utf-8" : "windows-1252"; s = new TextDecoder(b).decode(u); return { name: f.name, text: s }; }); }))
+    .then(take, function () { say("A file could not be read.", true); });
+}
+$("evstock").innerHTML = STOCK.map(function (n) { return '<option value="' + n + '">'; }).join("");
+$("evfile").onchange = function () { if (this.files.length) read([].slice.call(this.files)); };
+$("evdrop").ondragover = function (e) { e.preventDefault(); };
+$("evdrop").ondrop = function (e) { e.preventDefault(); if (e.dataTransfer.files.length) read([].slice.call(e.dataTransfer.files)); };
+$("evtry").onclick = function () {
+  if (st.games.length && !st.games.every(function (g) { return /^log-made-example/.test(g.file); }) && !confirm("Mix the made example into your own evenings?")) return;
+  take(EveningSample.make().files); say("This is a made example: two evenings that never were, with invented players. \"Forget everything\" at the bottom takes them out.");
+};
+$("evscope").onchange = function () { scope = this.value; draw(); };
+$("evmaps").addEventListener("change", function (e) {
+  var id = e.target.closest(".evmap").dataset.id;
+  if (e.target.className === "evname") { if (e.target.value.trim()) st.maps[id] = E.scrub(e.target.value.trim()); else delete st.maps[id]; }
+  else { if (e.target.checked) delete st.skip[id]; else st.skip[id] = 1; }
+  changed();
+});
+$("evtitle").oninput = function () { st.title = E.scrub(this.value); keep(); };
+$("evpoints").oninput = function () { st.points = this.value; changed(false); };
+[["evthere", "there", 0, 1000], ["evmin", "min", 1, 64], ["evbest", "best", 0, 999], ["evhour", "hour", 0, 23]].forEach(function (x) {
+  $(x[0]).onchange = function () { var n = Math.floor(+this.value); if (isNaN(n) || this.value === "") n = E.fresh()[x[1]]; st[x[1]] = this.value = Math.min(x[3], Math.max(x[2], n)); changed(); };
+});
+$("evjoin").onclick = function () {
+  var a = $("evfrom").value, b = $("evto").value;
+  if (a === b) { say("Choose two different names.", true); return; }
+  st.alias[a] = b; changed(); say(a + " now counts as " + b + ".");
+};
+$("evjoined").onclick = function (e) { var n = e.target.dataset.undo; if (n !== undefined) { delete st.alias[n]; changed(); say(n + " is a player of its own again."); } };
+function save(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say("Saved as " + name + ", in your browser's folder for downloads."); }
+function tag() { return scope ? scope.replace(/[^\w.-]+/g, "_") : "all"; }
+$("evhtml").onclick = function () { save("evening_" + tag() + ".html", E.post(st, scope, $("evwith").checked), "text/html"); };
+[["evcsv1", "players", E.playersT], ["evcsv2", "maps", E.mapsT], ["evcsv3", "who_destroyed_whom", E.gridT], ["evcsv4", "season", function (R) { return E.seasonT(st, R); }]].forEach(function (x) {
+  $(x[0]).onclick = function () { save("evening_" + x[1] + (x[1] === "season" ? "" : "_" + tag()) + ".csv", E.csv(x[2](E.report(st, scope))), "text/csv"); };
+});
+$("evkeep").onclick = function () { save("evening_season.json", JSON.stringify(st), "application/json"); };
+$("evforget").onclick = function () { if (!confirm("Take every evening, name and setting off this page?")) return; $("evmaps").innerHTML = ""; st = E.fresh(); scope = null; open = {}; try { localStorage.removeItem(KEY); } catch (e) { } $("evfiles").innerHTML = ""; draw(); say("Forgotten. Files you saved are still where you put them."); };
+try { var old = localStorage.getItem(KEY), o = old && E.load(old); if (o && o.games.length) { st = o; draw(); say("Your evenings from last time are here again: " + plural(st.games.length, "map") + "."); } } catch (e) { }
+})();
+</script><script>(function(){var Q='input[type=file]:not([webkitdirectory]):not(#extra)';function none(e){e.value='';}[].forEach.call(document.querySelectorAll('input[type=file]'),function(e){e.setAttribute('autocomplete','off');});document.addEventListener('click',function(e){if(e.target.matches&&e.target.matches(Q))none(e.target);},true);document.addEventListener('drop',function(e){var b=e.target.closest&&e.target.closest('.drop')||document;[].forEach.call(b.querySelectorAll(Q),none);},true);})();(function(){var D=null,Q='button,a[href],summary,[data-k],[data-a]';function kind(e){var p=e.closest('[id]');return e.tagName+'|'+(p?p.id:'')+'|'+e.className.toString().replace(/ ?\b(open|sel|on)\b/g,'')+'|'+JSON.stringify(e.dataset||{});}function words(e){return kind(e)+'|'+e.textContent.slice(0,200);}document.addEventListener('mousedown',function(e){D=null;if(e.button)return;var t=e.target.closest&&e.target.closest(Q);if(t)D={e:t,k:kind(t),w:words(t),x:e.clientX,y:e.clientY};},true);document.addEventListener('mouseup',function(e){var d=D;D=null;if(!d||d.e.isConnected||Math.abs(e.clientX-d.x)>6||Math.abs(e.clientY-d.y)>6)return;function only(f){var L=[].filter.call(document.querySelectorAll(d.e.tagName),f);return L.length===1?L[0]:null;}var n=only(function(x){return words(x)===d.w;}),u;if(!n){u=document.elementFromPoint(e.clientX,e.clientY);n=u&&u.closest(Q);if(n&&kind(n)!==d.k)n=null;}if(!n)n=only(function(x){return kind(x)===d.k;});if(n)setTimeout(function(){n.click();},0);},true);})();</script></main><footer>A tool of the Starsiege archive, saved as one file; made 2026-12-23. Other tools named here are pages of the same archive, and each can be saved like this one. Starsiege is a game by Dynamix (1999).</footer></body></html>

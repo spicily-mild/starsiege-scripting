@@ -11,7 +11,7 @@ Keeping the server topped up with AI · 5 Adding to a callback a library already
 restarts · 7 Building what the language lacks (rounding, text, lists, a place behind the player) · 8 Engine limits and
 crash causes · 9 The scoreboard by game type · 10 Shapes a map makes · 11 An AI wingman for each player · 12 A new
 target for every AI whose target was destroyed · 13 A vehicle that does not die · 14 Acting when an AI reaches the end
-of a path · 15 A squad of AI.
+of a path · 15 A squad of AI · 16 A door that opens when it is shot.
 
 ## 1. Respawning AI
 
@@ -137,7 +137,8 @@ function gateWarn::trigger::onEnter(%trigger, %vehicle)
   - The sphere's radius is the box's whole shortest side, 40 m there, so in a cube "Is Sphere" changes nothing.
   - In a long box it cuts the ends off: `60 20 10` then works only within about 10 m of its middle (worked out from the
     same reading, not run). That is a reason to untick it for a gate or a finish line.
-- **The contact rate property is the time between `onContact` calls,** 0.25 s in the stock pads [C; E, the same].
+- **The contact rate property is the time between `onContact` calls,** 0.25 s in the stock pads [C;
+  the 0.25 s: E, retail 1.000, read in the trigger records of the stock `.mis` files; not run].
 - **The collision boxes of a trigger's editor page decide what it reacts to:** players, vehicles, projectiles. With all
   of them unticked no `onEnter`, `onContact` or `onLeave` ever runs, only `onAdd` and `onEnabled`, once, when the map
   loads [E, 1.004; not run]. Dynamix unticks projectiles for its pads (`script-kinds.md`, the pads) [S].
@@ -149,7 +150,8 @@ function gateWarn::trigger::onEnter(%trigger, %vehicle)
   fourth, so a message or a score added there needs a test that the turrets change hands.
 - **A thin trigger catches a fast vehicle:** the vehicle's own size is tested against the box, not its centre point
   (a reading), so a gate 1 m deep caught a Predator at about 32 m/s on every pass [R, retail 1.000 server and client].
-  Not run: a flyer, a sphere trigger, a smaller vehicle, a gate under 1 m.
+  Not run: a flyer, a smaller vehicle, a gate under 1 m, a thin gate with "Is Sphere" ticked. By the reading above
+  such a gate would work only near its middle.
 - **A trigger a vehicle drives through is the community's lap counter:** the NASHERC race maps (Com. Sentinal's
   `NASHERCstdLib.cs`, 171 maps) place `.mis` triggers with script classes `finishline`, `checkpoint1`, `checkpoint2`,
   `pitroad`, `exitpitroad` across the track and count laps in `finishline::trigger::onEnter(%trigger, %vehicleId)`;
@@ -322,7 +324,8 @@ stock function by function. The forms:
 - **`console.cs` as the mod's entry point:** a launch switch on `$cargv1` (Post-Prometheus: `if($cargv1==
   "-PPcampaign") exec("campaign\\Post-Prometheus\\repath.cs");`; Sentinal Mod's `-sentmod` sets `$sentModEnabled`);
   a volume of its own, `newObject( darklordVol, SimVolume, "DarkLord.vol" );`, then its strings file (DarkLord,
-  DLBeta v1.02); reworked start-up switches (`-me`, `-s`, `+connect`: Unleashed, {[RS]}~RedPhoenix~).
+  DLBeta v1.02); reworked start-up switches (`-me`, `-s`, `+connect`: Unleashed, {[RS]}~RedPhoenix~). A volume named
+  `Missions.vol` needs no edit: stock `console.cs` opens it when it is there (`script-kinds.md` 7) [S, read; not run].
 - **A whole new library under its own name:** Nightfall[oAo]'s `CTF_Balance_of_Power_Revision_stdLib.cs` keeps the
   CTF structure and rewrites a dozen of its functions.
 
@@ -367,7 +370,7 @@ Both write a fixed file name in the game folder [C].
 | Remainder of floats | `%` works on integers only; for floats subtract in a loop or use `%x - floor(%x / %n) * %n` (a proposal: in no script of the corpus, not run) |
 | First n characters | `strAlign(%n, left, %s)`: the result holds exactly the first n characters (below) |
 | Character k (1-based) | compare `strAlign(%k, left, %s)` with `strAlign(%k - 1, left, %s) @ %c` for each candidate `%c`; slow, so cache results. A negative width returns the whole text, so keep `%k - 1` at 0 or more [R, 1.004 and 1.000] |
-| Starts with | `strAlign(%n, left, %s) == %prefix`, with `%n` the prefix's length: Rock's `RocksServerAdmin.cs` tests `if (strAlign(4, left, $BanIP[%i]) == "AIP:")` and `if (strAlign(1, left, %name) == "/")` (14 files of the corpus do this test) [C]. `strAlign(strlen(%prefix), left, %s) == %prefix` is the same test for any prefix |
+| Starts with | `strAlign(%n, left, %s) == %prefix`, with `%n` the prefix's length: Rock's `RocksServerAdmin.cs` tests `if (strAlign(4, left, $BanIP[%i]) == "AIP:")` and `if (strAlign(1, left, %name) == "/")` [C]. The second looks for "stealth names": the game's own join and leave lines seem to leave a name that begins with `/` out, so scripts say the line themselves, `say(0, 0, %name @ " joined the game.");` (Rock's `RocksStealthOnAdd()`, Gen. Raven's maps; 160 files) [C; that the game leaves them out is what the scripts imply, not run]. `strAlign(strlen(%prefix), left, %s) == %prefix` is the same test for any prefix |
 | Find text inside text; cut out the middle or the end; replace; split into a list | {GotLag?}'s `GLUtil.cs`: `FindString`, `GrabChars`, `ReplaceString`, `strtok`; 1.003 or later, with faults to repair (below) [C] |
 | Text comparison that must not go numeric | SKILL.md 1.4 |
 | Sine/cosine | a table of globals filled once: Com. Sentinal's `sin(%angle)` and `cos(%angle)` (`TrigonometryStdLib.cs`, `SS_Golf.cs`, M.I.B.; 11 files) return `$sin[%angle]` and `$cos[%angle]` after `%angle = round(adjustAngle(%angle));`, the globals `$sin0`…`$sin360` (the same variables) set once in the file. Its `getAngle(%x1, %y1, %x2, %y2)` counts degrees from east, growing to the left, so a heading is that less 90 (`DM_The_Crowd.cs`); for a point due north it returns nothing [C, read from the code]: test for that first |
@@ -613,6 +616,22 @@ function round(%number)
   character table, in plain script [C]. His `stringM::explode` and `DUAL::explode`, and Memstar's `String::explode`
   ("doesn't work correctly", Drake), need Memstar (`client-server.md`, section 6) [C].
 
+### Things in a ring
+
+**Count from 1 to `%n` with `%k - 1`** (or from 0 to `%n - 1` with `%k`): with `%k <= %n` from 0 the last one stands on the first.
+The body of the loop, after [OF]Pincushion's `objdpcircle()` (`objlib.cs`) [C]; `sin()` and `cos()` are a library's (the
+table above):
+
+```
+%a = (%k - 1) * (360 / %n);
+%x = %midX + %radius * cos(%a);
+%y = %midY + %radius * sin(%a);
+setPosition(%obj, %x, %y, getTerrainHeight(%x, %y), 90 + %a);     // 90 + %a: it faces the middle
+```
+
+To turn a whole base by `%r` degrees, his `xobj()` turns each object's offset from the middle, `%dx * cos(%r) - %dy *
+sin(%r)` and `%dx * sin(%r) + %dy * cos(%r)`, and adds `%r` to its heading [C].
+
 ### A place behind or ahead of the player
 
 Stock `calcAndDrop()` puts an object 1000 m behind the player and up to 1000 m to either side, by the quarter the
@@ -698,13 +717,14 @@ not run.
   `<B…>` bitmap hangs it [E, 1.004].
   - **The client's censor guards only that client, and its list needs `<l`.** With "Censor Chat Messages" on
     (`$pref::chatCensor = "True"`) the client's censor filters the server's `say()` text too: with `<l` in its
-    `$censor::word` list, `<L999>` and `<R999>` were drawn blanked (`%!999>...`) and the client went on; with M.I.B.'s
-    four (`<r`, `<y`, `<s`, `<b`, no `<l`) `<L999>` still hung it [R, retail 1.000 server and client]. The list in
+    `$censor::word` list, `<L999>` and `<R999>` were drawn blanked (`%!999>...`) and the client went on; with four
+    words (`<r`, `<y`, `<s`, `<b`, no `<l`) `<L999>` still hung it [R, retail 1.000 server and client]. The list in
     Anticrash.zip has `<l` [C].
-  - The M.I.B. "Server Crash Immunity" pack uses that censor: its `censor.cs` keeps Dynamix's header and lists
-    `$censor::word0 = "<r";` ... `"<y"`, `"<s"`, `"<b"`, to be used with Options, "Censor Chat Messages" on (which, in
-    Dynamix's manual, deletes the listed words "from incoming Chat messages") [C; S, Pilot Guide]. Its readme calls the
-    player "completely immune to all server-crashing hacks" [C]; on retail 1.000 its list let `<L999>` through (above).
+  - **The M.I.B. "Server Crash Immunity" pack uses that censor, and its list exists in two editions:** one has the four
+    words above, the other five, with `<l`. Look for `$censor::word3 = "<l";` in your copy: only a list with `<l` stops
+    `<L999>` [C; the words' effect: R, retail 1.000]. `ServerCrash_Immunity2` has the five and then Dynamix's own words
+    [C]. It is used with Options, "Censor Chat Messages" on (which, in Dynamix's manual, deletes the listed words "from
+    incoming Chat messages") [S, Pilot Guide].
   - **The "R99 crasher"** is the case admins met most, as Rock's Server Admin document tells it: a player with `<R99>`
     anywhere in the name sends a chat line to everyone from the wait room, and the client of every player in the field
     crashes, a non-dedicated host's included; the name can be changed to hold the tag after joining [C]. His package
@@ -716,6 +736,7 @@ not run.
 - **`newObject` with the wrong shape file or class ends the server:** a `.dis` in a `StaticShape`, a `.dts` in a
   `StaticInterior`, a vehicle class that does not match the id (`Tank, 1`, a Herc with a Tank's id) [R, 1.003r and
   1.000]. A file that does not exist still returns an object.
+  A name that comes from outside is tested with `getPathOf()` first (`commands.md`, section 2).
 - **`setPilotId` with an id of 1-15 ended a retail 1.000 server** [R, retail 1.000]; on 1.004 no id of 0-30 ended one
   [R, 1.004]. Ids 1-15 read only the single-player campaign roster, which multiplayer never fills, and give no pilot
   there [E, 1.004]. Which ids to use: SKILL.md 8 (a default pilot, 0 or 16-24, or a block of your own, 28 or more).
@@ -731,6 +752,10 @@ not run.
   1.004, an estimate from the code]: stay well under 200. `eval` text holding a 4,080-character string ran and a
   4,096-character one ended the server, as did a variable name of 4,096 characters. A 16,777,216-character string and a
   function of 256 parameters worked [R, 1.003r and 1.000].
+- **Keep every quoted text and every `//` comment line of a script file under 4,096 characters:** one that long or
+  longer ends the game without a message [R, 1.004, under Wine].
+- **Keep an object's name under 256 characters:** a longer one, given to a command that looks an object up, ends the
+  game [R, 1.004, under Wine].
 - **A syntax error in a long `eval()` or `schedule()` text can crash the game** [E, stock 1.004 source, read; not run].
   The error line names the whole text as its file (`<the text> Line: 1 - SYNTAX ERROR.`), and that line is printed into
   a buffer of 1,024 bytes with no length check: a text of about 950 characters or more that holds a syntax error writes
@@ -1021,6 +1046,17 @@ Copy with care: both scripts replace `vehicle::onAdd()` and `vehicle::onDestroye
 message, not `multiplayerStdLib.cs`'s team-kill check): copy the chain's definition first (section 5). Pilot ids: SKILL.md 8 (a
 default pilot, 0 or 16-24, or a block of your own, 28 or more).
 
+**Several AI for each player: give him a group** [C, Gen. Raven's C&D maps; `DOV` by ^TFW^ Wilzuun and [eC] Drake]. In
+`player::onAdd(%player)`, and again for every player at each map start, because MissionGroup is emptied:
+
+```
+%player.group = newObject("group" @ %player, simGroup);
+addToSet("MissionGroup", %player.group);
+```
+
+Put each of his AI into it. One `order(%player.group, attack, %target);` then reaches them all, and
+`deleteObject(%player.group);` in `player::onRemove(%player)` clears them.
+
 ## 12. A new target for every AI whose target was destroyed [C]
 
 The rule: `vehicle::onMessage()` tells each vehicle whose target died, whoever destroyed it (`handlers.md`, "What
@@ -1119,6 +1155,19 @@ The slots are filled when each vehicle is made and set to 0 when it is destroyed
 `removeTeamArray()`); the slot form is section 9, "The plain way". His `Overrun.cs` keeps a `findNearestFoe()` of
 another form, over `$target[%i]` with `%a.state == "alive"`, which returns the slot number `%i`, not the vehicle
 [C].
+
+**A boss that turns on whoever shoots him, at most once in 2 seconds** [S, beta; not run]: in your copy of the chain's
+`vehicle::onAttacked(%this, %attacker)` (the library's team-kill check stays in it), the form of Dynamix's December 1998
+`HE3.cs`, with `$boss` the path of the boss's vehicle:
+
+```
+if (%this == getObjectId($boss) && $boss.hasTarget != true)
+{
+   $boss.hasTarget = true;
+   schedule("$boss.hasTarget = false;", 2);
+   order($boss, Attack, %attacker);
+}
+```
 
 **One of a group, with the order given a second later** [S]: stock `CC3.cs`, `%newTarget = Pick( PlayerSquad );` then
 `schedule( %orderTxt, 1 );`. The delay is not needed: an order given inside the handler is taken at once [R, retail
@@ -1293,3 +1342,21 @@ the Farmer stops (`RocksFarmerCeaseFire()`: `clear`, `holdfire, true`, a `guard`
 not a player's, and a turkey runs (`RocksTurkeyRun()`: `clear`, `guard` a random nav point) when it targets a player or a
 player targets it. His turkeys are kept in slots, `$RocksTurkey[%turkeyN] = %turkey; %turkey.number = %turkeyN;`. When
 `vehicle::onTargeted` runs, and when it does not: SKILL.md 4.
+
+## 16. A door that opens when it is shot [C]
+
+Give the switch, or the door itself, a script class in the mission editor (here `sesame`) and move the door in that
+class's handler. Maj. Stormtrooper [M.I.B.], `DM_SS_Castle.cs`: the door goes 1000 m down for 5 s, then back.
+
+```
+function sesame::structure::onAttacked(%attacked, %attacker)
+{
+   setPosition($cprmdoor, $okx, $oky, $okz, -90, 90);
+   schedule("setPosition($cprmdoor, $okx, $oky, $okooz, -90, 90);", 5);
+}
+```
+
+His set-up reads the door's id and place once: `$cprmdoor` from `getObjectId()`, `$okx`, `$oky` and `$okooz` from
+`getPosition()`, and `$okz` is `$okooz` less 1000. The last two values are its heading and tilt (`commands.md`,
+`setPosition`). Each further shot orders one more closing. Dynamix's December 1998 `DM_Galilean_Legacy.cs` has an
+earlier form of it [S, beta].

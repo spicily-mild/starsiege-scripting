@@ -1,0 +1,2 @@
+# What cs_gen.py wrote here, with the sha256 of each file. It replaces only files that still have it. Do not change this list.
+f583e64b215ceb31ec6bdadb82867d5704f7322ac48725e3c9f2e7a30b727381  TDM_Mine.cs

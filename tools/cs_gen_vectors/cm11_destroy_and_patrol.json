@@ -1,0 +1,52 @@
+{
+ "author": "cs_gen vectors",
+ "end_date": 28300110,
+ "first_nav": "MissionGroup\\Nav\\Alpha",
+ "kind": "campaign_mission",
+ "location": "Tharsis",
+ "long_brief": "Go to Nav Alpha and clear the road.",
+ "lost_text": "The road stays closed.",
+ "music": [
+  "SS3",
+  "Cyberntx"
+ ],
+ "name": "mc1",
+ "objectives": [
+  {
+   "destroy": {
+    "class": "Raiders",
+    "group": "MissionGroup/Raiders"
+   },
+   "short": "Destroy the raiders"
+  },
+  {
+   "destroy": {
+    "class": "Scout_1",
+    "group": "MissionGroup\\Imps\\Scouts"
+   },
+   "primary": false,
+   "short": "Destroy the scouts"
+  },
+  {
+   "short": "Come home"
+  }
+ ],
+ "operation": "Dawn Patrol",
+ "patrols": [
+  {
+   "group": "MissionGroup/Raiders",
+   "path": "MissionGroup/RaiderPath"
+  },
+  {
+   "group": "MissionGroup\\Imps\\Scouts",
+   "path": "MissionGroup/marker1"
+  }
+ ],
+ "planet": "mars",
+ "rewards": {
+  "tech_level": 4
+ },
+ "short_brief": "Clear the road.",
+ "title": "First Light",
+ "won_text": "The road is open."
+}

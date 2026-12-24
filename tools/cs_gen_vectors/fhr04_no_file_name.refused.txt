@@ -1,0 +1,1 @@
+maps item 1.mission: has one of : * ? < > | in it. No file can have such a name

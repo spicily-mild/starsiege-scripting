@@ -4,6 +4,7 @@ Every script command registered by the Starsiege 1.004 executable (763 names), g
 
 - **Usage text** is the message the command prints when it is called wrongly, copied from the executable. Empty means none was found for it; it does not mean the command takes no arguments.
 - **Args** is the accepted number of arguments where known, with where it comes from: *traced* was read from the handler in the executable [E]; *usage* was parsed from the usage text and fits every stock call; *sweep* was parsed from the usage line retail 1.000 printed when the command was called with no arguments in a game run [R, 1.000]. *usage* and *sweep* ranges were kept only where every stock call fits them; *traced* ones were not checked so: stock `cd3.cs` calls `schedule()` with one argument, below its traced 2-3. Not known: what the engine does with such a call.
+- A usage text that begins with "ours:" is not the exe's: the exe has none for that command.
 - **Stock** is how many times the scripts shipped with the game call it. Community use, with examples: `corpus-usage.md`, `## name`; a command no script of either calls has no card there.
 
 To find one command, search this file for its name (case does not matter to the engine). A name that is not here, is not a stock library function and is not defined by the script does not exist (these are 1.004's names; the commands only retail 1.000 has: `servers-and-lifecycle.md`, section 6; the checker's option `--exe 1000`).
@@ -127,7 +128,7 @@ To find one command, search this file for its name (case does not matter to the 
 | `isEqualIP` | isEqualIP( address, mask ); | 2 (usage) | 0 |
 | `isGroupDestroyed` | isGroupDestroyed: groupId [, objectId, groupId,...] | 1–any (traced) | 80 |
 | `isMultiplayer` |  |  | 4 |
-| `isSafe` |  | 3–4 (traced) | 53 |
+| `isSafe` | ours: isSafe(team, centreObject, radius [, true])   True when no living Herc, tank or turret hostile to the team is that near; a fourth argument leaves the turrets out [E, 1.004; not run] | 3–4 (traced) | 53 |
 | `isShutdown` | isShutdown( vehicle ); | 1 (usage) | 9 |
 | `joinServer` |  | 1–3 (sweep) | 0 |
 | `listHostilities` |  |  | 0 |
@@ -331,10 +332,10 @@ To find one command, search this file for its name (case does not matter to the 
 | Command | Usage text in the exe | Args | Stock |
 |---|---|---|---|
 | `flushChannel` | flushChannel(channel); | 1 (usage) | 1 |
-| `killChannel` |  | 1 (traced) | 36 |
+| `killChannel` | ours: killChannel(channel)   stops the sound and the waiting lines of a chat channel and closes it for good; flushChannel(channel) leaves it open [E | 1 (traced) | 36 |
 | `say` |  | 3–any (traced) | 500 |
 | `say3D` | say3D(to, channel, "message", wav, profileid, [{x,y,z} \| {simObject}] ); | 5–8 (usage) | 1 |
-| `setChannel` |  | 3 (traced) | 0 |
+| `setChannel` | ours: setChannel(channel, sounds, waiting)   1 to 4 sounds at once, 1 to 8 lines waiting; after the first say() on that channel [E, 1.004; not run] | 3 (traced) | 0 |
 
 ## DatPlugin: data definitions (dat*.cs) and campaign inventory
 

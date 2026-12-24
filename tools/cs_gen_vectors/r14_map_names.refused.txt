@@ -1,1 +1,1 @@
-mission_name: this tool names a capture the flag map CTF_... (the stock maps' prefix)
+mission_name: needs a name after ctf_, such as ctf_My_Map

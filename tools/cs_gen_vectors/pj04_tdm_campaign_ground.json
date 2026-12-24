@@ -1,0 +1,48 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "TDM_Ridge",
+   "objects": [
+    {
+     "id": "d1",
+     "kind": "drop",
+     "team": "yellow",
+     "x": -500,
+     "y": 0
+    },
+    {
+     "id": "d2",
+     "kind": "drop",
+     "team": "red",
+     "x": 500,
+     "y": 0
+    },
+    {
+     "id": "d3",
+     "kind": "drop",
+     "team": "none",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "d4",
+     "kind": "drop",
+     "name": "d2",
+     "team": "yellow",
+     "x": -520,
+     "y": 0
+    }
+   ],
+   "script": {
+    "game_type": "tdm",
+    "planet_sound": "mars"
+   },
+   "terrain": {
+    "map": "he2"
+   }
+  }
+ ],
+ "type": "map"
+}

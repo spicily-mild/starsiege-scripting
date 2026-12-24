@@ -1,0 +1,2 @@
+mission_name: "Night_Arena" does not start with DM_. You may keep it: some community maps go without. The beginning of the name tells players and server owners what is played there: DM_ deathmatch, TDM_ team deathmatch, CTF_ capture the flag. If you change the name, change that of the .mis too
+planet_sound: "temperate" is silent: temperateSounds() of the stock missionStdLib.cs plays no sound. It does no harm

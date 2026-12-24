@@ -1,0 +1,28 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "TDM_Mine",
+   "own_mis": true,
+   "script": {
+    "ai_respawns": {
+     "groups": [
+      {
+       "group": "MissionGroup\\AI\\red",
+       "orders": "",
+       "place": "MissionGroup/AI/mark",
+       "way": "pod"
+      }
+     ]
+    },
+    "game_type": "tdm",
+    "teams": [
+     "red",
+     "blue"
+    ]
+   }
+  }
+ ],
+ "type": "map"
+}

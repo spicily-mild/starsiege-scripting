@@ -1,0 +1,35 @@
+{
+ "author": "cs_gen vectors",
+ "end": {
+  "then": "debrief"
+ },
+ "kind": "cinematic",
+ "music": "",
+ "name": "cin_scene",
+ "shots": [
+  {
+   "camera": "flyby",
+   "in": 0.5,
+   "object": "MissionGroup/scene/herc1",
+   "offset": [
+    -20,
+    80,
+    30
+   ],
+   "seconds": 7
+  },
+  {
+   "camera": "path",
+   "colour": "white",
+   "path": "path1",
+   "say": [
+    {
+     "file": "won.wav"
+    }
+   ],
+   "seconds": 12
+  }
+ ],
+ "where": "in_mission",
+ "widescreen": false
+}

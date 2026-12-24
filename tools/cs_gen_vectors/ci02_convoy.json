@@ -1,0 +1,65 @@
+{
+ "author": "cs_gen vectors",
+ "end": {
+  "fade": 2
+ },
+ "groups": [
+  {
+   "at": 3,
+   "formation": "line",
+   "group": "MissionGroup/convoy",
+   "leader": "MissionGroup/convoy/lead",
+   "path": "MissionGroup/roadPath",
+   "shot": 1,
+   "speed": "low"
+  }
+ ],
+ "kind": "cinematic",
+ "music": "scene1.wav",
+ "name": "cin_convoy",
+ "shots": [
+  {
+   "black": 0.25,
+   "camera": "path",
+   "out": 0.5,
+   "path": "path1",
+   "say": [
+    {
+     "at": 4,
+     "file": "cin_ha_02.wav"
+    }
+   ],
+   "seconds": 11.75
+  },
+  {
+   "black": 0.1,
+   "camera": "tower",
+   "in": 0.5,
+   "object": "MissionGroup/convoy/lead",
+   "place": [
+    -285,
+    1640,
+    57.5
+   ],
+   "say": [
+    {
+     "at": 2.25,
+     "file": "cin_ha_03.wav"
+    }
+   ],
+   "seconds": 13.35
+  },
+  {
+   "camera": "path",
+   "path": "path2",
+   "say": [
+    {
+     "at": 3,
+     "file": "cin_hc_02.wav"
+    }
+   ],
+   "seconds": 20
+  }
+ ],
+ "where": "own_mission"
+}

@@ -1,0 +1,3 @@
+preload: item 2 must be a block of the ground, such as "cin_ha.ted#2.dtb": letters, digits and _ - . # only, with .dtb at the end, and not longer than 100 characters
+end.fade: must be a number from 0.25 to 10 with at most 2 digits after the point
+end.then: "debrief" is only for in_mission: a map of its own has no debriefing

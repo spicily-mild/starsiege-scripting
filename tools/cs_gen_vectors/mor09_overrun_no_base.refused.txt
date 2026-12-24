@@ -1,0 +1,1 @@
+stock_map: DM_Lunacy has no nav marker NavPurple in its group purpleBase, and OVStdLib.cs drops the attackers round that marker. Overrun can use these maps: DM_Avalanche, DM_Fear_in_Isolation, DM_Heavens_Peak, DM_State_of_Confusion, DM_The_Guardian, DM_Twin_Siege

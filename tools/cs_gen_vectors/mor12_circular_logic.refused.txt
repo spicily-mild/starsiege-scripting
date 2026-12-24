@@ -1,0 +1,1 @@
+bases item 1.pad: "RedZen" is not a pad of CTF_Circular_Logic that a script can name. Those are: trigger1, PurpleHeal, PurpleAmmo, BlueAmmo, BlueHeal

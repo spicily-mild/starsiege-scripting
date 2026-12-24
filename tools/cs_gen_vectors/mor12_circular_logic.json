@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [
+  {
+   "name": "the East Pad",
+   "pad": "RedZen"
+  },
+  {
+   "name": "the Middle",
+   "pad": "trigger1"
+  }
+ ],
+ "kind": "mode_on_stock_map",
+ "mission_name": "CnH_X",
+ "mode": "capture_and_hold",
+ "stock_map": "CTF_Circular_Logic"
+}

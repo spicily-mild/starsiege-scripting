@@ -1,0 +1,8 @@
+{
+ "author": "cs_gen vectors",
+ "exe": "1000",
+ "game_type": "dm",
+ "kind": "map_script",
+ "mission_name": "DM_Fireballs",
+ "player_pods": "meteor"
+}

@@ -1,0 +1,1 @@
+log_file: must be the name of a file, with no folder, that ends with .txt or .log, such as my_server_log.txt: letters, digits and _ - . only, 31 characters at most (this tool's own limit)

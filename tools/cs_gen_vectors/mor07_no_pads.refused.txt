@@ -1,0 +1,1 @@
+stock_map: Starsiege_Football has no repair or ammo pad, and this mode is played on the pads of the map

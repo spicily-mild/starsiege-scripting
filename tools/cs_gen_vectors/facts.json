@@ -6359,6 +6359,10 @@
    "zigzag": "b"
   },
   "rules": {
+   "anim-number": [
+    "W",
+    "playAnimSequence() with a number that no shape of the game has: it ends the server"
+   ],
    "arg-count": [
     "W",
     "an engine command called with too few or too many arguments"
@@ -6379,9 +6383,17 @@
     "W",
     "/* is not a comment in this language"
    ],
+   "callback-harmless": [
+    "W",
+    "with --strict: a map's callback that leaves out something of the library's that makes no difference on this map"
+   ],
    "callback-replaced": [
     "W",
     "a map's callback that drops everything the library's definition did"
+   ],
+   "channel-full": [
+    "W",
+    "more lines at once on one chat channel than can wait there: the oldest waiting one is lost"
    ],
    "class-not-call": [
     "W",
@@ -6395,6 +6407,14 @@
     "W",
     "createServer() makes no server in 1.004"
    ],
+   "ctf-kills": [
+    "W",
+    "a Capture the Flag map whose own vehicle::onDestroyed() counts no kills, while the scoreboard still shows them"
+   ],
+   "death-messages": [
+    "W",
+    "getFancyDeathMessage() with no death messages loaded: it ends the server"
+   ],
    "dot-call": [
     "W",
     "%x.f(...) calls dot_op_f(%x, ...), and no dot_op_f is defined"
@@ -6406,6 +6426,10 @@
    "dot-unset-entry": [
     "W",
     "$a[i].x where no entry of $a is ever given a value"
+   ],
+   "empty-setting": [
+    "W",
+    "nothing behind the = at the end of a line: the next line's statement becomes the value"
    ],
    "exec-written-file": [
     "W",
@@ -6419,6 +6443,18 @@
     "W",
     "with --strict: %locals used outside every function"
    ],
+   "flyer-guard-point": [
+    "W",
+    "order(flyer, Guard, x, y, z): it circles over the point and does not land or stop there"
+   ],
+   "flyer-shutdown": [
+    "W",
+    "order(flyer, ShutDown, false): it does not wake a flyer, it drops it like true"
+   ],
+   "fov": [
+    "W",
+    "fov(N) never changes the view, and it ends the game on a server or in the main menu"
+   ],
    "getteam-compare": [
     "W",
     "getTeam(%a == %b): the bracket closes in the wrong place"
@@ -6430,6 +6466,10 @@
    "global-param": [
     "W",
     "a $global as a function parameter"
+   ],
+   "group-position": [
+    "W",
+    "with --strict: setPosition() on a group of vehicles: every member goes to the one point"
    ],
    "guard-new-marker": [
     "W",
@@ -6479,9 +6519,17 @@
     "W",
     "the value of setPilotId() or order() is used: they return nothing"
    ],
+   "not-a-script": [
+    "W",
+    "a file of ordinary text, such as a readme, saved as .cs"
+   ],
    "not-in-1000": [
     "W",
     "with --exe 1000: a command that retail 1.000 does not have"
+   ],
+   "object-name-long": [
+    "W",
+    "an object name of 256 characters or more given to a command that looks the object up: it ends the game"
    ],
    "old-console-form": [
     "W",
@@ -6519,6 +6567,10 @@
     "W",
     "setPilotId() again and again on the same vehicle by a function on a timer: each call leaks memory"
    ],
+   "planet-sounds": [
+    "N",
+    "a sound function named after a world that plays nothing (europaSounds), and what to use instead"
+   ],
    "player-2048": [
     "W",
     "vehicleIdToPlayerNum() compared with 2048: it gives 0 for an AI, never 2048"
@@ -6526,6 +6578,10 @@
    "position-same-tick": [
     "W",
     "getPosition of a vehicle in the tick it was made and placed reads 0,0,0"
+   ],
+   "posted-value": [
+    "W",
+    "a plain 0 or fraction posted with postAction(): it arrives as another number; write \"-0\", \"+0.5\""
    ],
    "redefined": [
     "W",
@@ -6555,6 +6611,10 @@
     "W",
     "script text passed to schedule() or eval() that does not parse or does not end in ';'"
    ],
+   "set-before-exec": [
+    "W",
+    "a value set above the exec() of the stock library that sets it again"
+   ],
    "shadows-command": [
     "W",
     "a script function with the name of an engine command replaces the command"
@@ -6579,9 +6639,17 @@
     "W",
     "a team's name put into script text without quotes: it has a space in it"
    ],
+   "team-interior": [
+    "W",
+    "setTeam() on a building made of a .dis file: it keeps the team it has"
+   ],
    "team-tag": [
     "W",
     "a team tag the wrong way round: getTeam/setTeam take *IDSTR_TEAM_RED, say() the bare tag"
+   ],
+   "text-4096": [
+    "W",
+    "one quoted text or one // comment line of 4,096 characters or more: the game ends when it reads the file"
    ],
    "text-too-long": [
     "W",
@@ -6602,6 +6670,10 @@
    "trigger-handler": [
     "W",
     "a <name>::trigger:: handler for a trigger made by newObject: never called"
+   ],
+   "turret-owner": [
+    "W",
+    "setTurretOwner() on something that is no turret: it ends the server"
    ],
    "unknown-call": [
     "W",
@@ -6642,8 +6714,10 @@
    "medium"
   ],
   "strict_rules": [
+   "callback-harmless",
    "extra-args",
    "file-locals",
+   "group-position",
    "mission-log"
   ],
   "team_tags": [
@@ -6743,7 +6817,7 @@
     150
    ]
   },
-  "version": "1.5"
+  "version": "1.8"
  },
  "data": {
   "component": [
@@ -7000,6 +7074,268 @@
   ]
  },
  "facts_format": 2,
+ "flyers": [
+  9,
+  18,
+  19,
+  91,
+  92,
+  93,
+  110,
+  111,
+  130,
+  131,
+  132
+ ],
+ "grounds": {
+  "CA4": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "mercury"
+  },
+  "CB1": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "moon"
+  },
+  "CB4": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "moon"
+  },
+  "CC1": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "ice"
+  },
+  "CC2": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "ice"
+  },
+  "CC3": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "ice"
+  },
+  "CD4": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "temperate"
+  },
+  "CE2": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "desert"
+  },
+  "CE3": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "desert"
+  },
+  "CTF_Balance_of_Power": {
+   "folder": "multiplayer",
+   "planet": "temperate"
+  },
+  "CTF_Circular_Logic": {
+   "folder": "multiplayer",
+   "planet": "titan"
+  },
+  "CTF_City_on_the_Edge": {
+   "folder": "multiplayer",
+   "planet": "mars"
+  },
+  "CTF_Stab_n_Grab": {
+   "folder": "multiplayer",
+   "planet": "temperate"
+  },
+  "CTF_Titanic_Assault": {
+   "folder": "multiplayer",
+   "planet": "titan"
+  },
+  "CTF_Winter_Wasteland": {
+   "folder": "multiplayer",
+   "planet": "ice"
+  },
+  "DM_Avalanche": {
+   "folder": "multiplayer",
+   "planet": "ice"
+  },
+  "DM_Bloody_Brunch": {
+   "folder": "multiplayer",
+   "planet": "venus"
+  },
+  "DM_City_on_the_Edge": {
+   "folder": "multiplayer",
+   "planet": "mars"
+  },
+  "DM_Cold_Titan_Night": {
+   "folder": "multiplayer",
+   "planet": "titan"
+  },
+  "DM_Fear_in_Isolation": {
+   "folder": "multiplayer",
+   "planet": "pluto"
+  },
+  "DM_Heavens_Peak": {
+   "folder": "multiplayer",
+   "planet": "temperate"
+  },
+  "DM_Impact": {
+   "folder": "multiplayer",
+   "planet": "europa"
+  },
+  "DM_Lunacy": {
+   "folder": "multiplayer",
+   "planet": "moon"
+  },
+  "DM_Mercury_Rising": {
+   "folder": "multiplayer",
+   "planet": "mercury"
+  },
+  "DM_Moonstrike": {
+   "folder": "multiplayer",
+   "planet": "moon"
+  },
+  "DM_Requiem_for_Gen_Lanz": {
+   "folder": "multiplayer",
+   "planet": "ice"
+  },
+  "DM_Sacrifice_to_Bast": {
+   "folder": "multiplayer",
+   "planet": "desert"
+  },
+  "DM_State_of_Confusion": {
+   "folder": "multiplayer",
+   "planet": "mars"
+  },
+  "DM_Terran_Conquest": {
+   "folder": "multiplayer",
+   "planet": "temperate"
+  },
+  "DM_The_Guardian": {
+   "folder": "multiplayer",
+   "planet": "titan"
+  },
+  "DM_Twin_Siege": {
+   "folder": "multiplayer",
+   "planet": "titan"
+  },
+  "HA0": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HA1": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HA2": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HA3": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HA4": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HA5": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HB1": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HB3": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HB4": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "HC2": {
+   "folder": "Human",
+   "planet": "venus"
+  },
+  "HD1": {
+   "folder": "Human",
+   "planet": "titan"
+  },
+  "HE1": {
+   "folder": "Human",
+   "planet": "pluto"
+  },
+  "HE3": {
+   "folder": "Human",
+   "planet": "pluto"
+  },
+  "He2": {
+   "folder": "Human",
+   "planet": "pluto"
+  },
+  "Starsiege_Football": {
+   "folder": "multiplayer",
+   "planet": "temperate"
+  },
+  "WAR_Martian_Standoff": {
+   "folder": "multiplayer",
+   "planet": "mars"
+  },
+  "ca0": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "mercury"
+  },
+  "ca1": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "mercury"
+  },
+  "ca2": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "mercury"
+  },
+  "ca3": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "mercury"
+  },
+  "cb3": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "moon"
+  },
+  "cd1": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "temperate"
+  },
+  "cd3": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "temperate"
+  },
+  "ce4": {
+   "folder": "Cybrid (Advanced)",
+   "planet": "desert"
+  },
+  "ha6": {
+   "folder": "Human",
+   "planet": "mars"
+  },
+  "hc1": {
+   "folder": "Human",
+   "planet": "venus"
+  },
+  "hc3": {
+   "folder": "Human",
+   "planet": "venus"
+  },
+  "hd2": {
+   "folder": "Human",
+   "planet": "titan"
+  }
+ },
+ "horsemen_server": {
+  "file": "Rocks4HServer.cs",
+  "maps": [
+   "DM_Terran_conquest",
+   "DM_Cold_Titan_Night",
+   "DM_Heavens_Peak",
+   "DM_Moonstrike",
+   "DM_The_Guardian"
+  ],
+  "sha256": "633ff31ca97a2d6f8b7713db1348260e094d2b0f9fb3df2128e6e29f50cf0e57"
+ },
  "inventory_planets": {
   "cy_planet_init.cs": [
    "desert",
@@ -7272,6 +7608,111 @@
    ],
    "seen": "sspw/multiplayer/hunter.zip :: HunterStdLib.cs",
    "sha256": "da56ce2d85a61dd716d8aade46b73ebf64092300521089b6d30536816ab2625a",
+   "version": null
+  },
+  "KOTHstdLib.cs": {
+   "authors": "RedPhoenix",
+   "date": null,
+   "functions": [
+    [
+     "CheckBoundary",
+     1
+    ],
+    [
+     "getCrowns",
+     1
+    ],
+    [
+     "getKing",
+     0
+    ],
+    [
+     "getKingExecutions",
+     1
+    ],
+    [
+     "getKingKills",
+     1
+    ],
+    [
+     "getKinged",
+     1
+    ],
+    [
+     "getPlayerDeaths",
+     1
+    ],
+    [
+     "getPlayerKills",
+     1
+    ],
+    [
+     "getPlayerPoint",
+     1
+    ],
+    [
+     "getPlayerSquad",
+     1
+    ],
+    [
+     "getTeamCrowns",
+     1
+    ],
+    [
+     "getTeamKingKills",
+     1
+    ],
+    [
+     "getTeamKingWins",
+     1
+    ],
+    [
+     "getTeamSquadDeaths",
+     1
+    ],
+    [
+     "getTeamSquadKills",
+     1
+    ],
+    [
+     "getTeamSquadPoints",
+     1
+    ],
+    [
+     "initScoreBoard",
+     0
+    ],
+    [
+     "initStats",
+     1
+    ],
+    [
+     "onMissionStart",
+     1
+    ],
+    [
+     "player::onAdd",
+     1
+    ],
+    [
+     "player::onRemove",
+     1
+    ],
+    [
+     "setRules",
+     0
+    ],
+    [
+     "vehicle::onAdd",
+     1
+    ],
+    [
+     "vehicle::onDestroyed",
+     2
+    ]
+   ],
+   "seen": "sspw/multiplayer/king_of_the_hill.zip :: KOTH_02/multiplayer/KOTHstdLib.cs",
+   "sha256": "63a0501fc4fba51e7450e22d786f9c6e61feec73550d4783c0605f7e9d2bc8a0",
    "version": null
   },
   "MI_SandD_StdLib.cs": {
@@ -7809,6 +8250,231 @@
    "seen": "1.2 MAPS.zip :: 1.2 MAPS/PB pyros map.zip :: PBstdLib.cs",
    "sha256": "1e7c0a68b6ffa765bc0d5c3b6ef0cf6f6f17b75a7121adf3e8b958a850c48504",
    "version": null
+  },
+  "RocksHorsemen.cs": {
+   "authors": null,
+   "date": null,
+   "functions": [
+    [
+     "EXTMissionStart",
+     0
+    ],
+    [
+     "EXTOnMissionEnd",
+     0
+    ],
+    [
+     "EXTOnMissionPreLoad",
+     0
+    ],
+    [
+     "EXTPlayerOnAdd",
+     1
+    ],
+    [
+     "EXTPlayerOnRemove",
+     1
+    ],
+    [
+     "EXTPlayerScore",
+     1
+    ],
+    [
+     "EXTRules",
+     0
+    ],
+    [
+     "EXTStructureOnScan",
+     2
+    ],
+    [
+     "EXTTeamScore",
+     1
+    ],
+    [
+     "EXTVehicleOnAdd",
+     1
+    ],
+    [
+     "EXTVehicleOnArrived",
+     2
+    ],
+    [
+     "EXTVehicleOnAttacked",
+     2
+    ],
+    [
+     "EXTVehicleOnDestroyed",
+     2
+    ],
+    [
+     "EXTVehicleOnScan",
+     2
+    ],
+    [
+     "EXTVehicleOnTargeted",
+     2
+    ],
+    [
+     "Rocks4HCmd",
+     4
+    ],
+    [
+     "Rocks4HDelete",
+     3
+    ],
+    [
+     "Rocks4HGroupOrder",
+     2
+    ],
+    [
+     "Rocks4HInit",
+     0
+    ],
+    [
+     "Rocks4HMakeHorseman",
+     3
+    ],
+    [
+     "Rocks4HMissionComplete",
+     0
+    ],
+    [
+     "Rocks4HMissionEnd",
+     0
+    ],
+    [
+     "Rocks4HMissionStart",
+     0
+    ],
+    [
+     "Rocks4HOnAdd",
+     1
+    ],
+    [
+     "Rocks4HOnArrived",
+     2
+    ],
+    [
+     "Rocks4HOnAttacked",
+     2
+    ],
+    [
+     "Rocks4HOnDestroyed",
+     2
+    ],
+    [
+     "Rocks4HOnRemove",
+     1
+    ],
+    [
+     "Rocks4HOnTargeted",
+     2
+    ],
+    [
+     "Rocks4HRules",
+     0
+    ],
+    [
+     "Rocks4HSetLeader",
+     0
+    ],
+    [
+     "Rocks4HSpawnHorseman",
+     2
+    ],
+    [
+     "Rocks4HStart",
+     0
+    ],
+    [
+     "Rocks4HTargetThreat",
+     2
+    ],
+    [
+     "Rocks4HTargetUpdate",
+     0
+    ],
+    [
+     "RocksAllocateTargets",
+     2
+    ],
+    [
+     "RocksContextChat",
+     2
+    ],
+    [
+     "RocksContextChatIdle",
+     1
+    ],
+    [
+     "RocksContextChatInit",
+     0
+    ],
+    [
+     "RocksContextChatPipeline",
+     0
+    ],
+    [
+     "RocksDeleteNavPoints",
+     0
+    ],
+    [
+     "RocksFindCenter",
+     5
+    ],
+    [
+     "RocksFindCenterX",
+     0
+    ],
+    [
+     "RocksFindCenterY",
+     0
+    ],
+    [
+     "RocksFormationPositions",
+     0
+    ],
+    [
+     "RocksGetBaseNav",
+     1
+    ],
+    [
+     "RocksGetRandomNav",
+     0
+    ],
+    [
+     "RocksMakeAreaNavs",
+     2
+    ],
+    [
+     "RocksMakeNav",
+     2
+    ],
+    [
+     "RocksMakePerimeterNavs",
+     3
+    ],
+    [
+     "RocksMakeRandomNavs",
+     3
+    ],
+    [
+     "RocksNavFormation",
+     3
+    ],
+    [
+     "RocksNewRandom",
+     3
+    ],
+    [
+     "RocksRandomDrop",
+     4
+    ]
+   ],
+   "seen": "RocksFourHorsemen.zip :: RocksHorsemen.cs",
+   "sha256": "3af5bf434388ad01a2e6142dea13abbff0600aaddaafe03d358848a3e936d497",
+   "version": "1.1"
   },
   "TrigonometryStdLib.cs": {
    "authors": "Com. Sentinal [M.I.B.]",
@@ -8710,17 +9376,398 @@
    "3": "Disrupter"
   }
  },
+ "overrun_range": 2000,
+ "own_libraries": {
+  "horsemenNavs.cs": {
+   "folder": "libraries/horsemen",
+   "functions": [
+    [
+     "EXTMissionStart",
+     0
+    ],
+    [
+     "hmn_addDrop",
+     1
+    ],
+    [
+     "hmn_addSpot",
+     2
+    ],
+    [
+     "hmn_chooseSpots",
+     0
+    ],
+    [
+     "hmn_dropsIn",
+     2
+    ],
+    [
+     "hmn_far",
+     4
+    ],
+    [
+     "hmn_findDrops",
+     0
+    ],
+    [
+     "hmn_lookAgain",
+     1
+    ],
+    [
+     "hmn_looseDrops",
+     0
+    ],
+    [
+     "hmn_makeBase",
+     3
+    ],
+    [
+     "hmn_makeBases",
+     0
+    ],
+    [
+     "hmn_measure",
+     0
+    ],
+    [
+     "hmn_nextDrop",
+     0
+    ],
+    [
+     "hmn_place",
+     4
+    ],
+    [
+     "hmn_ring",
+     2
+    ],
+    [
+     "hmn_take",
+     2
+    ]
+   ],
+   "nearest": 896,
+   "places": {
+    "DM_Impact": {
+     "BlueBase": [
+      143,
+      944
+     ],
+     "PurpleBase": [
+      1701,
+      18
+     ],
+     "RedBase": [
+      -239,
+      -526
+     ],
+     "YellowBase": [
+      -736,
+      768
+     ]
+    },
+    "DM_Mercury_Rising": {
+     "BlueBase": [
+      -1521,
+      3916
+     ],
+     "PurpleBase": [
+      -671,
+      1350
+     ],
+     "RedBase": [
+      1738,
+      5461
+     ],
+     "YellowBase": [
+      1864,
+      2099
+     ]
+    },
+    "DM_Sacrifice_to_Bast": {
+     "BlueBase": [
+      2038,
+      1076
+     ],
+     "PurpleBase": [
+      2359,
+      -511
+     ],
+     "RedBase": [
+      1257,
+      -937
+     ],
+     "YellowBase": [
+      513,
+      1244
+     ]
+    }
+   },
+   "settings": {
+    "$hmn_base[0]": "YellowBase",
+    "$hmn_base[1]": "RedBase",
+    "$hmn_base[2]": "BlueBase",
+    "$hmn_base[3]": "PurpleBase",
+    "$hmn_maxDrops": 100,
+    "$hmn_maxWalk": 1000,
+    "$hmn_small": 0.1
+   },
+   "sha256": "8d2b576a4b3342b12f1be513f54d70d472e16aab3563efb39764f01cc296f973"
+  },
+  "respawnLib.cs": {
+   "folder": "libraries/respawns",
+   "functions": [
+    [
+     "rwn_add",
+     4
+    ],
+    [
+     "rwn_addPlaces",
+     2
+    ],
+    [
+     "rwn_alive",
+     1
+    ],
+    [
+     "rwn_arrived",
+     1
+    ],
+    [
+     "rwn_bring",
+     3
+    ],
+    [
+     "rwn_callShip",
+     1
+    ],
+    [
+     "rwn_clear",
+     2
+    ],
+    [
+     "rwn_copy",
+     2
+    ],
+    [
+     "rwn_fallLook",
+     3
+    ],
+    [
+     "rwn_fly",
+     3
+    ],
+    [
+     "rwn_getOut",
+     2
+    ],
+    [
+     "rwn_hasPlace",
+     1
+    ],
+    [
+     "rwn_isAt",
+     2
+    ],
+    [
+     "rwn_isFull",
+     1
+    ],
+    [
+     "rwn_isHigh",
+     1
+    ],
+    [
+     "rwn_isNear",
+     3
+    ],
+    [
+     "rwn_isShip",
+     2
+    ],
+    [
+     "rwn_isWreck",
+     2
+    ],
+    [
+     "rwn_jump",
+     6
+    ],
+    [
+     "rwn_keepHome",
+     1
+    ],
+    [
+     "rwn_launch",
+     3
+    ],
+    [
+     "rwn_launchIn",
+     2
+    ],
+    [
+     "rwn_live",
+     1
+    ],
+    [
+     "rwn_marker",
+     1
+    ],
+    [
+     "rwn_onDestroyed",
+     1
+    ],
+    [
+     "rwn_onItsWay",
+     3
+    ],
+    [
+     "rwn_order",
+     3
+    ],
+    [
+     "rwn_place",
+     2
+    ],
+    [
+     "rwn_playerPod",
+     1
+    ],
+    [
+     "rwn_podFor",
+     2
+    ],
+    [
+     "rwn_ready",
+     2
+    ],
+    [
+     "rwn_ship::vehicle::onArrived",
+     2
+    ],
+    [
+     "rwn_ship::vehicle::onAttacked",
+     2
+    ],
+    [
+     "rwn_ship::vehicle::onDestroyed",
+     2
+    ],
+    [
+     "rwn_ship::vehicle::onDisabled",
+     1
+    ],
+    [
+     "rwn_shipDone",
+     2
+    ],
+    [
+     "rwn_shipDown",
+     1
+    ],
+    [
+     "rwn_shipGone",
+     3
+    ],
+    [
+     "rwn_shipId",
+     2
+    ],
+    [
+     "rwn_shipMax",
+     0
+    ],
+    [
+     "rwn_stop",
+     0
+    ],
+    [
+     "rwn_take",
+     2
+    ],
+    [
+     "rwn_taken",
+     2
+    ],
+    [
+     "rwn_unload",
+     3
+    ],
+    [
+     "rwn_watch",
+     3
+    ],
+    [
+     "rwn_within",
+     3
+    ]
+   ],
+   "settings": {
+    "$rwn_cybrid": 92,
+    "$rwn_human": 130,
+    "$rwn_playerPodHeight": 1200,
+    "$rwn_playerPods": "meteor",
+    "$rwn_podHeight": 3000,
+    "$rwn_podSound": false,
+    "$rwn_shipFlight": 120,
+    "$rwn_shipFrom": 700,
+    "$rwn_shipHeight": 600,
+    "$rwn_shipHover": 20,
+    "$rwn_shipJumper": 1,
+    "$rwn_shipJumperText": "<F2>One got out!",
+    "$rwn_shipLoad": 4,
+    "$rwn_shipLongest": 180,
+    "$rwn_shipLost": "for_good",
+    "$rwn_shipText": "<F2>A dropship has been shot down.",
+    "$rwn_wait": 60
+   },
+   "sha256": "43ca8a2da7a9da5abffb0a960a653679a5f183b99133ba91d5a9c261ed5a5abc",
+   "ship_load_max": 8,
+   "ships": [
+    92,
+    111,
+    130,
+    132
+   ]
+  }
+ },
  "planet_sounds": {
   "desert": true,
-  "europa": true,
+  "europa": false,
   "ice": true,
   "mars": true,
-  "mercury": true,
-  "moon": true,
-  "pluto": true,
-  "temperate": true,
-  "titan": true,
+  "mercury": false,
+  "moon": false,
+  "pluto": false,
+  "temperate": false,
+  "titan": false,
   "venus": true
+ },
+ "silent_planets": {
+  "europa": [
+   "ice",
+   "The game has no sounds for Europa. A choice that fits, but not Dynamix's own: iceSounds(); (three ice sounds), which the stock maps on ice use, such as DM_Avalanche.cs"
+  ],
+  "mercury": [
+   "earthquake",
+   "For sound, write earthquakeSounds(); (a quake every 1 to 3 minutes): the library's own comment says \"for Mercury\", and the stock missions on Mercury start it (CA1.cs to CA4.cs)"
+  ],
+  "moon": [
+   "meteor",
+   "For sound, write meteorSounds(); (a meteor every 1 to 3 minutes), as the stock mission cb3.cs does on the Moon"
+  ],
+  "pluto": [
+   "ice",
+   "The game has no sounds for Pluto. A choice that fits, but not Dynamix's own: iceSounds(); (three ice sounds), which the stock maps on ice use, such as DM_Avalanche.cs"
+  ],
+  "temperate": [
+   "storm",
+   "For sound, write stormSounds(); (rain and thunder): the library's own comment says \"for Temperate\", and the stock mission cd1.cs starts it there"
+  ],
+  "titan": [
+   "meteor",
+   "For sound, write meteorSounds(); (a meteor every 1 to 3 minutes): the library's own comment says \"for Titan\", and the stock mission hd2.cs starts it there"
+  ]
  },
  "sources": {
   "1.000/Server_ATR_DM.cs": "f6b15e77b2578c1c77c9d392acc2bde87b14963a23c0cdfefbfbb89ae4e2f65d",
@@ -8735,6 +9782,41 @@
   "1.000/Server_TDM.cs": "e731274e183fb7885f9d27b3add0831666ea3900691edff58ff984164fe0f090",
   "1.000/Server_TDM_ALL.cs": "3fb6f099c2a9da8af2b2fce1d92eadfcbf8f8937da3d51dc13d572ed8afc0de5",
   "1.000/Server_WAR.cs": "8ede4861069d4579d55a722cc663a3d82514789dd980fbefff041b9566d537bf",
+  "1.000/campaign/Cybrid (Advanced)/CA4.MIS": "915cec01f32827cbb34ed607170622900605975fed2a84994bb26e716b493e2a",
+  "1.000/campaign/Cybrid (Advanced)/CB1.MIS": "6966cb0c17fc17a9032d7cb98ac673041b4207f1c26029dc5d06674624ff63bd",
+  "1.000/campaign/Cybrid (Advanced)/CB4.mis": "9bd64ceb368a93284a08cd7fa252ab81b6bfa88be8261bfdcea29312b93aef8b",
+  "1.000/campaign/Cybrid (Advanced)/CC1.MIS": "8204a8779681622abfd48fcfefbdd1ab251eb806ff376ffee445ffea5c848c7d",
+  "1.000/campaign/Cybrid (Advanced)/CC2.MIS": "f3734820b92aa93fbcd15ff37449ca89dbb9813257baed98cd0eb41417a9ddbd",
+  "1.000/campaign/Cybrid (Advanced)/CC3.mis": "7b1a7e3ce662ec39c3b0caa5077e3fe5f2fb271d232c180465d92b6339e6911f",
+  "1.000/campaign/Cybrid (Advanced)/CD4.mis": "c62c29d6599422766d31c00147b31d0a24ad78244f241f8c9a27ce5845c0e37f",
+  "1.000/campaign/Cybrid (Advanced)/CE2.mis": "55d6b0089ecff776c4d593eb0c56515b404f1a0110748a75f14996d9efafa37e",
+  "1.000/campaign/Cybrid (Advanced)/CE3.mis": "5ba46a61feeec7c8f934ae2078b1b8e1d249fa166b0d6763ffa17bc3dc3da479",
+  "1.000/campaign/Cybrid (Advanced)/ca0.MIS": "14d16367a2b59afaf393c3df8820092c1b98cd2cf0033ad198cb9af6422ebcf2",
+  "1.000/campaign/Cybrid (Advanced)/ca1.mis": "9bdcf311af536e2b572ce124e0e013657a9f268d670678ae8f3a6bd04cccfc27",
+  "1.000/campaign/Cybrid (Advanced)/ca2.mis": "c3c10214b472f32df0877c0cca9340a810ac3260a4b13c8b63bc6555c0a645f5",
+  "1.000/campaign/Cybrid (Advanced)/ca3.mis": "d5f278eb1f95b9c5196ba451895d7a0360a5dbd748b2c6e57b6562ce2fc55dbe",
+  "1.000/campaign/Cybrid (Advanced)/cb3.MIS": "d0f7a6c9e70c2faf93a7dfc3c07aef9a3272dff4c0932537635479b8a0a789a1",
+  "1.000/campaign/Cybrid (Advanced)/cd1.mis": "9f8ea4cc87df0b6b26bd850145663c2b6f91593890bc601188457a5b2f5fc2b3",
+  "1.000/campaign/Cybrid (Advanced)/cd3.MIS": "97fa2f4f1ac821c2be7eff3545192a57eceb09260a0dae5a74072265cbfa71eb",
+  "1.000/campaign/Cybrid (Advanced)/ce4.MIS": "a088ef8b6d4e0a59927a00c1410cdd08b6ce4e18bd71c8a956297e88cd49a5b4",
+  "1.000/campaign/Human/HA0.mis": "8679eb5f387201f1a07742b64db2a7fd210617ba71c34e763fe9011cd545929a",
+  "1.000/campaign/Human/HA1.mis": "d315475ae3b240e646fbdc852e86b6af3adbdb014f5086cf935959c2f53d4f93",
+  "1.000/campaign/Human/HA2.mis": "0a7f1ed990abf152be75a4c35c6d44653bb2a48150b6475127a2f5766ae3b177",
+  "1.000/campaign/Human/HA3.MIS": "eedc606fe081492b90e06ee0ee6a8189ec461af416340f068365188cfb2793c6",
+  "1.000/campaign/Human/HA4.MIS": "1b7530e4c4afb4717da96c01ddb7e47c786ff845ba162d546bc7d441399aa836",
+  "1.000/campaign/Human/HA5.MIS": "6a6261a198e587a9a8af801b7e23d8ef79927e9c9ee718a944186cd219ed7f7c",
+  "1.000/campaign/Human/HB1.MIS": "9564f7ea1faf27442b8b1ff6a7ba68f97907301aea0ec247e153568ddb45368e",
+  "1.000/campaign/Human/HB3.mis": "d53725c2102063e3690d969ecdc1a140a2cfcd934445fee3b2f7567ffe37949b",
+  "1.000/campaign/Human/HB4.MIS": "2b3742d34a43b9f7c3d32187f54d51a9a732dc8475c71a1871b6691561c04f7e",
+  "1.000/campaign/Human/HC2.MIS": "14639f6270c175ff11db8f74633ed673715388df3e93b1a4c70b6bff34e209de",
+  "1.000/campaign/Human/HD1.mis": "a5777b77affe5f5405c59524682f6223cfa76a72cbc3227b1438384cee696ab3",
+  "1.000/campaign/Human/HE1.MIS": "d8412d22e8c7040884477b450ecd115dbb0c15914c497b55efc33eae40be946a",
+  "1.000/campaign/Human/HE3.MIS": "6cdcdd7ac3beb0459892b92d8ea42895e0ae434715f05c5eabd4ad5356fb0d1f",
+  "1.000/campaign/Human/He2.mis": "5f26096a1364481b2d59ce3d09283977c4e33818d78d1f7e94a121394dee5f28",
+  "1.000/campaign/Human/ha6.mis": "3fb8883470f82bc4deafd95bb57e12c1336fe783e1564aa050dcc999cb39b779",
+  "1.000/campaign/Human/hc1.MIS": "a0d67c16cf4436f9273f114caac0b71d3fa452b101c02f3a0111b4821890470b",
+  "1.000/campaign/Human/hc3.MIS": "34a8a90f293166d8d19fbd9eabf26a16c1220d87fef9ff99964eb8f530ebdbda",
+  "1.000/campaign/Human/hd2.MIS": "0d7433e49cd5be9b3ef175d4c0c84ea64207ddd049d0dcdb65c2a5d10cdd15d2",
   "1.000/multiplayer/CTF_Balance_of_Power.cs": "da7e8b5bb57ced3310685dc2c96f9c5a2a76cda4cb4b830d5d2cc9e8c58edf96",
   "1.000/multiplayer/CTF_Balance_of_Power.mis": "b10e67ee178ba600a5f005e6b7748975bacac8dea3237ae2c286273c3c4436b6",
   "1.000/multiplayer/CTF_Circular_Logic.cs": "a855560c7e61c29b9ba5c92d1d2f4700673c13838195b28aa6e47511f175c766",
@@ -8785,25 +9867,33 @@
   "1.000/multiplayer/WAR_Martian_Standoff.cs": "532ab512d7f2514faf13b767e7686715dc84bfba9cefb2ffb2f4f49db1bb85a0",
   "1.004/ (the script names of a fresh install)": "b2cc20e944bacf030804d418741bf55b0ac7f3ca81c145342443352c4ccdd1fa",
   "1.004/cdaudiotracks.cs": "ae8fb0443f67f8816e188d30ab5f4d827b734eb0ed33b5029727e38e7fd0d42d",
+  "1.004/ctfstdlib.cs": "352576560c5b714816b48d3e5e884f35016e01b8dd94d33050607dc057bd403a",
   "1.004/cy_planet_init.cs": "7be06eb8c3d0931fdaee3a44e12594fa0d08c180a10f75f4b5da77982c6854c2",
   "1.004/datpilot_cy.cs": "5652c5f58352e4ed1d66dea1d1b6acfa9ae147efc51194cd21521f00234a845a",
   "1.004/datpilot_hu.cs": "fd55c791ebb6bcc938d5bb5b4bca5081f3d778006b02e2a33cf9f83be369cd33",
+  "1.004/dmstdlib.cs": "b0232c379e1f30fab26ed8ffb6019e7f23e94d5351d9281b650c542f9116acec",
   "1.004/hu_planet_init.cs": "ec87ec724a89b429cc32c4d8d47599b15790dfd62e233126863fcd2e50f9b407",
   "1.004/missionstdlib.cs": "25f708c539ef337cf0834ae1d5ef7e2540b784d648dc5d46449e1cb0d7719ad7",
+  "1.004/multiplayerstdlib.cs": "39c7aa4833cdbb92782178c7579f4bb3a9b349c1ea8074dfb38b1396852fa8ea",
   "corpus/ (the missions of Post-Prometheus, Haunts and Traces)": "ac050c1172e15bf88c123bb084e683f88966f6c7bb2066b90a20a289049b58e1",
   "corpus/CnHStdLib.cs v1.003": "778d509cccf841fd9b39b68074c37dcf7040780c8fd7adad1d996b313821a3e5",
   "corpus/HunterStdLib.cs": "da56ce2d85a61dd716d8aade46b73ebf64092300521089b6d30536816ab2625a",
+  "corpus/KOTHstdLib.cs": "63a0501fc4fba51e7450e22d786f9c6e61feec73550d4783c0605f7e9d2bc8a0",
   "corpus/MI_SandD_StdLib.cs": "1ccefbc382802bfce03818fe17884af54614e20e4b36df4f78a36b65aca33ddb",
   "corpus/NASHERCstdLib.cs 2.0": "a94b613f78ddd1fa3097a6652abb7ac4134b2053dec352ae1c00b2f904624cdd",
   "corpus/OVStdLib.cs 3.5": "bca781f40ea3fd526db30dcf8d206673a8807cd3c24a9c929e775b6ba99c51e4",
   "corpus/PBstdLib.cs": "1e7c0a68b6ffa765bc0d5c3b6ef0cf6f6f17b75a7121adf3e8b958a850c48504",
+  "corpus/Rocks4HServer.cs": "633ff31ca97a2d6f8b7713db1348260e094d2b0f9fb3df2128e6e29f50cf0e57",
+  "corpus/RocksHorsemen.cs 1.1": "3af5bf434388ad01a2e6142dea13abbff0600aaddaafe03d358848a3e936d497",
   "corpus/TrigonometryStdLib.cs version 2.1": "0d7311fdaef8881431694099133cdd29d031b9fd581e26c811bdbb526dd329b2",
   "corpus/movingSwarmStdLib.cs": "becee525776e68b8bd23287c8f8a95e455bad42db20c6e2a19d44662d60747a0",
   "corpus/ovcStdlib.cs 1.0.1": "31b694bf5bdd22e476332bf32af6d16c40dcb6973c086cddd4a4ab4a68b00c1b",
   "corpus/swarmStdLib.cs": "7a3b2990e1661eeae65ee428a66188858f62e8ba64035f27e97c7494a456bc8b",
-  "tools/cs_command_reference.csv": "7070d0720c8e436070fa482b96917b09b753524955ff2bb70c40d582df4a2fcf",
-  "tools/cs_lint.py (its tables)": "c6bfb6f2a990785e986dd87abae97e826aac51ec74f57ce4904a3b1c0123a44a",
-  "tools/dat_lint.py --dump-facts (the data files of the 1.004 scripts.vol)": "ac039e3644abdac1b7d805ac26071067f31987f70f939a70173e0cbe38d1a28e"
+  "libraries/horsemen/horsemenNavs.cs": "8d2b576a4b3342b12f1be513f54d70d472e16aab3563efb39764f01cc296f973",
+  "libraries/respawns/respawnLib.cs": "43ca8a2da7a9da5abffb0a960a653679a5f183b99133ba91d5a9c261ed5a5abc",
+  "tools/cs_command_reference.csv": "fd6c7bf8c0a3cef87ef07a329bb695be05c4fc2d2bcca298e28daba1654ac30a",
+  "tools/cs_lint.py (its tables)": "643c066feec6398f23077ececa09b147d1952c0add8710a229f346373eed5be5",
+  "tools/dat_lint.py --dump-facts (the data files of the 1.004 scripts.vol)": "d903453e52d25306e9bbb948cb357f9457e14639ce075593dad0b36a1b9b3cba"
  },
  "squad_pilots": {
   "DatPilot_cy.cs": [
@@ -8835,6 +9925,178 @@
    15
   ]
  },
+ "stock_callbacks": {
+  "CTFstdLib.cs": {
+   "vehicle::onAdd": [
+    "function vehicle::onAdd(%this)",
+    "{",
+    "   %team = getTeam(playerManager::vehicleIdToPlayerNum(%this));",
+    "   %color = teamToColor(%team);",
+    "   %flagKey = strcat(%color, \"FlagCount\");",
+    "",
+    "      adjTeamCount(%team, 1);",
+    "",
+    "   //if the flag isn't at the base, but no one has it, correct situation",
+    "   if(dataRetrieve(0, %flagKey) && !dataRetrieve(0, strcat(%color, \"FlagCarried\")))",
+    "   {",
+    "      setFlag(%team, true);",
+    "   }",
+    "}"
+   ],
+   "vehicle::onDestroyed": [
+    "function vehicle::onDestroyed(%destroyed,%destroyer)",
+    "{",
+    "   %team = getTeam(%destroyed);",
+    "   adjTeamCount(%team, -1);",
+    "   %teamCount = getTeamPlayerCount(%team);",
+    "",
+    "   if(%teamCount < 1)",
+    "   {",
+    "      setFlag(%team, false);",
+    "   }",
+    "",
+    "   %color = dataRetrieve(%destroyed, \"hasFlag\");",
+    "   %flagTeam = colorToTeam(%color);",
+    "",
+    "   // if the destroyed vehicle has a flag, it goes back to it's base",
+    "   if (%color != \"\")",
+    "   {",
+    "      playerDropsFlag(%destroyed);",
+    "",
+    "      // let everyone know this guy drops the flag",
+    "      %str =",
+    "         *IDMULT_CHAT_SURRENDER_FLAG_1 @",
+    "         getName( %destroyed )         @",
+    "         *IDMULT_CHAT_SURRENDER_FLAG_2 @",
+    "         %flagTeam                     @",
+    "         *IDMULT_CHAT_SURRENDER_FLAG_3;",
+    "",
+    "      %soundFile = \"\";",
+    "      if(%flagTeam == *IDSTR_TEAM_RED)",
+    "      {",
+    "         %soundFile = \"red_flag_sur.wav\";",
+    "      }",
+    "      else if(%flagTeam == *IDSTR_TEAM_BLUE)",
+    "      {",
+    "         %soundFile = \"blue_flag_sur.wav\";",
+    "      }",
+    "      else if(%flagTeam == *IDSTR_TEAM_YELLOW)",
+    "      {",
+    "         %soundFile = \"yel_flag_sur.wav\";",
+    "      }",
+    "      else",
+    "      {",
+    "         %soundFile = \"purp_flag_sur.wav\";",
+    "      }",
+    "",
+    "      say( 0, 0, %str, %soundFile );",
+    "",
+    "",
+    "      if($scoringFreeze == false)",
+    "      {",
+    "         // destroyer's team gets credit for killing the carrier",
+    "         %destroyerTeam = getTeam(%destroyer);",
+    "",
+    "         // only give points if destroyed recovered his/her own flag",
+    "         if(%destroyerTeam == colorToTeam(%color))",
+    "         {",
+    "            %key = strcat(teamToColor(getTeam(%destroyer)), \"CarriersKilled\");",
+    "            dataStore(0, %key, 1 + dataRetrieve(0, %key));",
+    "",
+    "            // player gets credit, too",
+    "            %player = playerManager::vehicleIdToPlayerNum(%destroyer);",
+    "            if(%player != 0)",
+    "            {",
+    "               %player.carriersKilled = %player.carriersKilled + 1;",
+    "            }",
+    "         }",
+    "",
+    "         // echo the surrender to the console for logging",
+    "         echo(*IDSTR_CONSOLE_CTF_SURRENDER @ \" \" @ playerManager::vehicleIdToPlayerNum(%destroyed));",
+    "      }",
+    "   }",
+    "   else",
+    "   {",
+    "      // not a flag carrier ... is it an enemy?",
+    "      if($scoringFreeze == false)",
+    "      {",
+    "         if(getTeam(%destroyed) != getTeam(%destroyer))",
+    "         {",
+    "            %player = playerManager::vehicleIdToPlayerNum(%destroyer);",
+    "            if(%player != 0)",
+    "            {",
+    "               %player.genericKills = %player.genericKills + 1;",
+    "            }",
+    "         }",
+    "      }",
+    "   }",
+    "",
+    "   // enforce the rules",
+    "   if(",
+    "      (getTeam(%destroyed) == getTeam(%destroyer)) &&",
+    "      (%destroyed != %destroyer)",
+    "   )",
+    "   {",
+    "      antiTeamKill(%destroyer);",
+    "   }",
+    "",
+    "   vehicle::onDestroyedLog(%destroyed, %destroyer);",
+    "",
+    "   // give the death messages...",
+    "   %message = getFancyDeathMessage(getHUDName(%destroyed), getHUDName(%destroyer));",
+    "   if(%message != \"\")",
+    "   {",
+    "      say( 0, 0, %message);",
+    "   }",
+    "}"
+   ]
+  },
+  "DMstdLib.cs": {
+   "vehicle::onAdd": [
+    "function vehicle::onAdd(%this)",
+    "{",
+    "   if($server::TeamPlay != true)",
+    "   {",
+    "      // see if it is a player",
+    "      %player = playerManager::vehicleIdToPlayerNum(%this);",
+    "      if(%player == 0)  // that's the server",
+    "         return;",
+    "",
+    "      // so it's a player",
+    "",
+    "      // shouldn't have to do this, but oh well",
+    "      setTeam(%this, *IDSTR_TEAM_RED);",
+    "   }",
+    "}"
+   ],
+   "vehicle::onDestroyed": [
+    "function vehicle::onDestroyed(%destroyed, %destroyer)",
+    "{",
+    "   // left over from missionStdLib.cs",
+    "   vehicle::onDestroyedLog(%destroyed, %destroyer);",
+    "",
+    "   // this is weird but %destroyer isn't necessarily a vehicle",
+    "   %message = getFancyDeathMessage(getHUDName(%destroyed), getHUDName(%destroyer));",
+    "   if(%message != \"\")",
+    "   {",
+    "      say( 0, 0, %message);",
+    "   }",
+    "",
+    "   // enforce the rules",
+    "   if($server::TeamPlay == true)",
+    "   {",
+    "      if(",
+    "         (getTeam(%destroyed) == getTeam(%destroyer)) &&",
+    "         (%destroyed != %destroyer)",
+    "      )",
+    "      {",
+    "         antiTeamKill(%destroyer);",
+    "      }",
+    "   }",
+    "}"
+   ]
+  }
+ },
  "stock_maps": {
   "CTF_Balance_of_Power": {
    "allow_teams": {
@@ -8843,7 +10105,56 @@
     "red": false,
     "yellow": false
    },
-   "team_play": true
+   "base_navs": [
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "blue",
+    "purple"
+   ],
+   "middle": [
+    -152,
+    69
+   ],
+   "music": [
+    "Cyberntx",
+    "Cloudburst",
+    "Terror"
+   ],
+   "overrun": null,
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "PurpleZen",
+     "name": "PurpleZen",
+     "path": "MissionGroup/Triggers/PurpleZen",
+     "reached": true,
+     "x": 944,
+     "y": 147,
+     "z": "110"
+    },
+    {
+     "class": "BlueZen",
+     "name": "BlueZen",
+     "path": "MissionGroup/Triggers/BlueZen",
+     "reached": true,
+     "x": -1296,
+     "y": 114,
+     "z": "110"
+    }
+   ],
+   "planet_sound": "temperate",
+   "spoils": [
+    "MissionGroup/BlueBase/NavPoint",
+    "MissionGroup/BlueBase/NavBlueZen",
+    "MissionGroup/purpleBase/NavPoint",
+    "MissionGroup/purpleBase/NavPurpleZen"
+   ],
+   "team_play": true,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "CTF_Circular_Logic": {
    "allow_teams": {
@@ -8852,7 +10163,114 @@
     "red": false,
     "yellow": false
    },
-   "team_play": true
+   "base_navs": [
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "blue",
+    "purple"
+   ],
+   "middle": [
+    -53,
+    525
+   ],
+   "music": [
+    "Purge",
+    "Cyberntx",
+    "Yougot"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "ZenAll",
+    "RedZen",
+    "BlueZen"
+   ],
+   "pads": [
+    {
+     "class": "ZenAll",
+     "name": "trigger1",
+     "path": "MissionGroup/CenterStructures/trigger1",
+     "reached": true,
+     "x": -46,
+     "y": 528,
+     "z": "152.5"
+    },
+    {
+     "class": "RedZen",
+     "name": "trigger1",
+     "path": "MissionGroup/CenterStructures/trigger1",
+     "reached": false,
+     "x": 1170,
+     "y": 528,
+     "z": "109"
+    },
+    {
+     "class": "BlueZen",
+     "name": "trigger1",
+     "path": "MissionGroup/CenterStructures/trigger1",
+     "reached": false,
+     "x": -1169,
+     "y": 527,
+     "z": "109"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -244,
+     "y": -720,
+     "z": "114.5"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": 147,
+     "y": -717,
+     "z": "115"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": -237,
+     "y": 1775,
+     "z": "117"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": 140,
+     "y": 1775,
+     "z": "117"
+    }
+   ],
+   "planet_sound": "titan",
+   "spoils": [
+    "MissionGroup/CenterStructures/NavZen",
+    "MissionGroup/CenterStructures/T1",
+    "MissionGroup/CenterStructures/T2",
+    "MissionGroup/CenterStructures/T3",
+    "MissionGroup/CenterStructures/T4",
+    "MissionGroup/CenterStructures/NavZenRed",
+    "MissionGroup/CenterStructures/T5",
+    "MissionGroup/CenterStructures/T6",
+    "MissionGroup/CenterStructures/T7",
+    "MissionGroup/CenterStructures/T8",
+    "MissionGroup/CenterStructures/NavZenBlue",
+    "MissionGroup/purpleBase/navPoint",
+    "MissionGroup/BlueBase/navPoint"
+   ],
+   "team_play": true,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "CTF_City_on_the_Edge": {
    "allow_teams": {
@@ -8861,7 +10279,96 @@
     "red": false,
     "yellow": false
    },
-   "team_play": true
+   "base_navs": [
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "blue",
+    "purple"
+   ],
+   "middle": [
+    18,
+    229
+   ],
+   "music": [
+    "Purge",
+    "Terror",
+    "Watching"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "every structure"
+   ],
+   "pads": [
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": 127,
+     "y": -272,
+     "z": "100"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": -127,
+     "y": -269,
+     "z": "100"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -142,
+     "y": 740,
+     "z": "100"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": 77,
+     "y": 737,
+     "z": "100"
+    },
+    {
+     "class": "BlueZen",
+     "name": "BlueZen",
+     "path": "MissionGroup/Triggers/BlueZen",
+     "reached": true,
+     "x": -14,
+     "y": -620,
+     "z": "100"
+    },
+    {
+     "class": "PurpleZen",
+     "name": "PurpleZen",
+     "path": "MissionGroup/Triggers/PurpleZen",
+     "reached": true,
+     "x": -114,
+     "y": 1140,
+     "z": "100"
+    }
+   ],
+   "planet_sound": "mars",
+   "spoils": [
+    "MissionGroup/PurpleBase/NavPoint",
+    "MissionGroup/PurpleBase/NavAmmo",
+    "MissionGroup/PurpleBase/NavHeal",
+    "MissionGroup/BlueBase/NavAmmo",
+    "MissionGroup/BlueBase/NavHeal",
+    "MissionGroup/BlueBase/NavPoint"
+   ],
+   "team_play": true,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "CTF_Stab_n_Grab": {
    "allow_teams": {
@@ -8870,7 +10377,72 @@
     "red": false,
     "yellow": false
    },
-   "team_play": true
+   "base_navs": [
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "blue",
+    "purple"
+   ],
+   "middle": [
+    -446,
+    -790
+   ],
+   "music": [
+    "Cloudburst",
+    "Mechsoul",
+    "SS3"
+   ],
+   "overrun": null,
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": 574,
+     "y": -882,
+     "z": "203"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": 629,
+     "y": -303,
+     "z": "190"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": -1215,
+     "y": -1091,
+     "z": "220"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -1217,
+     "y": -770,
+     "z": "220"
+    }
+   ],
+   "planet_sound": "temperate",
+   "spoils": [
+    "MissionGroup/BlueBase/NavPoint",
+    "MissionGroup/purpleBase/NavPoint"
+   ],
+   "team_play": true,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "CTF_Titanic_Assault": {
    "allow_teams": {
@@ -8879,7 +10451,77 @@
     "red": false,
     "yellow": false
    },
-   "team_play": true
+   "base_navs": [
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "blue",
+    "purple"
+   ],
+   "middle": [
+    -4961,
+    2668
+   ],
+   "music": [
+    "Yougot",
+    "Purge",
+    "SS1"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "vanishTrigger1",
+    "vanishTrigger2",
+    "vanishTrigger3",
+    "teleportTrigger"
+   ],
+   "pads": [
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": -5334,
+     "y": 3803,
+     "z": "28.43"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -4694,
+     "y": 3738,
+     "z": "28.45"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": -5069,
+     "y": 1491,
+     "z": "40"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": -4658,
+     "y": 1490,
+     "z": "40"
+    }
+   ],
+   "planet_sound": "titan",
+   "spoils": [
+    "MissionGroup/PurpleBase/navPoint",
+    "MissionGroup/BlueBase/navPoint"
+   ],
+   "team_play": true,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "CTF_Winter_Wasteland": {
    "allow_teams": {
@@ -8888,7 +10530,76 @@
     "red": false,
     "yellow": false
    },
-   "team_play": true
+   "base_navs": [
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "blue",
+    "purple"
+   ],
+   "middle": [
+    -239,
+    81
+   ],
+   "music": [
+    "SS3",
+    "Gnash",
+    "Cloudburst"
+   ],
+   "overrun": null,
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -48,
+     "y": 1041,
+     "z": "104"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": -368,
+     "y": 1040,
+     "z": "104"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": -48,
+     "y": -913,
+     "z": "105"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": -368,
+     "y": -913,
+     "z": "105"
+    }
+   ],
+   "planet_sound": "ice",
+   "spoils": [
+    "MissionGroup/purpleBase/navPoint",
+    "MissionGroup/BlueBase/navPoint",
+    "MissionGroup/Turret_H_E_LS1",
+    "MissionGroup/Turret_H_E_MS1"
+   ],
+   "team_play": true,
+   "turrets": true,
+   "vehicles": false,
+   "weather_sounds": [
+    "wind"
+   ]
   },
   "DM_Avalanche": {
    "allow_teams": {
@@ -8897,7 +10608,113 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    321,
+    24
+   ],
+   "music": [
+    "Gnash",
+    "Cloudburst",
+    "Cyberntx"
+   ],
+   "overrun": {
+    "nav": [
+     144,
+     1314
+    ],
+    "targets": [
+     "PurpleAmmo"
+    ]
+   },
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "YellowZen",
+     "name": "YellowZen",
+     "path": "MissionGroup/triggers/YellowZen",
+     "reached": true,
+     "x": 298,
+     "y": -118,
+     "z": "554.5"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/triggers/YellowAmmo",
+     "reached": true,
+     "x": -613,
+     "y": -98,
+     "z": "736"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/triggers/BlueHeal",
+     "reached": true,
+     "x": 162,
+     "y": -1762,
+     "z": "782"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/triggers/RedHeal",
+     "reached": true,
+     "x": 1731,
+     "y": 483,
+     "z": "625"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/triggers/RedAmmo",
+     "reached": true,
+     "x": 1885,
+     "y": 572,
+     "z": "625"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleZen",
+     "path": "MissionGroup/triggers/PurpleZen",
+     "reached": true,
+     "x": 147,
+     "y": 1284,
+     "z": "775"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/triggers/YellowHeal",
+     "reached": true,
+     "x": -924,
+     "y": -285,
+     "z": "736"
+    }
+   ],
+   "planet_sound": "ice",
+   "spoils": [
+    "MissionGroup/purpleBase/NavPurple",
+    "MissionGroup/yellowBase/NavYellow",
+    "MissionGroup/blueBase/NavBlue",
+    "MissionGroup/redBase/NavRed"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Bloody_Brunch": {
    "allow_teams": {
@@ -8906,7 +10723,114 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -1713,
+    435
+   ],
+   "music": [
+    "Watching",
+    "Cyberntx",
+    "Cloudburst"
+   ],
+   "overrun": null,
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "ZenAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/Triggers/YellowAmmo",
+     "reached": true,
+     "x": -1515,
+     "y": -949,
+     "z": "404.7"
+    },
+    {
+     "class": "ZenHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/Triggers/YellowHeal",
+     "reached": true,
+     "x": -1514,
+     "y": -1067,
+     "z": "404.6"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": -2029,
+     "y": 183,
+     "z": "474.07"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": -2093,
+     "y": 266,
+     "z": "474.67"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": -2224,
+     "y": 1977,
+     "z": "273"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": -2061,
+     "y": 2098,
+     "z": "272.6"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": -1188,
+     "y": 544,
+     "z": "319.5"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -1041,
+     "y": 688,
+     "z": "319.5"
+    }
+   ],
+   "planet_sound": "venus",
+   "spoils": [
+    "MissionGroup/yellowBase/NavPoint",
+    "MissionGroup/blueBase/NavPoint",
+    "MissionGroup/redBase/NavPoint",
+    "MissionGroup/purpleBase/NavPoint"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_City_on_the_Edge": {
    "allow_teams": {
@@ -8915,7 +10839,96 @@
     "red": true,
     "yellow": false
    },
-   "team_play": false
+   "base_navs": [
+    "RedBase",
+    "BlueBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue"
+   ],
+   "middle": [
+    -27,
+    244
+   ],
+   "music": [
+    "Purge",
+    "Terror",
+    "Watching"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "every structure"
+   ],
+   "pads": [
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": 77,
+     "y": 737,
+     "z": "100"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": -127,
+     "y": -269,
+     "z": "100"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": 127,
+     "y": -272,
+     "z": "100"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": -142,
+     "y": 740,
+     "z": "100"
+    },
+    {
+     "class": "BlueZen",
+     "name": "BlueZen",
+     "path": "MissionGroup/Triggers/BlueZen",
+     "reached": true,
+     "x": -17,
+     "y": -623,
+     "z": "100"
+    },
+    {
+     "class": "RedZen",
+     "name": "RedZen",
+     "path": "MissionGroup/Triggers/RedZen",
+     "reached": true,
+     "x": -112,
+     "y": 1135,
+     "z": "100"
+    }
+   ],
+   "planet_sound": "mars",
+   "spoils": [
+    "MissionGroup/redBase/NavHeal",
+    "MissionGroup/redBase/NavRed",
+    "MissionGroup/redBase/NavAmmo",
+    "MissionGroup/blueBase/NavBlue",
+    "MissionGroup/blueBase/NavAmmo",
+    "MissionGroup/blueBase/NavHeal"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Cold_Titan_Night": {
    "allow_teams": {
@@ -8924,7 +10937,120 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -712,
+    505
+   ],
+   "music": [
+    "SS3",
+    "SS4",
+    "Watching"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "tur1",
+    "tur2",
+    "Frosty"
+   ],
+   "pads": [
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/triggers/RedHeal",
+     "reached": true,
+     "x": -1011,
+     "y": -333,
+     "z": "8.6"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/triggers/RedAmmo",
+     "reached": true,
+     "x": -1163,
+     "y": -332,
+     "z": "8.6"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/triggers/BlueAmmo",
+     "reached": true,
+     "x": -81,
+     "y": 47,
+     "z": "6.3"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/triggers/BlueHeal",
+     "reached": true,
+     "x": 42,
+     "y": 170,
+     "z": "6.3"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/triggers/YellowHeal",
+     "reached": true,
+     "x": -295,
+     "y": 1264,
+     "z": "3.2"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/triggers/YellowAmmo",
+     "reached": true,
+     "x": -154,
+     "y": 1264,
+     "z": "3.2"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/triggers/PurpleHeal",
+     "reached": true,
+     "x": -1488,
+     "y": 1103,
+     "z": "114"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/triggers/PurpleAmmo",
+     "reached": true,
+     "x": -1488,
+     "y": 785,
+     "z": "114"
+    }
+   ],
+   "planet_sound": "titan",
+   "spoils": [
+    "MissionGroup/redBase/NavRed",
+    "MissionGroup/extra/Frosty's House/tur1",
+    "MissionGroup/extra/Frosty's House/tur2",
+    "MissionGroup/purpleBase/navigationMarker1",
+    "MissionGroup/yellowBase/navigationMarker1",
+    "MissionGroup/blueBase/NavBlue"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Fear_in_Isolation": {
    "allow_teams": {
@@ -8933,7 +11059,115 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -836,
+    596
+   ],
+   "music": [
+    "Purge",
+    "Newtech",
+    "SS4",
+    "SS3"
+   ],
+   "overrun": {
+    "nav": [
+     -3552,
+     2016
+    ],
+    "targets": [
+     "PurpleHeal",
+     "PurpleAmmo"
+    ]
+   },
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/trigger/BlueHeal",
+     "reached": true,
+     "x": 950,
+     "y": -716,
+     "z": "510"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/trigger/BlueAmmo",
+     "reached": true,
+     "x": 1354,
+     "y": -713,
+     "z": "510"
+    },
+    {
+     "class": "RedZen",
+     "name": "RedZen",
+     "path": "MissionGroup/trigger/RedZen",
+     "reached": true,
+     "x": -1085,
+     "y": -900,
+     "z": "760"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/trigger/YellowHeal",
+     "reached": true,
+     "x": -27,
+     "y": 2491,
+     "z": "703"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/trigger/YellowAmmo",
+     "reached": true,
+     "x": -27,
+     "y": 2373,
+     "z": "703"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/trigger/PurpleAmmo",
+     "reached": true,
+     "x": -3674,
+     "y": 2075,
+     "z": "846"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/trigger/PurpleHeal",
+     "reached": true,
+     "x": -3430,
+     "y": 2073,
+     "z": "846"
+    }
+   ],
+   "planet_sound": "pluto",
+   "spoils": [
+    "MissionGroup/PurpleBase/NavPurple",
+    "MissionGroup/RedBase/navigationMarker1",
+    "MissionGroup/BlueBase/NavBlue",
+    "MissionGroup/YellowBase/NavYellow"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Heavens_Peak": {
    "allow_teams": {
@@ -8942,11 +11176,168 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -1264,
+    2275
+   ],
+   "music": [
+    "Purge",
+    "Newtech",
+    "Cyberntx"
+   ],
+   "overrun": {
+    "nav": [
+     -2470,
+     2114
+    ],
+    "targets": [
+     "PurpleHeal",
+     "PurpleAmmo"
+    ]
+   },
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "RedZen",
+     "name": "RedZen",
+     "path": "MissionGroup/triggers/RedZen",
+     "reached": true,
+     "x": -54,
+     "y": 2597,
+     "z": "410"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/triggers/PurpleHeal",
+     "reached": true,
+     "x": -2609,
+     "y": 2095,
+     "z": "0.32"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/triggers/PurpleAmmo",
+     "reached": true,
+     "x": -2704,
+     "y": 2337,
+     "z": "0.8"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/triggers/BlueHeal",
+     "reached": true,
+     "x": -1196,
+     "y": 1391,
+     "z": "51.67"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/triggers/BlueAmmo",
+     "reached": true,
+     "x": -1039,
+     "y": 1391,
+     "z": "51.67"
+    },
+    {
+     "class": "YellowZen",
+     "name": "YellowZen",
+     "path": "MissionGroup/triggers/YellowZen",
+     "reached": true,
+     "x": -1386,
+     "y": 2978,
+     "z": "261.4"
+    }
+   ],
+   "planet_sound": "temperate",
+   "spoils": [
+    "MissionGroup/redBase/NavRed",
+    "MissionGroup/purpleBase/NavPurple",
+    "MissionGroup/blueBase/NavHeal",
+    "MissionGroup/yellowBase/NavYellow"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Impact": {
    "allow_teams": {},
-   "team_play": false
+   "base_navs": [],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    167,
+    475
+   ],
+   "music": [
+    "Gnash",
+    "Cloudburst",
+    "Cyberntx"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "door1",
+    "door2"
+   ],
+   "pads": [
+    {
+     "class": "YellowZen",
+     "name": "YellowZen",
+     "path": "MissionGroup/triggers/YellowZen",
+     "reached": true,
+     "x": -736,
+     "y": 768,
+     "z": "267"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/triggers/YellowAmmo",
+     "reached": true,
+     "x": -239,
+     "y": -526,
+     "z": "230"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/triggers/YellowHeal",
+     "reached": true,
+     "x": 143,
+     "y": 944,
+     "z": "223"
+    }
+   ],
+   "planet_sound": "europa",
+   "spoils": [
+    "MissionGroup/Stuff/NavHeal",
+    "MissionGroup/Stuff/NavAmmo",
+    "MissionGroup/Stuff/navigationMarker1"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Lunacy": {
    "allow_teams": {
@@ -8955,7 +11346,130 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    167,
+    -175
+   ],
+   "music": [
+    "Watching",
+    "Terror",
+    "Mechsoul"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "ZenAll1",
+    "ZenAll2",
+    "ZenAll3",
+    "ZenAll4",
+    "BlastDamageLarge",
+    "EasterEgg"
+   ],
+   "pads": [
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/triggers/PurpleHeal",
+     "reached": true,
+     "x": 1595,
+     "y": -1093,
+     "z": "204"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/triggers/PurpleAmmo",
+     "reached": true,
+     "x": 1891,
+     "y": -796,
+     "z": "204"
+    },
+    {
+     "class": "YellowZen",
+     "name": "YellowZen",
+     "path": "MissionGroup/triggers/YellowZen",
+     "reached": true,
+     "x": 1155,
+     "y": 881,
+     "z": "238.5"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/triggers/RedHeal",
+     "reached": true,
+     "x": -1666,
+     "y": -1055,
+     "z": "228"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/triggers/RedAmmo",
+     "reached": true,
+     "x": -1666,
+     "y": -1185,
+     "z": "228"
+    },
+    {
+     "class": "BlueZen",
+     "name": "BlueZen",
+     "path": "MissionGroup/triggers/BlueZen",
+     "reached": true,
+     "x": 781,
+     "y": -50,
+     "z": "280"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/triggers/BlueHeal",
+     "reached": true,
+     "x": 849,
+     "y": 18,
+     "z": "279.86"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/triggers/BlueAmmo",
+     "reached": true,
+     "x": 847,
+     "y": -117,
+     "z": "280"
+    },
+    {
+     "class": "RedZen",
+     "name": "RedZen",
+     "path": "MissionGroup/triggers/RedZen",
+     "reached": true,
+     "x": 917,
+     "y": -46,
+     "z": "280.1"
+    }
+   ],
+   "planet_sound": "moon",
+   "spoils": [
+    "MissionGroup/PurpleBase/navigationMarker1",
+    "MissionGroup/YellowBase/navigationMarker1",
+    "MissionGroup/BlueBase/NavBlue",
+    "MissionGroup/RedBase/NavRed"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Mercury_Rising": {
    "allow_teams": {
@@ -8964,7 +11478,109 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    234,
+    3145
+   ],
+   "music": [
+    "Gnash",
+    "Cloudburst",
+    "Cyberntx"
+   ],
+   "overrun": null,
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/Triggers/YellowHeal",
+     "reached": true,
+     "x": 2013,
+     "y": 1989,
+     "z": "80"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/Triggers/YellowAmmo",
+     "reached": true,
+     "x": 1733,
+     "y": 1989,
+     "z": "80"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": 1672,
+     "y": 5400,
+     "z": "70"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": 1813,
+     "y": 5400,
+     "z": "70"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": -1535,
+     "y": 4046,
+     "z": "225"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": -1535,
+     "y": 3773,
+     "z": "225"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": -924,
+     "y": 1285,
+     "z": "241"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -389,
+     "y": 1283,
+     "z": "241"
+    }
+   ],
+   "planet_sound": "mercury",
+   "spoils": [
+    "MissionGroup/navMarkers/PURPLE",
+    "MissionGroup/navMarkers/BLUE",
+    "MissionGroup/navMarkers/RED",
+    "MissionGroup/navMarkers/YELLOW"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Moonstrike": {
    "allow_teams": {
@@ -8973,7 +11589,93 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -1226,
+    1905
+   ],
+   "music": [
+    "Gnash",
+    "Cloudburst",
+    "Cyberntx"
+   ],
+   "overrun": {
+    "nav": [
+     -1398,
+     2710
+    ],
+    "targets": []
+   },
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/Triggers/YellowHeal",
+     "reached": true,
+     "x": 287,
+     "y": 2052,
+     "z": "388"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/Triggers/YellowAmmo",
+     "reached": true,
+     "x": -36,
+     "y": 2397,
+     "z": "388"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": -915,
+     "y": 1091,
+     "z": "524"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": -2318,
+     "y": 1686,
+     "z": "518"
+    },
+    {
+     "class": "PurpleZen",
+     "name": "PurpleZen",
+     "path": "MissionGroup/Triggers/PurpleZen",
+     "reached": true,
+     "x": -1398,
+     "y": 2710,
+     "z": "532"
+    }
+   ],
+   "planet_sound": "moon",
+   "spoils": [
+    "MissionGroup/yellowBase/NavYellow",
+    "MissionGroup/blueBase/NavBlue",
+    "MissionGroup/redBase/NavRed",
+    "MissionGroup/purpleBase/NavPurple"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Requiem_for_Gen_Lanz": {
    "allow_teams": {
@@ -8982,7 +11684,141 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -213,
+    610
+   ],
+   "music": [
+    "Purge",
+    "Newtech",
+    "SS4",
+    "SS3"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "YellowTransporter",
+    "BlueTransporter",
+    "RedTransporter",
+    "PurpleTransporter",
+    "ZenTransporter",
+    "ball1",
+    "ball2",
+    "ball3",
+    "ball4"
+   ],
+   "pads": [
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/Triggers/YellowHeal",
+     "reached": true,
+     "x": 286,
+     "y": -1568,
+     "z": "219.79"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/Triggers/YellowAmmo",
+     "reached": true,
+     "x": 171,
+     "y": -1743,
+     "z": "219.79"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": 1695,
+     "y": 1407,
+     "z": "405"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": 1537,
+     "y": 1251,
+     "z": "405"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": 2,
+     "y": 2752,
+     "z": "410"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": 130,
+     "y": 2910,
+     "z": "410"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": -2526,
+     "y": 4,
+     "z": "330.16"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": -2372,
+     "y": 161,
+     "z": "330"
+    }
+   ],
+   "planet_sound": "ice",
+   "spoils": [
+    "MissionGroup/PurpleBase/NavPoint",
+    "MissionGroup/PurpleBase/Turrets/t1",
+    "MissionGroup/PurpleBase/Turrets/t2",
+    "MissionGroup/PurpleBase/Turrets/t3",
+    "MissionGroup/PurpleBase/Turrets/t4",
+    "MissionGroup/RedBase/NavPoint",
+    "MissionGroup/RedBase/Turrets/t1",
+    "MissionGroup/RedBase/Turrets/t2",
+    "MissionGroup/RedBase/Turrets/t3",
+    "MissionGroup/RedBase/Turrets/t4",
+    "MissionGroup/BlueBase/NavPoint",
+    "MissionGroup/BlueBase/Turrets/t1",
+    "MissionGroup/BlueBase/Turrets/t2",
+    "MissionGroup/BlueBase/Turrets/t3",
+    "MissionGroup/BlueBase/Turrets/t4",
+    "MissionGroup/YellowBase/NavPoint",
+    "MissionGroup/YellowBase/Turrets/t1",
+    "MissionGroup/YellowBase/Turrets/t2",
+    "MissionGroup/YellowBase/Turrets/t3",
+    "MissionGroup/YellowBase/Turrets/t4"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Sacrifice_to_Bast": {
    "allow_teams": {
@@ -8991,7 +11827,73 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    1309,
+    -201
+   ],
+   "music": [
+    "SS1",
+    "Newtech",
+    "Yougot"
+   ],
+   "overrun": null,
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": 1726,
+     "y": -128,
+     "z": "222.1"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": 1279,
+     "y": -98,
+     "z": "222"
+    },
+    {
+     "class": "BlueZen",
+     "name": "BlueZen",
+     "path": "MissionGroup/Triggers/BlueZen",
+     "reached": true,
+     "x": 1370,
+     "y": -1177,
+     "z": "223.7"
+    },
+    {
+     "class": "RedZen",
+     "name": "RedZen",
+     "path": "MissionGroup/Triggers/RedZen",
+     "reached": true,
+     "x": 1183,
+     "y": 925,
+     "z": "150"
+    }
+   ],
+   "planet_sound": "desert",
+   "spoils": [
+    "MissionGroup/Giza/NavHeal",
+    "MissionGroup/Giza/NavAmmo",
+    "MissionGroup/Giza/ZenAll1",
+    "MissionGroup/Giza/ZenAll2"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_State_of_Confusion": {
    "allow_teams": {
@@ -9000,7 +11902,116 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -517,
+    671
+   ],
+   "music": [
+    "Gnash",
+    "Cloudburst",
+    "Cyberntx"
+   ],
+   "overrun": {
+    "nav": [
+     989,
+     1872
+    ],
+    "targets": [
+     "PurpleHeal",
+     "PurpleAmmo"
+    ]
+   },
+   "own_handlers": [
+    "AirChina"
+   ],
+   "pads": [
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": -1764,
+     "y": 1540,
+     "z": "421"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": -1764,
+     "y": 1821,
+     "z": "421"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/Triggers/YellowHeal",
+     "reached": true,
+     "x": -1500,
+     "y": -893,
+     "z": "824"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/Triggers/YellowAmmo",
+     "reached": true,
+     "x": -1285,
+     "y": -893,
+     "z": "824"
+    },
+    {
+     "class": "BlueZen",
+     "name": "BlueZen",
+     "path": "MissionGroup/Triggers/BlueZen",
+     "reached": true,
+     "x": 783,
+     "y": -433,
+     "z": "820"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleZen",
+     "path": "MissionGroup/Triggers/PurpleZen",
+     "reached": true,
+     "x": 878,
+     "y": 1764,
+     "z": "721"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": 1086,
+     "y": 1763,
+     "z": "721"
+    }
+   ],
+   "planet_sound": "mars",
+   "spoils": [
+    "MissionGroup/RedBase/NavRed",
+    "MissionGroup/YellowBase/NavYellow",
+    "MissionGroup/BlueBase/NavBlue",
+    "MissionGroup/PurpleBase/NavPurple"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Terran_Conquest": {
    "allow_teams": {
@@ -9009,7 +12020,117 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -461,
+    -1068
+   ],
+   "music": [
+    "Purge",
+    "Watching",
+    "Mechsoul"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "Buddha",
+    "Door1"
+   ],
+   "pads": [
+    {
+     "class": "RedHeal",
+     "name": "YellowTrigger1",
+     "path": "MissionGroup/Triggers/YellowTrigger1",
+     "reached": true,
+     "x": -1113,
+     "y": -1880,
+     "z": "820"
+    },
+    {
+     "class": "YellowAmmo",
+     "name": "YellowTrigger2",
+     "path": "MissionGroup/Triggers/YellowTrigger2",
+     "reached": true,
+     "x": -1710,
+     "y": 391,
+     "z": "625"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueTrigger1",
+     "path": "MissionGroup/Triggers/BlueTrigger1",
+     "reached": true,
+     "x": 565,
+     "y": -67,
+     "z": "682.45"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueTrigger2",
+     "path": "MissionGroup/Triggers/BlueTrigger2",
+     "reached": true,
+     "x": 201,
+     "y": -61,
+     "z": "679.82"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleTrigger1",
+     "path": "MissionGroup/Triggers/PurpleTrigger1",
+     "reached": true,
+     "x": 567,
+     "y": -1934,
+     "z": "440"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleTrigger2",
+     "path": "MissionGroup/Triggers/PurpleTrigger2",
+     "reached": true,
+     "x": 420,
+     "y": -2294,
+     "z": "440.23"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "RedTrigger1",
+     "path": "MissionGroup/Triggers/RedTrigger1",
+     "reached": true,
+     "x": -1422,
+     "y": 237,
+     "z": "625"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedTrigger2",
+     "path": "MissionGroup/Triggers/RedTrigger2",
+     "reached": true,
+     "x": -1468,
+     "y": -2196,
+     "z": "820.14"
+    }
+   ],
+   "planet_sound": "temperate",
+   "spoils": [
+    "MissionGroup/YellowBase/navigationMarker1",
+    "MissionGroup/blueBase/navigationMarker1",
+    "MissionGroup/purpleBase/navigationMarker1",
+    "MissionGroup/RedBase/navigationMarker1"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_The_Guardian": {
    "allow_teams": {
@@ -9018,7 +12139,131 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -187,
+    -515
+   ],
+   "music": [
+    "Yougot",
+    "SS3",
+    "SS1"
+   ],
+   "overrun": {
+    "nav": [
+     2045,
+     -145
+    ],
+    "targets": [
+     "PurpleAmmo",
+     "PurpleHeal"
+    ]
+   },
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/Triggers/YellowAmmo",
+     "reached": true,
+     "x": -81,
+     "y": 817,
+     "z": "6"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/Triggers/YellowHeal",
+     "reached": true,
+     "x": -80,
+     "y": 691,
+     "z": "6"
+    },
+    {
+     "class": "BlueHeal",
+     "name": "BlueHeal",
+     "path": "MissionGroup/Triggers/BlueHeal",
+     "reached": true,
+     "x": -1896,
+     "y": -1064,
+     "z": "32"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": -2043,
+     "y": -916,
+     "z": "32"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": -176,
+     "y": -1390,
+     "z": "104.17"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": -275,
+     "y": -1394,
+     "z": "104.23"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": 2156,
+     "y": -237,
+     "z": "146"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": 2156,
+     "y": -52,
+     "z": "146"
+    }
+   ],
+   "planet_sound": "titan",
+   "spoils": [
+    "MissionGroup/YellowBase/Turrets/T1",
+    "MissionGroup/YellowBase/Turrets/T2",
+    "MissionGroup/YellowBase/NavYellow",
+    "MissionGroup/PurpleBase/NavPurple",
+    "MissionGroup/PurpleBase/Turrets/T1",
+    "MissionGroup/PurpleBase/Turrets/T2",
+    "MissionGroup/RedBase/Turrets/T1",
+    "MissionGroup/RedBase/Turrets/T2",
+    "MissionGroup/RedBase/NavRed",
+    "MissionGroup/BlueBase/Turrets/T1",
+    "MissionGroup/BlueBase/Turrets/T2",
+    "MissionGroup/BlueBase/NavBlue"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "DM_Twin_Siege": {
    "allow_teams": {
@@ -9027,7 +12272,113 @@
     "red": true,
     "yellow": true
    },
-   "team_play": false
+   "base_navs": [
+    "YellowBase",
+    "RedBase",
+    "BlueBase",
+    "PurpleBase"
+   ],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    8587,
+    -5526
+   ],
+   "music": [
+    "Watching",
+    "Mechsoul",
+    "Gnash"
+   ],
+   "overrun": {
+    "nav": [
+     7743,
+     -3765
+    ],
+    "targets": [
+     "PurpleHeal"
+    ]
+   },
+   "own_handlers": [],
+   "pads": [
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": 7194,
+     "y": -5871,
+     "z": "7.36"
+    },
+    {
+     "class": "RedHeal",
+     "name": "RedHeal",
+     "path": "MissionGroup/Triggers/RedHeal",
+     "reached": true,
+     "x": 7399,
+     "y": -5870,
+     "z": "7.36"
+    },
+    {
+     "class": "PurpleHeal",
+     "name": "PurpleHeal",
+     "path": "MissionGroup/Triggers/PurpleHeal",
+     "reached": true,
+     "x": 7841,
+     "y": -3915,
+     "z": "64"
+    },
+    {
+     "class": "YellowZen",
+     "name": "YellowZen",
+     "path": "MissionGroup/Triggers/YellowZen",
+     "reached": true,
+     "x": 10071,
+     "y": -5534,
+     "z": "28.17"
+    },
+    {
+     "class": "BlueAmmo",
+     "name": "BlueAmmo",
+     "path": "MissionGroup/Triggers/BlueAmmo",
+     "reached": true,
+     "x": 8986,
+     "y": -7142,
+     "z": "370.5"
+    },
+    {
+     "class": "BlueHEal",
+     "name": "BlueHEal",
+     "path": "MissionGroup/Triggers/BlueHEal",
+     "reached": true,
+     "x": 9351,
+     "y": -7142,
+     "z": "370.5"
+    },
+    {
+     "class": "PurpleAmmo",
+     "name": "PurpleAmmo",
+     "path": "MissionGroup/Triggers/PurpleAmmo",
+     "reached": true,
+     "x": 7633,
+     "y": -3917,
+     "z": "64"
+    }
+   ],
+   "planet_sound": "titan",
+   "spoils": [
+    "MissionGroup/redBase/NavRed",
+    "MissionGroup/purpleBase/NavPurple",
+    "MissionGroup/yellowBase/NavYellow",
+    "MissionGroup/blueBase/NavBlue"
+   ],
+   "team_play": false,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "Starsiege_Football": {
    "allow_teams": {
@@ -9036,7 +12387,39 @@
     "red": true,
     "yellow": false
    },
-   "team_play": true
+   "base_navs": [],
+   "drop_teams": [
+    "red",
+    "blue",
+    "yellow",
+    "purple"
+   ],
+   "middle": [
+    -17,
+    592
+   ],
+   "music": [
+    "Yougot",
+    "Terror",
+    "Cloudburst",
+    "Mechsoul"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "OutOfBounds",
+    "RedGoal",
+    "BlueGoal",
+    "EasterEgg"
+   ],
+   "pads": [],
+   "planet_sound": null,
+   "spoils": [
+    "MissionGroup/Stuff/navigationMarker1"
+   ],
+   "team_play": true,
+   "turrets": false,
+   "vehicles": false,
+   "weather_sounds": []
   },
   "WAR_Martian_Standoff": {
    "allow_teams": {
@@ -9045,7 +12428,280 @@
     "red": true,
     "yellow": true
    },
-   "team_play": true
+   "base_navs": [],
+   "drop_teams": [
+    "red",
+    "yellow"
+   ],
+   "middle": [
+    -1476,
+    -428
+   ],
+   "music": [
+    "Purge",
+    "Watching",
+    "Mechsoul"
+   ],
+   "overrun": null,
+   "own_handlers": [
+    "redGen1",
+    "redGen2",
+    "redGen3",
+    "redGen4",
+    "redGen5",
+    "yellowGen1",
+    "yellowGen2",
+    "yellowGen3",
+    "yellowGen4",
+    "yellowGen5",
+    "redHQ",
+    "yellowHQ"
+   ],
+   "pads": [
+    {
+     "class": "YellowAmmo",
+     "name": "YellowAmmo",
+     "path": "MissionGroup/Triggers/YellowAmmo",
+     "reached": true,
+     "x": -153,
+     "y": -518,
+     "z": "1279.99"
+    },
+    {
+     "class": "YellowHeal",
+     "name": "YellowHeal",
+     "path": "MissionGroup/Triggers/YellowHeal",
+     "reached": true,
+     "x": 92,
+     "y": -514,
+     "z": "1280.01"
+    },
+    {
+     "class": "RedAmmo",
+     "name": "RedAmmo",
+     "path": "MissionGroup/Triggers/RedAmmo",
+     "reached": true,
+     "x": -2705,
+     "y": 99,
+     "z": "1400.01"
+    },
+    {
+     "class": "RedHeal",
+     "name": "(unnamed)",
+     "path": "MissionGroup/Triggers/(unnamed)",
+     "reached": false,
+     "x": -2694,
+     "y": -116,
+     "z": "1400.01"
+    }
+   ],
+   "planet_sound": "mars",
+   "spoils": [
+    "MissionGroup/RedBase/n1",
+    "MissionGroup/RedBase/t1",
+    "MissionGroup/RedBase/t5",
+    "MissionGroup/RedBase/t3",
+    "MissionGroup/RedBase/t4",
+    "MissionGroup/RedBase/t2",
+    "MissionGroup/YellowBase/n1",
+    "MissionGroup/YellowBase/t1",
+    "MissionGroup/YellowBase/t2",
+    "MissionGroup/YellowBase/t3",
+    "MissionGroup/YellowBase/t4",
+    "MissionGroup/YellowBase/t5"
+   ],
+   "team_play": true,
+   "turrets": true,
+   "vehicles": true,
+   "weather_sounds": [
+    "wind"
+   ]
+  }
+ },
+ "stock_pads": {
+  "BlueAmmo": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$blueAmmoRate = $blueAmmoRate / $damagedAmmoDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, 0, $blueAmmoRate, $padWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_AMMOPAD, true, true);"
+   ]
+  },
+  "BlueHeal": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$blueHealRate = $blueHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $blueHealRate, 0, 0, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_HEALPAD, true, true);"
+   ]
+  },
+  "BlueZen": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$blueZenAmmoRate = $blueZenAmmoRate / $damagedAmmoDenominator;",
+    "$blueZenHealRate = $blueZenHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $BlueZenHealRate, $BlueZenAmmoRate, $zenWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_ALLPAD, true, true);"
+   ]
+  },
+  "PurpleAmmo": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$purpleAmmoRate = $purpleAmmoRate / $damagedAmmoDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, 0, $purpleAmmoRate, $padWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_AMMOPAD, true, true);"
+   ]
+  },
+  "PurpleHeal": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$purpleHealRate = $purpleHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $purpleHealRate, 0, 0, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_HEALPAD, true, true);"
+   ]
+  },
+  "PurpleZen": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$purpleZenAmmoRate = $purpleZenAmmoRate / $damagedAmmoDenominator;",
+    "$purpleZenHealRate = $purpleZenHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $purpleZenHealRate, $purpleZenAmmoRate, $zenWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_ALLPAD, true, true);"
+   ]
+  },
+  "RedAmmo": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$redAmmoRate = $redAmmoRate / $damagedAmmoDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, 0, $redAmmoRate, $padWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_AMMOPAD, true, true);"
+   ]
+  },
+  "RedHeal": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$redHealRate = $redHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $redHealRate, 0, 0, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_HEALPAD, true, true);"
+   ]
+  },
+  "RedZen": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$redZenAmmoRate = $redZenAmmoRate / $damagedAmmoDenominator;",
+    "$redZenHealRate = $redZenHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $redZenHealRate, $redZenAmmoRate, $zenWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_ALLPAD, true, true);"
+   ]
+  },
+  "YellowAmmo": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$yellowAmmoRate = $yellowAmmoRate / $damagedAmmoDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, 0, $yellowAmmoRate, $padWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_AMMOPAD, true, true);"
+   ],
+   "trigger::onLeave": [
+    "Zen::onLeave(%this, %object);"
+   ]
+  },
+  "YellowHeal": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$yellowHealRate = $yellowHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $yellowHealRate, 0, 0, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_HEALPAD, true, true);"
+   ]
+  },
+  "YellowZen": {
+   "structure::onDestroyed": [
+    "bigExplosion(%this);",
+    "$yellowZenAmmoRate = $yellowZenAmmoRate / $damagedAmmoDenominator;",
+    "$yellowZenHealRate = $yellowZenHealRate / $damagedHealDenominator;"
+   ],
+   "trigger::onContact": [
+    "Zen::work(%this, %object, $yellowZenHealRate, $yellowZenAmmoRate, $zenWaitTime, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_ALLPAD, true, true);"
+   ]
+  },
+  "ZenAll": {
+   "trigger::onContact": [
+    "Zen::work(%this, %object, 100, 5, 0, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_ALLPAD, true, true);"
+   ],
+   "trigger::onLeave": [
+    "Zen::onLeave(%this, %object);"
+   ]
+  },
+  "ZenAmmo": {
+   "trigger::onContact": [
+    "Zen::work(%this, %object, 0, 5, 0, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_AMMOPAD, true, true);"
+   ],
+   "trigger::onLeave": [
+    "Zen::onLeave(%this, %object);"
+   ]
+  },
+  "ZenHeal": {
+   "trigger::onContact": [
+    "Zen::work(%this, %object, 100, 0, 0, true);"
+   ],
+   "trigger::onEnter": [
+    "Zen::onEnter(%this, %object, *IDMULT_CHAT_HEALPAD, true, true);"
+   ],
+   "trigger::onLeave": [
+    "Zen::onLeave(%this, %object);"
+   ]
   }
  },
  "stock_scripts": [

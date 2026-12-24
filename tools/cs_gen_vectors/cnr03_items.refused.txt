@@ -10,9 +10,9 @@ news item 3.ticker: must not be empty or only spaces: no entry of the known camp
 news item 3.text: must not be empty or only spaces: no entry of the known campaigns is
 news item 4.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
 news item 4.source: "ghost" is not one of: news_net, mars_rebel, cybrid, alliance, inquisitor, machinator, melanie, imperial_navy, orbital_guard, venus_rebel, police, provocateur, dystopian, cardinal_spear, caanon, harabec
-news item 4.ticker: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
-news item 4.signed: must be plain text on one line: printable ASCII characters only (the tool writes the line break after it)
-news item 4.text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter
+news item 4.ticker: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter. Character 4, after "two", is a line break (U+000A)
+news item 4.signed: must be plain text on one line: printable ASCII characters only (the tool writes the line break after it). Character 4, after "two", is a line break (U+000A)
+news item 4.text: must be plain text: printable ASCII characters and line breaks (\n in the JSON) only, no tab and no accented letter. Character 2, after "a", is a tab (U+0009)
 news item 5.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
 news item 5.source: must be one of: news_net, mars_rebel, cybrid, alliance, inquisitor, machinator, melanie, imperial_navy, orbital_guard, venus_rebel, police, provocateur, dystopian, cardinal_spear, caanon, harabec
 news item 5.ticker: must be text
@@ -22,5 +22,5 @@ news item 6.date: must be a whole number from 0 to 99999999 (8 digits, as stock 
 news item 6.ticker: must be at most 215 characters: the longest that ever shipped (no limit of the game is known)
 news item 6.text: must be at most 1481 characters with its first line: the longest that ever shipped (no limit of the game is known)
 news item 7.date: must be a whole number from 0 to 99999999 (8 digits, as stock Human 28281001, or 7, as stock Cybrid 3583858; no point)
-news item 7.ticker: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter
+news item 7.ticker: must be plain text on one line: printable ASCII characters only, no line break, no tab and no accented letter. Character 4, after "caf", is an accented letter: write the plain one (U+00E9)
 news item 7.signed: must not be only spaces: "" for no first line

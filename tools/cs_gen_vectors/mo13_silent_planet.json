@@ -1,0 +1,8 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mode_on_stock_map",
+ "mission_name": "KOTH_Mercury",
+ "mode": "king_of_the_hill",
+ "planet_sound": "mercury",
+ "stock_map": "DM_Mercury_Rising"
+}

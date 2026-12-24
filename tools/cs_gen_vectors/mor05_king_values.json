@@ -1,0 +1,12 @@
+{
+ "author": "cs_gen vectors",
+ "bases": [],
+ "kind": "mode_on_stock_map",
+ "king_range": 49,
+ "mission_name": "KOTH_X",
+ "mode": "king_of_the_hill",
+ "stock_map": "DM_Avalanche",
+ "team_play": "yes",
+ "throne": "Red",
+ "warn_range": 2.5
+}

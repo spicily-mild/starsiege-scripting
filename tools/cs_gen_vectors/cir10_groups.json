@@ -1,0 +1,63 @@
+{
+ "author": "cs_gen vectors",
+ "groups": [
+  "MissionGroup/a",
+  {
+   "formation": "line",
+   "group": "MissionGroup/a"
+  },
+  {
+   "formation": "places",
+   "group": "missiongroup\\A",
+   "leader": "MissionGroup/scene/herc1"
+  },
+  {
+   "formation": "places",
+   "group": "MissionGroup/b",
+   "leader": "MissionGroup/scene/herc1",
+   "places": []
+  },
+  {
+   "group": "MissionGroup/c",
+   "places": [],
+   "shot": 1
+  },
+  {
+   "formation": "places",
+   "group": "MissionGroup/d",
+   "leader": "MissionGroup/scene/herc1",
+   "places": [
+    3,
+    {
+     "x": 1.5
+    }
+   ]
+  },
+  {
+   "at": 3,
+   "group": "MissionGroup/e",
+   "path": "MissionGroup/p"
+  },
+  {
+   "group": "MissionGroup/f",
+   "path": "MissionGroup/p",
+   "shot": 2
+  },
+  {
+   "at": 11,
+   "group": "MissionGroup/g",
+   "path": "MissionGroup/p",
+   "shot": 1
+  }
+ ],
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "shots": [
+  {
+   "camera": "path",
+   "path": "path1",
+   "seconds": 10
+  }
+ ],
+ "where": "own_mission"
+}

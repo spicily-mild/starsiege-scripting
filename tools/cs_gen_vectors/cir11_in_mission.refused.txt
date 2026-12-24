@@ -1,0 +1,5 @@
+name: "campaign" is the name of another file of the campaign's folder
+preload: only for own_mission: inside a mission it would change the mission too
+stars: only for own_mission: inside a mission it would change the mission too
+end.then: "black" is only for own_mission: the player would be left in the dark
+shots[1].in: must not be a cut: a scene inside a mission begins with a fade out of the cockpit

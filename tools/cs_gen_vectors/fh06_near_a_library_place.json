@@ -1,0 +1,19 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "four_horsemen",
+ "maps": [
+  {
+   "bases": [
+    {
+     "x": 143,
+     "y": 944
+    },
+    {
+     "x": -239,
+     "y": -526
+    }
+   ],
+   "mission": "DM_Impact"
+  }
+ ]
+}

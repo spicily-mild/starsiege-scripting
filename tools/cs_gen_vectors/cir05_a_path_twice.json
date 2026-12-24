@@ -1,0 +1,28 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "shots": [
+  {
+   "camera": "path",
+   "path": "path1",
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "path": "PATH1",
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "path": "for",
+   "seconds": 10
+  },
+  {
+   "camera": "path",
+   "path": "IDpath",
+   "seconds": 10
+  }
+ ],
+ "where": "own_mission"
+}

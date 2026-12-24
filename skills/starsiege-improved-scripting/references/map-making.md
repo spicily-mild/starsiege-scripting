@@ -135,8 +135,25 @@ All "built": nobody has worked with it in the running editor. So keep copies of 
 | undo and redo | up to 32 steps: `ME::Undo();` and `ME::Redo();`; `$ME::UndoSteps = 0;` gives stock's single undo |
 | saving | the state before stays as `NAME.mis.bak` and `NAME.dtf.bak`, one generation |
 | terrain | changes by undo, relighting, `LS::ApplyTextures` and `LS::ApplyLandScape` are saved too |
-| Apply | no longer crashes on a building, and writes the right fields of a player's vehicle |
+| Apply | no longer crashes on a building, and writes the right fields of a player's vehicle; see the warning below |
+| size of a shape, build 55 on | a field Scale for a StaticShape |
 | extra vehicles | a group "Vehicles, Extra" |
+
+**Save before you press Apply on a shape, a light or a nav marker.** Up to build 54 that ended the game, a fault stock
+does not have. It is mended for build 55; only shapes were tried since (run).
+
+**A shape in another size** (run, build 55 on), with the field Scale or by script with `setShapeScale()`
+(`new-commands.md`, section 6):
+
+- It works for a StaticShape only, from 0.05 to 200 times its size. Turrets, vehicles and buildings with rooms keep
+  theirs.
+- **It is not solid and has no shadow.** Its explosion and fire keep their size, and a destroyed one takes no new
+  size. For something big and solid use an enlarged copy of the model file (the `.cs` skill, `script-kinds.md`,
+  section 9).
+- It is saved in the mission. Stock players can join; they see the shape in its normal size.
+- Not seen: how it looks in OpenGL and Direct3D.
+
+**More on the table:**
 
 - The undo covers move, delete, cut, paste, duplicate and create. Values changed in the settings window are not covered.
 - **An object brought back has a new id.** Its name is the same: use names in scripts.

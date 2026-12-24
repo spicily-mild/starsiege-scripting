@@ -1,0 +1,18 @@
+objectives item 1.destroy: must be an object with the keys class, group
+objectives item 2.destroy.group: is required: the path of the group of vehicles in the .mis
+objectives item 2.destroy.class: is required: the Script Class that each vehicle of the group has in the .mis
+objectives item 3.destroy.x: is not a key of this kind (see the manual for the keys)
+objectives item 4.destroy.group: "MissionGroup\A" is the group of an earlier objective: the script would hold two functions of one name, and the second would replace the first
+objectives item 4.destroy.class: "ONE" is the class of an earlier objective: the script would hold two functions of one name, and the second would replace the first
+objectives item 4.start: must not be "ignore" with destroy: only an active objective is completed, and there is no code of your own that makes this one active
+objectives item 5.destroy.group: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+objectives item 5.destroy.class: "1st" begins the name of a function in the script, and the game cannot read such a name: it must not start with a digit or with ID, and it must not be a word of the script language
+objectives item 6.destroy.class: must be a Script Class: letters, digits and _ only, 1 to 31 characters (this tool's own limit), such as Raiders
+first_nav: must be 200 characters at most (this tool's own limit)
+patrols item 1: must be an object with the keys group, path
+patrols item 2.group: is required: the path of the group of vehicles in the .mis
+patrols item 2.path: is required: the path of a marker, or of a group of markers, in the .mis
+patrols item 3.speed: is not a key of this kind (see the manual for the keys)
+patrols item 3.path: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+patrols item 4.group: "missiongroup\A" is sent along a path already: it can follow one only
+mis_made: must be true or false

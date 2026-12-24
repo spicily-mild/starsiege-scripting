@@ -1,0 +1,8 @@
+{
+ "author": "cs_gen vectors",
+ "kind": "mode_on_stock_map",
+ "mission_name": "OV_Far_Start",
+ "mode": "overrun",
+ "start_pad": "YellowAmmo",
+ "stock_map": "DM_Avalanche"
+}

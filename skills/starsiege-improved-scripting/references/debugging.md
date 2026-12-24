@@ -127,8 +127,10 @@ dbg 1:    %a = %n * 2;
 | reason of a kick or ban | near 512 it writes over memory | cut at 255 | built |
 | `remoteEval` | 31 words, 512 characters in all | the same: nothing is sent, nothing is said | built |
 
-- **The deep-call limit** prints `NAME: script call depth limit (1000) reached; call ignored.` It was run on an earlier test
-  build; the present ones have it from build 52 on, and nobody has repeated the deep test there.
+- **The deep-call limit** prints `NAME: script call depth limit (1000) reached; call ignored.` The present
+  builds have it from build 52 on. On build 54 a depth of 900 was right; 1,200, 3,000 and 20,000 stopped at 1,000 with
+  that line, and the server went on (run).
+- **`eval()` inside `eval()`** ran 499 times there and then said `eval nesting limit (500) reached` (run).
 - **A script for both games stays well below 200 calls.** Use a loop, or let the game breathe between the steps:
 
 ```
@@ -182,6 +184,14 @@ A script for both games still avoids them.
 | an object at an impossible place ends the server | may be missed by searches | built |
 | content the player does not have hangs his game | `Invalid packet.`, back to the menu | built |
 
+**From build 55 on the calls that end stock 1.004** (the `.cs` skill, `commands.md`, section 9) no longer do (built):
+
+- `fov()` does nothing. A wrong call prints a line or does nothing. A left-out argument reads as empty text.
+- `strAlign()` stops at 129 characters. So use it to cut a text only up to that length.
+- A letter with an accent is saved in a form that both games read (`\xE9`).
+
+**More on the table:**
+
 - **Margin and picture tags:** the reader's own game draws them. An Improved server cannot protect a stock player.
 - **`Invalid packet.` at a player:** compare the data scripts on both sides.
 - **After `IDACTION_STOP`** a posted throttle within 0.25 of the last one is ignored, on both games: post a clearly
@@ -189,7 +199,8 @@ A script for both games still avoids them.
 - **`BAD_PACKET_RECEIVED:`** in the server's console also names a message that only a server may send. That player's
   connection is closed.
 - A misspelt formation name in an order gives no message. Improved takes the first formation, stock any.
-- A number of a calculation can differ in its last digit from stock. Do not test two fractions for equality.
+- A number of a calculation can differ in its last digit from stock. Do not test two fractions for equality
+  (`new-commands.md`, section 3).
 
 ## 7. Crash files and memory
 

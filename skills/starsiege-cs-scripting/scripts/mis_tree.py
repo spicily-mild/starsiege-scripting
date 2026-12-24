@@ -8,10 +8,11 @@ The third column, where the object's record has them: pos X Y Z (its position); 
 the record stores it [E, retail 1.000]; getPosition(obj, rot) also reads radians and setPosition takes degrees
 [R, 1.003r and 1.000]); script class NAME (the mission editor's "Script Class": <class>::trigger::onEnter and the
 like are called for it); shape FILE.dts (a StaticShape or Turret) or interior FILE.dis (a StaticInterior); team bits
-N (a StaticInterior's team as a bit, 1, 2, 4 or 8 [E, retail 1.000], not a team number); and for a SimTrigger
-its volume: box X Y Z to X Y Z (object space, around pos), or sphere radius R (a trigger with the sphere switch set
-is a sphere whose radius is the smallest of its box's three lengths, so a box of -20..20 is radius 40
-[E, retail 1.000]).
+N (NAME), the team a building or turret has in the mission: 1 Yellow, 2 Blue, 4 Red, 8 Purple, nothing for neutral (not a
+team number; a vehicle's team is not read here); and for a SimTrigger its volume: box X Y Z to X Y Z (object space, around pos), and "Is Sphere on" where the
+editor's switch is set. The trigger ends at its box either way, so a box of -20..20 reaches 20 metres from the middle,
+plus the vehicle's own size; in a cube the switch changes nothing, in a flat or thin box it cuts the far parts off
+[E, 1.004; a stock pad of that size caught a Herc at 20 m and not at 50, R, 1.004 and 1.000].
 So a pad's trigger can be matched to its pad interior or shape by position. Read here: StaticShape, Turret,
 StaticInterior, SimTrigger, and the markers (SimMarker, SimDropPoint, ESNavMarker: position only). Herc, Tank and
 Flyer records are compressed and not read here: their lines have no third column.
@@ -37,7 +38,7 @@ drop-point groups ('ESDP') and camera-path groups ('SCPG') use the same layout. 
 MissionGroup. The records of the classes above are read by the .mis layout read from the retail 1.000 code [E]
 (MIS_FORMAT.md, the notes that come with the mis_tool.py mission tools): StaticShape and Turret keep
 position and rotation at bytes 0x2c and 0x38 of their data (after the version word), then the moving-shape data, the
-shape name, and StaticShape's script class; a marker keeps its matrix at 0x18 and its position at 0x3c; a
+shape name, and StaticShape's team and script class; a marker keeps its matrix at 0x18 and its position at 0x3c; a
 StaticInterior begins with its team and script class, then the same shape data and its .dis file; a SimTrigger holds
 its id, net flags and address, its script class, enabled, sphere, rate, collision mask, matrix, position and box.
 A record that does not fit its layout is left out of the third column, never guessed.
@@ -151,8 +152,13 @@ def _cstr32(d, at):
     return (t, at + 4 + n) if t is not None else None
 
 
+TEAMS = {0: '', 1: 'Yellow', 2: 'Blue', 4: 'Red', 8: 'Purple'}
+
+
 def _shape(d):
-    """StaticShape and Turret: position, rotation, shape file, script class."""
+    """StaticShape and Turret: position, rotation, shape file, team, script class. The team is the byte before the script
+    class's length: 0, 1, 2, 4 or 8 in all 2,209 records of the 75 retail missions, and in every one of the 601 with a team
+    whose name or script class holds a colour ("redBase", BlueHeal) it is that colour's bit [S]."""
     if len(d) < 0x44 or d[:12] != SHAPE_VERSIONS: return None
     info = {'pos': _f3(d, 0x2c), 'rot': _f3(d, 0x38)}
     q = _moving_end(d, 4)
@@ -163,8 +169,9 @@ def _shape(d):
     if not hulk: return info
     q = hulk[1] + 1 + 8 * 16                            # animation count, 8 slots of 16 bytes
     if q + 6 > len(d): return info
-    v = struct.unpack_from('<i', d, q)[0]; q += 4 + (2 if v > 4 else 0) + 1      # StaticShape: version, two flags, query id
+    v = struct.unpack_from('<i', d, q)[0]; q += 4 + (2 if v > 4 else 0) + 1      # StaticShape: version, two flags, team
     if q < len(d) and q + 1 + d[q] <= len(d):
+        if d[q - 1] in TEAMS: info['team'] = d[q - 1]
         t = _text(d[q + 1:q + 1 + d[q]])
         if t: info['class'] = t
     return info
@@ -191,7 +198,7 @@ def _trigger(d):
     info = {'pos': _f3(d, b + 50), 'box': (_f3(d, b + 62), _f3(d, b + 74))}
     t = _text(d[21:b])
     if t: info['class'] = t
-    if d[b + 1]: info['sphere'] = min(hi - lo for lo, hi in zip(*info['box']))
+    if d[b + 1]: info['sphere'] = True
     return info
 
 
@@ -231,9 +238,9 @@ def describe(info):
     if 'class' in info: parts.append('script class ' + info['class'])
     if 'shape' in info: parts.append('shape ' + info['shape'])
     if 'interior' in info: parts.append('interior ' + info['interior'])
-    if info.get('team'): parts.append('team bits %d' % info['team'])
-    if 'sphere' in info: parts.append('sphere radius ' + _n(info['sphere']))
-    elif 'box' in info: parts.append('box %s to %s' % (' '.join(_n(v) for v in info['box'][0]), ' '.join(_n(v) for v in info['box'][1])))
+    if info.get('team'): parts.append('team bits %d%s' % (info['team'], ' (%s)' % TEAMS[info['team']] if info['team'] in TEAMS else ''))
+    if 'box' in info: parts.append('box %s to %s' % (' '.join(_n(v) for v in info['box'][0]), ' '.join(_n(v) for v in info['box'][1])))
+    if info.get('sphere'): parts.append('Is Sphere on')
     return '; '.join(parts)
 
 

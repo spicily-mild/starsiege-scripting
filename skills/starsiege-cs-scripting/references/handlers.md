@@ -255,6 +255,9 @@ the vehicle has a working cloaking device. A dedicated server never calls it [E,
 - **`%target` is empty when the target is lost,** and all three stock definitions test for it. `CA4.cs` and `ha6.cs`
   call `clearArtilleryTarget();` when `%target == ""` and `setArtilleryTarget(%target);` otherwise; `HA4.cs` does the
   same with functions of its own [S].
+- **It comes once, about 6 s after the spotting starts,** and only if the target is within 1500 m and in the spotter's
+  view; it comes a second time, with the empty `%target`, when the target is destroyed, goes beyond 1500 m or leaves the
+  view (mike the goad's report, tJY forum, 2000) [C; the 1500 m, times the health of the part: E; not run].
 - **Multiplayer maps use it for more than artillery:** in Gen. Raven's C&D maps it orders the player's turrets,
   `order(%player.turgroup, attack, %target);`, and with an empty `%target` clears them and says "Target lost. You must
   maintain target lock." [C].
@@ -313,8 +316,8 @@ The engine calls it on the vehicle a message is for; `%message` is a word. Stock
   %_2);` [S, beta]. For `TargetDestroyed` Gen. Raven's C&D maps name the parameters `(%destroyer, %message, %target)`
   and read the destroyed turret from the third, and `Harvest_StdLib.cs` does the same [C]. Not run: what `%_1` holds
   when the destroyed target was a player's vehicle.
-- A community command list (`SS function.doc`, author not named): "None from turrets or drones. Turrets report
-  turretOwner if such exists" [C].
+- A community command list (`SS function.doc`, an annotated copy of Orogogus's): "None from turrets or drones. Turrets
+  report turretOwner if such exists" [C].
 
 ## What `vehicle::onArrived(%veh, %where)` is told
 
@@ -364,6 +367,15 @@ function cargoShip::vehicle::onDisabled()
 damaged, nor by a `ShutDown` order [E, 1.004; not run]. One community mission, dun_Starscaper's `ab6.cs`
 (Post-Prometheus), defines it for an artillery tank, with the debug line `"DEBUG: Artillery disabled. No function
 parameters, though."` [C]: that reads as if its author saw it run for a tank, so do not count on it either way.
+
+**No event tells a script that a flyer in the air has lost its engines.** `vehicle::onDisabled` comes once, later, when
+the flyer lies at rest on the ground [E, 1.004; not run]. What a script can use is `vehicle::onAttacked`, and the
+flyer's height read twice with `getPosition(%v, z)`. Whether it comes down at all: `starsiege-ai-pilots`, section 4.
+
+**A flyer destroyed in the air stays, for the server, where it died** [E, 1.004; not run]. `getPosition()` goes on
+giving that place as long as the object exists. The wreck that falls is made on each player's machine, and no script
+can read it. So nothing of the server's falls on a vehicle placed below. A flyer that comes down whole does damage
+where it hits.
 
 ## Structure callbacks
 

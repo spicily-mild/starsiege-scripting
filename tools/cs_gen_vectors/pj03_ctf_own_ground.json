@@ -1,0 +1,80 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "CTF_My_Land",
+   "objects": [
+    {
+     "id": "f1",
+     "kind": "flag",
+     "team": "blue",
+     "x": -2.7,
+     "y": -260.1
+    },
+    {
+     "id": "f2",
+     "kind": "flag",
+     "team": "purple",
+     "x": 1.3,
+     "y": 250.9
+    },
+    {
+     "id": "d1",
+     "kind": "drop",
+     "team": "blue",
+     "x": 30,
+     "y": -230
+    },
+    {
+     "heading": 12.25,
+     "id": "d2",
+     "kind": "drop",
+     "team": "purple",
+     "x": -20,
+     "y": 230
+    },
+    {
+     "id": "p1",
+     "kind": "zen",
+     "team": "purple",
+     "x": -90.1,
+     "y": 201.7
+    },
+    {
+     "id": "p2",
+     "kind": "heal",
+     "team": "blue",
+     "x": 60,
+     "y": -190
+    },
+    {
+     "id": "p3",
+     "kind": "ammo",
+     "team": "yellow",
+     "x": 95.5,
+     "y": -170.5
+    },
+    {
+     "id": "t1",
+     "indestructible": true,
+     "kind": "turret",
+     "team": "blue",
+     "x": 10,
+     "y": -200
+    }
+   ],
+   "script": {
+    "ctf": {
+     "max_flag_count": 8
+    },
+    "game_type": "ctf"
+   },
+   "terrain": {
+    "own": "My Land (2)",
+    "world": "Ice"
+   }
+  }
+ ],
+ "type": "map"
+}

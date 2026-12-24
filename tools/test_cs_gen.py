@@ -11,7 +11,7 @@ where it is not there: cs_lint.py beside cs_gen.py (the lint tests), the stock s
 tables facts.json is made from (writing the vectors again, and what was typed from those scripts), and the manual
 docs/CS_GEN.md (what it quotes).
 """
-import os, sys, io, re, ast, json, copy, shutil, tempfile, unittest, subprocess
+import os, sys, io, re, ast, json, copy, hashlib, shutil, tempfile, unittest, subprocess
 from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,7 +24,8 @@ TABLES = cs_gen.tables_present()
 LINT = cs_gen.default_lint()
 MANUAL = os.path.join(ROOT, 'docs', 'CS_GEN.md')
 A = 'test'
-BASE_SERVER = {'kind': 'server_config', 'author': A, 'hostname': 'Test', 'missions': ['DM_Avalanche']}
+# private: a public 1.004 server is warned (Refusals.test_public_server_warns)
+BASE_SERVER = {'kind': 'server_config', 'author': A, 'hostname': 'Test', 'missions': ['DM_Avalanche'], 'private': True}
 BASE_MAP = {'kind': 'map_script', 'author': A, 'game_type': 'dm', 'mission_name': 'DM_Test_Map'}
 
 
@@ -92,7 +93,7 @@ class Vectors(unittest.TestCase):
             listed = set(l.split(',', 1)[0] for l in f.read().splitlines()[1:])
         on_disk = set(vector_files(VEC)) - {'vectors.csv'}
         self.assertEqual(listed, on_disk)
-        for name, spec, note in cs_gen.VECTORS:
+        for name in [v[0] for v in cs_gen.VECTORS + cs_gen.PROJECT_VECTORS]:
             self.assertIn(name + '.json', listed)
 
     @unittest.skipUnless(TABLES, 'the stock scripts and tool tables facts.json is made from are not here')
@@ -125,32 +126,36 @@ class Vectors(unittest.TestCase):
                         used.update(k + '.' + kk for kk in v)
         want = set(cs_gen.COMMON_KEYS) | set(cs_gen.SERVER_KEYS) | set(cs_gen.MAP_KEYS)
         want |= {'pads.' + k for k in cs_gen.PAD_KEYS} | {'ctf.' + k for k in cs_gen.CTF_KEYS}
+        want |= {'ai_respawns.' + k for k in cs_gen.RESPAWN_KEYS}
         for k in ('vehicles', 'weapons', 'components'):
             want |= {k + '.' + kk for kk in cs_gen.ITEM_KEYS}
         self.assertEqual(want - used, set())
 
     def test_the_vectors_give_every_refusal_and_warning(self):
-        """Every c.err(...) and c.warn(...) of the core is reached by some vector, so the bytes of every message are
+        """Every c.err(...), c.warn(...) and c.note(...) of the core is reached by some vector, so the bytes of every message are
         gated for a port."""
         with open(cs_gen.__file__, encoding='utf-8') as f:
             tree = ast.parse(f.read())
         sites = []
         for node in ast.walk(tree):
-            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ('err', 'warn')
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ('err', 'warn', 'note')
                     and isinstance(node.func.value, ast.Name) and node.func.value.id == 'c'):
                 sites.append((node.lineno, node.end_lineno, node.func.attr))
         self.assertGreater(len(sites), 50)
         hit = []
-        real_err, real_warn = cs_gen.Checker.err, cs_gen.Checker.warn
+        real_err, real_warn, real_note = cs_gen.Checker.err, cs_gen.Checker.warn, cs_gen.Checker.note
 
         def rec(real):
             def f(self, key, text):
                 hit.append(sys._getframe(1).f_lineno)
                 return real(self, key, text)
             return f
-        with mock.patch.object(cs_gen.Checker, 'err', rec(real_err)), mock.patch.object(cs_gen.Checker, 'warn', rec(real_warn)):
+        with mock.patch.object(cs_gen.Checker, 'err', rec(real_err)), mock.patch.object(cs_gen.Checker, 'warn', rec(real_warn)), \
+                mock.patch.object(cs_gen.Checker, 'note', rec(real_note)):
             for name, spec, note in cs_gen.VECTORS:
                 cs_gen.check(spec, FACTS)
+            for name, project, note, at_hand in cs_gen.PROJECT_VECTORS:
+                cs_gen.check_project(project, FACTS, at_hand)
         missed = [s for s in sites if not any(s[0] <= h <= s[1] for h in hit)]
         self.assertEqual(missed, [], 'c.err / c.warn at these lines of cs_gen.py is given by no vector')
 
@@ -303,12 +308,168 @@ class Refusals(unittest.TestCase):
     def test_map_name(self):
         self.assertRefused(spec_with(BASE_MAP, mission_name=None), 'mission_name', 'required')
         self.assertRefused(spec_with(BASE_MAP, mission_name='DM_Lunacy'), 'mission_name', 'stock map')
-        self.assertRefused(spec_with(BASE_MAP, mission_name='CTF_X'), 'mission_name', 'map DM_...')
-        self.assertRefused(spec_with(BASE_MAP, game_type='ctf', mission_name='DM_X'), 'mission_name', 'CTF_')
-        self.assertRefused(spec_with(BASE_MAP, game_type='tdm', mission_name='CTF_X'), 'mission_name', 'TDM_')
+        # another prefix, or none, is said and not refused; the reader is told what a prefix is good for
+        for gt, name, own, other in (('dm', 'CTF_X', 'DM_', 'capture the flag'), ('dm', 'TDM_X', 'DM_', 'team deathmatch'),
+                                     ('ctf', 'dm_X', 'CTF_', 'deathmatch'), ('tdm', 'CTF_X', 'TDM_ or DM_', 'capture the flag'),
+                                     ('dm', 'MyMap', 'DM_', None), ('tdm', 'KOTH_X', 'TDM_ or DM_', None)):
+            s = spec_with(BASE_MAP, game_type=gt, mission_name=name)
+            self.assertEqual(errors(s), [])
+            w = warnings(s)
+            self.assertEqual(len(w), 1, w)
+            self.assertIn('"' + name + '" does not start with ' + own + '. ', w[0])
+            self.assertIn('tells players and server owners what is played there', w[0])
+            self.assertEqual('they will expect' in w[0], other is not None)
+            if other:
+                self.assertIn('they will expect ' + other + '.', w[0])
+            self.assertIn('$missionName = "' + name + '";', cs_gen.build(s, FACTS))
+        # what the prefix kept out before: nothing, a prefix alone, the scripts maps load, a device's name
+        for name, words in (('', 'empty'), ('DM_', 'a name after'), ('tdm_', 'a name after'), ('CTF_', 'a name after'),
+                            ('DMstdLib', 'a script that'), ('CNHSTDLIB', 'a script that'), ('respawnLib', 'a script that'),
+                            ('Server_CTF', 'a script that'), ('com1', 'a device')):
+            for gt in ('dm', 'tdm', 'ctf'):
+                self.assertRefused(spec_with(BASE_MAP, game_type=gt, mission_name=name), 'mission_name', words)
         self.assertRefused(spec_with(BASE_MAP, mission_name='DM_A-B'), 'mission_name', 'letters, digits')
         self.assertEqual(errors(spec_with(BASE_MAP, game_type='tdm', mission_name='TDM_X')), [])
         self.assertEqual(errors(spec_with(BASE_MAP, game_type='tdm', mission_name='DM_X')), [])
+        self.assertEqual(warnings(spec_with(BASE_MAP, game_type='tdm', mission_name='DM_X')), [])
+
+    def test_public_server_warns(self):
+        for s in (spec_with(BASE_SERVER, private=None), spec_with(BASE_SERVER, private=False)):
+            w = warnings(s)
+            self.assertEqual(len(w), 1, w)
+            for words in ('private: ', '30 seconds', '2 and 4 minutes', '"private": true', 'master.cs'):
+                self.assertIn(words, w[0])
+        self.assertEqual(warnings(spec_with(BASE_SERVER, private=None, exe='1000')), [])
+        self.assertEqual(warnings(BASE_SERVER), [])
+
+    def test_blank_hostname_and_bare_stage(self):
+        self.assertRefused(spec_with(BASE_SERVER, hostname='   '), 'hostname', 'spaces only')
+        for name in ('DM_', 'tdm_', 'CTF_'):
+            self.assertRefused(spec_with(BASE_SERVER, missions=[name], custom_maps_ok=True), 'missions item 1', 'only the beginning')
+
+    def test_the_bad_character_is_named(self):
+        for text, words in (('J\u00f6rg', 'Character 2, after "J", is a letter with two dots: write oe (U+00F6)'),
+                            ('\u2019s', "Character 1 is a curly apostrophe: write ' (U+2019)"),
+                            ('a\tb', 'Character 2, after "a", is a tab (U+0009)'),
+                            ('a\x7f', 'is a control character: take it out (U+007F)'),
+                            ('1234567890123456789\u00e9', 'Character 20, after "567890123456789", is an accented letter: write the plain one (U+00E9)'),
+                            ('ok \U0001f600', 'Character 4, after "ok ", is one that the game\'s scripts cannot be given (U+1F600)')):
+            self.assertRefused(spec_with(BASE_MAP, author=text), 'author', words)
+        self.assertEqual(cs_gen.bad_char('one\ntwo\n\u2013', True), '. Character 9 is a long dash: write - (U+2013)')
+        self.assertEqual(cs_gen.bad_char('one\ntwo', True), '')
+        self.assertEqual(cs_gen.bad_char(5, True), '')
+
+    def test_items_that_change_nothing(self):
+        for k, words in (('vehicles', 'no player can take a vehicle'), ('weapons', 'no weapon is allowed'),
+                         ('components', 'no component is allowed')):
+            w = warnings(spec_with(BASE_SERVER, **{k: {'all': False}}))
+            self.assertTrue(len(w) == 1 and w[0].startswith(k + ': ') and words in w[0], w)
+            n = FACTS['data'][k[:-1]][0]
+            w = warnings(spec_with(BASE_SERVER, **{k: {'on': [n]}}))
+            self.assertTrue(len(w) == 1 and w[0].startswith(k + '.on: changes nothing'), w)
+            self.assertEqual(warnings(spec_with(BASE_SERVER, **{k: {'all': False, 'on': [n]}})), [])
+            self.assertEqual(warnings(spec_with(BASE_SERVER, **{k: {'off': [n]}})), [])
+        self.assertEqual(warnings(spec_with(BASE_SERVER, items_form='set_allowed_items', vehicles={'all': 'default', 'on': [29]})), [])
+
+    def test_custom_team_maps(self):
+        def more(**kw):
+            return [w for w in warnings(spec_with(BASE_SERVER, custom_maps_ok=True, **kw)) if 'not a stock map' not in w]
+        for name in ('CTF_Friends', 'tdm_yard'):
+            w = more(missions=[name])
+            self.assertTrue(len(w) == 1 and 'team map by its name' in w[0], w)
+        self.assertEqual(more(missions=['DM_Yard', 'MyMap', 'TDMyard']), [])
+        for teams, n in ((['purple', 'blue'], 0), (['red', 'blue'], 1), (['red', 'blue', 'purple'], 1)):
+            self.assertEqual(len(more(missions=['CTF_Friends'], team_play=True, teams=teams)), n)
+            self.assertEqual(more(missions=['TDM_Yard'], team_play=True, teams=teams), [])
+
+    def test_log_file(self):
+        t = cs_gen.build(BASE_SERVER, FACTS)
+        self.assertNotIn('missionLogFile', t)
+        self.assertEqual(cs_gen.build(spec_with(BASE_SERVER, log_file=''), FACTS), t)
+        t = cs_gen.build(spec_with(BASE_SERVER, log_file='my.log'), FACTS)
+        self.assertIn('\n$missionLogFile = "my.log";\n', t)
+        head = t[:t.index('\n\n')]
+        for words in ('the file my.log in the game\'s main folder', 'NAMES AND NETWORK ADDRESSES (IP)', 'only grows'):
+            self.assertIn(words, head)
+        for bad in ('logs/a.txt', 'logs\\a.txt', 'log', 'log.cs', '.txt', 'my log.txt', 'x' * 28 + '.txt'):
+            self.assertTrue(errors(spec_with(BASE_SERVER, log_file=bad)), bad)
+        self.assertRefused(spec_with(BASE_SERVER, log_file='nul.txt'), 'log_file', 'device')
+        self.assertRefused(spec_with(BASE_SERVER, log_file='CONSOLE.LOG'), 'log_file', 'the game\'s own')
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_what_the_manual_says_of_the_log(self):
+        """Which stock script writes which line of the mission log, as the manual's table has it."""
+        vol = cs_gen.stock_vol_files(ROOT)
+
+        def funcs(path):
+            text = cs_gen.read_text(path)
+            return {m.group(1).lower(): m.group(2) for m in re.finditer(r'(?ms)^function\s+([\w:]+)[^\n]*\n(.*?)^\}', text)}
+        std, mp, dm, ctf = [funcs(vol[n]) for n in ('missionstdlib.cs', 'multiplayerstdlib.cs', 'dmstdlib.cs', 'ctfstdlib.cs')]
+        self.assertIn('logStandardMissionEnd();', std['onmissionend'])
+        self.assertIn('player::onRemoveLog(', std['player::onremove'])
+        self.assertNotIn('Log(', mp['player::onremove'])                 # it takes the place of missionStdLib.cs's: no line on leaving
+        self.assertIn('player::onAddLog(', dm['player::onadd'])
+        self.assertNotIn('Log(', ctf['player::onadd'])
+        for lib in (dm, ctf):
+            self.assertIn('vehicle::onDestroyedLog(', lib['vehicle::ondestroyed'])
+        self.assertIn('getConnection(', std['vehicle::ondestroyedlog'])
+        folder = os.path.join(ROOT, 'game_scripts', 'stock1004_loose', 'multiplayer')
+        maps = {f[:-3]: funcs(os.path.join(folder, f)) for f in os.listdir(folder) if f[:-3] in FACTS['stock_maps']}
+        self.assertEqual(len(maps), 24)
+        self.assertEqual([m for m in maps if 'logStandardMissionStart' in maps[m]['onmissionload']], ['CTF_Balance_of_Power'])
+        self.assertEqual([m for m in maps if 'onmissionend' in maps[m]], [])
+        own = {m: 'vehicle::onDestroyedLog(' in maps[m]['vehicle::ondestroyed'] for m in maps if 'vehicle::ondestroyed' in maps[m]}
+        self.assertEqual(own, {'WAR_Martian_Standoff': True, 'Starsiege_Football': False})
+
+    def test_silent_planets(self):
+        self.assertEqual(sorted(p for p in FACTS['planet_sounds'] if not FACTS['planet_sounds'][p]),
+                         ['europa', 'mercury', 'moon', 'pluto', 'temperate', 'titan'])
+        self.assertTrue(any('"titan" is silent' in w for w in warnings(spec_with(BASE_MAP, planet_sound='titan'))))
+        self.assertEqual(warnings(spec_with(BASE_MAP, planet_sound='mars')), [])
+
+    def test_what_a_silent_planet_is_told(self):
+        """The checker's own words, and then the key of this kind; only the first sentence when the script has another sound."""
+        self.assertEqual({p: v[0] for p, v in FACTS['silent_planets'].items()}, {
+            'europa': 'ice', 'pluto': 'ice', 'mercury': 'earthquake', 'moon': 'meteor', 'titan': 'meteor', 'temperate': 'storm'})
+        files = {'mercury': 'CA1.cs to CA4.cs', 'moon': 'cb3.cs', 'titan': 'hd2.cs', 'temperate': 'cd1.cs', 'europa': "not Dynamix's own", 'pluto': "not Dynamix's own"}
+        ov = {'kind': 'overrun_map', 'author': A, 'mission_name': 'OV_Test_Map'}
+        cnh = {'kind': 'cnh_map', 'author': A, 'mission_name': 'CnH_Test', 'bases': [cs_gen.CH_BASE]}
+        hunter = {'kind': 'hunter_map', 'author': A, 'mission_name': 'HUNT_Test', 'music': ['SS1']}
+        king = {'kind': cs_gen.MOS_KIND, 'author': A, 'mode': 'king_of_the_hill', 'stock_map': 'DM_Avalanche', 'mission_name': 'KOTH_Test'}
+        nasherc = {'kind': 'nasherc_map', 'author': A, 'file_name': 'RACE_WC_T', 'track_name': 'T', 'checkpoint1': cs_gen.NA_CP1, 'checkpoint2': cs_gen.NA_CP2}
+        told = lambda spec: [w for w in warnings(spec) if 'is silent' in w]
+        for p, (sound, words) in FACTS['silent_planets'].items():
+            self.assertIn(files[p], words)
+            planets = sound in FACTS['planet_sounds']
+            for base, end in ((BASE_MAP, '"weather_sound": "%s" beside it' % sound), (ov, '"weather_sound": "%s" beside it' % sound),
+                              (cnh, '"weather_sounds": ["%s"] beside it' % sound), (hunter, 'below %sSounds();' % p), (king, 'below %sSounds();' % p)):
+                w, = told(spec_with(base, planet_sound=p))
+                self.assertIn('It does no harm. ' + words + '. ', w)
+                self.assertTrue(w.endswith('Here that is "planet_sound": "%s"' % sound if planets else end), w)
+            w, = told(spec_with(nasherc, sounds=[p]))
+            self.assertTrue(w.endswith('"%s" in its place' % sound if planets else '"%s" beside it in "sounds"' % sound), w)
+            for spec in (spec_with(BASE_MAP, planet_sound=p, weather_sound='wind'), spec_with(cnh, planet_sound=p, weather_sounds=['wind']),
+                         spec_with(nasherc, sounds=[p, 'wind']), spec_with(nasherc, sounds=['wind', p]),
+                         spec_with(king, stock_map='CTF_Winter_Wasteland', planet_sound=p)):
+                w, = told(spec)
+                self.assertTrue(w.endswith('It does no harm'), w)
+
+    @unittest.skipUnless(LINT, 'cs_lint.py is not beside cs_gen.py')
+    def test_what_is_suggested_is_heard(self):
+        """With the suggested key the checker's note is gone, and so is the suggestion."""
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'DM_Test.cs')
+
+            def notes(spec):
+                with open(p, 'wb') as f:
+                    f.write(cs_gen.build(spec, FACTS).encode('ascii'))
+                r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'cs_lint.py'), '--json', p], capture_output=True)
+                return [n['text'] for n in json.loads(r.stdout.decode('utf-8'))[p]['notes'] if n['rule'] == 'planet-sounds']
+            for planet, (sound, words) in FACTS['silent_planets'].items():
+                n, = notes(spec_with(BASE_MAP, planet_sound=planet))
+                self.assertIn(words, n)
+                better = {'planet_sound': sound} if sound in FACTS['planet_sounds'] else {'planet_sound': planet, 'weather_sound': sound}
+                self.assertEqual(notes(spec_with(BASE_MAP, **better)), [])
 
     def test_map_options(self):
         self.assertRefused(spec_with(BASE_MAP, game_type=None), 'game_type', 'required')
@@ -422,9 +583,10 @@ class Output(unittest.TestCase):
                       '$server::AllowTeamPurple = TRUE;\n', t)
         self.assertIn('allowVehicle(all, FALSE);\nallowVehicle(20, TRUE); //Seeker\n', t)
         self.assertNotIn('TeamDamage', t)
-        self.assertNotIn('HeartBeat', t)
+        self.assertIn('$serverHeartBeat = false;', t)
+        self.assertNotIn('HeartBeat', cs_gen.build(spec_with(BASE_SERVER, private=None), FACTS))
         t = cs_gen.build(spec_with(BASE_MAP, game_type='ctf', mission_name='CTF_X', teams=['blue', 'purple']), FACTS)
-        self.assertIn('$maxFlagCount = 4;\n$flagValue = 5;\n$carrierValue = 2;\n$killPoints = 1;\n$deathPoints = 1;\n'
+        self.assertIn('$maxFlagCount = 8;\n$flagValue = 5;\n$carrierValue = 2;\n$killPoints = 1;\n$deathPoints = 1;\n'
                       '$flagTime = 240;\n\nexec("multiplayerStdLib.cs");\nexec("CTFstdLib.cs");\n', t)
         self.assertIn('$server::disableTeamRed = true;\n   $server::disableTeamBlue = false;\n', t)
         self.assertIn('function onMissionStart()\n{\n   initGlobalVars();\n}\n', t)
@@ -530,6 +692,219 @@ class Output(unittest.TestCase):
                 self.assertEqual(r.returncode, 1)
                 self.assertIn(b'not a readable JSON file', r.stderr)
                 self.assertFalse(os.path.exists(out2))
+
+
+STOCK_CTF = os.path.join(ROOT, 'game_scripts', 'stock1004_loose', 'multiplayer')
+RED = {'group': 'MissionGroup/AI/red', 'way': 'normal'}
+SHIP = {'group': 'MissionGroup/AI/blue', 'way': 'ship', 'place': 'MissionGroup/AI/landing'}
+
+
+def respawn_spec(gt='tdm', groups=None, **kw):
+    """A map_script with ai_respawns: the settings in kw."""
+    r = dict(kw, groups=[RED] if groups is None else groups)
+    return {'kind': 'map_script', 'author': A, 'game_type': gt, 'mission_name': gt.upper() + '_Test_Map', 'ai_respawns': r}
+
+
+class FlagLimit(unittest.TestCase):
+    def test_default_is_the_stock_maps_eight(self):
+        ctf = spec_with(BASE_MAP, game_type='ctf', mission_name='CTF_X')
+        self.assertIn('\n$maxFlagCount = 8;\n', cs_gen.build(ctf, FACTS))
+        self.assertIn('\n$maxFlagCount = 8;\n', cs_gen.build(spec_with(ctf, ctf={'flag_time': 100}), FACTS))
+        self.assertIn('\n$maxFlagCount = 4;\n', cs_gen.build(spec_with(ctf, ctf={'max_flag_count': 4}), FACTS))
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_the_six_stock_maps(self):
+        got = [re.findall(r'(?m)^\$maxFlagCount\s*=\s*(\d+);', cs_gen.read_text(os.path.join(STOCK_CTF, f)))
+               for f in sorted(os.listdir(STOCK_CTF)) if f.startswith('CTF_')]
+        self.assertEqual(got, [[str(cs_gen.CTF_DEFAULTS['max_flag_count'])]] * 6)
+
+
+class Respawns(unittest.TestCase):
+    """map_script's ai_respawns and player_pods, and the library respawnLib.cs they need."""
+    assertRefused = Refusals.assertRefused
+
+    def test_off_by_default(self):
+        t = cs_gen.build(BASE_MAP, FACTS)
+        for word in ('rwn_', 'respawnLib', 'onMissionEnd', 'vehicle::'):
+            self.assertNotIn(word, t)
+        self.assertEqual(cs_gen.own_libraries(BASE_MAP), [])
+
+    def test_player_pods_alone(self):
+        spec = spec_with(BASE_MAP, player_pods='meteor')
+        self.assertEqual((errors(spec), warnings(spec)), ([], []))
+        self.assertEqual(cs_gen.own_libraries(spec), ['respawnLib.cs'])
+        t = cs_gen.build(spec, FACTS)
+        self.assertIn('exec("DMstdLib.cs");\nexec("respawnLib.cs");\n\nfunction setDefault', t)
+        self.assertIn('   rwn_playerPod(%this);\n}\n', t)
+        self.assertNotIn('vehicle::onDestroyed', t)
+        self.assertNotIn('rwn_add', t)
+        self.assertNotIn('onMissionStart', t)
+        self.assertRefused(spec_with(BASE_MAP, player_pods='inside'), 'player_pods', 'crash the game')
+        self.assertRefused(spec_with(BASE_MAP, player_pods='pod'), 'player_pods', 'not one of: meteor')
+
+    def test_head(self):
+        t = cs_gen.build(respawn_spec(groups=[RED, SHIP]), FACTS)
+        head = t[:t.index('\n\n')]
+        self.assertIn('// Needs respawnLib.cs beside it (given with this tool; not yet run in the game).\n', head)
+        self.assertIn('// ' + FACTS['own_libraries']['respawnLib.cs']['sha256'] + '\n', head)
+        for path in ('MissionGroup/AI/red', 'MissionGroup/AI/blue', 'MissionGroup/AI/landing'):
+            self.assertIn(path, head)
+        self.assertIn('A ship carries 4 at most', head)
+        self.assertIn('HoldPosition', head)
+        for words in ('A ship carries', 'HoldPosition'):
+            self.assertNotIn(words, cs_gen.build(respawn_spec(), FACTS))
+        jumps, lost = '// One of those aboard jumps out of a ship', ' lost until the map is loaded again'
+        for on, mode, want in ((True, 'for_good', (True, '// Who does not get out is' + lost)), (True, 'next_ship', (True, None)),
+                               (False, 'for_good', (False, '// Those aboard are' + lost)), (False, 'next_ship', (False, None))):
+            h = cs_gen.build(respawn_spec(groups=[SHIP], ship_jumper=on, ship_lost=mode), FACTS)
+            self.assertEqual((jumps in h, '// Nobody gets out of a ship that is shot down.\n' in h), (want[0], not want[0]))
+            self.assertEqual(lost in h, want[1] is not None)
+            self.assertIn(want[1] or '', h)
+        self.assertIn(jumps, head)                                     # the default
+        self.assertNotIn(lost, cs_gen.build(respawn_spec(), FACTS))
+        for load in (1, 1.0):                                          # nobody else is aboard
+            h = cs_gen.build(respawn_spec(groups=[SHIP], ship_load=load), FACTS)
+            self.assertIn('// A ship carries one vehicle.\n// The one aboard jumps out of a ship that is shot down', h)
+            self.assertNotIn('One of those aboard', h)
+        self.assertIn('A ship carries 7 at most', cs_gen.build(respawn_spec(groups=[SHIP], ship_load=7), FACTS))
+
+    def test_order_and_our_line_last(self):
+        for gt, stock in (('tdm', 'DMstdLib.cs'), ('ctf', 'CTFstdLib.cs')):
+            t = cs_gen.build(spec_with(respawn_spec(gt), planet_sound='ice', player_pods='meteor'), FACTS)
+            at = [t.index(w) for w in ('exec("%s");' % stock, 'exec("respawnLib.cs");', 'function onMissionStart()',
+                                       'iceSounds();', 'rwn_add(', 'function onMissionEnd()', 'logStandardMissionEnd();',
+                                       'rwn_stop();', 'function vehicle::onAdd', 'rwn_playerPod(%this);\n}',
+                                       'function vehicle::onDestroyed(', 'rwn_onDestroyed(%destroyed);\n}')]
+            self.assertEqual(at, sorted(at), gt)
+            for name in ('vehicle::onAdd', 'vehicle::onDestroyed'):
+                body = '\n'.join(FACTS['stock_callbacks'][stock][name][2:-1])
+                self.assertIn('   // left over from ' + stock + '\n' + body + '\n\n   // added by this map', t)
+
+    def test_ctf_count(self):
+        """CTFstdLib.cs takes a computer vehicle off its team's count and never adds it: respawnLib.cs's cure, a proposal."""
+        cure = '   if (playerManager::vehicleIdToPlayerNum(%destroyed) == 0) adjTeamCount(getTeam(%destroyed), 1);\n'
+        t = cs_gen.build(respawn_spec('ctf'), FACTS)
+        self.assertIn('function onMissionStart()\n{\n   initGlobalVars();\n', t)
+        self.assertLess(t.index(cure), t.index('   adjTeamCount(%team, -1);\n'))
+        self.assertIn('{\n   // A proposal, in no script we know.', t)
+        self.assertNotIn('adjTeamCount', cs_gen.build(respawn_spec('tdm'), FACTS))
+
+    def test_settings(self):
+        """A setting is written only where it differs from the library's own."""
+        lib = FACTS['own_libraries']['respawnLib.cs']['settings']
+        same = {k: lib[v] for k, v in cs_gen.RESPAWN_VARS}
+        self.assertEqual(same['ship_jumper'], 1)                       # the library counts; the key is on or off
+        same['ship_jumper'] = True
+        plain = cs_gen.build(respawn_spec(groups=[RED, SHIP]), FACTS)
+        self.assertEqual(cs_gen.build(respawn_spec(groups=[RED, SHIP], **same), FACTS), plain)
+        self.assertNotIn('Settings of respawnLib.cs', plain)
+        t = cs_gen.build(respawn_spec(groups=[RED, SHIP], wait=61, pod_sound=True, ship_lost='next_ship'), FACTS)
+        self.assertIn('// Settings of respawnLib.cs that this map changes\n$rwn_wait = 61;\n$rwn_podSound = true;\n'
+                      '$rwn_shipLost = "next_ship";\n\n', t)
+        self.assertNotIn('$rwn_shipJumper', t)
+        t = cs_gen.build(respawn_spec(groups=[SHIP], ship_jumper=False), FACTS)
+        self.assertIn('// Settings of respawnLib.cs that this map changes\n$rwn_shipJumper = 0;\n\n', t)
+
+    def test_ranges(self):
+        for key, bad, good in (('wait', (0, 1.5, '60'), (1, 999999)), ('pod_height', (99, 10001), (100, 10000)),
+                               ('ship_load', (0, 9), (1, 8)), ('ship_longest', (-1,), (0, 180)), ('ship_hover', (0,), (1,)),
+                               ('human_ship', (18, 19, '130', True), (92, 111, 130, 132)), ('cybrid_ship', (93,), (92.0,)),
+                               ('pod_sound', (1,), (True, False)), ('ship_jumper', (1, 0, 'on'), (True, False)), ('ship_lost', ('never',), ('for_good', 'next_ship'))):
+            for v in bad:
+                self.assertRefused(respawn_spec(groups=[RED, SHIP], **{key: v}), 'ai_respawns.' + key, 'must be' if key != 'ship_lost' else 'not one of')
+            for v in good:
+                self.assertEqual(errors(respawn_spec(groups=[RED, SHIP], **{key: v})), [], (key, v))
+
+    def test_messages_do_not_echo_numbers(self):
+        for e in errors(respawn_spec(groups=[RED], wait=1234567, pod_height=1234567, ship_load=1234567, human_ship=1234567)):
+            self.assertNotIn('1234567', e)
+
+    def test_groups(self):
+        at = 'ai_respawns.groups item 2'
+        self.assertRefused(respawn_spec(groups=[RED, dict(RED, group='missiongroup\\ai\\Red')]), at + '.group', 'earlier item')
+        self.assertRefused(respawn_spec(groups=[RED, dict(SHIP, place='MissionGroup\\AI\\red')]), at + '.place', 'group of vehicles')
+        self.assertRefused(respawn_spec(groups=[dict(RED, place=RED['group'])]), 'ai_respawns.groups item 1.place', 'group of vehicles')
+        for orders in ('MissionGroup/AI/red', 'missiongroup\\ai\\RED', 'MissionGroup/AI/blue'):
+            self.assertRefused(respawn_spec(groups=[RED, dict(SHIP, orders=orders)]), at + '.orders', 'group of vehicles')
+        self.assertRefused(respawn_spec(groups=[RED, {'group': 'MissionGroup/a"b', 'way': 'pod'}]), at + '.group', 'plain text')
+        self.assertRefused(respawn_spec('dm', [SHIP]), 'ai_respawns.groups item 1.way', 'team play')
+        self.assertEqual(errors(respawn_spec('ctf', [SHIP])), [])
+        # "" is the library's word for "none", so it is taken for a key left out
+        self.assertEqual(cs_gen.build(respawn_spec(groups=[dict(RED, place='', orders='')]), FACTS),
+                         cs_gen.build(respawn_spec(), FACTS))
+        t = cs_gen.build(respawn_spec(groups=[dict(RED, group='MissionGroup\\AI\\red')]), FACTS)
+        self.assertIn('rwn_add("MissionGroup\\\\AI\\\\red", "normal", "", "");', t)
+
+    def test_warnings(self):
+        def keys(spec):
+            return [w.split(':')[0] for w in warnings(spec)]
+        self.assertEqual(keys(respawn_spec(wait=5)), [])
+        # a path into a group of vehicles: a marker, or one of the vehicles? Only the .mis knows
+        for key in ('place', 'orders'):
+            for path in ('MissionGroup/AI/red/leader', 'missiongroup\\ai\\RED\\x\\y'):
+                self.assertEqual(keys(respawn_spec(groups=[dict(RED, **{key: path})])), ['ai_respawns.groups item 1.' + key])
+            self.assertEqual(keys(respawn_spec(groups=[dict(RED, **{key: 'MissionGroup/AI/redLanding'})])), [])
+        # one vehicle to a ship: no group is too small
+        self.assertEqual(keys(respawn_spec(groups=[SHIP], ship_load=1.0)), [])
+        self.assertEqual(keys(respawn_spec(groups=[SHIP], ship_load=2)), ['ai_respawns.groups'])
+        self.assertEqual(keys(respawn_spec(ship_load=5, pod_sound=True)), ['ai_respawns.pod_sound', 'ai_respawns.ship_load'])
+        self.assertEqual(keys(respawn_spec(groups=[SHIP], wait=5, ship_load=5)), ['ai_respawns.groups', 'ai_respawns.wait'])
+        self.assertEqual(keys(respawn_spec(ship_jumper=False)), ['ai_respawns.ship_jumper'])
+        self.assertEqual(keys(respawn_spec(groups=[dict(SHIP, place='')])),
+                         ['ai_respawns.groups item 1.place', 'ai_respawns.groups'])
+        self.assertEqual(keys(spec_with(respawn_spec(groups=[SHIP], wait=5, pod_height=500), allow_deathmatch=True)),
+                         ['ai_respawns.groups', 'allow_deathmatch'])
+
+    @unittest.skipUnless(LINT, 'cs_lint.py is not beside cs_gen.py')
+    def test_lint_clean_with_the_library(self):
+        with tempfile.TemporaryDirectory() as d:
+            lib = os.path.join(d, 'lib.csv')
+            with open(lib, 'w', encoding='ascii') as f:
+                f.write('name,params,file,calls\n' + ''.join('%s,%d,respawnLib.cs,\n' % (n, p) for n, p in
+                                                             FACTS['own_libraries']['respawnLib.cs']['functions']))
+            for gt in ('dm', 'tdm', 'ctf'):
+                spec = spec_with(respawn_spec(gt, [RED] if gt == 'dm' else [RED, SHIP]), player_pods='meteor')
+                p = os.path.join(d, spec['mission_name'] + '.cs')
+                with open(p, 'wb') as f:
+                    f.write(cs_gen.build(spec, FACTS).encode('ascii'))
+                for exe in cs_gen.LINT_EXES:
+                    self.assertEqual(cs_gen.lint_file(p, exe, True, None, [lib]), (None, []), (gt, exe))
+
+    def test_facts_hold_no_library_text(self):
+        for name, lib in FACTS['own_libraries'].items():
+            self.assertTrue(set(lib) <= {'sha256', 'folder', 'functions', 'settings', 'ships', 'ship_load_max', 'places', 'nearest'}, name)
+
+    @unittest.skipUnless(TABLES, 'the libraries and the stock scripts are not here')
+    def test_the_forms_are_the_library_s(self):
+        """What the script types is what respawnLib.cs's own head and example map say to type."""
+        lib = FACTS['own_libraries']['respawnLib.cs']
+        folder = os.path.join(ROOT, *lib['folder'].split('/'))
+        text = cs_gen.read_text(os.path.join(folder, 'respawnLib.cs'))
+        head = text[:text.index('\n\n')]
+        example = cs_gen.read_text(os.path.join(folder, 'TDM_Respawns.cs'))
+        for form in ('exec("respawnLib.cs");', 'rwn_stop();', 'rwn_playerPod(%this);', 'rwn_onDestroyed(%destroyed);',
+                     'logStandardMissionEnd();'):
+            self.assertIn(form, head)
+            self.assertIn(form, example)
+        self.assertIn('if (playerManager::vehicleIdToPlayerNum(%destroyed) == 0) adjTeamCount(getTeam(%destroyed), 1);', head)
+        self.assertIn('rwn_add(group, way, place, orders);', head)
+        for key, var in cs_gen.RESPAWN_VARS:
+            self.assertIn('\n' + var + ' = ' + cs_gen.respawn_value(key, lib['settings'][var]) + ';', text)
+        for word in cs_gen.RESPAWN_WAYS + cs_gen.RESPAWN_LOST:
+            self.assertIn('"' + word + '"', text)
+        # the example map's callbacks are the same stock text
+        for name in ('vehicle::onAdd', 'vehicle::onDestroyed'):
+            self.assertIn('\n'.join(FACTS['stock_callbacks']['DMstdLib.cs'][name][2:-1]), example)
+
+    def test_build_says_where_the_library_is(self):
+        with tempfile.TemporaryDirectory() as d:
+            sp, out = os.path.join(d, 's.json'), os.path.join(d, 'DM_Test_Map.cs')
+            with open(sp, 'w') as f:
+                json.dump(spec_with(BASE_MAP, player_pods='meteor'), f)
+            r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'cs_gen.py'), 'build', sp, out], capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(b'The script needs respawnLib.cs beside it', r.stdout)
+            self.assertEqual(sorted(os.listdir(d)), ['DM_Test_Map.cs', 's.json'])     # the script only
 
 
 # ---- each kind's test class between its marks ----
@@ -1651,7 +2026,10 @@ class HunterMap(unittest.TestCase):
             cs_gen.build(spec, FACTS)
 
     def test_base_builds_without_warnings(self):
-        self.assertEqual(cs_gen.check(BASE_HUNTER, FACTS), {'errors': [], 'warnings': []})
+        self.assertEqual(warnings(BASE_HUNTER), ['planet_sound: "pluto" is silent: plutoSounds() of the stock missionStdLib.cs '
+                                                 'plays no sound. It does no harm. ' + FACTS['silent_planets']['pluto'][1] +
+                                                 '. Here that is "planet_sound": "ice"'])
+        self.assertEqual(cs_gen.check(spec_with(BASE_HUNTER, planet_sound='ice'), FACTS), {'errors': [], 'warnings': []})
 
     def test_required(self):
         for k in ('mission_name', 'planet_sound', 'music'):
@@ -2560,6 +2938,48 @@ class CampaignMission(unittest.TestCase):
                          [cs_gen.MISSION_OBJECTIVE_KEYS, cs_gen.MISSION_DROP_KEYS, cs_gen.MISSION_BORDER_KEYS,
                           cs_gen.MISSION_REWARD_KEYS, cs_gen.MISSION_ITEM_KEYS])
 
+    def test_destroy(self):
+        raiders = {'short': 'x', 'destroy': {'class': 'Raiders', 'group': 'MissionGroup/Raiders'}}
+        t = self.built(objectives=[raiders])
+        self.assertEqual(script_function(t, 'Raiders::vehicle::onDestroyed'),
+                         'function Raiders::vehicle::onDestroyed(%this, %who)\n{\n'
+                         '   if(isGroupDestroyed("MissionGroup/Raiders") && missionObjective1.status == *IDSTR_OBJ_ACTIVE)\n   {\n'
+                         '      missionObjective1.status = *IDSTR_OBJ_COMPLETED;\n      if(missionObjStatus() == ALL_COMPLETED)\n'
+                         '         schedule("forceToDebrief();", 3.0);\n   }\n}')
+        self.assertIn('Class: Raiders)', t)
+        self.assertNotIn('Nothing in this file completes', t)
+        # one beside the mission's goal ends nothing, and the rewards come from one place only
+        t = self.built(objectives=[{'short': 'y'}, dict(raiders, primary=False)], rewards={'tech_level': 4})
+        body = script_function(t, 'Raiders::vehicle::onDestroyed')
+        self.assertIn('missionObjective2.status = ', body)
+        for words in ('forceToDebrief', 'doInventory', 'ALL_COMPLETED'):
+            self.assertNotIn(words, body)
+        self.assertNotIn('the mission is won when', t)
+        self.assertIn('Nothing in this file completes objective 1.', t)
+        body = script_function(self.built(objectives=[raiders], rewards={'tech_level': 4}), 'Raiders::vehicle::onDestroyed')
+        self.assertLess(body.index('doInventory();'), body.index('schedule('))
+        for bad in ('1st', 'IDx', 'player', 'If', '', 'a b', 'x' * 32, 5, None):
+            s = spec_with(BASE_MISSION, objectives=[{'short': 'x', 'destroy': {'class': bad, 'group': 'MissionGroup/a'}}])
+            self.assertRefused(s, 'objectives item 1.destroy.class', '')
+        for good in ('Idle', 'x' * 31, '_1'):
+            self.assertEqual(errors(spec_with(BASE_MISSION, objectives=[{'short': 'x', 'destroy': {'class': good, 'group': 'MissionGroup/a'}}])), [])
+
+    def test_the_start_and_the_file_of_one_s_own(self):
+        t = self.built(border=BORDER, first_nav='MissionGroup\\Nav', patrols=[{'group': 'MissionGroup/a', 'path': 'MissionGroup/b'}], own_code=True)
+        lines = script_function(t, 'onSPClientInit').split('\n')
+        self.assertEqual(lines[-4:], ['   schedule("setNavMarker(\\"MissionGroup\\\\\\\\Nav\\", true, -1);", 2.0);',
+                                      '   order("MissionGroup/a", Guard, "MissionGroup/b");', '   init();', '}'])
+        self.assertTrue(t.endswith('\nexec("tm1_code.cs");\n'))
+        self.assertNotIn('YOUR OWN CODE STARTS HERE', t)
+        self.assertIn('DO NOT WRITE INTO THIS FILE', t)
+        f = self.built(own_code=False)
+        self.assertNotIn('exec(', f)
+        self.assertNotIn('init();', f)
+        self.assertNotIn('YOUR OWN CODE STARTS HERE', f)
+        self.assertTrue(f.endswith('3.0);\n}\n'))
+        self.assertEqual(self.built(mis_made=True), self.built())
+        self.assertEqual(errors(spec_with(BASE_MISSION, first_nav='MissionGroup/' + 'x' * 187)), [])
+
     @unittest.skipUnless(TABLES, 'the stock scripts are not here')
     def test_functions_are_the_stock_ones(self):
         """The function bodies against Dynamix's own, without comments and spaces."""
@@ -2959,6 +3379,1770 @@ class CampaignFolder(unittest.TestCase):
 # ==== kind campaign_folder: end ====
 
 
+# ==== kind four_horsemen: start ====
+FH_FOUR = [{'x': -1200, 'y': 800}, {'x': 1300, 'y': 750}, {'x': 1100, 'y': -900}, {'x': -1000, 'y': -1100}]
+
+
+def fh_spec(*maps, **kw):
+    """maps: names, each with four bases, or [name, bases]."""
+    items = [{'mission': m, 'bases': FH_FOUR} if isinstance(m, str) else {'mission': m[0], 'bases': m[1]} for m in maps]
+    return dict({'kind': 'four_horsemen', 'author': A, 'maps': items}, **kw)
+
+
+class FourHorsemen(unittest.TestCase):
+    assertRefused = Refusals.assertRefused
+
+    def test_registered(self):
+        self.assertIn('four_horsemen', cs_gen.KINDS)
+        self.assertEqual(cs_gen.KIND_LIBRARIES['four_horsemen'], ['RocksHorsemen.cs'])
+        self.assertEqual(cs_gen.own_libraries(fh_spec('DM_X')), ['horsemenNavs.cs'])
+        lib = FACTS['libraries']['RocksHorsemen.cs']
+        self.assertEqual((lib['version'], lib['authors'], lib['date']), ('1.1', None, None))
+        self.assertEqual((errors(fh_spec('DM_X')), warnings(fh_spec('DM_X'))), ([], []))
+
+    def test_script(self):
+        t = cs_gen.build(fh_spec('DM_My_Map', ['DM_Other', FH_FOUR[:2]]), FACTS)
+        body = t[t.index('\n\n') + 2:]
+        self.assertEqual(body, 'exec("RocksStuff\\\\horsemenNavs.cs");\n\n'
+                               '// The bases of each map: map, base, metres to the east, metres to the north\n'
+                               'hmn_place("DM_My_Map", "YellowBase", -1200, 800);\n'
+                               'hmn_place("DM_My_Map", "RedBase", 1300, 750);\n'
+                               'hmn_place("DM_My_Map", "BlueBase", 1100, -900);\n'
+                               'hmn_place("DM_My_Map", "PurpleBase", -1000, -1100);\n\n'
+                               'hmn_place("DM_Other", "YellowBase", -1200, 800);\n'
+                               'hmn_place("DM_Other", "RedBase", 1300, 750);\n')
+
+    def test_head(self):
+        t = cs_gen.build(fh_spec('DM_My_Map', 'DM_The_Guardian', 'DM_Third'), FACTS)
+        head = t[:t.index('\n\n')]
+        for words in ('// Needs horsemenNavs.cs beside it (given with this tool; not yet run in the game).\n',
+                      '// ' + FACTS['own_libraries']['horsemenNavs.cs']['sha256'] + '\n',
+                      '// ' + FACTS['libraries']['RocksHorsemen.cs']['sha256'] + '\n', '// Needs RocksHorsemen.cs 1.1,\n',
+                      'the game by Rock (rockshq.com)', 'Save it as horsemenMaps.cs in the folder RocksStuff',
+                      '//      exec("RocksStuff\\\\horsemenMaps.cs");\n',
+                      '//      $MissionCycling::Stage5 = "DM_My_Map";\n//      $MissionCycling::Stage6 = "DM_Third";\n'
+                      '//      $MissionCycling::Stage7 = "";\n'):
+            self.assertIn(words, head)
+        self.assertNotIn('"DM_The_Guardian"', head)          # it is on Rock's list already
+        self.assertNotIn('Stage', cs_gen.build(fh_spec('DM_The_Guardian'), FACTS))
+
+    def test_refusals(self):
+        for maps in (None, [], 'DM_X', {'mission': 'DM_X'}):
+            s = fh_spec('DM_X')
+            s['maps'] = maps
+            self.assertRefused(s, 'maps', 'must be a list')
+        at = 'maps item 1'
+        for name, words in ((5, 'name of a map'), ('a"b', 'name of a map'), ('a\\b', 'name of a map'), ('', 'not be empty'), ('  ', 'not be empty'),
+                            (' DM_X', 'space'), ('DM_X.MIS', 'no folder'), ('DM_X.cs', 'no folder'), ('multiplayer/DM_X', 'no folder')):
+            self.assertRefused(fh_spec([name, FH_FOUR]), at + '.mission', words)
+        self.assertRefused(fh_spec('DM_X', 'DM_Y', 'dm_x'), 'maps item 3.mission', 'earlier item')
+        for bases in (FH_FOUR[:1], FH_FOUR + [{'x': 1, 'y': 1}], [], None, {'x': 1, 'y': 1}):
+            self.assertRefused(fh_spec(['DM_X', bases]), at + '.bases', 'two to four')
+        for bad in (12289, -12289, 0.5, '1', True, None):
+            self.assertRefused(fh_spec(['DM_X', [{'x': bad, 'y': 0}, {'x': 5000, 'y': 0}]]), at + '.bases item 1.x', 'whole number')
+        self.assertRefused(fh_spec(['DM_X', [{'x': 1}, {'x': 5000, 'y': 0}]]), at + '.bases item 1.y', 'is required')
+        same = fh_spec(['DM_X', [{'x': 0, 'y': 5}, {'x': -0.0, 'y': 5.0}]])
+        self.assertRefused(same, at + '.bases item 2', 'same place')
+        self.assertEqual(warnings(same), [])
+        self.assertEqual(errors(fh_spec(['DM_X', [{'x': -12288, 'y': 12288}, {'x': 12288, 'y': -12288}]])), [])
+
+    def test_names_no_file_can_have(self):
+        for ch in ':*?<>|':
+            self.assertRefused(fh_spec('DM_A' + ch + 'B'), 'maps item 1.mission', 'No file')
+            self.assertRefused(spec_with(BASE_SERVER, missions=['DM_A' + ch + 'B'], custom_maps_ok=True), 'missions item 1', 'No file')
+
+    def test_near_a_place_the_library_keeps(self):
+        lib = FACTS['own_libraries']['horsemenNavs.cs']
+        x, y = lib['places']['DM_Impact']['BlueBase']
+        for dx, want in ((0, 1), (lib['nearest'] - 1, 1), (lib['nearest'], 0)):
+            got = [w for w in warnings(fh_spec(['DM_Impact', [{'x': x + dx, 'y': y}, {'x': -6000, 'y': -6000}]])) if 'stands near BlueBase' in w]
+            self.assertEqual(len(got), want, dx)
+        self.assertEqual([w for w in warnings(fh_spec(['DM_Impact', [{'x': x, 'y': y}] + FH_FOUR[1:]])) if 'stands near' in w], [])
+
+    def test_fewer_than_four_says_what_is_known(self):
+        self.assertIn('this item gives fewer', warnings(fh_spec(['DM_X', FH_FOUR[:3]]))[0])
+        self.assertIn('the map gets fewer', ' '.join(warnings(fh_spec(['DM_City_on_the_Edge', FH_FOUR[:3]]))))
+
+    @unittest.skipUnless(os.path.isfile(MANUAL), 'the manual is not here')
+    def test_the_manual_s_list_is_the_head_s(self):
+        """The lines to copy stand in the manual without the slashes and in the script's head with them."""
+        with open(MANUAL, encoding='utf-8') as f:
+            text = f.read()
+        part = text[text.index('\n## 26. '):text.index('\n## 27. ')]
+        spec = json.loads(re.search(r'```json\n(.*?)```', part, re.S).group(1))
+        lines = re.search(r'```cs\n(\$MissionCycling.*?)```', part, re.S).group(1).splitlines()
+        self.assertEqual(len(lines), 3)
+        self.assertIn(''.join('//      ' + l + '\n' for l in lines), cs_gen.build(spec, FACTS))
+
+    def test_messages_do_not_echo_numbers(self):
+        for e in errors(fh_spec(['DM_X', [{'x': 1234567, 'y': -7654321}] * 2])):
+            self.assertNotRegex(e, '1234567|7654321')
+
+    def test_warnings(self):
+        def keys(*maps):
+            return [w.split(':')[0] for w in warnings(fh_spec(*maps))]
+        at = 'maps item 1'
+        self.assertEqual(keys(['DM_X', FH_FOUR[:3]]), [at + '.bases'])
+        # near: under the shortest way in the library's own list
+        near = FACTS['own_libraries']['horsemenNavs.cs']['nearest']
+        for far, want in ((near, []), (near - 1, [at + '.bases'])):
+            self.assertEqual(keys(['DM_X', [{'x': 0, 'y': 0}, {'x': 0, 'y': far}, {'x': 5000, 'y': 0}, {'x': 0, 'y': -5000}]]), want)
+        # the library's own maps: no warning of too few, its places fill up
+        self.assertEqual(keys('DM_Impact'), [at])
+        self.assertNotIn('leave out', warnings(fh_spec('DM_Impact'))[0])
+        self.assertEqual(keys(['dm_IMPACT', FH_FOUR[:2]]), [at, at + '.bases'])      # the second is near one the library keeps
+        self.assertIn('leave out', warnings(fh_spec(['dm_IMPACT', FH_FOUR[:2]]))[0])
+        # stock maps with bases
+        for name in FACTS['horsemen_server']['maps']:
+            self.assertEqual(keys(name), [at])
+            self.assertIn('in the list of Rock\'s server file', warnings(fh_spec(name))[0])
+        self.assertNotIn('Rock', warnings(fh_spec('DM_Avalanche'))[0])
+        self.assertIn('only these are made: item 1 and item 4', warnings(fh_spec('DM_City_on_the_Edge'))[0])
+        self.assertEqual(keys('DM_City_on_the_Edge'), [at + '.bases'])
+        self.assertEqual(keys('WAR_Martian_Standoff'), [at + '.mission'])
+
+    def test_line_ends_and_key_order(self):
+        s = fh_spec('DM_X')
+        t = cs_gen.build(s, FACTS)
+        self.assertEqual(cs_gen.build(dict(s, line_end='crlf'), FACTS), t.replace('\n', '\r\n'))
+        back = dict(reversed(list(s.items())), maps=[{'bases': [{'y': b['y'], 'x': b['x']} for b in FH_FOUR], 'mission': 'DM_X'}])
+        self.assertEqual(cs_gen.build(back, FACTS), t)
+
+    @unittest.skipUnless(LINT, 'cs_lint.py is not beside cs_gen.py')
+    def test_lint_clean_with_the_libraries(self):
+        with tempfile.TemporaryDirectory() as d:
+            lib = os.path.join(d, 'lib.csv')
+            with open(lib, 'w', encoding='ascii') as f:
+                f.write('name,params,file,calls\n' + ''.join('%s,%d,horsemenNavs.cs,\n' % (n, p) for n, p in
+                                                             FACTS['own_libraries']['horsemenNavs.cs']['functions']))
+            p = os.path.join(d, 'horsemenMaps.cs')
+            with open(p, 'wb') as f:
+                f.write(cs_gen.build(fh_spec('DM_My_Map', 'Old Quarry'), FACTS).encode('ascii'))
+            for exe in cs_gen.LINT_EXES:
+                self.assertEqual(cs_gen.lint_file(p, exe, True, None, [lib]), (None, []), exe)
+
+    @unittest.skipUnless(TABLES, 'the libraries and Rock\'s files are not here')
+    def test_the_forms_are_the_library_s_and_rock_s(self):
+        lib = FACTS['own_libraries']['horsemenNavs.cs']
+        text = cs_gen.read_text(os.path.join(ROOT, *lib['folder'].split('/'), 'horsemenNavs.cs'))
+        self.assertIn('//      exec("RocksStuff\\\\horsemenNavs.cs");\n', text)
+        self.assertIn('\nfunction hmn_place(%map, %base, %x, %y)\n', text)
+        for name, places in lib['places'].items():
+            for base, (x, y) in places.items():
+                self.assertIn('\nhmn_place("%s", "%s", %d, %d);\n' % (name, base, x, y), text)
+        self.assertEqual({len(p) for p in lib['places'].values()}, {4})
+        rock = cs_gen.read_text(cs_gen.corpus_file(ROOT, cs_gen.LIBRARIES[[l[0] for l in cs_gen.LIBRARIES].index('RocksHorsemen.cs')][1]))
+        for i in range(4):                               # the order of the four names is his too
+            self.assertIn('%%obj[%d] = RocksGetBaseNav("%s");' % (i, cs_gen.fh_base_name(FACTS, i)), rock)
+        self.assertIn('"http://www.rockshq.com"', rock)
+        server = cs_gen.read_text(cs_gen.corpus_file(ROOT, cs_gen.HORSEMEN_SERVER[1]))
+        self.assertIn('exec("RocksStuff\\\\RocksHorsemen.cs");', server)
+        self.assertIn('four well spread-out bases', server)
+
+    def test_build_from_the_command_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            sp, out = os.path.join(d, 's.json'), os.path.join(d, 'horsemenMaps.cs')
+            with open(sp, 'w') as f:
+                json.dump(fh_spec('DM_My_Map'), f)
+            r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'cs_gen.py'), 'build', sp, out], capture_output=True)
+            self.assertEqual((r.returncode, r.stderr), (0, b''))
+            self.assertIn(b'The script needs horsemenNavs.cs beside it', r.stdout)
+            r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'cs_gen.py'), 'build', sp, os.path.join(d, 'DM_My_Map.cs')],
+                               capture_output=True)
+            self.assertIn(b'save it as horsemenMaps.cs', r.stderr)
+# ==== kind four_horsemen: end ====
+
+
+# ==== kind mode_on_stock_map: start ====
+def mo_spec(mode, stock='DM_Avalanche', **kw):
+    names = {'capture_and_hold': 'CnH_X', 'king_of_the_hill': 'KOTH_X', 'overrun': 'OV_X'}
+    s = {'kind': 'mode_on_stock_map', 'author': A, 'mode': mode, 'stock_map': stock, 'mission_name': names[mode]}
+    if mode == 'capture_and_hold':
+        s['bases'] = [{'pad': next(p['name'] for p in FACTS['stock_maps'][stock]['pads'] if p['reached']), 'name': 'A Base'}]
+    s.update(kw)
+    return s
+
+
+def functions_of(text):
+    """{name, lower case: [its lines between the braces, without indent]} of a script this tool wrote."""
+    out = {}
+    for m in re.finditer(r'(?ms)^function ([\w:]+)\([^)]*\)\n\{\n(.*?)^\}', text):
+        out.setdefault(m.group(1).lower(), []).append([l.strip() for l in m.group(2).splitlines() if l.strip()])
+    return out
+
+
+class ModeOnStockMap(unittest.TestCase):
+    assertRefused = Refusals.assertRefused
+    CNH, KING, OVER = 'capture_and_hold', 'king_of_the_hill', 'overrun'
+
+    def test_registered(self):
+        self.assertIn('mode_on_stock_map', cs_gen.KINDS)
+        self.assertEqual(sorted(cs_gen.MOS_LIBRARY.values()), sorted(cs_gen.KIND_LIBRARIES['mode_on_stock_map']))
+        self.assertEqual(cs_gen.MOS_KEYS, sorted(set(cs_gen.MOS_SHARED_KEYS).union(*cs_gen.MOS_MODE_KEYS.values())))
+        for mode in cs_gen.MOS_MODES:
+            self.assertEqual((errors(mo_spec(mode)), warnings(mo_spec(mode))), ([], []), mode)
+
+    def test_every_key_in_a_vector_that_builds(self):
+        used = set()
+        for name, spec, note in cs_gen.VECTORS:
+            if name.startswith('mo') and not errors(spec):
+                used.update(spec)
+                for b in spec.get('bases', []):
+                    used.update('bases.' + k for k in b)
+        want = set(cs_gen.MOS_KEYS) | {'bases.' + k for k in cs_gen.MOS_BASE_KEYS}
+        self.assertEqual(want - used, set())
+
+    def test_every_stock_map_in_every_mode(self):
+        """Each of the 24 maps either builds in a mode or is refused for the map's own sake."""
+        built = {}
+        for stock, m in FACTS['stock_maps'].items():
+            for mode in cs_gen.MOS_MODES:
+                pads = [p for p in m['pads'] if p['reached']]
+                kw = {'bases': [{'pad': p['name'], 'name': 'B'} for p in pads]} if mode == self.CNH else {}
+                s = {'kind': 'mode_on_stock_map', 'author': A, 'mode': mode, 'stock_map': stock,
+                     'mission_name': cs_gen.MOS_PREFIX[mode] + 'X', **kw}
+                errs = errors(s)
+                if errs:
+                    self.assertTrue(errs[0].startswith('stock_map: ' + stock + ' has no '), errs)
+                else:
+                    cs_gen.build(s, FACTS)
+                    built[mode] = built.get(mode, 0) + 1
+        self.assertEqual(built, {self.CNH: 23, self.KING: 23, self.OVER: 6})
+
+    def test_the_shared_functions(self):
+        """The parts the modes' own kinds write too are the same lines."""
+        t = cs_gen.build(mo_spec(self.CNH, teams=['red', 'blue'], music=['Purge'], planet_sound='mars'), FACTS)
+        own = cs_gen.build({'kind': 'cnh_map', 'author': A, 'mission_name': 'CnH_X', 'teams': ['red', 'blue'], 'music': ['Purge'],
+                            'planet_sound': 'mars', 'allow_deathmatch': False,
+                            'bases': [{'trigger': 'MissionGroup\\triggers\\YellowZen', 'name': 'A Base'}]}, FACTS)
+        at = '\nfunction setDefaultMissionOptions()'
+        self.assertEqual(t[t.index(at):], own[own.index(at):].replace('.zen = 1;', '.zen = 0;'))
+        t = cs_gen.build(mo_spec(self.OVER, attacker_tech=2, music=['Purge'], planet_sound='mars'), FACTS)
+        own = cs_gen.build({'kind': 'overrun_map', 'author': A, 'mission_name': 'OV_X', 'attacker_tech': 2, 'music': ['Purge'],
+                            'planet_sound': 'mars'}, FACTS)
+        at = '\nfunction onMissionStart()'
+        self.assertEqual(t[t.index(at):], own[own.index(at):])
+
+    def test_a_pad_answers_by_its_name_and_its_class(self):
+        for stock, pad, names in (('DM_Avalanche', 'PurpleZen', ['PurpleZen', 'PurpleAmmo']), ('DM_Avalanche', 'YellowZen', ['YellowZen']),
+                                  ('DM_Bloody_Brunch', 'YellowHeal', ['YellowHeal', 'ZenHeal']),
+                                  ('DM_Terran_Conquest', 'RedTrigger1', ['YellowHeal']), ('CTF_Circular_Logic', 'trigger1', ['ZenAll'])):
+            for mode, spec, owner, leave in ((self.CNH, {'bases': [{'pad': pad, 'name': 'B'}]}, 'Capture', True),
+                                             (self.KING, {'throne': pad}, 'KingMe', False)):
+                funcs = functions_of(cs_gen.build(mo_spec(mode, stock, **spec), FACTS))
+                want = {(n + '::trigger::onEnter').lower() for n in names} | ({(n + '::trigger::onLeave').lower() for n in names} if leave else set())
+                self.assertEqual({f for f in funcs if '::trigger::' in f} - {'kingme::trigger::onenter'}, want, (stock, pad))
+                for n in names:
+                    stock_lines = FACTS['stock_pads'][n]
+                    more = [owner + '::trigger::onEnter(%this, %object);']
+                    if mode == self.KING:              # a computer vehicle must not close the throne
+                        more = ['if(playerManager::vehicleIdToPlayerNum(%object) != 0) // players only', '{'] + more + ['}']
+                    self.assertEqual(funcs[(n + '::trigger::onEnter').lower()], [stock_lines['trigger::onEnter'] + more])
+                    if leave:
+                        self.assertEqual(funcs[(n + '::trigger::onLeave').lower()],
+                                         [stock_lines.get('trigger::onLeave', []) + [owner + '::trigger::onLeave(%this, %object);']])
+
+    def test_no_function_twice_and_all_below_the_execs(self):
+        for name, spec, note in cs_gen.VECTORS:
+            if name.startswith('mo') and not errors(spec):
+                t = cs_gen.build(spec, FACTS).replace('\r\n', '\n')
+                self.assertEqual([f for f, bodies in functions_of(t).items() if len(bodies) > 1], [], name)
+                self.assertLess(t.rindex('\nexec("'), t.index('\nfunction '), name)
+
+    def test_the_king(self):
+        t = cs_gen.build(mo_spec(self.KING), FACTS)
+        self.assertIn('$objPerimeter = "MissionGroup\\\\xKingFlag";\n\n$dist1 = 200; // Max distance\n$dist2 = 150; // Prewarn Distance\n', t)
+        self.assertIn('\n// The throne is the pad YellowZen. ', t)          # nearest the middle
+        self.assertIn('   setPosition(%flag, 298, -118, 554.5);\n', t)
+        self.assertIn("without the mode's multiplayer.strings.cs may not see", t)
+        self.assertNotIn('Players need no new file', t)
+        self.assertIn('   $server::TeamPlay = false;\n   $server::AllowDeathmatch = true;\n   $server::AllowTeamPlay = true;\n', t)
+        self.assertIn('//      $server::TeamPlay = FALSE;\n// Players', t)
+        t = cs_gen.build(mo_spec(self.KING, team_play=True), FACTS)
+        self.assertIn('   $server::TeamPlay = true;\n   $server::AllowDeathmatch = true;\n   $server::AllowTeamPlay = true;\n', t)
+        self.assertIn('//      $server::TeamPlay = TRUE;\n//      $server::AllowTeamRed = TRUE;\n', t)
+        self.assertNotIn('function onMissionStart', t)         # the library's
+
+    def test_the_middle_pads(self):
+        for stock, name in (('CTF_Circular_Logic', 'trigger1'), ('DM_Sacrifice_to_Bast', 'RedHeal'), ('DM_Avalanche', 'YellowZen')):
+            self.assertIn('\n// The throne is the pad ' + name + '. ', cs_gen.build(mo_spec(self.KING, stock), FACTS))
+
+    def test_the_flag_stands_on_the_pad(self):
+        """For every pad: the height in the script is that of the facts' pad, whatever the trigger's is."""
+        for stock, m in FACTS['stock_maps'].items():
+            for p in m['pads']:
+                self.assertRegex(p['z'], r'^-?\d+(\.\d{1,2})?$')
+                if p['reached']:
+                    t = cs_gen.build(mo_spec(self.KING, stock, throne=p['path']), FACTS)
+                    self.assertIn('   setPosition(%%flag, %d, %d, %s);\n' % (p['x'], p['y'], p['z']), t)
+
+    def test_warnings_of_a_map(self):
+        w = '\n'.join(warnings(mo_spec(self.KING, 'CTF_Circular_Logic')))
+        self.assertIn('functions for: ZenAll, RedZen, BlueZen', w)
+        self.assertNotIn('turrets of a team', w)                    # its turrets have none
+        for stock in ('CTF_Winter_Wasteland', 'WAR_Martian_Standoff'):
+            self.assertIn('turrets of a team', '\n'.join(warnings(mo_spec(self.KING, stock))))
+        for stock in FACTS['stock_maps']:
+            pads = [p['path'] for p in FACTS['stock_maps'][stock]['pads'] if p['reached']]
+            if pads:
+                w = '\n'.join(warnings(mo_spec(self.CNH, stock, bases=[{'pad': pads[0], 'name': 'B'}])))
+                self.assertEqual('has computer vehicles, and CnHStdLib.cs' in w, stock == 'WAR_Martian_Standoff', stock)
+
+    def test_overrun_targets(self):
+        t = functions_of(cs_gen.build(mo_spec(self.OVER, 'DM_Fear_in_Isolation'), FACTS))
+        for n in ('PurpleHeal', 'PurpleAmmo'):
+            self.assertEqual(t[n.lower() + '::structure::onadd'], [['target::structure::onAdd(%this);']])
+            body = t[n.lower() + '::structure::ondestroyed'][0]
+            self.assertEqual(body[:-1], FACTS['stock_pads'][n]['structure::onDestroyed'])
+            self.assertEqual(body[-1], 'target::structure::onDestroyed(%this, %vehicleId);')
+
+    def test_teams(self):
+        for mode, stock, teams in ((self.CNH, 'DM_Avalanche', 'Yellow Purple'), (self.CNH, 'CTF_Stab_n_Grab', 'Blue Purple'),
+                                   (self.CNH, 'WAR_Martian_Standoff', 'Red Yellow'), (self.KING, 'DM_Avalanche', 'Red Blue'),
+                                   (self.KING, 'CTF_Stab_n_Grab', 'Blue Purple')):
+            t = cs_gen.build(mo_spec(mode, stock), FACTS)
+            self.assertEqual(re.findall(r'(?m)^   \$server::AllowTeam(Red|Blue|Yellow|Purple) = true;', t), teams.split())
+
+    def test_refusals(self):
+        for key, value, words in (('stock_map', None, 'is required'), ('stock_map', 'DM_My_Map', 'is not a multiplayer map'),
+                                  ('stock_map', 'DM_Avalanche.mis', 'without .mis'), ('mission_name', 'KOTH X', 'letters, digits'),
+                                  ('mission_name', 'DM_Avalanche', 'KOTH_...'), ('throne', 'nav', 'YellowZen'), ('king_range', 0, 'from 50'),
+                                  ('warn_range', 200, 'smaller'), ('bases', [], 'not a key of the mode')):
+            self.assertRefused(spec_with(mo_spec(self.KING), **{key: value}), key, words)
+        self.assertRefused(mo_spec(self.KING, king_range=100), 'warn_range', 'gave no warn_range, so the usual 150 counts')
+        self.assertRefused(mo_spec(self.KING, warn_range=250), 'warn_range', 'gave no king_range, so the usual 200 counts')
+        self.assertFalse('usual' in errors(mo_spec(self.KING, king_range=100, warn_range=100))[0])
+        for mode in cs_gen.MOS_MODES:
+            self.assertRefused(spec_with(mo_spec(mode), mission_name=cs_gen.MOS_PREFIX[mode]), 'mission_name', 'a name after')
+        self.assertRefused(mo_spec(self.OVER, start_pad='BlueHeal'), 'start_pad', 'too far')
+        for v in (5, True, ['YellowZen'], 'caf\u00e9'):
+            self.assertRefused(mo_spec(self.KING, throne=v), 'throne', 'name of a pad')
+        self.assertRefused(mo_spec(self.CNH, bases=[{'pad': 'YellowZen', 'name': 'A'}, {'pad': 'MissionGroup/triggers/YELLOWZEN', 'name': 'B'}]),
+                           'bases item 2.pad', 'earlier base')
+
+    def test_messages_do_not_echo_numbers(self):
+        s = mo_spec(self.CNH, bases=[{'pad': 1234567, 'name': 7654321, 'points': 1e21, 'seconds_to_hold': 7654321, 'spoils': [1234567]}])
+        for e in errors(s) + errors(mo_spec(self.KING, king_range=-1234567, warn_range=1e21)):
+            self.assertNotRegex(e, r'1234567|7654321|1e\+?21')
+
+    def test_line_ends_key_order_and_the_spec_is_not_changed(self):
+        for mode in cs_gen.MOS_MODES:
+            s = mo_spec(mode)
+            before = copy.deepcopy(s)
+            t = cs_gen.build(s, FACTS)
+            self.assertEqual(s, before)
+            self.assertEqual(cs_gen.build(dict(reversed(list(s.items())), line_end='crlf'), FACTS), t.replace('\n', '\r\n'))
+
+    def test_facts_are_not_changed(self):
+        before = copy.deepcopy(FACTS)
+        for mode in cs_gen.MOS_MODES:
+            cs_gen.build(mo_spec(mode), FACTS)
+        self.assertEqual(FACTS, before)
+
+    @unittest.skipUnless(TABLES, 'the libraries and stock scripts are not here')
+    def test_the_forms_are_the_sources(self):
+        with open(os.path.join(ROOT, 'corpus', 'sources.csv'), encoding='utf-8') as f:
+            sha = next(l for l in f if '/KOTH_Tundra.cs' in l).split(',')[0]
+        tundra = cs_gen.read_text(cs_gen.corpus_file(ROOT, sha))
+        at = tundra.index('function KingMe::trigger::onEnter(')
+        lines = [l.expandtabs(3).rstrip() for l in tundra[at:tundra.index('\n}', at) + 2].split('\n')]
+        self.assertEqual(cs_gen.MOS_KING_ME, lines)
+        for form in ('$objPerimeter = "MissionGroup\\\\Triggers\\\\xKingFlag";', '$dist1 = 200; // Max distance', '$dist2 = 150; // Prewarn Distance'):
+            self.assertIn('\n' + form + '\n', tundra)
+        libs = {l[0]: cs_gen.read_text(cs_gen.corpus_file(ROOT, l[1])) for l in cs_gen.LIBRARIES}
+        self.assertIn("so that trigger pads don't have to act as zen pads", libs['CnHStdLib.cs'])
+        for lib, name in (('CnHStdLib.cs', 'Capture::trigger::onEnter'), ('CnHStdLib.cs', 'Capture::trigger::onLeave'),
+                          ('OVStdLib.cs', 'starter::trigger::onEnter'), ('OVStdLib.cs', 'starter::trigger::onLeave'),
+                          ('OVStdLib.cs', 'target::structure::onDestroyed')):
+            self.assertRegex(libs[lib], r'\nfunction %s\(%%this, %%\w+\)' % name)
+        self.assertIn('\nfunction target::structure::onAdd(%vid)', libs['OVStdLib.cs'])
+        self.assertIn('AUTHORS: RedPhoenix', libs['KOTHstdLib.cs'])
+        stock = cs_gen.read_text(os.path.join(ROOT, cs_gen.STOCK_1004, 'multiplayerStdLib.cs'))
+        self.assertIn('\n   setPosition( %obj1, %obj2X, %obj2Y, %obj2Z );\n', stock)
+        nova = cs_gen.read_text(cs_gen.corpus_file(ROOT, 'e9a045d1db5181b4945bcfc02b482bbd7464dfbed05e9ba0d15de650686b35e1'))
+        self.assertIn('if(playerManager::vehicleIdToPlayerNum(%id) != 0) //Only check player vehicles', nova)
+        for cls, funcs in FACTS['stock_pads'].items():
+            for event, body in funcs.items():
+                self.assertRegex(stock, r'\nfunction %s::%s\(%%this, %%\w+\)\s*\{' % (cls, event))
+                for line in body:
+                    self.assertIn(line, stock)
+
+    @unittest.skipUnless(TABLES, 'the stock maps are not here')
+    def test_the_table_is_the_mis(self):
+        import mis_tree
+        folder = os.path.join(ROOT, 'game_missions', 'retail', 'multiplayer')
+        n = 0
+        bare = []
+        for stock, m in FACTS['stock_maps'].items():
+            rows = mis_tree.details(cs_gen.find_ci(folder, stock + '.mis'))
+            for p in m['pads']:            # the pad's own height, by a second way: the one zen, heal or ammo interior there
+                z = [i['pos'][2] for path, tag, i in rows if mis_tree.class_name(tag) == 'StaticInterior' and
+                     any(w in i.get('interior', '').lower() for w in ('heal', 'ammo', 'zen')) and
+                     abs(i['pos'][0] - p['x']) < 5 and abs(i['pos'][1] - p['y']) < 5]
+                if z:
+                    self.assertEqual(len(z), 1, (stock, p))
+                    self.assertAlmostEqual(float(p['z']), z[0], delta=0.006, msg=(stock, p))
+                else:
+                    bare.append(stock + ' ' + p['name'])
+            by_path = {}
+            for path, tag, info in rows:
+                by_path.setdefault(path.lower(), (path, mis_tree.class_name(tag), info))
+            for p in m['pads']:
+                path, kind, info = by_path[p['path'].lower()]
+                here = kind == 'SimTrigger' and info['class'] == p['class'] and [round(v) for v in info['pos'][:2]] == [p['x'], p['y']]
+                self.assertEqual(p['reached'], here and '(unnamed)' not in path, (stock, p))
+                n += 1
+            for path in m['spoils']:
+                self.assertIn(by_path[path.lower()][1], ('Turret', 'ESNavMarker'))
+        self.assertEqual(n, 140)
+        self.assertEqual(bare, ['DM_Lunacy ' + w for w in ('BlueZen', 'BlueHeal', 'BlueAmmo', 'RedZen')])
+
+    @unittest.skipUnless(LINT and TABLES, 'cs_lint.py or the libraries are not here')
+    def test_lint_clean_beside_the_library_and_the_mis(self):
+        """As a user has it: the script, its library and the copy of the stock .mis in one folder."""
+        folder = os.path.join(ROOT, 'game_missions', 'retail', 'multiplayer')
+        for mode in cs_gen.MOS_MODES:
+            with tempfile.TemporaryDirectory() as d:
+                s = mo_spec(mode)
+                lib = next(l for l in cs_gen.LIBRARIES if l[0] == cs_gen.MOS_LIBRARY[mode])
+                shutil.copyfile(cs_gen.corpus_file(ROOT, lib[1]), os.path.join(d, lib[0]))
+                mis = os.path.join(d, s['mission_name'] + '.mis')
+                shutil.copyfile(cs_gen.find_ci(folder, 'DM_Avalanche.mis'), mis)
+                p = mis[:-4] + '.cs'
+                with open(p, 'wb') as f:
+                    f.write(cs_gen.build(s, FACTS).encode('ascii'))
+                r = subprocess.run([sys.executable, '-I', LINT, '--json', '--mis', mis, p], capture_output=True)
+                rep = next(iter(json.loads(r.stdout.decode('utf-8')).values()))
+                rules = [m['rule'] for m in rep['messages']]
+                # the King's flag is made by the script: it is not in the .mis
+                self.assertEqual(rules, ['mission-path'] if mode == self.KING else [], mode)
+# ==== kind mode_on_stock_map: end ====
+
+
+KEYS = cs_gen.make_keys(FACTS)
+
+
+def key_starts():
+    """The specs the examples begin with: each kind, with each value of the keys that change its form."""
+    out = [{'kind': k} for k in cs_gen.KINDS]
+    out += [{'kind': 'server_config', 'exe': '1000'}, {'kind': 'server_config', 'team_play': False}]
+    out += [{'kind': 'map_script', 'game_type': g} for g in ('tdm', 'ctf')]
+    out += [{'kind': cs_gen.MOS_KIND, 'mode': m} for m in cs_gen.MOS_MODES]
+    out += [{'kind': cs_gen.MOS_KIND, 'mode': r['for']['mode'][0], 'stock_map': r['value']} for r in KEYS['lists']['mode_maps']]
+    out += [{'kind': cs_gen.MOS_KIND, 'mode': 'overrun', 'stock_map': m} for m in cs_gen.mos_overrun_maps(FACTS)]
+    out += [{'kind': 'swarm_map', 'library': n} for n in cs_gen.SWARM_LIBS]
+    out += [{'kind': 'paintball_map', 'form': 'minimal'}, {'kind': 'paintball_map', 'form': 'full', 'game_info': False}]
+    out += [{'kind': 'nasherc_map', 'series': s[0]} for s in cs_gen.NA_SERIES]
+    cp = cs_gen.sample_spec(KEYS, {'kind': 'campaign_folder'}, True)['campaign']
+    out += [{'kind': 'campaign_folder', 'campaign': dict(cp, player_race='human_imperial')},
+            {'kind': 'campaign_folder', 'campaign': dict(cp, player_race='cybrid', start_date=3583860, pilot_file='DatPilot_cy.cs',
+                                                         inventory_file='cy_planet_init.cs')}]
+    # a cinematic: each camera, each action, a colour of one's own, places of one's own; in both places
+    ci = {'kind': cs_gen.CIN_KIND}
+    fields = {f['name']: f for f in cs_gen.keys_of(KEYS, cs_gen.CIN_KIND)}
+    shots = fields['shots']
+    do = [f for f in shots['keys'] if f['name'] == 'do'][0]
+    row = lambda field, rows=[], **start: cs_gen.key_row(KEYS, ci, rows, field, start, True)
+    out += [dict(ci, where='in_mission')]
+    out += [dict(ci, where='own_mission', shots=[row(shots, camera=c)]) for c in cs_gen.CIN_CAMERAS]
+    out += [dict(ci, where='own_mission', shots=[row(shots, colour='own')], groups=[row(fields['groups'], formation='places')])]
+    out += [dict(ci, where='own_mission', shots=[row(shots, do=[row(do, [[shots['keys'], {'camera': 'path'}]], action=a)])]) for a in cs_gen.CIN_ACTIONS]
+    return out
+
+
+def key_steps(place):
+    """The names in the place of a message: 'missions[1].objectives item 2.short' gives missions, 1, objectives, 2, short."""
+    return [w for w in re.split(r'[.\s\[\]]+', place) if w and w != 'item']
+
+
+def ci_spec(shots=None, where='own_mission', **kw):
+    s = {'kind': cs_gen.CIN_KIND, 'author': A, 'name': 'cin_test', 'where': where,
+         'shots': shots or [{'camera': 'flyby', 'object': 'MissionGroup/a', 'seconds': 10}]}
+    s.update(kw)
+    return s
+
+
+def ci_path(name='path1', seconds=10, **kw):
+    return dict({'camera': 'path', 'path': name, 'seconds': seconds}, **kw)
+
+
+class Cinematic(unittest.TestCase):
+    assertRefused = Refusals.assertRefused
+    ONE = {'camera': 'flyby', 'object': 'MissionGroup/a', 'seconds': 10}
+
+    def script(self, spec):
+        self.assertEqual(errors(spec), [])
+        return cs_gen.build(spec, FACTS)
+
+    def body(self, text, name):
+        """The lines of a function."""
+        m = re.search(r'(?ms)^function %s\([^)]*\)\n\{\n(.*?)^\}$' % re.escape(name), text)
+        self.assertIsNotNone(m, name)
+        return m.group(1)
+
+    def test_registered(self):
+        self.assertEqual(cs_gen.KINDS[-1], cs_gen.CIN_KIND)
+        self.assertEqual(errors(ci_spec()), [])
+        self.assertEqual(warnings(ci_spec()), [])
+
+    def test_every_key_in_a_vector_that_builds(self):
+        used = {'': set(), 'shots': set(), 'say': set(), 'do': set(), 'points': set(), 'groups': set(), 'places': set(), 'end': set()}
+        for name, spec, note in cs_gen.VECTORS:
+            if name.startswith('ci') and not errors(spec):
+                used[''].update(spec)
+                used['end'].update(spec.get('end', {}))
+                for g in spec.get('groups', []):
+                    used['groups'].update(g)
+                    for p in g.get('places', []):
+                        used['places'].update(p)
+                for s in spec['shots']:
+                    used['shots'].update(s)
+                    for k in ('say', 'do', 'points'):
+                        for o in s.get(k, []):
+                            used[k].update(o)
+        want = {'': cs_gen.CIN_KEYS + cs_gen.COMMON_KEYS, 'shots': cs_gen.CIN_SHOT_KEYS, 'say': cs_gen.CIN_SAY_KEYS, 'do': cs_gen.CIN_DO_KEYS,
+                'points': cs_gen.CIN_POINT_KEYS, 'groups': cs_gen.CIN_GROUP_KEYS, 'places': cs_gen.CIN_PLACE_KEYS, 'end': cs_gen.CIN_END_KEYS}
+        for k in want:
+            self.assertEqual(used[k], set(want[k]), k)
+
+    def test_numbers(self):
+        for v, scale, want in ((1.1, 100, 110), (0.29, 100, 29), (0.57, 100, 57), (33, 100, 3300), (-0.5, 1000, -500), (0.000001, 1000000, 1),
+                               (1.005, 100, None), (True, 100, None), ('1', 100, None), (1e21, 100, None), (99999.999, 1000, 99999999)):
+            self.assertEqual(cs_gen.cin_units(v, scale), want, v)
+        for n in range(0, 60001):                                      # every hundredth of a second of a shot, read from JSON
+            self.assertEqual(cs_gen.cin_units(json.loads('%d.%02d' % (n // 100, n % 100)), 100), n)
+        for n, scale, least, want in ((150, 100, 1, '1.5'), (3300, 100, 1, '33.0'), (3300, 100, 0, '33'), (5, 100, 1, '0.05'), (-285000, 1000, 0, '-285'),
+                                      (-1, 1000, 0, '-0.001'), (57500, 1000, 0, '57.5'), (1, 1000000, 0, '0.000001')):
+            self.assertEqual(cs_gen.cin_text(n, scale, least), want)
+
+    def test_the_way_the_shots_follow(self):
+        """Each shot orders the next one, at its seconds; the fade out ends before, and the fade in has the same colour."""
+        text = self.script(ci_spec([ci_path('path1', 12.5, colour='white', out=1.5, black=0.25), dict(self.ONE, **{'in': 0.5}), ci_path('path3', 7)]))
+        a, b, d = (self.body(text, n) for n in ('onCinematicStart', 'cin_test_shot2', 'path3::camera::waypoint1'))
+        self.assertIn('fadeEvent( 0, out, 1.5, 1, 1, 1 );", 10.75 );', a)
+        self.assertIn('schedule( "cin_test_shot2();", 12.5 );', a)
+        self.assertTrue(b.startswith('   setFlybyCamera( "MissionGroup/a", -6, 40, 2 );\n   schedule( "fadeEvent( 0, in, 0.5, 1, 1, 1 );", 0.25 );\n'), b)
+        self.assertIn('fadeEvent( 0, out, 1.0, 0, 0, 0 );", 8.5 );', b)
+        self.assertIn('schedule( "focusCamera( splineCamera, path3 );", 10.0 );', b)
+        self.assertTrue(d.startswith('   fadeEvent( 0, in, 1.0, 0, 0, 0 );\n'))
+        self.assertIn('fadeEvent( 0, out, 1.0, 0, 0, 0 );", 6.0 );', d)
+
+    def test_every_fade_out_has_its_fade_in(self):
+        """In every vector: as many as there must be, and never two fades the same way in a row (by the clock, waypoints left out)."""
+        n = 0
+        for name, spec, note in cs_gen.VECTORS:
+            if not name.startswith('ci') or errors(spec):
+                continue
+            text = cs_gen.build(spec, FACTS)
+            outs, ins = (len(re.findall(r'fadeEvent\( 0, %s,' % w, text)) for w in ('out', 'in'))
+            then = spec.get('end', {}).get('then', 'black' if spec['where'] == 'own_mission' else 'back')
+            self.assertEqual(outs, ins + (0 if then == 'back' else 1), name)
+            n += 1
+        self.assertGreater(n, 6)
+
+    def test_nothing_hangs_on_waypoint1_of_the_first_path(self):
+        """No stock cinematic has that function for the path which onCinematicStart() starts: it is not known to run."""
+        text = self.script(ci_spec([ci_path(say=[{'file': 'a.wav'}, {'at': 1, 'file': 'b.wav'}])]))
+        self.assertNotIn('waypoint1', text)
+        self.assertIn('   say( 0, 2, "a.wav" );\n   schedule( "say( 0, 2, \\"b.wav\\" );", 1.0 );', self.body(text, 'onCinematicStart'))
+
+    def test_the_way_back(self):
+        """In stock CA4.cs's order, ordered from the start and not by a camera point."""
+        for where, start in (('own_mission', 'onCinematicStart'), ('in_mission', 'cin_test_play')):
+            text = self.script(ci_spec([ci_path(), ci_path('path2')], where, end={'then': 'back', 'fade': 0.5}))
+            when = {'own_mission': '19.5', 'in_mission': '20.75'}[where]
+            self.assertIn('schedule( "cin_test_end();", %s );' % when, self.body(text, start))
+            end = self.body(text, 'cin_test_end')
+            want = ['fadeEvent( 0, out', 'cameraLockFocus(false)', 'setPlayerCamera()', 'setWidescreen(False)', 'fadeEvent( 0, in']
+            if where == 'own_mission':
+                want.pop(1)
+            at = [end.index(w) for w in want]
+            self.assertEqual(at, sorted(at))
+            self.assertIn('setPlayerCamera();", 0.75 );', end)
+        self.assertNotIn('_end', self.script(ci_spec()))
+
+    def test_the_debriefing_is_no_win(self):
+        """The primary objectives decide whether a mission is won, not the text of forceToDebrief(): the script gives none, and says so."""
+        text = self.script(ci_spec([ci_path()], 'in_mission', end={'then': 'debrief'}))
+        self.assertIn('schedule( "forceToDebrief();", 1.5 );', self.body(text, 'cin_test_end'))
+        self.assertIn("status to *IDSTR_OBJ_COMPLETED before you call cin_test_play();", text)
+        self.assertNotIn('the mission is won', text)
+
+    def test_a_shot_too_short_for_its_pause(self):
+        """1 second in, 1 out and half a second of darkness: 2.5 seconds are enough, 2.49 are not, and the refusal names the pause."""
+        three = lambda n: ci_spec([ci_path(), ci_path('path2', n), ci_path('path3')])
+        self.assertEqual(errors(three(2.5)), [])
+        self.assertRefused(three(2.49), 'shots[2].seconds', 'dark pause')
+
+    def test_once_only(self):
+        for where, start in (('own_mission', 'onCinematicStart'), ('in_mission', 'cin_test_play')):
+            text = self.script(ci_spec(where=where))
+            self.assertEqual(text.count('$cin_test_started = false;'), 1)
+            self.assertTrue(self.body(text, start).startswith('   if( $cin_test_started == true )\n      return;\n   $cin_test_started = true;\n'))
+
+    def test_in_mission_leaves_the_mission_alone(self):
+        text = self.script(ci_spec(where='in_mission'))
+        names = re.findall(r'^function (\S+)\(', text, re.M)
+        self.assertEqual(names, ['cin_test_play', 'cin_test_end'])
+        self.assertNotIn('Save it as', text)
+
+    def test_reckoning(self):
+        """Straight lines, and the leg lengths a second reader computed from the points of stock cin_CA.mis (path1)."""
+        line = lambda speeds, legs: [[0, y * 1000, 0, int(v * 1000000)] for v, y in zip(speeds, [sum(legs[:i]) for i in range(len(legs) + 1)])]
+        self.assertEqual(cs_gen.cin_reach(line([5, 5], [100]), 2), 2065)
+        self.assertEqual(cs_gen.cin_reach(line([5, 5], [100]), 1), 0)
+        four = line([10, 20, 20, 20], [20, 20, 20])
+        self.assertAlmostEqual(cs_gen.cin_leg(four, 1), 20, 6)
+        self.assertIsNone(cs_gen.cin_reach(line([5, 0.000001, 5], [20, 20]), 3))
+        self.assertEqual(cs_gen.cin_reach(line([5, 0.000001, 5], [20, 20]), 2) > 400, True)
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_the_forms_are_stock(self):
+        """The commands the kind writes stand in stock scripts in this form: white space, names and numbers apart."""
+        root = os.path.join(ROOT, 'game_scripts', 'stock1004_loose', 'campaign')
+        stock = {}
+        for d, _, names in os.walk(root):
+            for n in names:
+                with open(os.path.join(d, n), encoding='latin-1') as f:
+                    stock[n.lower()] = re.sub(r'\s+', '', re.sub(r'(?m)//.*$', '', f.read())).lower()
+        for name, form in (
+                ('cin_ha.cs', 'function onCinematicStart() { setWidescreen(true); say( 0, 1, "scene1.wav" );'),
+                ('cin_ha.cs', 'newFormation( Delta, 0,0,0,  0,-30,0,  0,-60,0,  0,-90,0 );'),
+                ('cin_ha.cs', 'function setDefaultMissionOptions() { $server::TeamPlay = True;'),
+                ('cin_ha.cs', 'function onMissionPreLoad() { preLoadFile("cin_ha.ted#2.dtb");'),
+                ('cin_ha.cs', 'schedule( "fadeEvent( 0, out, 1.0, 0, 0, 0 );", 0.35 ); schedule( "focusCamera( splineCamera, path2 );", 1.75 );'),
+                ('cin_ha.cs', 'order( "MissionGroup\\\\rebelGroup5", Speed, Low);'),
+                ('cin_ha.cs', 'order( "MissionGroup\\\\rebelGroup2", Guard, "MissionGroup\\\\rebelPath2" );'),
+                ('cin_ca.cs', 'order( "MissionGroup\\\\cyGroup1", Formation, xDelta );'),
+                ('cin_hb.cs', 'setStarsVisibility(true);'), ('cin_hb.cs', 'playAnimSequence( 8283, 0.0, 1.0 );'),
+                ('cin_hb.cs', 'damageObject ( "MissionGroup\\\\rebelGroup2\\\\oly", 5000);'),
+                ('cin_he2.cs', 'order( $HAR, Attack, "MissionGroup\\\\cyGroup1" );'),
+                ('ha2.cs', 'setFlybyCamera( \\"MissionGroup/pickupTeam/reb4\\", -20, 80, 30 );'),
+                ('ha2.cs', 'schedule("forceToDebrief();", 3.0);'),
+                ('ha3.cs', 'setOrbitCamera( $dropship, 205, 140, 50 );'),
+                ('ha4.cs', 'setTowerCamera( "MissionGroup\\\\vehicles\\\\rebels\\\\artillery\\\\art2", -2549, -47, 226.5 );'),
+                ('hd2.cs', 'setDominantCamera("MissionGroup/CybridTransport", $playerId, 0, -100, 25);'),
+                ('hd2.cs', 'dropPod(\\"MissionGroup/DropPoints/M2Spot\\",\\"MissionGroup/CybridE/Shep4\\");'),
+                ('ca4.cs', 'schedule( "cameraLockFocus(false);", 0.5); schedule( "setPlayerCamera();", 0.75 ); schedule( "setWidescreen(False);", 0.85 );'),
+                ('ca4.cs', 'schedule( "fadeEvent( 0, out, 0.5, 0, 0, 0 );", 0.5 ); schedule( "setWidescreen(true);", 1.0 ); '
+                           'schedule( "focusCamera( splineCamera, path1 );", 1.25 ); schedule( "cameraLockFocus(true);", 1.30); '
+                           'schedule( "fadeEvent( 0, in, 1.0, 0, 0, 0 );", 1.5 );')):
+            self.assertIn(re.sub(r'\s+', '', form).lower(), stock[name], form)
+
+    def test_own_lines(self):
+        """They stand last, in a function of their own, so that a fault in them loses nothing else."""
+        text = self.script(ci_spec([dict(self.ONE, code='go();\n'), ci_path('path2', code='stay();')], end={'then': 'back'}))
+        self.assertEqual(re.findall(r'^function (\S+)\(', text, re.M)[-2:], ['cin_test_own1', 'cin_test_own2'])
+        self.assertIn('schedule( "cin_test_own1();", 0.5 );', text)
+        for bad in ('f(', ')', '"', "'a", '{ ( }', 'x = "\\";'):
+            self.assertRefused(ci_spec([dict(self.ONE, code=bad)]), 'shots[1].code', 'would be lost')
+        for good in ('// it\'s (\ngo();', 'say( "}" );', "say( '\\' );", '# ('):
+            self.assertEqual(errors(ci_spec([dict(self.ONE, code=good)])), [], good)
+
+    def test_scheduled_texts_stay_short(self):
+        """Under 768 characters, with the longest paths and names."""
+        long = 'MissionGroup/' + 'a' * (cs_gen.CIN_PATH_MAX - 13)
+        spec = ci_spec([dict(self.ONE, object=long, camera='dominant', other=long, do=[{'action': 'guard', 'at': 1, 'who': long, 'path': long}],
+                             say=[{'at': 1, 'file': 'a' * (cs_gen.CIN_FILE_MAX - 4) + '.wav'}])], name='a' * 31)
+        self.assertLess(max(len(m) for m in re.findall(r'schedule\( "((?:\\.|[^"\\])*)"', self.script(spec))), 600)
+
+    def test_line_ends_key_order_and_the_spec_is_not_changed(self):
+        for name, spec, note in cs_gen.VECTORS:
+            if name.startswith('ci') and not errors(spec):
+                before = copy.deepcopy(spec)
+                text = cs_gen.build(spec, FACTS)
+                self.assertEqual(spec, before)
+                turned = json.loads(json.dumps(spec), object_pairs_hook=lambda p: dict(reversed(p)))
+                self.assertEqual(cs_gen.build(turned, FACTS), text)
+                self.assertNotIn('\n\n\n', text.replace('\r', ''))
+
+    @unittest.skipUnless(LINT, 'cs_lint.py is not beside cs_gen.py')
+    def test_lint_clean(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, spec, note in cs_gen.VECTORS:
+                if name.startswith('ci') and not errors(spec):
+                    p = os.path.join(d, name + '.cs')
+                    with open(p, 'wb') as f:
+                        f.write(cs_gen.build(spec, FACTS).encode('ascii'))
+                    for exe in cs_gen.LINT_EXES:
+                        self.assertEqual(cs_gen.lint_file(p, exe, True), (None, []), (name, exe))
+
+
+class Keys(unittest.TestCase):
+    """keys.json, the list of the keys for a page with forms, says what check() does."""
+    ATTRIBUTES = {'name', 'label', 'type', 'help', 'required', 'level', 'sample', 'default', 'default_text', 'rule', 'unit', 'min', 'max',
+                  'max_is_last_of', 'not_between', 'as_text', 'warn_above', 'warn_below', 'chars', 'min_length', 'max_length', 'warn_length', 'count_with',
+                  'count_twice', 'not_blank', 'may_be_empty', 'list', 'any_case', 'other_values', 'item', 'item_labels', 'keys', 'min_items',
+                  'max_items', 'no_doubles', 'unique', 'optional_in_last_row', 'endings', 'no_ending', 'folders', 'starts_with',
+                  'starts_with_only_warned', 'class', 'script_class', 'separators', 'together', 'shown_when', 'row_shown_when', 'changes', 'decimals'}
+    TYPES = {'text', 'long_text', 'colour_text', 'number', 'yes_no', 'choice', 'list', 'rows', 'row', 'path', 'date', 'file_name'}
+    TEXTS = {'text', 'long_text', 'colour_text', 'path', 'file_name'}
+    # what else a spec needs so that a key can stand at its limit: (kind, key, 'min' or 'max') and the other keys
+    BESIDE = {('swarm_map', 'drop_radius', 'max'): {'warning_distance': cs_gen.BIG},
+              ('swarm_map', 'warning_distance', 'min'): {'drop_radius': 1},
+              (cs_gen.MOS_KIND, 'king_range', 'min'): None,           # no warn_range is smaller than the smallest
+              (cs_gen.MOS_KIND, 'warn_range', 'max'): None,           # and no king_range larger than the largest
+              ('mercs_sandd_map', 'min_distance', 'max'): {'max_distance': cs_gen.BIG},
+              ('mercs_sandd_map', 'max_distance', 'min'): {'min_distance': 1},
+              ('campaign_mission', 'border.warn_at', 'max'): {'border.lost_at': 9000},
+              ('campaign_mission', 'border.lost_at', 'min'): {'border.warn_at': 1000},
+              ('cinematic', 'shots.0.seconds', 'min'): {'shots.0.say': [], 'shots.0.do': [], 'groups': [], 'end.fade': 0.25, 'shots.0.in': 0.5},
+              ('cinematic', 'shots.0.say.0.at', 'max'): {'shots.0.seconds': 600},
+              ('cinematic', 'shots.0.do.0.at', 'max'): {'shots.0.seconds': 600},
+              ('cinematic', 'groups.0.at', 'max'): {'shots.0.seconds': 600},
+              ('cinematic', 'shots.0.say.0.waypoint', 'max'): None,    # the example's path has four points
+              ('cinematic', 'shots.0.do.0.waypoint', 'max'): None,
+              ('cinematic', 'groups.0.shot', 'max'): None}             # and there is one shot
+
+    def places(self):
+        """(start, whole example, path, key as it is there) for every key, in each start where the key is shown. A path has a
+        0 for the first row of a list of rows."""
+        for start in key_starts():
+            spec = cs_gen.sample_spec(KEYS, start, True)
+            fields = cs_gen.keys_of(KEYS, start['kind'])
+
+            def walk(keys, path, rows):
+                for f in keys:
+                    now = cs_gen.key_now(fields, spec, f)
+                    if now is None or not cs_gen.key_in_row(rows, now):
+                        continue
+                    here = path + [f['name']]
+                    yield start, spec, here, now
+                    if 'keys' in f:
+                        here = here + ([0] if f['type'] == 'rows' else [])
+                        yield from walk(f['keys'], here, rows + [[f['keys'], self.at(spec, here)]])
+            yield from walk(fields, [], [])
+
+    def at(self, spec, path):
+        for p in path:
+            spec = spec[p]
+        return spec
+
+    def rows(self, spec, path):
+        """The rows around the key at path, as key_in_row() takes them."""
+        keys, out = cs_gen.keys_of(KEYS, spec['kind']), []
+        for i, p in enumerate(path[:-1]):
+            if not isinstance(p, int):
+                f = [f for f in keys if f['name'] == p][0]
+                keys = f.get('keys', [])
+                out.append([keys, self.at(spec, path[:i + 2] if f['type'] == 'rows' else path[:i + 1])])
+        return out
+
+    def once(self):
+        """places(), each key once for each form it has."""
+        seen = set()
+        for start, spec, path, f in self.places():
+            mark = (start['kind'], str(path), json.dumps(f, sort_keys=True) if 'keys' not in f else '')
+            if mark not in seen:
+                seen.add(mark)
+                yield start, spec, path, f
+
+    def put(self, spec, path, value, **beside):
+        s = copy.deepcopy(spec)
+        o = s
+        for p in path[:-1]:
+            o = o[p]
+        o[path[-1]] = value
+        return s
+
+    def beside(self, spec, kind, path, end):
+        """The spec with the other keys BESIDE names; None when no spec can hold the limit."""
+        name = '.'.join(str(p) for p in path)
+        if kind == 'campaign_folder' and path[:2] == ['missions', 0]:
+            more, front = self.BESIDE.get(('campaign_mission', '.'.join(str(p) for p in path[2:]), end), {}), ['missions', 0]
+        else:
+            more, front = self.BESIDE.get((kind, name, end), {}), []
+        if more is None:
+            return None
+        for k, v in more.items():
+            spec = self.put(spec, front + [int(p) if p.isdigit() else p for p in k.split('.')], v)
+        return spec
+
+    def ok(self, spec, path, value):
+        got = errors(self.put(spec, path, value))
+        self.assertEqual(got, [], (spec['kind'], path, value))
+
+    def refused(self, spec, path, value, why=''):
+        """The value is refused, and a message names the key (in campaign_folder, the digits of a date are told of the list)."""
+        got = errors(self.put(spec, path, value) if path else spec)
+        names = [str(p + 1) if isinstance(p, int) else p for p in path]
+        for m in got:
+            steps = key_steps(m.split(': ')[0])
+            if steps[:len(names)] == names or (names[-1] == 'date' and spec['kind'] == 'campaign_folder' and steps == names[:1]):
+                return
+            if isinstance(path[-1], int) and steps == names[:-1] and re.search(r'\bitem %s\b' % names[-1], m):
+                return
+        self.fail('%s %s = %r %s: not refused by name: %s' % (spec['kind'], path, value, why, got))
+
+    def test_shipped(self):
+        with open(os.path.join(VEC, 'keys.json'), 'rb') as f:
+            shipped = f.read()
+        self.assertEqual(shipped, cs_gen.keys_bytes(KEYS))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'k.json')
+            with mock.patch('sys.stdout', io.StringIO()):
+                self.assertEqual(cs_gen.main(['keys', p, '--facts', os.path.join(VEC, 'facts.json')]), 0)
+            with open(p, 'rb') as f:
+                self.assertEqual(f.read(), shipped)
+            shutil.copytree(VEC, os.path.join(d, 'v'))
+            with open(os.path.join(d, 'v', 'keys.json'), 'wb') as f:
+                f.write(shipped.replace(b'"Password"', b'"Pass word"'))
+            out = io.StringIO()
+            self.assertGreater(cs_gen.run_check(os.path.join(d, 'v'), out, lint=None, root=d), 0)
+            self.assertIn('FAIL keys.json: it is not the list this cs_gen.py makes', out.getvalue())
+
+    def test_shape(self):
+        """Every part of a key is one the manual describes, every list and key it points to is there, every text is plain."""
+        shipped = cs_gen.keys_bytes(KEYS).decode('ascii')
+        self.assertEqual([k['kind'] for k in KEYS['kinds'] if k['kind'] not in cs_gen.KINDS], [])
+        self.assertEqual(len(KEYS['kinds']), len(cs_gen.KINDS))
+        self.assertNotIn('null', shipped.replace('"max": null', ''))
+        used = set()
+
+        def one(f, top, before, item, row=()):
+            used.update(k for k in f if k != 'when')
+            self.assertEqual(set(f) - self.ATTRIBUTES - ({'when'} if 'when' in f else set()), set(), f)
+            if 'when' not in f:
+                self.assertIn(f['type'], self.TYPES)
+            if 'type' in f and f['type'] in self.TEXTS:
+                self.assertIn(f['chars'], KEYS['chars'], f)
+            if 'list' in f:
+                self.assertIn(f['list'], KEYS['lists'])
+            if f.get('type') == 'path':
+                self.assertIsInstance(f['class'], list)
+            for c in f.get('row_shown_when', []):
+                self.assertIn(c['key'], row, 'a condition on a row names a key that comes before, there or in a row around it')
+            for c in f.get('shown_when', []) + f.get('when', []):
+                self.assertIn(c['key'].split('.')[0], before + ['campaign'], 'a condition names a key that comes before')
+                self.assertEqual(len(set(c) & {'is', 'given'}), 1)
+            if not item and 'when' not in f:
+                for k in ('name', 'label', 'help', 'required', 'level'):
+                    self.assertIn(k, f)
+                self.assertIn(f['level'], ('basic', 'more'))
+                self.assertTrue(f['help'].endswith('.') and '. ' not in f['help'] and len(f['help']) < 130, f['help'])
+                self.assertTrue('sample' in f or 'keys' in f, f)
+                if not f['required']:
+                    self.assertTrue('default' in f or 'default_text' in f or 'keys' in f or 'list' in f, f)
+            for c in f.get('changes', []):
+                one(c, top, before, True)
+            if 'item' in f:
+                one(f['item'], top, before, True)
+            names = [k['name'] for k in f.get('keys', [])]
+            self.assertEqual(len(names), len(set(names)))
+            for i, k in enumerate(f.get('keys', [])):
+                one(k, top, before, False, list(row) + names[:i])
+        for kind in [{'kind': None, 'keys': KEYS['common']}] + KEYS['kinds']:
+            names = [f['name'] for f in KEYS['common']]
+            for f in kind['keys']:
+                one(f, kind, names, False)
+                names.append(f['name'])
+            if kind['kind']:
+                self.assertTrue(kind['title'] and kind['makes'].endswith('.'))
+                self.assertIn(kind['group'], ('server', 'map', 'mode', 'campaign'))
+        self.assertEqual(self.ATTRIBUTES - used, set(), 'described, but used by no key')
+        for name, rows in KEYS['lists'].items():
+            for r in rows:
+                self.assertLessEqual({'value', 'label'}, set(r), name)
+                self.assertLessEqual(set(r), {'value', 'label', 'for', 'x', 'y'}, name)
+
+    def test_every_key_is_in_the_list(self):
+        """The keys check_keys() lets pass are the keys of the list, at every place of a spec."""
+        listed, asked = {}, {}
+        for start, spec, path, f in self.places():
+            front = start['kind'] + ' ' + '.'.join(str(p) for p in path[:-1])
+            listed.setdefault(front, set()).add(f['name'])
+        real = cs_gen.check_keys
+        for start in key_starts():
+            spec = cs_gen.sample_spec(KEYS, start, True)
+
+            def rec(c, o, allowed, where, kind=start['kind']):
+                steps = ['0' if w.isdigit() else w for w in key_steps(where)]
+                asked.setdefault(kind + ' ' + '.'.join(steps), []).append(set(allowed))
+                return real(c, o, allowed, where)
+            with mock.patch.object(cs_gen, 'check_keys', rec):
+                self.assertEqual(errors(spec), [])
+        for front, sets in asked.items():
+            kind, place = front.split(' ', 1)
+            if kind == 'campaign_folder' and 'missions' not in place and front not in listed:
+                front = 'campaign_folder missions.0' + ('.' + place if place else '')         # the check of a part
+            want = listed[front] | ({'next_mission'} if front == 'campaign_folder missions.0' else set())   # refused there with a reason
+            for s in sets:
+                if front == cs_gen.MOS_KIND + ' bases.0' and s == set(cs_gen.CNH_BASE_KEYS):
+                    continue                                           # the check of cnh_map, on bases this kind made
+                self.assertEqual(s, want, front)
+        fronts = {f if not f.startswith('campaign_folder missions.0.') else f.replace('missions.0.', '') for f in listed}
+        self.assertEqual(fronts - set(asked), set())
+
+    def test_examples_build(self):
+        """A spec of samples only builds, with the required keys alone and with all, in every kind and form."""
+        made = set()
+        for start in key_starts():
+            for all_keys in (False, True):
+                spec = cs_gen.sample_spec(KEYS, start, all_keys)
+                self.assertEqual(errors(spec), [], start)
+                self.assertTrue(all(texts(spec)))
+                made.add(spec['kind'])
+                shown = {f['name'] for f in cs_gen.keys_of(KEYS, spec['kind']) if cs_gen.key_now(cs_gen.keys_of(KEYS, spec['kind']), spec, f)}
+                self.assertLessEqual(set(spec), shown)
+                if all_keys:
+                    self.assertEqual(set(spec), shown)
+        self.assertEqual(made, set(cs_gen.KINDS))
+
+    def test_examples_before_anything_is_chosen(self):
+        """key_sample() and key_row() for every key of every kind, at every depth, in a spec that has its kind and nothing else: a value of the
+        key's type, never an error. A list that hangs on a map has no rows then (a new base of mode_on_stock_map, before there is a map)."""
+        types = {'number': (int, float), 'date': (int, float), 'yes_no': bool, 'list': list, 'rows': list, 'row': dict}
+        n = 0
+        for kind in cs_gen.KINDS:
+            spec = {'kind': kind}
+
+            def walk(keys, rows):
+                nonlocal n
+                for f in keys:
+                    for all_keys in (False, True):
+                        v = cs_gen.key_sample(KEYS, spec, rows, f, all_keys)
+                        n += 1
+                        if f['type'] != 'choice' and not f.get('as_text'):
+                            self.assertIsInstance(v, types.get(f['type'], str), (kind, f['name']))
+                        self.assertIsNotNone(v, (kind, f['name']))
+                        if 'keys' in f:
+                            row = cs_gen.key_row(KEYS, spec, rows, f, {}, all_keys)
+                            self.assertIsInstance(row, dict)
+                            walk(f['keys'], rows + [[f['keys'], row]])
+                            walk(f['keys'], rows + [[f['keys'], {}]])
+            walk(cs_gen.keys_of(KEYS, kind), [])
+            self.assertEqual(spec, {'kind': kind})
+        self.assertGreater(n, 600)
+        bases = [f for f in cs_gen.keys_of(KEYS, cs_gen.MOS_KIND) if f['name'] == 'bases'][0]
+        pad = [f for f in bases['keys'] if f['name'] == 'pad'][0]
+        self.assertEqual(cs_gen.key_rows(KEYS, {'kind': cs_gen.MOS_KIND}, pad['list']), [])
+        row = lambda **more: cs_gen.key_row(KEYS, dict(more, kind=cs_gen.MOS_KIND), [], bases, {}, False)['pad']
+        self.assertEqual(row(), pad['sample'])
+        self.assertIn(row(mode='capture_and_hold', stock_map='CTF_Winter_Wasteland'),
+                      [p['name'] for p in FACTS['stock_maps']['CTF_Winter_Wasteland']['pads']])       # and one of the map, once it is chosen
+
+    def test_defaults_build(self):
+        """A key written out with its default gives the same script as the key left out; so do all of them at once."""
+        # the library's own value: written only when it is given, as one line more
+        writes = {('overrun_convoy_map', 'ai_to_human_ratio'), ('overrun_convoy_map', 'extra_ai'), ('swarm_map', 'drop_radius'),
+                  ('swarm_map', 'warning_distance'), ('swarm_map', 'warning_buffer')}
+        wrote = set()
+        same = lambda s: [cs_gen.check(s, FACTS)['errors']] + texts(s)
+        for start in key_starts():
+            fields = cs_gen.keys_of(KEYS, start['kind'])
+            whole = cs_gen.sample_spec(KEYS, start, True)
+            for f in fields:
+                now = cs_gen.key_now(fields, whole, f)
+                if now is None or 'default' not in now or f['name'] in start:
+                    continue
+                bare = {k: v for k, v in whole.items() if k not in (f['name'], now.get('together'))}
+                if f['name'] == 'exe':
+                    bare.pop('team_damage', None)
+                bare = {k: v for k, v in bare.items() if cs_gen.key_now(fields, bare, [g for g in fields if g['name'] == k][0])}
+                if errors(bare):                                       # king_range without warn_range, for one: the example's own
+                    bare = cs_gen.sample_spec(KEYS, start, False)
+                full = dict(bare)
+                full[f['name']] = now['default']
+                if 'together' in now:
+                    full[now['together']] = 0
+                if (start['kind'], f['name']) in writes:
+                    short, long = [cs_gen.build(s, FACTS).split('\n') for s in (bare, full)]
+                    more = [l for l in long if l not in short]
+                    self.assertEqual([l for l in short if l not in long], [])
+                    if more:                                           # the still library's drop_radius is always written
+                        wrote.add((start['kind'], f['name']))
+                        self.assertEqual(len([l for l in more if l.startswith('$') and l.split(';')[0].endswith(' = %d' % now['default'])]), 1, more)
+                        self.assertEqual([l for l in more if l[:1] not in '$/'], [])
+                    continue
+                self.assertEqual(same(bare), same(full), (start, f['name']))
+        self.assertEqual(wrote, writes)
+        for start, spec, path, f in self.once():                       # the keys of rows
+            if len(path) > 1 and 'default' in f:
+                s = self.put(spec, path, f['default'])
+                t = self.put(spec, path, None)
+                o = t
+                for p in path[:-1]:
+                    o = o[p]
+                del o[path[-1]]
+                if path[-3:-1] == ['missions', 0] and path[-1] == 'end_date':
+                    continue
+                self.assertEqual(same(s), same(t), (start, path))
+
+    def test_limits_of_the_code(self):
+        """The limits and defaults check() asks of check_whole(), check_bool() and check_enum() are those of the list."""
+        listed = {}
+        for start, spec, path, f in self.places():
+            listed[json.dumps(start) + ' ' + '.'.join(str(p) for p in path)] = f
+        n = 0
+        for start in key_starts():
+            spec = cs_gen.sample_spec(KEYS, start, True)
+            calls = []
+            whole, yes_no, enum, number = cs_gen.check_whole, cs_gen.check_bool, cs_gen.check_enum, cs_gen.check_number
+            with mock.patch.object(cs_gen, 'check_whole', lambda c, s, k, d, lo, hi, why, prefix='':
+                                   (calls.append((prefix + k, d, lo, hi)), whole(c, s, k, d, lo, hi, why, prefix))[1]), \
+                    mock.patch.object(cs_gen, 'check_bool', lambda c, s, k, d: (calls.append((k, d, None, None)), yes_no(c, s, k, d))[1]), \
+                    mock.patch.object(cs_gen, 'check_enum', lambda c, s, k, ch, d, prefix='':
+                                      (calls.append((prefix + k, d, None, None)), enum(c, s, k, ch, d, prefix))[1]), \
+                    mock.patch.object(cs_gen, 'check_number', lambda c, s, k, d, lo, hi, scale, why, prefix:
+                                      (calls.append((prefix + k, d if d is None else d / scale, lo / scale, hi / scale)),
+                                       number(c, s, k, d, lo, hi, scale, why, prefix))[1]):
+                cs_gen.check(spec, FACTS)
+            for place, default, lo, hi in calls:
+                steps = '.'.join('0' if w.isdigit() else w for w in key_steps(place))
+                f = None
+                for front in ('', 'missions.0.', 'campaign.'):
+                    f = f or listed.get(json.dumps(start) + ' ' + front + steps)
+                if f is None:
+                    self.assertIn(steps, ('cur_date', 'next_mission', 'flush_old_news', 'team_damage', 'game_type', 'weather_sound', 'allow_deathmatch'), start)     # a part of campaign_folder; exe 1000
+                    continue
+                n += 1
+                if default not in (None, '') and 'default' in f:       # a key of cinematic says in words what no default holds: groups' shot 0
+                    self.assertEqual(f['default'], default, (start, place))
+                elif default is not None:
+                    self.assertTrue('default_text' in f or default == '', (start, place))
+                if hi is not None and f['type'] == 'number' and 'max_is_last_of' not in f:
+                    self.assertEqual((f['min'], f['max']), (lo, hi), (start, place))
+        self.assertGreater(n, 300)
+
+    def test_numbers(self):
+        """A number at each limit is taken, one past it is refused, and so is a number with a point."""
+        n = 0
+        for start, spec, path, f in self.once():
+            if f['type'] not in ('number', 'date') or f.get('as_text'):
+                continue
+            low, high = f['min'], f['max']
+            if 'max_is_last_of' in f:
+                self.assertIsNone(high)
+                high = len(spec[f['max_is_last_of']]) - 1
+            folder_date = f['type'] == 'date' and start['kind'] == 'campaign_folder'
+            for end, at, past in (('min', low, low - 1), ('max', high, high + 1)):
+                s = self.beside(spec, start['kind'], path, end)
+                if s is not None and not folder_date:                  # those follow each other: test_dates_of_a_folder
+                    self.ok(s, path, at)
+                self.refused(spec, path, past)
+                n += 1
+            for past in f.get('not_between', []):
+                self.refused(spec, path, past)
+            if 'decimals' in f:
+                step = 10 ** -f['decimals']
+                self.refused(spec, path, low + step / 2)
+                self.ok(spec, path, round(f['sample'] + step, 6))
+            else:
+                self.refused(spec, path, low + 0.5)
+            self.refused(spec, path, 'x')
+            for name, step in (('warn_above', 1), ('warn_below', -1)):
+                if f.get(name):
+                    label = lambda v: [w for w in warnings(self.put(spec, path, v)) if path[-1] in w.split(': ')[0] or 'digits' in w]
+                    self.assertEqual(label(f[name]), [], path)
+                    self.assertNotEqual(label(f[name] + step), [], path)
+        self.assertGreater(n, 150)
+
+    def test_dates_of_a_folder(self):
+        for race, low, high in (('human_rebel', 10000000, 99999999), ('human_imperial', 10000000, 99999999), ('cybrid', 1000000, 9999999)):
+            for d in (low, high):
+                spec = cs_gen.sample_spec(KEYS, {'kind': 'campaign_folder', 'campaign': {'player_race': race, 'start_date': d}}, True)
+                spec['missions'][0]['end_date'] = d
+                spec['news'][0]['date'] = spec['events'][0]['date'] = d
+                self.assertEqual(errors(spec), [], (race, d))
+
+    def grown(self, spec, f, size):
+        """The key's sample made longer or shorter to that many characters, as the check counts them."""
+        s = f['sample']
+        end = next((e for e in f.get('endings', []) if s.endswith(e)), '')
+        if 'count_with' in f:
+            size -= len(spec['news'][0][f['count_with']]) + 1
+        front = f.get('starts_with', '') + ('/' if f['type'] == 'path' else '')
+        return front + 'a' * (size - len(front) - len(end)) + end
+
+    def test_lengths(self):
+        n = 0
+        for start, spec, path, f in self.once():
+            if f['type'] in self.TEXTS:
+                if 'max_length' in f:
+                    self.ok(spec, path, self.grown(spec, f, f['max_length']))
+                    self.refused(spec, path, self.grown(spec, f, f['max_length'] + 1))
+                    n += 1
+                if 'warn_length' in f:
+                    says = lambda size: [w for w in warnings(self.put(spec, path, self.grown(spec, f, size))) if 'longer than' in w]
+                    self.assertEqual(says(f['warn_length']), [], path)
+                    self.assertNotEqual(says(f['warn_length'] + 1), [], path)
+                if 'count_twice' in f and 'max_length' in f:
+                    self.ok(spec, path, 'a' * (f['max_length'] - 2) + f['count_twice'])
+                    self.refused(spec, path, 'a' * (f['max_length'] - 1) + f['count_twice'])
+                empty = f.get('min_length', 0) == 0 and not f.get('not_blank') and not f.get('starts_with') and f.get('chars') != 'decimal'
+                if f.get('may_be_empty') or (empty and not f['required']) or (empty and f['type'] == 'long_text'):
+                    self.ok(spec, path, '')
+                elif not empty:
+                    self.refused(spec, path, '')
+                if f.get('not_blank') and not f.get('may_be_empty'):
+                    self.refused(spec, path, '   ')
+        self.assertGreater(n, 10)
+
+    def test_letters(self):
+        """Every letter of a key's set is taken in the middle of its text, and no other is."""
+        n = 0
+        for start, spec, path, f in self.once():
+            f = dict(f)
+            value = f.get('sample')
+            if f['type'] == 'list' and 'chars' in f['item'] and f['item']['type'] != 'choice':
+                f, path, value = f['item'], path + [0], value[0]
+            elif f['type'] == 'list' and 'chars' in f['item']:         # a list to choose from that takes other values too
+                f, path, value = dict(cs_gen.key_now(cs_gen.keys_of(KEYS, start['kind']), spec, f['item'])), path + [0], 'No_such_value'
+                self.assertTrue(f['other_values'])
+                f['type'] = 'text'
+            if f['type'] not in self.TEXTS and f.get('chars') != 'decimal':
+                continue
+            allowed = KEYS['chars'][f['chars']]['allowed']
+            pairs = '"\'(){}' if f.get('name') == 'code' else ''       # a mark that needs its partner: Cinematic.test_own_lines
+            cut = {'file_name': len(value) - 5, 'path': len(value) - 2}.get(f['type'], len(value) // 2)
+            good = [c for c in allowed if f['chars'] != 'decimal' or c.isdigit()]
+            for c in good:
+                if c not in pairs:
+                    self.ok(spec, path, value[:cut] + c + value[cut:])
+            # é, U+2019, a tab, a line break, U+1F600
+            for c in [chr(i) for i in range(32, 127)] + [chr(233), chr(8217), '\t', '\n', chr(128512)]:
+                if c not in allowed:
+                    self.refused(spec, path, value[:cut] + c + value[cut:], 'letter')
+                    n += 1
+        self.assertGreater(n, 1000)
+
+    def test_choices(self):
+        """Every value of a list that fits the spec is taken; another is refused, or taken with a warning where the list says so."""
+        n = 0
+        seen = set()
+        for start, spec, path, f in self.places():
+            many = f['type'] == 'list'
+            c = f['item'] if many else f
+            if c['type'] != 'choice' or f['name'] in ('kind', 'game_type', 'mode', 'exe', 'series', 'library', 'form', 'stock_map', 'player_race',
+                                                         'where', 'camera', 'action', 'formation', 'colour'):
+                continue                                               # those are tried by the starts
+            c = cs_gen.key_now(cs_gen.keys_of(KEYS, start['kind']), spec, c)
+            rows = [r['value'] for r in cs_gen.key_rows(KEYS, spec, c['list'])]
+            mark = (start['kind'], str(path), str(rows))
+            if mark in seen:
+                continue
+            seen.add(mark)
+            self.assertTrue(rows, (start, path))
+            fill = lambda v: v
+            if f['name'] == 'on':
+                fill = lambda v: [v]
+                spec = self.put(spec, path[:-1] + ['off'], [])
+            elif many and f['name'] != 'drop_zones':
+                least = max(f.get('min_items', 1), 1)
+                fill = lambda v: ([v] + [r for r in rows if r != v][:least - 1])
+            if f['name'] == 'missions' and spec.get('teams'):
+                spec = self.put(spec, ['team_play'], True)
+            if f['name'] == 'missions' and spec.get('team_play') is False:
+                rows = [r for r in rows if not FACTS['stock_maps'][r]['team_play']]
+            for v in rows:
+                self.ok(spec, path, fill(v))
+                n += 1
+                if c.get('any_case'):
+                    self.ok(spec, path, fill(v.upper()))
+                elif isinstance(v, str) and v.upper() != v and not many:
+                    self.refused(spec, path, v.upper())
+            self.refused(spec, path, [None] if many else None)
+            # nothing the check takes is missing from the list: every number near its own, and the other pads of the map
+            others = [v for v in range(1001) if v not in rows] if isinstance(rows[-1], int) and not isinstance(rows[-1], bool) else []
+            if c['list'] == 'start_pads':
+                others = [x['value'] for x in cs_gen.key_rows(KEYS, spec, 'pads') if x['value'] not in rows]
+            for v in others:
+                self.refused(spec, path, fill(v))
+            other = 'No_such_value'
+            if c.get('other_values'):
+                got = cs_gen.check(self.put(spec, path, fill(other)), FACTS)
+                self.assertEqual(got['errors'], [])
+                self.assertTrue(any(other in w for w in got['warnings']))
+            else:
+                self.refused(spec, path, fill(other))
+                self.refused(spec, path, fill(777))
+                # the refusal names the same values
+                for m in errors(self.put(spec, path, other if not many else [other])):
+                    named = re.search(r'(?:one of: |Those are: |It has: )([^()]*)$', m)
+                    if named and path[-1] in m.split(': ')[0]:
+                        known = {r['value'] for r in KEYS['lists']['pads' if c['list'] == 'start_pads' else c['list']]
+                                 if c['list'] != 'start_pads' or spec['stock_map'] in r['for']['stock_map']}      # one that does not fit has a message of its own
+                        self.assertIn(set(named.group(1).split(', ')), (set(rows), known), (start, path))
+        self.assertGreater(n, 400)
+
+    def test_the_lists_of_the_starts(self):
+        """The choices the starts are made of: each value builds, another is refused by name, and the refusal names them all."""
+        for kind, name in (('server_config', 'exe'), ('map_script', 'game_type'), (cs_gen.MOS_KIND, 'mode'), ('nasherc_map', 'series'),
+                           ('swarm_map', 'library'), ('paintball_map', 'form'), ('campaign_definition', 'player_race'), ('cinematic', 'where')):
+            f = [f for f in cs_gen.keys_of(KEYS, kind) if f['name'] == name][0]
+            rows = [r['value'] for r in KEYS['lists'][f['list']]]
+            for v in rows:
+                self.assertEqual(errors(cs_gen.sample_spec(KEYS, {'kind': kind, name: v}, True)), [], v)
+            spec = cs_gen.sample_spec(KEYS, {'kind': kind}, False)
+            spec[name] = 'nothing'
+            self.assertIn(name + ': "nothing" is not one of: ', '\n'.join(errors(spec)))
+            named = [m for m in errors(spec) if m.startswith(name)][0].split('one of: ')[1].split(', ')
+            self.assertEqual(sorted(named), sorted(rows))
+        self.assertEqual([r['value'] for r in KEYS['lists']['kinds']], [k['kind'] for k in KEYS['kinds']])
+        for mode in cs_gen.MOS_MODES:                                  # each stock map, for each mode: listed or refused
+            free = [r['value'] for r in KEYS['lists']['mode_maps'] if mode in r['for']['mode']]
+            for name in FACTS['stock_maps']:
+                spec = cs_gen.sample_spec(KEYS, {'kind': cs_gen.MOS_KIND, 'mode': mode, 'stock_map': name}, False) if name in free else \
+                    {'kind': cs_gen.MOS_KIND, 'author': A, 'mode': mode, 'stock_map': name, 'mission_name': 'OV_X'}
+                named = [m for m in errors(spec) if m.startswith('stock_map: ')]
+                self.assertEqual(named == [], name in free, (mode, name))
+
+    def test_how_many(self):
+        """The least and the most items of a list, a value named twice, and rows that must differ."""
+        n = 0
+        for start, spec, path, f in self.once():
+            if f['type'] not in ('list', 'rows'):
+                self.assertNotIn('min_items', f)
+                continue
+            here = spec
+            for p in path:
+                here = here[p]
+            self.refused(spec, path, 'x')
+            if f.get('min_items', 0) > 0:
+                self.refused(spec, path, here[:f['min_items'] - 1])
+                n += 1
+            elif f['name'] not in ('vehicles', 'weapons', 'components', 'pilots', 'on', 'off'):
+                self.ok(spec, path, [])
+            if 'max_items' in f:
+                n += 1
+                more = (here * 20)[:f['max_items']]
+                if f['name'] == 'objectives':                          # a group is destroyed for one of them only
+                    more = more[:1] + [{k: v for k, v in o.items() if k != 'destroy'} for o in more[1:]]
+                    got = errors(self.put(spec, path, here + here[:1]))
+                    for k in ('group', 'class'):
+                        self.assertTrue(any(m.split(': ')[0].endswith('item 2.destroy.' + k) for m in got), got)
+                if f['name'] not in ('bases', 'sounds', 'shots'):
+                    self.ok(spec, path, more)
+                self.refused(spec, path, (here * 20)[:f['max_items'] + 1])
+            if f['type'] == 'list' and here:
+                twice = here + here[:1]
+                if f.get('no_doubles'):
+                    self.refused(spec, path, twice)
+                elif 'max_items' not in f:
+                    self.ok(spec, path, twice)
+            for k in f.get('keys', []):
+                if k.get('unique'):
+                    n += 1
+                    got = errors(self.put(spec, path, here + here[:1]))
+                    self.assertTrue(any(k['name'] in m.split(': ')[0] and '2' in m.split(': ')[0] for m in got), (path, got))
+        self.assertGreater(n, 25)
+
+    def test_required(self):
+        n = 0
+        for start, spec, path, f in self.once():
+            s = copy.deepcopy(spec)
+            o = s
+            for p in path[:-1]:
+                o = o[p]
+            del o[path[-1]]
+            if f['name'] == 'kind':
+                self.assertEqual(errors(s)[0].split(': ')[0], 'kind')
+            elif f['required'] and not f.get('optional_in_last_row'):
+                n += 1
+                got = errors(s)
+                names = [str(p + 1) if isinstance(p, int) else p for p in path]
+                self.assertTrue(any(key_steps(m.split(': ')[0]) == names for m in got), (start, path, got))
+            elif 'together' in f:
+                self.assertEqual([m.split(': ')[0] for m in errors(s)], [f['name']])
+            else:
+                # what hangs on the key goes with it
+                fields = cs_gen.keys_of(KEYS, start['kind'])
+                if len(path) == 1:
+                    s = {k: v for k, v in s.items() if cs_gen.key_now(fields, s, [g for g in fields if g['name'] == k][0])}
+                if f['name'] in ('library', 'series') and f['name'] in start:
+                    continue                                           # the default is another form
+                if f['name'] == 'player_race':
+                    continue
+                if f['name'] == 'exe' and 'team_damage' in s:
+                    del s['team_damage']
+                if len(path) > 1 and isinstance(path[-2], int):        # and in a row, what hangs on it there
+                    rows = self.rows(s, path)
+                    keys, row = rows[-1]
+                    for k in [k['name'] for k in keys] * 2:
+                        if k in row and not cs_gen.key_in_row(rows, [g for g in keys if g['name'] == k][0]):
+                            del row[k]
+                self.assertEqual(errors(s), [], (start, path))
+        self.assertGreater(n, 60)
+        # the last mission of a folder may go without its date; the one before it may not
+        spec = cs_gen.sample_spec(KEYS, {'kind': 'campaign_folder'}, False)
+        first, last = copy.deepcopy(spec['missions'][0]), copy.deepcopy(spec['missions'][0])
+        last['name'] = 'mc9'
+        del last['end_date']
+        spec['missions'] = [first, last]
+        self.assertEqual(errors(spec), [])
+        del first['end_date']
+        self.assertEqual([m.split(': ')[0] for m in errors(spec)], ['missions[1].end_date'])
+
+    def test_shown_when(self):
+        """A key that is not shown is refused when it is given all the same."""
+        n = 0
+        for start in key_starts():
+            fields = cs_gen.keys_of(KEYS, start['kind'])
+            for f in fields:
+                if 'shown_when' not in f:
+                    continue
+                spec = cs_gen.sample_spec(KEYS, start, False)
+                if cs_gen.key_now(fields, spec, f) is None:
+                    value = f['sample'] if 'sample' in f else {}
+                    if cs_gen.check(self.put(spec, [f['name']], value), FACTS)['errors'] == []:
+                        self.assertIn(f['name'], (), (start, f['name']))
+                    self.refused(spec, [f['name']], value)
+                    n += 1
+        self.assertGreater(n, 40)
+
+    def test_row_shown_when(self):
+        """A key of a row that the rest of the row does not call for is refused when it is given."""
+        n = 0
+        for start in key_starts():
+            if start['kind'] != cs_gen.CIN_KIND:
+                continue
+            spec = cs_gen.sample_spec(KEYS, start, True)
+
+            def walk(keys, path, rows):
+                for f in keys:
+                    if f['type'] in ('rows', 'row') and cs_gen.key_in_row(rows, f) and f['name'] in self.at(spec, path):
+                        here = path + [f['name']] + ([0] if f['type'] == 'rows' else [])
+                        yield from walk(f['keys'], here, rows + [[f['keys'], self.at(spec, here)]])
+                    if not cs_gen.key_in_row(rows, f):
+                        yield path + [f['name']], f
+            for path, f in walk(cs_gen.keys_of(KEYS, cs_gen.CIN_KIND), [], []):
+                self.assertNotIn(path[-1], self.at(spec, path[:-1]))
+                self.refused(spec, path, f.get('sample', [{'x': 1, 'y': 1}]))
+                n += 1
+        self.assertGreater(n, 50)
+        # a row of its own, for a button that adds one
+        shots = [f for f in cs_gen.keys_of(KEYS, cs_gen.CIN_KIND) if f['name'] == 'shots'][0]
+        self.assertEqual(cs_gen.key_row(KEYS, {'kind': cs_gen.CIN_KIND}, [], shots, {'camera': 'orbit'}, False),
+                         {'camera': 'orbit', 'object': 'MissionGroup/scene/herc1', 'seconds': 20})
+
+    def test_file_names_and_paths(self):
+        n = 0
+        for start, spec, path, f in self.once():
+            many = f['type'] == 'list'
+            c = f['item'] if many else f
+            if c['type'] not in ('file_name', 'path'):
+                continue
+            fill = (lambda v: [v]) if many else (lambda v: v)
+            value = f['sample'][0] if many else f['sample']
+            n += 1
+            if 'endings' in c:
+                for e in c['endings']:
+                    self.ok(spec, path, fill('my_file' + e))
+                    self.ok(spec, path, fill('my_file' + e.upper()))
+                for bad in ['my_file'] + ['my_file' + e for e in ('.bmp', '.smk', '.rec', '.wav', '.vol', '.ddb', '.cs', '.dts', '.txt', '.log', '.mis')
+                                          if e not in c['endings']]:
+                    self.refused(spec, path, fill(bad))
+                (self.ok if c['folders'] else self.refused)(spec, path, fill('campaign\\Mine\\my_file' + c['endings'][0]))
+            elif c['type'] == 'file_name' and f['name'] != 'folder':
+                self.assertTrue(c['no_ending'], path)
+                self.refused(spec, path, value + '.cs')
+                self.refused(spec, path, value + '.mis')
+            if c['type'] == 'path':
+                for sign in ('/', '\\'):
+                    (self.ok if sign in c['separators'] else self.refused)(spec, path, fill('MissionGroup%sSome Group%sthing' % (sign, sign)))
+            if 'starts_with' in c:
+                other = fill('Other' + value)
+                if c.get('starts_with_only_warned'):
+                    self.ok(spec, path, other)
+                    self.assertTrue([w for w in warnings(self.put(spec, path, other)) if w.startswith(path[-1] + ': ')])
+                else:
+                    self.refused(spec, path, other)
+                self.assertEqual([w for w in warnings(spec) if w.startswith(path[-1] + ': ')], [])
+                self.assertTrue(value.startswith(c['starts_with']))
+                self.refused(spec, path, fill(c['starts_with']))
+        self.assertGreater(n, 40)
+
+    def test_wrong_types(self):
+        """A value of another JSON type is refused by name."""
+        wrong = {'yes_no': 'yes', 'choice': {}, 'row': 'x', 'rows': {}, 'list': {}, 'number': True, 'date': '28281002'}
+        for start, spec, path, f in self.once():
+            self.refused(spec, path, wrong.get(f['type'], 7) if not f.get('as_text') else 7)
+
+    def cells(self, line):
+        return [c.strip().replace('\0', '|') for c in line.strip().strip('|').replace('\\|', '\0').split('|')]
+
+    @unittest.skipUnless(os.path.isfile(MANUAL), 'the manual docs/CS_GEN.md is not beside the tools folder')
+    def test_manual_tables(self):
+        """The key tables of the manual name the same keys, and give the same limits, choices and defaults."""
+        with open(MANUAL, encoding='utf-8') as f:
+            lines = f.read().split('\n')
+        # the tables of each kind's section, in order: the rows of the spec each one describes
+        tables = {'common': [''], 'server_config': [''], 'map_script': ['', 'ai_respawns.groups', 'ai_respawns'], 'overrun_map': [''],
+                  'swarm_map': [''], 'overrun_convoy_map': [''], 'mercs_sandd_map': [''], 'paintball_map': [''], 'cnh_map': ['', 'bases'],
+                  'nasherc_map': [''], 'hunter_map': [''], 'campaign_definition': [''], 'campaign_news': ['', 'news'],
+                  'campaign_timeline': ['', 'events'], 'campaign_mission': ['', '', 'objectives', 'objectives.destroy', 'patrols', 'border', 'rewards'],
+                  'campaign_folder': ['', 'campaign'], 'four_horsemen': ['maps'], cs_gen.MOS_KIND: ['', '', 'bases', '', ''],
+                  cs_gen.CIN_KIND: ['', 'shots', 'shots', 'shots.say', 'shots.do', 'shots.points', 'groups', 'end']}
+        found, kind, i = {}, None, 0
+        while i < len(lines):
+            m = re.match(r'## (\d+)\. .*?(?:`(\w+)`)?', lines[i])
+            if lines[i].startswith('## '):
+                m = re.match(r'## (\d+)\. (?:The spec: )?(?:`(\w+)`|common keys)?', lines[i])
+                kind = ('common' if 'common keys' in lines[i] else m.group(2)) if m else None
+            if kind and re.match(r'\| (key|setting)\b', lines[i]) and lines[i + 1].startswith('|---'):
+                rows, head = [], self.cells(lines[i])
+                i += 2
+                while lines[i].startswith('|'):
+                    rows.append(self.cells(lines[i]))
+                    i += 1
+                found.setdefault(kind, []).append((head, rows))
+            i += 1
+        self.assertEqual({k: len(v) for k, v in found.items()}, {k: len(v) for k, v in tables.items()})
+        n = 0
+        for kind in tables:
+            fields = KEYS['common'] if kind == 'common' else [k for k in KEYS['kinds'] if k['kind'] == kind][0]['keys']
+            named = {}
+            for place, (head, rows) in zip(tables[kind], found[kind]):
+                keys = fields
+                for p in place.split('.') if place else []:
+                    keys = [f for f in keys if f['name'] == p][0]['keys']
+                for row in rows:
+                    for name in re.findall(r'`(\w+)`', row[0]):
+                        f = [f for f in keys if f['name'] == name]
+                        self.assertEqual(len(f), 1, (kind, place, name))
+                        named.setdefault(place, set()).add(name)
+                        self.compare(kind, f[0], dict(zip(head, row)), re.findall(r'`(\w+)`', row[0]).index(name))
+                        n += 1
+            for place in named:
+                keys = fields
+                for p in place.split('.') if place else []:
+                    keys = [f for f in keys if f['name'] == p][0]['keys']
+                told = named[place] | ({'groups'} if place == 'ai_respawns' else set())           # in the text above its table
+                self.assertEqual({f['name'] for f in keys} - told, set(), (kind, place))
+            if kind == 'four_horsemen':
+                self.assertIn('`maps`', '\n'.join(lines))
+        self.assertGreater(n, 150)
+
+    def compare(self, kind, f, row, at):
+        """One key against its row: at is its place among the keys that share the row."""
+        where = (kind, f['name'], row)
+        value = row.get('value', row.get('what', ''))
+        usual = row.get('default', row.get('when you leave it out'))
+        if usual is not None:
+            self.assertEqual(usual.startswith('required'), f['required'], where)
+        numbers = lambda text: [int(x.replace(',', '')) for x in re.findall(r'(?<![\w.])-?\d[\d,]*', text.replace('-', ' -').replace('- ', '-'))]
+        if 'decimals' in f:
+            got = re.search(r'(-?\d[\d.]*) to (\d[\d.]*\d|\d)', value)
+            self.assertEqual((float(got.group(1)), float(got.group(2))), (f['min'], f['max']), where)
+        elif 'max' in f and f['max'] is not None:
+            got = re.search(r'(-?\d+)(?:-| to )(\d+)', value)
+            if got:
+                self.assertEqual((int(got.group(1)), int(got.group(2))), (f['min'], f['max']), where)
+            else:
+                self.assertIn(f['max'], (cs_gen.BIG, cs_gen.CAMPAIGN_DATE_MAX), where)
+        if 'max_length' in f:
+            got = re.search(r'(\d+) characters', value)
+            if got:
+                self.assertEqual(int(got.group(1)), f['max_length'], where)
+        if f['type'] == 'choice' and len(KEYS['lists'][f['list']]) <= 5 and not re.match('as |a planet', value) and 'ship' not in f['name']:
+            for r in KEYS['lists'][f['list']]:
+                self.assertIn(str(r['value']), value, where)
+        if 'default' in f and 'changes' not in f and usual is not None:
+            d = f['default']
+            text = {True: 'true', False: 'false'}.get(d) if isinstance(d, bool) else d
+            if isinstance(text, (int, str)) and text != '':
+                self.assertIn(str(text), usual.replace('`', '').replace('"', ''), where)
+
+    @unittest.skipUnless(os.path.isfile(MANUAL), 'the manual docs/CS_GEN.md is not beside the tools folder')
+    def test_manual_describes_every_part(self):
+        with open(MANUAL, encoding='utf-8') as f:
+            text = f.read()
+        part = text[text.index('\n## 29. '):text.index('\n## 30. ')]
+        for name in sorted(self.ATTRIBUTES | self.TYPES | set(KEYS['chars'])):
+            self.assertIn('`' + name + '`', part)
+        for m in re.finditer(r'(?ms)^```json\n(.*?)^```$', part):          # the example of a key is one of the list
+            shown = json.loads(m.group(1))
+            self.assertIn(json.dumps(shown, sort_keys=True), json.dumps(KEYS, sort_keys=True))
+
+
+DRAFT = os.path.join(ROOT, 'docs', 'SS_PROJECT_DRAFT.md')
+
+
+class Projects(unittest.TestCase):
+    """check_project(), project_files(), project_plan() and the command "project"."""
+    LIGHT = cs_gen.PJ_FIRST_LIGHT
+    BASE = 'campaign/First Light/'
+
+    def found(self, project, level='errors', at_hand=None):
+        return cs_gen.check_project(project, FACTS, at_hand)[level]
+
+    def light(self, change):
+        p = copy.deepcopy(self.LIGHT)
+        change(p, p['missions'][0], p['missions'][0]['script'])
+        return p
+
+    def one(self, change, place, words, level='errors'):
+        """The change makes one message of this level more, with this place."""
+        before = self.found(self.LIGHT, level)
+        now = [m for m in self.found(self.light(change), level) if m not in before]
+        self.assertEqual([m.split(': ')[0] for m in now], [place], now)
+        self.assertIn(words, now[0])
+
+    def test_vectors(self):
+        for name, p, note, at_hand in cs_gen.PROJECT_VECTORS:
+            before = copy.deepcopy(p)
+            res = cs_gen.check_project(p, FACTS, at_hand)
+            self.assertEqual(p, before, name)
+            self.assertEqual(res, cs_gen.check_project(p, FACTS, at_hand))
+            bad = res['opening'] + res['errors']
+            self.assertEqual(bool(bad), name.startswith('pjr'), (name, bad))
+            self.assertFalse(res['opening'] and res['errors'])
+            for level in res:
+                for m in res[level]:
+                    self.assertRegex(m, r'^[a-z(][\w.()\[\] ]*: \S', name)
+                    self.assertTrue(m.isascii() and not re.search(r'\bitem \d+\.', m), m)
+                self.assertEqual(len(set(res[level])), len(res[level]), (name, res[level]))
+            alone = cs_gen.check_project(p, FACTS)
+            alone = alone['opening'] + alone['errors']
+            if alone:
+                with self.assertRaises(cs_gen.GenError) as e:
+                    cs_gen.project_files(p, FACTS)
+                self.assertEqual(e.exception.errors, alone)
+            elif bad:                              # only the author's own .mis, which project_files() is not told of, is at fault
+                self.assertIsNotNone(at_hand, name)
+            else:
+                for path, text in cs_gen.project_files(p, FACTS):
+                    self.assertTrue(text.endswith('\n'), path)
+
+    @unittest.skipUnless(os.path.isfile(DRAFT), 'the description of the format is not here')
+    def test_the_examples_of_the_format(self):
+        with open(DRAFT, encoding='utf-8') as f:
+            blocks = re.findall(r'(?ms)^```json\n(\{"format".*?)^```$', f.read())
+        self.assertEqual([json.loads(b) for b in blocks], [cs_gen.PROJECT_VECTORS[1][1], self.LIGHT])
+
+    def test_hand_over(self):
+        """The project becomes the spec of campaign_folder, with paths for "@id" and what follows from the project filled in."""
+        spec = cs_gen.project_spec(self.LIGHT, FACTS)
+        self.assertEqual(errors(spec), [])
+        a, b = spec['missions']
+        self.assertEqual({k: a[k] for k in ('name', 'planet', 'mis_made', 'own_code', 'first_nav', 'border', 'patrols', 'objectives')}, {
+            'name': 'fl1', 'planet': 'mars', 'mis_made': True, 'own_code': False, 'first_nav': 'MissionGroup/NavAlpha',
+            'border': {'center': 'MissionGroup/NavAlpha', 'warn_at': 3000, 'lost_at': 3500},
+            'patrols': [{'group': 'MissionGroup/Raiders', 'path': 'MissionGroup/RaiderPath'}],
+            'objectives': [{'short': 'Destroy the patrol', 'destroy': {'class': 'Raiders', 'group': 'MissionGroup/Raiders'}}]})
+        self.assertEqual((b['own_code'], 'patrols' in b), (True, False))
+        files = cs_gen.project_files(self.LIGHT, FACTS)
+        self.assertEqual(files, cs_gen.build_files(spec, FACTS))
+        self.assertEqual([f for f, t in files], [self.BASE + n for n in ('campaign.cs', 'fl1.cs', 'fl2.cs', 'scanX.cs', 'encyclopedia.cs', 'readme.txt')])
+        self.assertIn('nextMission          = "fl2";', dict(files)[self.BASE + 'fl1.cs'])
+        ctf = [v[1] for v in cs_gen.PROJECT_VECTORS if v[0] == 'pj03_ctf_own_ground'][0]
+        self.assertEqual(cs_gen.project_spec(ctf, FACTS)['teams'], ['blue', 'purple'])
+
+    def test_what_the_parts_cannot_see(self):
+        self.one(lambda p, m, s: s['objectives'][0].update(destroy='@bandits'), 'missions[0].script.objectives[0].destroy', 'nothing in this mission has this id')
+        self.one(lambda p, m, s: s.update(first_nav='MissionGroup/Nav/Alpha'), 'missions[0].script.first_nav', 'will not have this path')
+        self.one(lambda p, m, s: m['objects'].pop(0), 'missions[0].objects', 'has no drop point')
+        self.one(lambda p, m, s: s.update(next_mission='fl3'), 'missions[0].script.next_mission', 'no mission of the project is called "fl3"')
+        self.one(lambda p, m, s: m['groups'][0].update(name='triggers'), 'missions[0].groups[0].name', 'the .mis has already')
+        self.one(lambda p, m, s: p['news'].append(dict(p['news'][0], date=28300211)), 'news[2]', 'dated after the start of the last', 'warnings')
+        self.one(lambda p, m, s: p.update(news=[dict(p['news'][0], date=28300105)]), 'news', 'at least one item dated at or before')
+        self.one(lambda p, m, s: p['news'][0].update(date='x'), 'news[0].date', 'whole number')
+        self.one(lambda p, m, s: m.update(name='HA1'), 'missions[0].name', 'comes with the game')
+        # a typed path that the .mis will have is as good as "@"
+        self.assertEqual(self.found(self.light(lambda p, m, s: s.update(first_nav='missiongroup\\NAVALPHA'))), [])
+        # renamed on the map, and every script finds it
+        p = self.light(lambda p, m, s: m['groups'][0].update(name='Bandits'))
+        t = dict(cs_gen.project_files(p, FACTS))[self.BASE + 'fl1.cs']
+        self.assertIn('function Bandits::vehicle::onDestroyed(', t)
+        self.assertNotIn('Raiders', t)
+
+    def test_the_grounds(self):
+        self.assertEqual(len(FACTS['grounds']), 59)
+        self.assertEqual({g['folder'] for g in FACTS['grounds'].values()}, {'multiplayer', 'Human', 'Cybrid (Advanced)'})
+        self.assertLessEqual({g['planet'] for g in FACTS['grounds'].values()}, set(cs_gen.MISSION_PLANETS))
+        self.assertLessEqual(set(FACTS['flyers']), set(FACTS['data']['vehicle']))
+        self.assertLessEqual(set(FACTS['stock_maps']), set(FACTS['grounds']))
+        self.assertEqual([w.lower() for w in cs_gen.PROJECT_WORLDS], cs_gen.MISSION_PLANETS)
+        for name in FACTS['grounds']:
+            p = self.light(lambda p, m, s: m.update(terrain={'map': name.upper()}))
+            self.assertEqual(self.found(p), [])
+            self.assertEqual(cs_gen.project_spec(p, FACTS)['missions'][0]['planet'], FACTS['grounds'][name]['planet'])
+
+    @unittest.skipUnless(TABLES, 'the stock scripts are not here')
+    def test_the_nav_texts(self):
+        text = cs_gen.read_text(cs_gen.stock_vol_files(ROOT)['mission.strings.cs'])
+        self.assertEqual([t.lower() for t in re.findall(r'(?m)^\s*IDNAV_(\w+)\s*=', text)], cs_gen.PROJECT_LABELS)
+
+    def test_mixed_up_projects_never_break(self):
+        """Every project is refused with a reason or built, whatever stands in it."""
+        odd = [None, True, 5, -1, 1.5, 28300110, 1e400, '', 'x', '@', '@raiders', '@road', 'MissionGroup/NavAlpha', 'a"b', 'caf\u00e9', [], ['x'], {}, {'x': 1}, [[1, 2]]]
+        built = n = 0
+        ctf = [v[1] for v in cs_gen.PROJECT_VECTORS if v[0] in ('pj03_ctf_own_ground', 'pj08_own_mis_map', 'pj07_other_kinds')]
+        for base in [self.LIGHT] + ctf:
+            places = []
+
+            def walk(v, path):
+                for k in (v if isinstance(v, dict) else range(len(v)) if isinstance(v, list) else []):
+                    places.append(path + [k])
+                    walk(v[k], path + [k])
+            walk(base, [])
+            for place in places:
+                for v in odd + ['gone']:
+                    p = copy.deepcopy(base)
+                    o = p
+                    for k in place[:-1]:
+                        o = o[k]
+                    if v == 'gone':
+                        del o[place[-1]]
+                    else:
+                        o[place[-1]] = v
+                    n += 1
+                    res = cs_gen.check_project(p, FACTS, {'mis': {}, 'code': {}} if n % 2 else None)
+                    if not res['opening'] and not res['errors']:
+                        self.assertTrue(cs_gen.project_files(p, FACTS), place)
+                        self.assertTrue(cs_gen.project_still_to_make(p))
+                        built += 1
+        self.assertGreater(built, 200)
+
+    def test_places_are_those_of_the_project(self):
+        """Nothing is told about an item counted from 1, nor about a list the project does not have."""
+        def twice(p, m, s):
+            m['groups'].append(copy.deepcopy(m['groups'][0]))
+        self.assertEqual([m.split(': ')[0] for m in self.found(self.light(twice))], ['missions[0].groups[1].id', 'missions[0].groups[1].name'])
+        for own in ('missions[', 'missions[1', 'missions[x]', 'missions[]'):
+            p = self.light(lambda p, m, s: s.update(music=['SS3', own]))
+            self.assertIn('missions[0].script.music[1]: "' + own + '" is not a track name', ' '.join(self.found(p, 'warnings')))
+        for name, p, note, at_hand in cs_gen.PROJECT_VECTORS:
+            res = cs_gen.check_project(p, FACTS, at_hand)
+            for m in res['errors'] + res['warnings']:
+                self.assertNotRegex(m, r'\bitem \d', name)
+
+    def test_functions_of_a_script(self):
+        self.assertEqual(cs_gen.project_functions('function a()\r\n{\n// function b()\n\tFunction  c::d ( %x )\nfunctional();\nfunction\n'), ['a', 'c::d'])
+
+    def test_plan(self):
+        p = self.LIGHT
+        h = lambda c: c * 64
+        plan = lambda old, there: cs_gen.project_plan(p, [['fl1.cs', h('a')], ['fl2.cs', h('b')]], old, there)
+        r = plan([], [])
+        self.assertEqual((r['write'], r['same'], r['changed'], r['left']), (['fl1.cs', 'fl2.cs'], [], [], []))
+        self.assertEqual(cs_gen.project_list_read(r['list']), [['fl1.cs', h('a')], ['fl2.cs', h('b')]])
+        self.assertEqual(cs_gen.project_list_read(r['list'].replace('\n', '\r\n')), [['fl1.cs', h('a')], ['fl2.cs', h('b')]])
+        self.assertEqual(cs_gen.project_list_read('x\n' + h('A') + '  a.cs\n' + h('a') + ' a.cs\n' + h('a') + '  \n'), [])
+        old = [['FL1.cs', h('c')], ['gone.cs', h('d')], ['fl1.mis', h('e')], ['away.cs', h('f')]]
+        r = plan(old, [['fl1.cs', h('c')], ['fl2.cs', h('b')], ['gone.cs', h('9')], ['fl1.mis', h('e')]])
+        self.assertEqual((r['write'], r['same'], r['changed'], r['left']), (['fl1.cs'], ['fl2.cs'], [], ['gone.cs']))
+        self.assertEqual(cs_gen.project_list_read(r['list']), [['fl1.cs', h('a')], ['fl2.cs', h('b')]] + old[1:])
+        self.assertEqual(plan([], [['fl1.cs', h('c')]])['changed'], ['fl1.cs'])                   # there, and in no list
+        self.assertEqual(plan(old, [['fl1.cs', h('9')]])['changed'], ['fl1.cs'])                  # changed since
+        self.assertEqual(plan(old, [['fl1.cs', h('a')]])['same'], ['fl1.cs'])
+
+    def test_cli(self):
+        def run(*args):
+            return subprocess.run([sys.executable, '-I', cs_gen.__file__, 'project'] + list(args) + ['--facts', os.path.join(VEC, 'facts.json')],
+                                  capture_output=True, text=True)
+
+        def read(name):
+            with open(os.path.join(here, name), 'rb') as f:
+                return f.read()
+
+        def files():
+            return {n: read(n) for n in os.listdir(here)}
+        with tempfile.TemporaryDirectory() as d:
+            pf, out = os.path.join(d, 'p.ssproject.json'), os.path.join(d, 'out')
+            here = os.path.join(out, 'campaign', 'First Light')
+
+            def write(p):
+                with open(pf, 'w', encoding='ascii') as f:
+                    json.dump(p, f)
+            write(self.LIGHT)
+            r = run(pf)
+            self.assertEqual((r.returncode, os.path.exists(out)), (0, False), r.stderr)
+            self.assertIn('Nothing refused', r.stdout)
+            r = run(pf, out)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('6 files written', r.stdout)
+            self.assertIn('First Light/fl1.mis: made from the same project file by mission_to_spec.py with mis_tool.py, not by this tool', r.stdout)
+            self.assertIn('fl2_code.cs is not there yet', r.stderr)
+            want = {f.split('/')[-1]: t.encode('ascii') for f, t in cs_gen.project_files(self.LIGHT, FACTS)}
+            got = files()
+            listed = got.pop(cs_gen.PROJECT_LIST).decode('ascii')
+            self.assertEqual(got, want)
+            self.assertEqual(dict(cs_gen.project_list_read(listed)), {n: hashlib.sha256(b).hexdigest() for n, b in want.items()})
+            # the author's file is looked at, and never written; a changed project replaces what is the tool's
+            with open(os.path.join(here, 'fl2_code.cs'), 'w') as f:
+                f.write('function init()\n{\n}\n')
+            write(self.light(lambda p, m, s: m['groups'][0].update(name='Bandits')))
+            r = run(pf, out)
+            self.assertEqual((r.returncode, r.stderr), (0, ''), r.stdout)
+            self.assertIn('1 files written, 5 already there', r.stdout)
+            self.assertIn(b'Bandits::vehicle', read('fl1.cs'))
+            self.assertEqual(read('fl2_code.cs'), b'function init()\n{\n}\n')
+            # a file somebody worked in: nothing at all is written
+            with open(os.path.join(here, 'fl1.cs'), 'ab') as f:
+                f.write(b'// mine\r\n')
+            os.remove(os.path.join(here, 'scanX.cs'))
+            before = files()
+            write(self.LIGHT)
+            r = run(pf, out)
+            self.assertEqual((r.returncode, files()), (1, before))
+            self.assertIn('STOPPED', r.stderr)
+            self.assertIn('fl1.cs', r.stderr)
+            # moved out of the way it is written again; a mission with a new name leaves its old files, and says so
+            os.rename(os.path.join(here, 'fl1.cs'), os.path.join(here, 'my_fl1.cs'))
+            p = copy.deepcopy(self.LIGHT)
+            p['missions'][1]['name'] = 'depot'
+            write(p)
+            r = run(pf, out)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('fl2.cs is from an earlier build', r.stdout)
+            self.assertIn('Your own fl2_code.cs is there too', r.stdout)
+            self.assertIn('delete it yourself', r.stdout)
+            self.assertTrue(os.path.exists(os.path.join(here, 'fl2.cs')))
+            with open(os.path.join(here, 'fl2.cs'), 'ab') as f:
+                f.write(b'// mine\r\n')
+            r = run(pf, out)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('look for code of your own in it', r.stdout)
+            self.assertIn('  fl2.cs\n', read(cs_gen.PROJECT_LIST).decode('ascii'))
+            self.assertFalse([n for n in os.listdir(here) if n.startswith('.')])
+            # refusals, and what is no folder
+            write(dict(self.LIGHT, format='ss-project 2'))
+            before = files()
+            r = run(pf, out)
+            self.assertEqual((r.returncode, files()), (1, before))
+            self.assertIn('REFUSED: format: ', r.stderr)
+            self.assertEqual(run(pf, os.path.join(d, 'x.cs')).returncode, 2)
+            for folder in (None, '', '../x'):      # nothing is looked for or written where the folder has no usable name
+                p = copy.deepcopy(self.LIGHT)
+                del p['folder']
+                write(p if folder is None else dict(p, folder=folder))
+                r = run(pf, out)
+                self.assertEqual((r.returncode, r.stderr.count('REFUSED: folder: '), 'Traceback' in r.stderr), (1, 1, False), r.stderr)
+            with open(pf, 'w') as f:
+                f.write('[' * 200000)
+            r = run(pf, out)
+            self.assertEqual((r.returncode, 'Traceback' in r.stderr), (1, False), r.stderr)
+            self.assertEqual(run(os.path.join(d, 'none.json')).returncode, 1)
+            with open(os.path.join(d, 'file'), 'w') as f:
+                f.write('x')
+            write(self.LIGHT)
+            r = run(pf, os.path.join(d, 'file'))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn('STOPPED', r.stderr)
+            # maps share a folder and its list
+            for name in ('DM_One', 'DM_Two'):
+                write(cs_gen.pj_map(name, {'game_type': 'dm'}, [cs_gen.pj_drop(1, 'none', 0, 0)]))
+                r = run(pf, out)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertNotIn('earlier build', r.stdout)
+            with open(os.path.join(out, 'multiplayer', cs_gen.PROJECT_LIST)) as f:
+                self.assertEqual([n for n, h in cs_gen.project_list_read(f.read())], ['DM_Two.cs', 'DM_One.cs'])
+
+    @unittest.skipUnless(TABLES and os.path.isfile(os.path.join(HERE, 'mis_tree.py')), 'the maps of the game, or mis_tree.py, are not here')
+    def test_a_mis_at_hand(self):
+        with tempfile.TemporaryDirectory() as d:
+            here = os.path.join(d, 'campaign', 'My Campaign')
+            os.makedirs(here)
+            shutil.copyfile(os.path.join(ROOT, 'game_missions', 'retail', 'campaign', 'Human', 'HA0.mis'), os.path.join(here, 'OM1.MIS'))
+            m = {'name': 'om1', 'own_mis': True, 'planet': 'mars', 'script': cs_gen.pj_script(first_nav='MissionGroup/NavMarkers/navAlpha')}
+            p = cs_gen.pj_campaign(m)
+            self.assertEqual(self.found(p, at_hand=cs_gen.project_at_hand(p, d)), [])
+            m['script']['first_nav'] = 'MissionGroup/NavPoints/navAlpha'
+            self.assertIn('your .mis has no object of this path', self.found(p, at_hand=cs_gen.project_at_hand(p, d))[0])
+            self.assertEqual(cs_gen.project_at_hand(p, d)['drops'], {'om1': 1})
+
+
 @unittest.skipUnless(os.path.isfile(MANUAL), 'the manual docs/CS_GEN.md is not beside the tools folder')
 class Manual(unittest.TestCase):
     """What the manual quotes is what the tool writes."""
@@ -2974,7 +5158,7 @@ class Manual(unittest.TestCase):
         self.has('\n- **' + cs_gen.VERSION + '** ')
 
     def test_counts(self):
-        words = {15: 'fifteen'}
+        words = {18: 'eighteen'}
         self.has('writes ' + words[len(cs_gen.KINDS)] + ' kinds of Starsiege')
         for kind in cs_gen.KINDS:
             self.has('`' + kind + '`')
@@ -2982,9 +5166,12 @@ class Manual(unittest.TestCase):
         n = len(cs_gen.VECTORS)
         self.has('There are %d vectors, %d that build and %d\nrefused' % (n, n - refused, refused))
         self.has('all %d specs must' % n)
+        projects = cs_gen.PROJECT_VECTORS
+        bad = sum(1 for v in projects if re.match('pjr[0-9]', v[0]))
+        self.has('%d project files, %d that build and %d refused' % (len(projects), len(projects) - bad, bad))
         # each kind's two numbers in section 9
         part = ' '.join(self.text[self.text.index('\n## 9. '):self.text.index('\n## 10. ')].split())
-        for letters in ('ov', 'sw', 'oc', 'mi', 'pb', 'ch', 'na', 'hu', 'cp', 'cn', 'ct', 'cm', 'cf'):
+        for letters in ('ov', 'sw', 'oc', 'mi', 'pb', 'ch', 'na', 'hu', 'cp', 'cn', 'ct', 'cm', 'cf', 'fh', 'mo', 'ci'):
             built = sum(1 for name, spec, note in cs_gen.VECTORS if re.match(letters + '[0-9]', name))
             ref = sum(1 for name, spec, note in cs_gen.VECTORS if re.match(letters + 'r[0-9]', name))
             self.assertTrue(re.search(r'`%s` [^`]*? %d and %d\b' % (letters, built, ref), part), (letters, built, ref))

@@ -1,1 +1,1 @@
-mission_name: this tool names a team deathmatch map DM_... (the stock maps' prefix) or TDM_... (the community's)
+mission_name: needs a name after TDM_, such as TDM_My_Map

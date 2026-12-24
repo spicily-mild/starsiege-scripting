@@ -360,8 +360,9 @@ points lie near the pad: the game then uses any of them.
 
 - The last three hold no other drop points than those of the one group, and these lie around the pad.
 - `ovconvoy` has four of its nine blue drop points 2 km from the pad.
-- The start trigger is a sphere of radius 40 or 45. In `OVC_Avalanche` and `OVC_siberia` it has no script class; there
-  its name, `starter`, picks the handler.
+- The start trigger's box is 40 or 45 meters long each way, with "Is Sphere" on. A trigger ends at its box all the
+  same, so it reaches 20 to 23 meters from its middle, plus the vehicle's own size [E, 1.004].
+- In `OVC_Avalanche` and `OVC_siberia` the start trigger has no script class; there its name, `starter`, picks the handler.
 - The pad lies 190 to 510 meters from the start nav point, and the first marker of a path 110 to 1250 meters from it.
 - All seven maps hold empty `Convoy` and `AI` groups. A map does not need them: the library makes them.
 

@@ -1,0 +1,1 @@
+bases: must be a list with one item for each base, such as {"pad": "PurpleHeal", "name": "Alpha Base"}

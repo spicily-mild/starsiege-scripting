@@ -1,0 +1,4 @@
+ai_respawns.groups item 1.place: a ship needs a landing place: give the path of a marker with open ground for 100 m round it. Without one it comes down where the first vehicle destroyed had stood
+ai_respawns.groups item 1.orders: "missiongroup\ai\red\path" stands in a group of vehicles that come back. That is good for a marker. It must not be one of the vehicles: what comes back is a copy without a name, so after its first death nothing has this path any more
+ai_respawns.groups: a group that comes back by ship should have as many vehicles as a ship carries, or more (ship_load; 4 when you leave it out). A smaller group comes back only when all of it is destroyed, or after the time ship_longest
+allow_deathmatch: when a host starts this map as a deathmatch, respawnLib.cs uses pods in place of the ships

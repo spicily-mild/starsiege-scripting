@@ -36,8 +36,8 @@ You can skip **Evidence and details** on a first read: sources, test conditions 
 1. **Run the checker.** `cs_lint.py` reads your script and lists its mistakes by line. It does not start the game.
 
    ```
-   python3 -I scripts/cs_lint.py file.cs
-   python3 -I scripts/cs_lint.py file.cs --mis map.mis
+   python3 -I tools/cs_lint.py file.cs
+   python3 -I tools/cs_lint.py file.cs --mis map.mis
    ```
 
    The second line also checks the paths of map objects (`MissionGroup/...`) against the mission file.
@@ -310,6 +310,7 @@ kill in a dot-operator variable, `%player.numKills`:
 | The game hangs in a loop. | Make sure the loop's counter moves: `while(%i<%C)` needs a `%i++;` inside it. |
 | The game hangs, and a function calls itself again with `schedule()`. | Give it 0.1 seconds or more. With 0 the next call is due at once, without end. |
 | The throttle keys do not work while a `messageBox()` is open. | Give instructions during play with `say()`. |
+| `randomTransport()` in an old script puts vehicles in the wrong place. | Scripts from the betas give it seven values. Take the two heights out: `randomTransport(%obj, %x1, %y1, %x2, %y2);` |
 | AI react more and more slowly on a server that has run long. | Restart the server; servers are reset about hourly. Your `Pilot` block is not at fault. |
 | A new map was made by copying a terrain volume. | A map is a `.mis` and a `.cs` of its own name. Never change or copy a `.ted.vol`. |
 | The server's console shows `BAD_PACKET_RECEIVED:` with a player's number and address. | Your script is not at fault. The server closed a connection whose data it could not read. If one address does it again and again, block it in the firewall. |
@@ -328,6 +329,8 @@ kill in a dot-operator variable, `%player.numKills`:
   Enter closed it, they did [R, 1.003r and 1.004].
   - Not run: a box opened at the join (`player::onAdd`), while the player is in the wait room.
   - Stock uses the box for the team-kill warning and for the end of a match [S].
+- **`randomTransport()`:** the betas' `multiplayerStdLib.cs` takes x1, y1, z1, x2, y2, z2 after the object; 1.004's
+  takes four numbers and finds the height itself [S; read, not run].
 - **Slow AI:** this is the ghost-object build-up, a rule of the game and not a script fault. The pilot values do not
   change, but the loop that runs them is overwhelmed.
 - **Terrain volumes:** a rule of the game.

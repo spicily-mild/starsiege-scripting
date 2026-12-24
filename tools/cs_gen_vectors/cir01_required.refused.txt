@@ -1,0 +1,3 @@
+where: is required: own_mission for a map that is nothing but the scene, in_mission for a scene in a mission of yours
+name: is required: the name of the scene, such as cin_mine
+shots: is required: a list of 1 to 20 shots, in the order they are shown

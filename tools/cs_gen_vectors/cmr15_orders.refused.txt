@@ -1,0 +1,3 @@
+first_nav: must be the path of an object of the .mis, in plain text without ", such as MissionGroup/NavPoints/NavAlpha
+patrols: must be a list of at least one object with the keys group, path
+own_code: must be true or false

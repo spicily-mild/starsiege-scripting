@@ -1,0 +1,12 @@
+{
+ "attacker_tech": 4,
+ "author": "cs_gen vectors",
+ "drop_zones": [
+  1
+ ],
+ "kind": "mode_on_stock_map",
+ "mission_name": "OV_X",
+ "mode": "overrun",
+ "start_pad": "YellowHeal",
+ "stock_map": "DM_The_Guardian"
+}

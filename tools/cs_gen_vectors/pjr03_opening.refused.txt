@@ -1,0 +1,24 @@
+author: must be a text
+(a key): is not a key of this format: it is misspelt, or the file comes from a newer tool
+campaign: must be an object
+colour: is not a key of this format: it is misspelt, or the file comes from a newer tool
+news: must be a list
+type: is required: campaign or map
+missions[0]: must be an object
+missions[1].name: must be a text
+missions[1].own_mis: must be true or false
+missions[1].script: must be an object
+missions[1].terrain.map: must be a text
+missions[1].terrain.sky: is not a key of this format: it is misspelt, or the file comes from a newer tool
+missions[1].terrain.world: is none of the words of this format: Desert, Europa, Ice, Mars, Mercury, Moon, Pluto, Temperate, Titan, Venus
+missions[1].groups[0].nav: is not a key of this format: it is misspelt, or the file comes from a newer tool
+missions[1].groups[1]: must be an object
+missions[1].objects[0].speed: is not a key of this format: it is misspelt, or the file comes from a newer tool
+missions[1].objects[0].x: must be a number
+missions[1].objects[0].y: must be a number
+missions[1].objects[1].points: must be a list of places [x, y]
+missions[1].objects[2].points: must be a list of places [x, y]
+missions[1].objects[3].points: must be a list of places [x, y]
+missions[1].objects[0].kind: is none of the words of this format: drop, turret, vehicle, path, nav, flag, heal, ammo, zen
+missions[1].objects[0].team: is none of the words of this format: none, yellow, blue, red, purple
+missions[1].objects[1].label: is none of the words of this format: alpha, bravo, charlie, delta, echo, foxtrot, golf, hotel, india, juliet, kilo, one, two, three, four, five, six, seven, eight, nine, ten, caanon, north, omega, heal, reload, yellow, blue, red, purple, transport, king, heretics, zenall, convoy, redgoal, bluegoal

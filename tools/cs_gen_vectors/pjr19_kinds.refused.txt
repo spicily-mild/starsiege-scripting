@@ -1,0 +1,1 @@
+missions[0].script.kind: must be a kind of script for a map: cinematic, cnh_map, hunter_map, map_script, mercs_sandd_map, mode_on_stock_map, nasherc_map, overrun_convoy_map, overrun_map, paintball_map, swarm_map

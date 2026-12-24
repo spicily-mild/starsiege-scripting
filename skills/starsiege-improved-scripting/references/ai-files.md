@@ -14,7 +14,9 @@ of the old AI · 4 Not known
 - **Give your file a name of its own and name it in the server file.** The game reads it again only when the *name*
   changes. To try a new version without a restart, save it under another name.
 - A line the game does not understand is reported in the console with its number, and skipped.
-- **How sure:** the built-in texts were seen at work (run). No run with a changed file is on record (built).
+- **How sure:** the built-in texts were seen at work (run). Test servers have also run with changed files (run), but which
+  lines were changed there, and what each one did, is not written down here. So take a single word or number below as
+  read in the program and not run (built).
 
 ## 1. `aitree.txt`: what an AI without an order does
 
@@ -122,8 +124,22 @@ makes one. `$AI::regroupOwn = 0;` lets it act on the squads of your script too.
 ### The pad lists and the numbers
 
 - `padname *Heal` means "ends with Heal". The first `padname` line replaces the whole built-in list of pad names.
-- `padammo` lists the pads that give ammunition, `padsolo` those that serve one vehicle at a time. Their lines are not
-  known in full.
+- `padammo` lists the pads that give ammunition. For an AI that lacks both health and ammunition, a pad that gives both
+  counts as half as far away (built).
+- `padsolo` lists the pads that serve one vehicle at a time. Only one AI is sent to such a pad (built).
+- **The lines are written so,** as in the `aitree.txt` of build 54 (built):
+
+  ```text
+  padammo ZenAmmo
+  padammo ZenAll
+  padammo *Ammo
+  padammo *Zen
+  padsolo *Zen
+  padsolo *Ammo
+  ```
+
+  The first `padammo` or `padsolo` line of your file replaces the built-in list of that word. So write out every line
+  you want to keep.
 
 | Line | Default | Means |
 |---|---|---|
@@ -133,8 +149,10 @@ makes one. `$AI::regroupOwn = 0;` lets it act on the squads of your script too.
 | `set flag.range` | 2500 | metres to the flag |
 | `set tree.heal.full` | 0.95 | healed: starts up again |
 | `set tree.heal.stall` | 10 | seconds on a pad without a gain, then it gives up |
-| `set tree.heal.bar` | 60 | seconds such a pad stays closed to this AI |
+| `set tree.heal.bar` | 60 | seconds such a pad stays closed to this AI; twice as long at each repeat, up to 8 times, until it is healed |
 | `set tree.heal.travel` | 120 | seconds on the way, then it gives up |
+
+`tree.heal.hitwake` stands in the file too, but the game no longer reads it: changing it does nothing (built).
 
 ### When nothing happens
 
@@ -158,8 +176,11 @@ veteran.
 |---|---|
 | `term MANEUVER WEIGHT FACT lin A B ...` | adds points: the weight times each curve |
 | `FACT lin A B` | A when the fact is 0, B when it is 1, a straight line between |
-| `mult MANEUVER ...` | multiplies the maneuver's whole sum; its exact form is not known |
+| `mult MANEUVER ...` | multiplies the finished sum by the curve of one fact |
 | `set NAME NUMBER` | one value |
+
+**What `mult` is for:** it can switch a maneuver off. In the built-in text one is 0 when the target is out of range, so
+nobody chooses `snipe` then (built).
 
 **A small file of your own** makes beginners slower on the trigger, and nobody rams:
 
@@ -226,5 +247,6 @@ fires when the result is above 0.5.
 
 ## 4. Not known
 
-- The exact form of `mult`, `padammo` and `padsolo` lines, and of curves other than `lin`.
-- The names of the other numbers the pad visit uses. The head of the `aitree.txt` that comes with the game lists more.
+- How a `mult` line is written in full, and whether there are curves other than `lin`.
+- The names and limits of the other numbers. The pad visit, the aim, the retreat and the choice of a firing place use more
+  than the tables above show. The head of the `aitree.txt` that comes with the game lists more.

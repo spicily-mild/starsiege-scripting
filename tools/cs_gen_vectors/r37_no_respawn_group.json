@@ -1,0 +1,10 @@
+{
+ "ai_respawns": {
+  "groups": []
+ },
+ "author": "cs_gen vectors",
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_A",
+ "player_pods": true
+}

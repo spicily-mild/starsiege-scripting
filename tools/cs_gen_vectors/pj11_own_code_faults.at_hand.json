@@ -1,0 +1,6 @@
+{
+ "code": {
+  "oc1": "function raiders::vehicle::onDestroyed(%this, %who)\n{\n}\nfunction onSPClientInit()\n{\n}\nfunction h1::vehicle::onAttacked(%a, %b)\n{\n}\nfunction Nobody::vehicle::onAdd(%this)\n{\n}\n\tfunction\twin() {}\nfunctional();\nfunction caf\u00e9::vehicle::onAdd()\n{\n}"
+ },
+ "mis": {}
+}

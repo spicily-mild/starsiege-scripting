@@ -1,0 +1,2 @@
+maps item 1: horsemenNavs.cs has places for "DM_Impact" already. Yours are read later and count. A base you leave out keeps the library's place
+maps item 1.bases: item 1 stands near BlueBase of horsemenNavs.cs's own list, which stays: less than 896 m. Better give all four

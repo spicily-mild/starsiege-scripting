@@ -1,0 +1,2 @@
+news item 2.date: is the same date as campaign.start_date: the ticker shows it before the next mission and once more after it (by reading, not by a test)
+events: none: campaign.cs names the timeline file encyclopedia.ddb all the same, and it will not be there; what the game does then is not known (Traces shipped so)

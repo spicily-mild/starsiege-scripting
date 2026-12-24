@@ -253,6 +253,9 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   the one being carried out, and when it is finished the one below goes on [E, 1.004]. So an AI given `Guard` and then
   `Attack` guards again once its target is gone. A target the pilot picks by itself lies on the pile as an `Attack` too,
   and the guards in the runs went home after such a fight [R, 1.003r and 1.004]. `Clear` takes the whole pile away.
+  **`Clear` and the next order may stand in the same tick, `Clear` first.** Stock does it: `order($ar1, Clear);` then
+  `order($ar1, Guard, $evacDroneEscape);` (`HB3.cs`); `clear`, `guard`, `speed` and `holdposition` one after the other
+  (`CE3.cs`); `Clear`, then `Attack` (`HE3.cs`) [S]. This is for Hercs and tanks: a flyer drops a `Clear` (section 5).
 - **`Guard`** an object, a place or a group of path markers: the AI drives there and stops there under its own
   throttle; no `postAction()` and no `HoldPosition` is needed to end the drive. On one nav marker, with no enemy near,
   it stands within about 8 m of the marker [R, 1.003r]. The marker may be given by its path string, as stock does
@@ -270,12 +273,12 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   a marker made earlier in the same function. A marker just moved reads its old place in that tick too [R, 1.003r].
   Not run: a `Guard` order in the tick a marker was moved. An order given in the tick `newObject` made the vehicle is
   often lost [C] (`starsiege-cs-scripting`, section 8); not run.
-- **`Guard` to three numbers** (`order(%v, Guard, %x, %y, %z);`, 83 lines of the community's maps [C]): a Herc drives
-  to x, y and arrives as one ordered to a nav marker there does, whatever the z; a flyer takes its height from the z,
-  passes over the point without stopping and circles back, where one ordered to a nav marker comes to rest over it
-  [R, retail 1.000 server, flat ground] (landing: below). Not run: a z under the ground on a slope; a flyer other than
-  the Terran Dropship. What `vehicle::onArrived()` is told then: [`starsiege-cs-scripting/references/handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md), "What
-  vehicle::onArrived is told".
+- **`Guard` to three numbers** (`order(%v, Guard, %x, %y, %z);`, 83 lines of the community's maps [C]): a Herc drives to
+  x, y and arrives as one ordered to a nav marker there does, whatever the z; a flyer takes its height from the z,
+  passes over the point without stopping and circles back (the checker warns), where one ordered to a nav marker comes
+  to rest over it [R, retail 1.000 server, flat ground] (landing: below). Not run: a z under the ground on a slope; a
+  flyer other than the Terran Dropship. What `vehicle::onArrived()` is told then:
+  [`starsiege-cs-scripting/references/handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md), "What vehicle::onArrived is told".
 - **To keep a guard at its point whatever comes, give `HoldPosition` true as well:** stock `HA3.cs` does so in
   `vehicle::onArrived()` at the path's end (`order( $olympian, Guard, "MissionGroup/NavPoints/NavBravo" ); order(
   $olympian, HoldPosition, True );`) [S]. Without it a guard leaves its point to chase an enemy (next items).
@@ -398,13 +401,16 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   - The flyer brakes over the marker, comes down and stands there with its engines off. `vehicle::onArrived()` runs when
     it is down, not when it is over the marker. A marker in the air gives a hover at the marker's height [E, 1.004;
     R, a rebuilt 1.004, not stock].
-  - On a stock server a Terran Dropship came to rest over its nav marker and stayed there; whether it stood on the
-    ground was not seen [R, retail 1.000 server].
+  - **`getPosition()` gives a flyer's middle, not its underside.** A cargo ship that stood on the ground read 8.7 m above
+    it; its shape is 16 m high [R, a rebuilt 1.004, not stock].
+  - On a stock server a Terran Dropship was sent to a nav marker 5 m over the ground. It stopped with its middle 12 m
+    above the marker, so 17 m over the ground, and stayed there [R, retail 1.000 server]. Its shape is 35 m high, so it
+    probably stood on the ground (worked out, not seen). A marker on the ground was not run there.
 - **What does not land** [E, 1.004; R, a rebuilt 1.004, not stock]:
   - a flyer ordered to a group of two or more markers: it flies over each in turn, round and round, as with
     `FlyThrough` on;
   - one with `FlyThrough` true: it passes a single marker once and flies straight on;
-  - one ordered to three numbers (`Guard, x, y, z`, above).
+  - one ordered to three numbers (`Guard, x, y, z`, above; the checker warns).
 - **To fly a route and land at its end,** give a new order at the last marker, in `vehicle::onArrived()` [C]. SoMeOnE's
   `dropship.cs` sends the ship along the group, then gives `Clear` and `Guard` on the last marker alone; the handler
   then runs a second time for that marker, so his has a flag. Nightfall's `CTF_Balance_of_Power_Revision.cs` sends its
@@ -421,14 +427,22 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
     them near the marker where several gathered [R, 1.004 among others; the cause is not settled].
 - **`ShutDown` drops a flyer that is in the air:** "IF YOU SHUTDOWN THE FLYER, IT SMACKS INTO THE GROUND" (Dynamix's
   comment in `HA3.cs`, over a line switched off) [S].
-  - **`ShutDown` false drops it just as true does** [E, 1.004; R, a rebuilt 1.004, not stock]. The next `Guard` is what
-    takes it up again: stock `CE3.cs` and `HA3.cs` write `ShutDown` false and then the `Guard`, `CA1.cs` gives the
-    `Guard` alone [S].
+  - **`ShutDown` false drops it just as true does** (the checker warns, unless a `Guard` follows) [E, 1.004; R, a
+    rebuilt 1.004, not stock]. The next `Guard` is what takes it up again: stock `CE3.cs` and `HA3.cs` write `ShutDown`
+    false and then the `Guard`, `CA1.cs` gives the `Guard` alone [S].
   - **`ShutDown` with `Speed` `high`: the first touch of the ground destroys the flyer** [E, 1.004; R, a rebuilt 1.004,
     not stock: a Banshee 8 m up]. Stock `hc1.cs` gives both orders to the transport it names `dead` [S]. At the speed
     they start with, two Banshees dropped from 100 m were damaged and not destroyed [R, the same].
   - Stock gives it to a ship that has landed: `CA1.cs` in `vehicle::onArrived()`; `CE3.cs` gives `Speed` `slow` there
     (it runs as `low`) and `ShutDown` 3 s later [S].
+- **Engines shot out do not surely bring a flyer down;** the `ShutDown` above does. It falls once its lift is smaller than
+  its weight [E, 1.004; not run]:
+  - The lift is multiplied by the mean health of four engine places; a place the vehicle does not have counts as whole.
+    It is halved when one is under 10 percent, and divided by 8 when two or more are.
+  - For the Terran Dropship the code does not settle whether two dead engines are enough.
+  - How hard it lands: belly down, only what is faster than 15 m/s counts, times its mass. On its back it is destroyed at
+    once. Whether a whole dropship lives through a fall at full speed is not worked out.
+  - What a script is told of it: `starsiege-cs-scripting`, [`handlers.md`](../skills/starsiege-cs-scripting/references/handlers.md), "When `vehicle::onDisabled(%veh)` runs".
 - **`HoldPosition` makes a flyer hover where it is, true and false alike** [E, 1.004; R, a rebuilt 1.004, not stock]:
   one on its way stops there, and one that has landed climbs into the air again.
 - **A Herc or tank that is shut down is woken only by `ShutDown` false,** not by a new order:
@@ -567,7 +581,8 @@ under each. The measured values behind these rules: [`references/cases.md`](../s
   in `vehicle::onMessage`, whoever destroyed it, so one handler retargets all the attackers of one victim. The next
   target is the script's own choice: Dolf Kooz's `pickPlayer()` (random players; his handler whole:
   [`starsiege-cs-scripting/references/patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 12), Orogogus's `findNearestFoe()` (the nearest of the other
-  team), stock `CC3.cs` [S] (the forms: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 4).
+  team), stock `CC3.cs` [S] (the forms: [`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 4). A boss that turns on whoever shoots him, at
+  most once in 2 s: [`starsiege-cs-scripting/references/patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 12 [S, beta; not run].
 - **Re-ordering the same target did not help idle attackers** [C]: the OV authors found it did not, and their later
   `OVStdLib.cs` chose a fresh target instead and named a cause, structures with Script Class "target" that are not
   Targetable ([`references/cases.md`](../skills/starsiege-ai-pilots/references/cases.md), section 4).

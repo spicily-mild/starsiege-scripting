@@ -1,0 +1,1 @@
+stock_map: the script that came with DM_State_of_Confusion also has functions for: AirChina. They are not in the new script, so what they did is missing there

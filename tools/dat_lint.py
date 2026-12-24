@@ -30,8 +30,13 @@ record, a default loadout names a part that does not exist. What it reports (W u
      S M L X; newConfiguration fractions of one internal part that do not add up to 1
   -  a tag (IDSTR_..., IDSFX_..., IDVEH_...) used that no stock string table (cs_tags.txt beside
      this file) and no file given defines
-Not checked: whether a component in defaultMountables fits its mount point's size and allowed
-types (check that by hand against the newMountPoint lines).
+  N  (a note) a default component larger than its mount point: the game leaves out a component that
+     does not fit, with no message [E, 1.004; not run]. 10 of the 477 default components of the stock
+     files are so (nine ECMs, one Shield Amplifier), so it is not counted as a finding
+When the stock data, their component sizes or the tag table are not at hand, the output says so first,
+with the checks that were not made.
+Not checked: whether a mount point's list of allowed types names the component's type (check that by
+hand against the newMountPoint lines).
 Exit status: 1 if any file has a syntax error, otherwise 0. Nothing here was checked by running
 the game; the rules are the regularities of the stock files.
 """
@@ -58,6 +63,9 @@ VARIADIC = {'newmountpoint': (4, 'id, size, damage parent, then at least one all
 SIZES = {'s', 'm', 'l', 'x', 'xl'}          # stock writes S M L X only; XL is the community FlyerPack's (datFlyer_kn_bans.cs): accepted, as nothing shows the engine refuses it
 
 
+SIZE_ORDER = 'smlx'
+
+
 def lit(arg):
     """The text of a single-token argument (number, word or string), else None."""
     return arg[1] if arg else None
@@ -74,13 +82,13 @@ def is_dat_command(name, known):
 
 
 def gather(paths):
-    """Stock knowledge from data scripts: {'argc': {cmd: [counts]}, 'ids': {family: [ids]},
+    """Stock knowledge from data scripts: {'argc': {cmd: [counts]}, 'ids': {family: [ids]}, 'sizes': {component id: 'S'},
     'helpers': {function: [components it makes]}} (stock genericDrone() makes Body, LeftTread ...)."""
-    argc, ids, helpers = {}, {}, {}
+    argc, ids, helpers, sizes = {}, {}, {}, {}
     for p in cs_lint.cs_files(paths):
         if not os.path.basename(p).lower().startswith('dat'): continue
         fa = cs_lint.analyse(cs_lint.read(p))
-        helpers_of(fa, helpers)
+        helpers_of(fa, helpers); sizes_of(fa, sizes)
         for c in fa['calls']:
             n = c['name'].lower()
             if c.get('method') or n in ('exec', 'echo') or c.get('fn'): continue     # helpers defined in datVehicle.cs call with %vars
@@ -90,7 +98,7 @@ def gather(paths):
                 v = as_int(a[pos]) if len(a) > pos else None
                 if v is not None: ids.setdefault(fam, set()).add(v)
     return dict(argc={k: sorted(v) for k, v in sorted(argc.items())}, ids={k: sorted(v) for k, v in sorted(ids.items())},
-                helpers={k: sorted(v) for k, v in sorted(helpers.items())})
+                helpers={k: sorted(v) for k, v in sorted(helpers.items())}, sizes={str(k): v for k, v in sorted(sizes.items())})
 
 
 def helpers_of(fa, helpers):
@@ -98,6 +106,18 @@ def helpers_of(fa, helpers):
     for c in fa['calls']:
         if c.get('fn') and c['name'].lower() == 'newcomponent' and c.get('args') and lit(c['args'][0]):
             helpers.setdefault(c['fn'].lower(), set()).add(lit(c['args'][0]).lower())
+
+
+def sizes_of(fa, sizes):
+    """Add to sizes {component id: 's', 'm', 'l' or 'x'}: the fifth value of the ...Info2 line that follows each component."""
+    at = None
+    for c in fa['calls']:
+        n, a = c['name'].lower(), c.get('args') or []
+        if n in COMPONENTS: at = as_int(a[0]) if a else None
+        elif n.endswith('info2') and at is not None:
+            v = (lit(a[4]) or '').lower() if len(a) > 4 else ''
+            if v and v in SIZE_ORDER: sizes[at] = v
+            at = None
 
 
 def check_file(path, facts, stock, all_ids, msgs):
@@ -131,7 +151,7 @@ def check_file(path, facts, stock, all_ids, msgs):
                 msgs.append((c['line'], 'W', "%s names %s id %d, which is not defined in the stock data or in the files given" % (c['name'], fam, v)))
     bases = [c for c in calls if c['name'].lower() in BASES]
     if len(bases) != 1: return                                 # vehicle-structure checks need exactly one vehicle
-    comps, hard, mount = {}, {}, {}
+    comps, hard, mount, room = {}, {}, {}, {}                  # room: mount point id -> its size
     for c in calls:
         n, a = c['name'].lower(), c.get('args') or []
         if n == 'newcomponent' and a and lit(a[0]): comps[lit(a[0]).lower()] = c['line']
@@ -146,7 +166,9 @@ def check_file(path, facts, stock, all_ids, msgs):
             i = as_int(a[0])
             if i is not None:
                 if i in table: msgs.append((c['line'], 'W', "%s id %d is defined again here (first at line %d)" % (what, i, table[i])))
-                else: table[i] = c['line']
+                else:
+                    table[i] = c['line']
+                    if table is mount: room[i] = (lit(a[1]) or '').lower()
             if lit(a[1]) and lit(a[1]).lower() not in SIZES:
                 msgs.append((c['line'], 'W', "%s size '%s' is not one of S, M, L, X" % (what, lit(a[1]))))
             if len(a) > ppos and not parent_ok(a[ppos]):
@@ -162,6 +184,14 @@ def check_file(path, facts, stock, all_ids, msgs):
             except ValueError: pass
         elif n == 'defaultweapons': n_def_w = (c['argc'], c['line'])
         elif n == 'defaultmountables': n_def_m = (c['argc'], c['line'])
+    for c in calls:                                            # one component per mount point, in the order of the points' ids
+        if c['name'].lower() != 'defaultmountables': continue
+        for i, x in zip(sorted(room), c.get('args') or []):
+            v = as_int(x); size = stock.get('sizes', {}).get(v)
+            if size and room[i] in tuple(SIZE_ORDER) and SIZE_ORDER.index(size) > SIZE_ORDER.index(room[i]):
+                msgs.append((c['line'], 'N', "defaultMountables gives component %d, size %s, to mount point %d, size %s: the game leaves out a component "
+                                             "that does not fit, with no message [E, 1.004; not run]. The stock files do so 10 times in 477, nine of "
+                                             "them with an ECM [S]; give the point a larger size or a smaller component" % (v, size.upper(), i, room[i].upper())))
     if len(mount) > 12:
         msgs.append((max(mount.values()), 'W', "%d mount points: the game has room for 12 in one vehicle [E, 1.004; not run]; the most in a "
                                                "stock file is 8 [S]" % len(mount)))
@@ -190,7 +220,8 @@ def main(argv):
     if missing: print('dat_lint.py: no such file or folder: ' + ', '.join(missing), file=sys.stderr); return 2
     stock = {}
     if opt.stock: stock = gather([opt.stock])
-    elif opt.facts: stock = json.load(open(opt.facts))
+    elif opt.facts:
+        with open(opt.facts) as fh: stock = json.load(fh)
     elif not opt.no_defaults:
         d = cs_lint.find_default(['stock_data_retail', os.path.join('..', 'game_scripts', 'stock1004')], want_dir=True)   # the scripts.vol dat*.cs files
         f = cs_lint.find_default(['dat_stock.json'])
@@ -202,11 +233,23 @@ def main(argv):
         t = cs_lint.find_default(['tags.csv', 'cs_tags.txt'])
         if t: tags = {r['tag'].lower() for r in cs_lint.load_names(t, 'tag')[0] if r['tag']}
 
+    if not stock:
+        print("dat_lint.py: NO STOCK DATA AT HAND: argument counts, missing weapon, projectile and component ids and component sizes are NOT checked. "
+              "Put dat_stock.json beside dat_lint.py, or name the game's unpacked dat*.cs files with --stock DIR",
+              file=sys.stderr if opt.quiet else sys.stdout)
+    elif not stock.get('sizes'):
+        print("dat_lint.py: the stock data at hand hold no component sizes: whether a stock component is larger than its mount point is NOT checked. "
+              "Use the dat_stock.json that comes with this version, or --stock DIR", file=sys.stderr if opt.quiet else sys.stdout)
+    if not tags and not opt.no_defaults:
+        print("dat_lint.py: NO TAG TABLE AT HAND: tags (IDSTR_..., IDVEH_...) that nothing defines are NOT reported. Put cs_tags.txt beside dat_lint.py",
+              file=sys.stderr if opt.quiet else sys.stdout)
+
     results = {p: cs_lint.analyse(cs_lint.read(p)) for p in cs_lint.cs_files(opt.files)}
     all_ids = {k: set(v) for k, v in stock.get('ids', {}).items()}
     helpers = {k: set(v) for k, v in stock.get('helpers', {}).items()}
-    for fa in results.values(): helpers_of(fa, helpers)
-    stock = dict(stock, helpers=helpers)
+    sizes = {int(k): v for k, v in stock.get('sizes', {}).items()}
+    for fa in results.values(): helpers_of(fa, helpers); sizes_of(fa, sizes)
+    known_stock = bool(stock); stock = dict(stock, helpers=helpers, sizes=sizes)
     defined = {}                                               # (family, id) -> first (file, line)
     out = {p: [] for p in results}
     for p, fa in results.items():
@@ -225,7 +268,7 @@ def main(argv):
                                                "with the earlier one" % (fam, v, where)))
             else:
                 defined[(fam, v)] = (p, c['line'])
-    bad = 0
+    bad = notes = 0
     for p, fa in results.items():
         msgs = out[p]
         if fa['error']: msgs.append((fa['error'][0], 'E', 'syntax error: %s  (the engine drops this statement and everything after it in the file)' % fa['error'][1]))
@@ -237,10 +280,11 @@ def main(argv):
             for tg, line in fa['taguses']:
                 if tg.lower() not in tags and tg.lower() not in seen:
                     seen.add(tg.lower()); msgs.append((line, 'W', "tag %s is not defined in the stock string tables or in the files given" % tg))
-        if msgs: bad += 1
+        bad += any(sev != 'N' for _, sev, _ in msgs); notes += sum(sev == 'N' for _, sev, _ in set(msgs))
         for line, sev, m in sorted(set(msgs)): print('%s:%d: %s %s' % (p, line, sev, m))
     if not opt.quiet:
-        note = '' if stock else '  (no stock knowledge found: argument-count and id-reference checks were skipped)'
+        note = '; %d note(s)' % notes if notes else ''
+        if not known_stock: note += '  (no stock knowledge found: argument-count and id-reference checks were skipped)'
         print('%d file(s) checked, %d with findings%s' % (len(results), bad, note))
     return 1 if any(fa['error'] for fa in results.values()) else 0
 

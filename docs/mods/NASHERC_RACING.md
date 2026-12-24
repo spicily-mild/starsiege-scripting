@@ -331,10 +331,11 @@ functions answer to it.
 - `onMissionStart()` finds the walls by path.
 - Com. Sentinal on the triggers: `VERY IMPORTANT: Make sure that all of the triggers in the map have "Is Sphere"
   disabled. IF they DO NOT have it disabled, then errors in lap scoring WILL occur.`
-- In `RACE_WC_Atlanta.mis` and `RACE_WC_Daytona.mis` the five race triggers are boxes; the `ZenAll` pads are spheres
-  of radius 40.
-- In `RACE_WC_Talladega.mis` `pitroad` and `exitpitroad` are spheres too. The lap triggers are boxes in every Winston
-  Cup map of the Fan Pack.
+- In `RACE_WC_Atlanta.mis` and `RACE_WC_Daytona.mis` the five race triggers are boxes; the `ZenAll` pads are
+  40 x 40 x 40 with "Is Sphere" on. In a cube that changes nothing: the pad ends at its box [E, 1.004].
+- In `RACE_WC_Talladega.mis` `pitroad` and `exitpitroad` have "Is Sphere" on too. Their box is 20 x 70 x 40. By the same
+  reading the ends are cut off: they work only within about 20 meters of the middle (worked out, not run).
+  The lap triggers have "Is Sphere" off in every Winston Cup map of the Fan Pack.
 - A third wall, `MissionGroup\StartGates\ExtraWall`, is optional: "this is used only if you need an extra wall to move
   at the start of the race" (line 695). Six tracks have one (`RACE_WC_Daytona.mis` is one of them). It is not in the
   instructions.

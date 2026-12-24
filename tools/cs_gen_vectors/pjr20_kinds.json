@@ -1,0 +1,30 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "HUNT_A",
+   "objects": [
+    {
+     "id": "d1",
+     "kind": "drop",
+     "team": "none",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "script": {
+    "kind": "hunter_map",
+    "mission_name": "HUNT_B",
+    "music": [
+     "SS3"
+    ],
+    "planet_sound": "mars"
+   },
+   "terrain": {
+    "map": "DM_Avalanche"
+   }
+  }
+ ],
+ "type": "map"
+}

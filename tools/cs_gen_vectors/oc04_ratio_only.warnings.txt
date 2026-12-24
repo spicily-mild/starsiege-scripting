@@ -1,0 +1,1 @@
+planet_sound: "temperate" is silent: temperateSounds() of the stock missionStdLib.cs plays no sound. It does no harm. For sound, write stormSounds(); (rain and thunder): the library's own comment says "for Temperate", and the stock mission cd1.cs starts it there. This kind has no key for it: write that line into the finished script, below temperateSounds();

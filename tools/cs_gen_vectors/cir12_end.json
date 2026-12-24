@@ -1,0 +1,21 @@
+{
+ "author": "cs_gen vectors",
+ "end": {
+  "fade": 0.1,
+  "then": "debrief"
+ },
+ "kind": "cinematic",
+ "name": "cin_scene",
+ "preload": [
+  "ground.dtb",
+  "my ground.dtb"
+ ],
+ "shots": [
+  {
+   "camera": "path",
+   "path": "path1",
+   "seconds": 10
+  }
+ ],
+ "where": "own_mission"
+}

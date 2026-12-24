@@ -1,0 +1,3 @@
+where: "own" is not one of: own_mission, in_mission
+name: "cin_HA" is the name of a script that comes with the game: the game may run that one instead
+shots: must be a list of 1 to 20 shots, in the order they are shown

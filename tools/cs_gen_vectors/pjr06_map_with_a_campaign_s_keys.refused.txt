@@ -1,0 +1,8 @@
+folder: is for a campaign: a map has none
+campaign: is for a campaign: a map has none
+news: is for a campaign: a map has none
+events: is for a campaign: a map has none
+missions[0].own_code: is for a mission of a campaign: a map has none
+missions[0].planet: is for a mission of a campaign: a map has none
+missions[0].groups: is for a campaign: a map holds no groups of vehicles
+missions[0].name: must start with DM_, as the maps of this game do, and have 40 characters at most

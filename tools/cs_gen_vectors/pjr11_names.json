@@ -1,0 +1,159 @@
+{
+ "author": "cs_gen vectors",
+ "campaign": {
+  "start_date": 28300101
+ },
+ "events": [
+  {
+   "date": 28290412,
+   "text": "b",
+   "title": "a"
+  }
+ ],
+ "folder": "My Campaign",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "groups": [
+    {
+     "id": "g1",
+     "name": "Raiders"
+    },
+    {
+     "id": "g2",
+     "name": "Turrets"
+    },
+    {
+     "id": "g3",
+     "name": "1st"
+    },
+    {
+     "class": "IDgood",
+     "id": "g4",
+     "name": "Good"
+    },
+    {
+     "id": "g5",
+     "name": "a-b"
+    },
+    {
+     "id": "g6",
+     "name": "RAIDERS"
+    }
+   ],
+   "name": "na1",
+   "objects": [
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "start",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "b c",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "d4",
+     "kind": "drop",
+     "name": "",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "World",
+     "kind": "drop",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "d6",
+     "kind": "drop",
+     "name": "DropPointGroup7",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "group": "@g1",
+     "id": "h1",
+     "kind": "vehicle",
+     "name": "Lead",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "group": "@g1",
+     "id": "h2",
+     "kind": "vehicle",
+     "name": "LEAD",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    },
+    {
+     "id": "d7",
+     "kind": "drop",
+     "name": "raiders",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "group": "@g1",
+     "id": "g1",
+     "kind": "vehicle",
+     "team": "red",
+     "vehicle": 4,
+     "x": 10,
+     "y": 10
+    }
+   ],
+   "script": {
+    "end_date": 28300110,
+    "location": "Tharsis",
+    "long_brief": "Go to Nav Alpha and clear the road.",
+    "lost_text": "The road stays closed.",
+    "music": [
+     "SS3",
+     "Cyberntx"
+    ],
+    "objectives": [
+     {
+      "destroy": "@g3",
+      "short": "a"
+     },
+     {
+      "destroy": "@g4",
+      "short": "b"
+     }
+    ],
+    "operation": "Dawn Patrol",
+    "short_brief": "Clear the road.",
+    "title": "First Light",
+    "won_text": "The road is open."
+   },
+   "terrain": {
+    "map": "HA0"
+   }
+  }
+ ],
+ "news": [
+  {
+   "date": 28291230,
+   "source": "news_net",
+   "text": "b",
+   "ticker": "a"
+  }
+ ],
+ "type": "campaign"
+}

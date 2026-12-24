@@ -33,12 +33,17 @@ argument (`commands.md`, section 5); counts of the forms in the corpus (`corpus-
 - **A repeating check is a function that schedules itself again, with a stop condition.** Only a server started from
   the command line clears pending schedules at a map change: stock `loadMission()` calls `flushConsoleScheduler()` only
   when `$CmdLineServer` is true (`stdlib.cs`; `SKILL.md` 2.1) [S]. On a hosted game a timer goes on into the next
-  mission (below). Two forms stop it:
+  mission (below). Two forms stop it, and a third stops only a second copy:
   - a generation counter in a `$global`, which stale timers compare with the number they were given, and quit: Rock's
     `RocksRandomThoughts.cs`, `$RRTStartID`, the one script of the corpus that does it [C]; worked out in
     `patterns.md` 3;
   - `flushConsoleScheduler()` in `onMissionEnd()`, which cancels every pending schedule, the stock libraries' too
     (about 50 community maps, `patterns.md` 3) [C].
+  - a time stamp: the function stamps the time each round and quits when the last stamp is younger than half its
+    interval, `if ($my_time != "") { if (getSimTime() - $my_time < 0.5 * $my_freq) return; } $my_time = getSimTime();`
+    ([OF]Pincushion, SQCGen 4.0, `qcx::daemon()`) [C]. In a server script set the stamp to
+    `""` just before the line that starts the timer on each map: a dedicated server sets the clock back at a map change,
+    and an old stamp would then stop the timer (a proposal, not run).
 - **A function that schedules itself again must pass on every argument.** `distCheck(%id1, %id2, %maxDist, %callBack,
   %time, %dir, %params)` in stock `cb3.cs` and `cd3.cs` leaves `%params` out of its own `schedule()` text, so from the
   second check on the function it calls back gets nothing: `cb3.cs`'s `escapeConvoy(%id)` no id [S]. An argument that

@@ -1,0 +1,1 @@
+warn_range: must be smaller than king_range: the King is warned at the first and loses the crown past the second. You gave no warn_range, so the usual 150 counts: give a smaller one too

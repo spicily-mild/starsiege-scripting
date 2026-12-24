@@ -114,7 +114,7 @@ file gives it one line and points.
 | The language: tokens, statements, values, scope, syntax errors | this file, section 1; every case: `references/language-details.md` |
 | A command: its arguments, what it returns, what the runs showed | `references/commands.md` (does a name exist: `references/command-index.md`) |
 | How to read a script: the steps, the reader tool, a worked reading | `references/reading-scripts.md` |
-| A kind of script: skeletons, settings files, stock library helpers, the load order, maps and files, the `$server::` switches; the stock vehicle ids with each vehicle's name and class (for `newObject`, `allowVehicle`) | `references/script-kinds.md` (vehicle ids: section 6) |
+| A kind of script: skeletons, cinematics, settings files, stock library helpers, the load order, maps and files, the `$server::` switches; the stock vehicle ids with each vehicle's name and class (for `newObject`, `allowVehicle`) | `references/script-kinds.md` (vehicle ids: section 6) |
 | A callback: its name and arguments (this file, section 4); how the engine picks the handler, what each callback is told | `references/handlers.md` |
 | The stock libraries' callbacks and scoreboard functions, their code whole | `references/stock-callbacks.md` (generated) |
 | The scoreboard: how a column works and the board's limits | `references/basics.md`, "Scoreboard"; what each game type puts in the columns, scoring: `references/patterns.md`, section 9 |
@@ -485,7 +485,7 @@ What each callback is told, case by case: `references/handlers.md`.
 | `structure::onAttacked(%this, %attacker)`, `onDestroyed(%this, %destroyer)`, `onScan(%scanned, %scanner, %string)`, `onAdd`, `onDisabled`, `onEnabled` | ids | static shapes; `onAdd` fires while the `.mis` loads, before `onMissionLoad` [R, 1.003r]. Stock hears a generator destroyed in play by its class handler (`WAR_Martian_Standoff.cs`'s `redGen1::structure::onDestroyed`) [S]. `damageObject()` on a structure nothing had attacked calls neither `onAttacked` nor `onDestroyed` [R, retail 1.000]; once a structure has been attacked, `onAttacked` runs for every damage event on it [E, 1.004] (`references/handlers.md`) |
 | `turret::onAttacked`, `onDestroyed`, `onAdd`, `onDisabled`, `onEnabled` | ids | |
 | `trigger::onEnter(%trigger, %obj)`, `onContact`, `onLeave`, also `onAdd`, `onEnabled`, `onDisabled` | ids | `%obj` is the object inside, for a vehicle its vehicle ID [S]; `onContact` repeats while the object stays inside [C] |
-| `<path>::camera::waypointN(%this)` | — | a camera path reaches waypoint N (cinematics) |
+| `<path>::camera::waypointN(%this)` | — | a camera path reaches waypoint N, counted from 1; 1 runs as the path starts (`references/script-kinds.md` 2, "Cinematics") |
 | `remote<Name>(%sender, args…)` | sender id | another machine called `remoteEval(target, Name, args…)` (section 7) [R, 1.003r and 1.000] |
 
 There are no other `vehicle::` / `structure::` / `turret::` / `trigger::` events; a handler with any other name
@@ -498,8 +498,10 @@ Every command by purpose, with every note: `references/commands.md`, sections 1-
 (`<f0>`…`<f6>`, `<jl>`, `<S#>`, ...; filter `<` from chat on a server): its section 12. The ones every script uses:
 
 - `say(to, channel, text [, wav…])`: `to` is 0 (all), a player ID, or an **unstarred** team tag. `channel` is a number
-  of the script's choosing (0–65535) that `killChannel()` and `flushChannel()` can silence; stock's death messages use
-  0 (`references/commands.md`, section 1). Also `messageBox(player, text)`, `setHudTimer`, `playSound`, `echo`.
+  of the script's choosing (0–65535) that `killChannel()` and `flushChannel()` can silence; stock's death messages use 0
+  (`references/commands.md`, section 1). While a line's sound plays, at most three more lines wait on its channel (the
+  checker warns); two speakers take two channels (the same section, "Lines on one channel"). Also `messageBox(player,
+  text)`, `setHudTimer`, `playSound`, `echo`.
 - `getObjectId(path)`, `getDistance`, `getPosition`/`setPosition`: **`setPosition` takes the heading in degrees,
   `getPosition(v, rot)` gives radians** (`getPosition(v, d)` gives degrees) [R, 1.003r and 1.000]. A joined player's
   vehicle keeps its heading under `setPosition` [R, retail 1.000 server, 1.003r and 1.000 clients]. The map's middle
@@ -563,8 +565,8 @@ function checks who is asking and never passes a player's text into `eval`, `sch
   another is posted: end a posted move or turn with `IDACTION_STOP` 1 and a posted `IDACTION_FIRE` 1 with
   `IDACTION_FIRE` -1; 0 is not a release [R, 1.000 server, 1.003r client]. After the stop the same value posted again
   does nothing: post another one in between, `"-0.1"` before a 1 [E, 1.004]. By a reading of the exe, a posted 0 or
-  fraction arrives as written only as text with a sign, `"-0"`, `"+0.5"` [E, retail 1.000 and 1.004; not run]. Why, and
-  every posted value: `references/commands.md`, section 4.
+  fraction arrives as written only as text with a sign, `"-0"`, `"+0.5"` (the checker warns) [E, retail 1.000 and 1.004;
+  not run]. Why, and every posted value: `references/commands.md`, section 4.
 - **It is a client's script on its own vehicle.** A server's script that posted `IDACTION_SPEED` 1 or
   `IDACTION_STOP` 1 to a Herc it made, with nobody joined, ended the retail 1.000 server [R, 1.000; 1.004 not run]:
   move AI with `order()` (section 8). Servers do post shield actions to their AI [C]; the forms:
@@ -620,7 +622,7 @@ each: `starsiege-ai-pilots`, section 4.
 |---|---|
 | `Clear`, `Retreat` | none |
 | `Attack` | target id, or `Pick(...)`; `0` empties the AI's target at once; what it then does (a guard goes home or retakes, an AI with no order retakes): `starsiege-ai-pilots`, section 4 [R, 1.000] |
-| `Guard` | object, path/group string, or `x, y, z` (`order(%v, guard, %x, %y, %z);`; a Herc ignores the z, a flyer takes its height from it; scripts pass `getTerrainHeight(%x, %y)` [C]). A nav marker the script has just made reads `0 0` in that tick, and a Guard order to it then sends the AI to the map's origin: order it 1 s later (the checker warns) [R, 1.003r] |
+| `Guard` | object, path/group string, or `x, y, z` (`order(%v, guard, %x, %y, %z);`; a Herc ignores the z, a flyer takes its height from it; scripts pass `getTerrainHeight(%x, %y)` [C]). A nav marker the script has just made reads `0 0` in that tick, and a Guard order to it then sends the AI to the map's origin: order it 1 s later (the checker warns) [R, 1.003r]. A flyer sent to `x, y, z` circles there and never lands: give it one marker (the checker warns) [R, 1.000, a Terran Dropship] |
 | `Formation` | formation name, from `newFormation(name, x,y,z, …)`; stock has `Delta`, `SingleFile`, `Pickup`, `Att0`…`Att8` [S]. A name that was never defined gives some other formation, by chance and with no message [E, 1.004; not run]; with no name, the squad's "Join On Me" order (stock `HA3.cs`: `order( "PlayerSquad/SquadMate1", Formation );`) [S] |
 | `Speed` | `low`, `medium`, `high`; anything else means `low` |
 | `MakeLeader`, `HoldFire`, `HoldPosition`, `Cloak`, `ShutDown`, `ZigZag`, `UseActiveRadar`, `Acknowledge` | bool |
@@ -630,8 +632,9 @@ each: `starsiege-ai-pilots`, section 4.
 
 **Order booleans accept only `true`, `on` or `set` as "on", in any case; any other value, `1`, `yes` and a missing
 value included, means off** [R, 1.003r, run with `HoldFire`]. Two exceptions, both for flyers: `ShutDown` and
-`HoldPosition` do the same with `false` as with `true` (`starsiege-ai-pilots`, section 4), and `FlyThrough` is on for
-a word that begins with `t` or `1`, so `on` and `set` switch it off [E, 1.004; not run]: write `true`, as stock does.
+`HoldPosition` do the same with `false` as with `true` (`starsiege-ai-pilots`, section 4; the checker warns at
+`ShutDown`), and `FlyThrough` is on for a word that begins with `t` or `1`, so `on` and `set` switch it off [E, 1.004;
+not run]: write `true`, as stock does.
 Stock `WAR_Martian_Standoff.cs` takes a turret off-line with `order( "MissionGroup/redBase/t1", shutdown, True );` [S].
 `orderSquadMate(...)` is the same command with squad radio chatter. The stock formation pattern is three calls:
 `order(leader, MakeLeader, true);` `order(leader, Speed, Low);` `order(groupPath, Formation, name);` [S].

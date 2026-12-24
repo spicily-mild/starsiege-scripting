@@ -1,0 +1,21 @@
+{
+ "author": "cs_gen vectors",
+ "end": {
+  "then": "black"
+ },
+ "kind": "cinematic",
+ "name": "campaign",
+ "preload": [
+  "a.dtb"
+ ],
+ "shots": [
+  {
+   "camera": "path",
+   "in": 0,
+   "path": "path1",
+   "seconds": 10
+  }
+ ],
+ "stars": false,
+ "where": "in_mission"
+}

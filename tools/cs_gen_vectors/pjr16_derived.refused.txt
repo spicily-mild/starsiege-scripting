@@ -1,0 +1,8 @@
+missions[0].script.name: must not be given: it stands beside "script", in the mission
+missions[0].script.next_mission: must not be given: it follows from the order of the missions. And no mission of the project is called "de3"
+missions[0].script.patrols: must not be given: it follows from the key patrol of the groups
+missions[0].script.planet: must not be given: it stands beside "script", in the mission
+missions[0].script.kind: must not be given: every mission of a campaign is a campaign_mission
+missions[0].terrain.own: must be the name of your terrain file without .ted.vol and without a folder: MyLand for MyLand.ted.vol
+missions[1].script.next_mission: must not be given: it follows from the order of the missions
+missions[1].terrain: must have "map", or "own" and "world"

@@ -775,7 +775,8 @@ All were read in the code. The biggest trap has its own part above:
 - CTF rules: `RocksRules()` knows only DM and TDM.
 - The random password is made in `RocksPasswordInit()`.
 - Names in the ban list: the package does not double a backslash, nor does it treat quotation marks.
-- Alt-b: read in 1.004's code, the game keeps a ban by address and port [E].
+- Alt-b uses the game's own ban. The game forgets it when the server restarts [C], and it is no lasting ban. For that,
+  use the ban list, or block the player's IP address in the server's firewall.
 - Skirmish restart: `RocksServerRestart()` sends the reason to `%admin`, which is empty there.
 
 </details>

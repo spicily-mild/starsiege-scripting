@@ -1,0 +1,8 @@
+shots[5].black: must be a number from 0.1 to 3 with at most 2 digits after the point
+shots[5].own_colour: is required with "colour": "own"
+shots[6].own_colour: needs "colour": "own" beside it
+shots[7].own_colour: must be a list of three numbers from 0 to 1, with at most 2 digits after the point: red, green and blue
+shots[8].colour: "Black" must be written "black" (the case matters)
+shots[2].in: is a fade, but the shot before it ends with a cut. Give that one an "out" too
+shots[3].in: is a cut, but the shot before it fades out: the picture would stay dark. Make that "out" 0 too
+shots[4].seconds: too short for its fades, and for the dark pause before the next shot if there is one

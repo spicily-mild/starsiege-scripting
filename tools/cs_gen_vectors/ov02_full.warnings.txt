@@ -1,0 +1,1 @@
+planet_sound: "temperate" is silent: temperateSounds() of the stock missionStdLib.cs plays no sound. It does no harm

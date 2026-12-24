@@ -1,0 +1,25 @@
+{
+ "author": "me",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "DM_My_First",
+   "objects": [
+    {
+     "id": "o1",
+     "kind": "drop",
+     "team": "none",
+     "x": 120,
+     "y": -340
+    }
+   ],
+   "script": {
+    "game_type": "dm"
+   },
+   "terrain": {
+    "map": "DM_Avalanche"
+   }
+  }
+ ],
+ "type": "map"
+}

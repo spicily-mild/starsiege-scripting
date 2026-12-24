@@ -88,7 +88,9 @@ statements tagged [R] have been seen in the game. This is a description of behav
    the stock file too, unless yours replaces it), weapons pointing at missing projectiles, default loadouts naming
    missing parts, damage parents that are not components of the vehicle, `newConfiguration` fractions that do not
    total 1, tags that no stock string table and no file given defines (give your own strings file in the same run),
-   and syntax errors. It does not check whether a component fits its mount point (Checklist 2).
+   and syntax errors. A note, `N`, says that a default component is larger than its mount point, which leaves it out of
+   the vehicle [E, 1.004; not run]. **It does not check the mount point's list of allowed types:** do that by hand
+   (Checklist 2).
    On the retail files it reports what Dynamix shipped [S]: the misspelt damage parent `RighThigh` in eight Cybrid Herc
    files; configuration fractions that do not total 1 in `datFlyer_cy_advo.cs` and `datFlyer_cy_cons.cs`; the wing
    damage parents `Left_WingA`/`Right_WingA` in both Banshees; two default weapons on the one-hard-point
@@ -215,9 +217,11 @@ What the code does with these [E]:
   files, and any loadout a player fits it to); a projectile's `Damage` reaches every weapon and turret that fires it.
   The Apocalypse is five definitions (ids 1, 10, 40, 43, 50) with four different default engines (108, 109, 110, 113)
   [S]. To change one vehicle alone, change its own file (`hercPos`, its default loadout).
-- **A flyer's speed reaches the players only up to 64 m/s in each direction.** Beyond it the sign turns over, and their
-  game moves the flyer the wrong way [E, 1.004; not run]. Stock's own `flyerPos` rows pass it (fall 100, flight 55 or
-  70) [S]; keep a new flyer's below 64. The columns are not a hard limit: a Banshee flown by the computer reached about
+- **A flyer's speed reaches the players only up to 64 m/s in each direction.** Beyond it the sign turns over, and
+  their game moves the flyer the wrong way [E, 1.004; not run]. Stock's own `flyerPos` rows pass it (fall 100, flight
+  55 or 70) [S]; keep a new flyer's below 64. A flyer that comes down whole falls with 9.8 m/s2 up to its
+  `maxFallVel`: 100 m/s for the Terran Dropship, from 600 m in about 11 s [E, 1.004; not run]; so by the same rule its
+  fall can look wrong to the players. The columns are not a hard limit: a Banshee flown by the computer reached about
   165 m/s with 55 in its row, why is not known [R, a 1.004-based build].
 - **Collision sphere.** `hercColl`, `tankColl` and `droneColl` store a centre offset and the radius (`sphereRad`). **No
   data command sets a flyer's collision radius, and no script can:** `flyerColl` takes the same four columns but stores
@@ -231,19 +235,24 @@ What the code does with these [E]:
   that lacks one the game reads memory that is not its own and can crash [E, 1.004; not run]: look before you give a
   tank a shape made for something else.
 - **Skins** come from the tag (the abbreviation, `hercBase`'s second argument, `"BASL"`; `tankBase`, `flyerBase`,
-  `droneBase` alike). A vehicle file's skin (`skins\basl_xxx.bmp`) replaces every texture of the shape whose bitmap
-  name starts with the first 4 letters of the tag and `_` (`basl_*`, any case); the vehicle lab lists
-  `skins\<whole tag>_*.bmp`. A skin name of 32 characters or more, one the game cannot find, or one on a shape with no
-  such bitmap is refused with no message: the vehicle keeps its stock look, and a saved vehicle file keeps the name
-  [E, retail 1.000 and 1.004 read alike; the refusals not run; a skin that drew: `starsiege-cs-scripting`,
-  `commands.md`, `loadObject`]. With retail 1.000's data scripts 35 of the 82 vehicle definitions have no such bitmap,
-  so no skin ever shows on them: all 19 drones; the flyers CY_CONS, CY_DROP, KN_DROP, TR_CARG, TR_CONV, TR_DRAC,
-  TR_DROP, TR_ESCAPE; the Herc CY_PROM (its bitmap is `cy_PROM.BMP`); the tanks CY_ARTL, RB_ARTL, RB_PNCR, SS_BUS,
-  HA_SUPER_PRED (tag `SPRED`), TR_NIKE, TR_SUPR (tag `TRUPSR`) (the `IDVEH_` names) [E, the same reading]. Jenetrix's
-  SS Skin Mod gives 12 of these vehicles a tag that matches their bitmaps (e.g. `"PRED"` for `"SPRED"` in
-  `datTank_superPred.cs`, `"SUPR"` for `TRUPSR` in `datTank_tr_supr.cs`, `"NIKE"`, `"BUS"`, `"OMNI"`); its first
-  version keeps Dynamix's line as a comment above its own, and its readme lists 16 vehicles it makes skinnable [C]. An
-  install with these short tags carries that mod, not Dynamix's files.
+  `droneBase` alike). A vehicle file's skin (`skins\basl_xxx.bmp`) replaces every texture of the shape whose bitmap name
+  starts with the first 4 letters of the tag and `_` (`basl_*`, any case); the vehicle lab lists
+  `skins\<whole tag>_*.bmp`. A skin name of 32 characters or more, one the game cannot find, or one on a shape with no such bitmap is
+  refused with no message: the vehicle keeps its stock look, and a saved vehicle file keeps the name [E, retail 1.000
+  and 1.004 read alike; the refusals not run; a skin that drew: `starsiege-cs-scripting`, `commands.md`, `loadObject`].
+  With retail 1.000's data scripts 35 of the 82 vehicle definitions have no such bitmap, so no skin ever shows on them:
+  all 19 drones; the flyers CY_CONS, CY_DROP, KN_DROP, TR_CARG, TR_CONV, TR_DRAC, TR_DROP, TR_ESCAPE; the Herc CY_PROM
+  (its bitmap is `cy_PROM.BMP`); the tanks CY_ARTL, RB_ARTL, RB_PNCR, SS_BUS, HA_SUPER_PRED (tag `SPRED`), TR_NIKE,
+  TR_SUPR (tag `TRUPSR`) (the `IDVEH_` names) [E, the same reading]. Jenetrix's SS Skin Mod gives 12 of these vehicles a
+  tag that matches their bitmaps (e.g. `"PRED"` for `"SPRED"` in `datTank_superPred.cs`, `"SUPR"` for `TRUPSR` in
+  `datTank_tr_supr.cs`, `"NIKE"`, `"BUS"`, `"OMNI"`); its first version keeps Dynamix's line as a comment above its own,
+  and its readme lists 16 vehicles it makes skinnable [C]. An install with these short tags carries that mod, not
+  Dynamix's files.
+- **A skin given by hand** (Raven [M.I.B.]) [C]: open a map in the mission editor and drop in with your vehicle. Copy and
+  paste it (Ctrl+C, Ctrl+V), select the copy, press F2, write a bitmap of the game into `skin` and press Apply. Note the
+  copy's id, then type in the console `focusserver(); storeObject(<id>, "vehicles\\new_name.veh"); focusclient();`. Load
+  the new vehicle once in the vehicle lab and save it again: without that the skin falls back when you join another
+  server. A shape with no matching bitmap keeps its stock look (above).
 - **Hard points** take weapons: sizes `S M L X`, sides `T B L R` (and `I` for internal); the X/Z rotation ranges stop a
   weapon firing into its own vehicle. When the damage parent is destroyed the weapon goes with it. Stock vehicles have
   at most 6 hard points [S]. **A weapon with an id below 100 fits only a hard point whose
@@ -252,14 +261,24 @@ What the code does with these [E]:
   special weapon there [S]: the bombs 10 and 11 on the two Banshees' wing hard points, 1 (the Nike siege gun) on
   `datTank_tr_nike.cs`, 3 on the Disrupter tanks, the artillery guns 20 and 21 on the artillery tanks, the bus and the
   Super Predator. The Banshees and the Super Predator carry ordinary weapons by default on those same hard points (127
-  and 113) [S].
+  and 113) [S]. Mods give their own weapons a mount the same way: the Dark Lord mod's `datTank_DL_char.cs` has
+  `hardPointSpecial(6)` and carries weapon 6 by default, X ModSet 2's `DatTank_tr_snpk.cs` has `HardPointSpecial(9)` and
+  weapon 9 [C].
+- **The X, Y and Z of `newHardPoint` count from the part named `head0` in the model;** its fourth argument names only
+  the part whose loss takes the weapon away. All stock vehicles with hard points have a `head0` [E, 1.004, and
+  measured in the models; not run].
 - **Mount points** list the component types they accept (`Engine, Reactor, Computer, Shield, Armor, Sensors, ECM,
   ThermalDiffuser, LaserTargeting, NanoRepair, Battery, Cloak, FieldStabilizer, ammoPack, LifeSupport, ShieldModulator,
   ShieldCapacitor, ShieldAmplifier, Capacitor, AgravGenerator, TurbineBoost, RocketBooster`); the game checks size and
   type when a component is mounted. A component that does not fit is left out with no message; a weapon that does not
   fit its hard point leaves a line in the console [E, 1.004; not run]. Give a vehicle 12 mount points at most: the game
-  has room for no more [E, 1.004; not run]; stock's most is 8 [S]. A vehicle needs at least an engine, a reactor and a
-  computer to run [C]. A Herc's or tank's armor mount point has damage parent `none`; a flyer's has `FlyerBody` [S].
+  has room for no more [E, 1.004; not run]; stock's most is 8 [S].
+  A vehicle needs at least an engine, a reactor and a computer to run [C]. A Herc's or tank's armor mount point has
+  damage parent `none`; a flyer's has `FlyerBody` [S].
+- **A drone** has only an engine and a reactor in stock, all 19 of them (id 94, `datDrone_cy_omni.cs`, armor too) [S].
+  By the code a shield, jammer or thermal diffuser that the data file mounts should work on a drone as on a tank; the
+  file needs a mount point that takes such a part. A weapon would not fire: a drone has no weapon update [E, 1.004;
+  not run].
 - **`newComponent` / `newConfiguration`** build the damage model. Internal systems (`Armor`, `LeftServos`,
   `RightServos`) have parent `none`; external parts (Pelvis, Head, legs, pods…) chain by parent.
   The servos work for Hercs and tanks only: a flyer's movement never reads them, its engine parts carry lift, pitch and
@@ -654,9 +673,13 @@ corpus define ids no stock file has). The steps:
 - `*.strings.cs`: tag definitions, `IDNAME = number, "text";`. **A tag is defined once** (a second definition of its id
   is refused, the first text stays). To change a stock name or description, use a loose edited copy of the whole
   `sim.strings.cs` in the game folder, read at start-up; for a mod's own text, new tags and ids in a file of its own
-  (Adding a new weapon, step 3; `starsiege-cs-scripting`, section 1.2).
+  (Adding a new weapon, step 3; `starsiege-cs-scripting`, section 1.2). **Translating:** leave the `IDSTR_PLANET_*`
+  texts in `gui.strings.cs` as they are, because scripts use them as fixed words; the planet names to translate are
+  `IDSTR_ADN_PLANET_*` in `addendum.strings.cs` [S, Dynamix's comment].
 - `defaultVehicles.cs`, `registerObjects.cs`: the vehicle list and the mission editor's object menu
-  (`MissionRegObject(category, label, MissionCreateObject, name, Class, args…)`).
+  (`ME::RegisterObject(category, text, ME::CreateObject, name, Class, args...);`; `ME::RegisterObject(category,
+  $separator);` draws a line between entries) [S, 1.004]. `winMissionEditor.cs` still has the older form,
+  `MissionRegObject(...)` [S].
 
 ## Checklist for an edit
 

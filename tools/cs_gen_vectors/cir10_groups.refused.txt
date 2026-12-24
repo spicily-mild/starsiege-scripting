@@ -1,0 +1,13 @@
+groups[1]: must be an object such as {"group": "MissionGroup/convoy", "leader": "MissionGroup/convoy/lead"}
+groups[2].formation: needs a leader: the others keep their places behind it
+groups[3].group: "missiongroup/A" is named twice. For a second order use "do" in a shot
+groups[3].places: is required with "formation": "places"
+groups[4].places: must be a list of 1 to 8 places: one for each vehicle behind the leader
+groups[5].places: needs "formation": "places" beside it
+groups[5].path: is required with "shot" or "at": they say when the group sets off along its path
+groups[6].places[1]: must be an object such as {"x": 20, "y": -20}
+groups[6].places[2].x: must be a whole number from -1000 to 1000 (metres from the leader; below 0 for y is behind it)
+groups[6].places[2].y: is required
+groups[7].shot: is required with "at": the shot from whose start the seconds are counted
+groups[8].shot: there is no such shot
+groups[9].at: comes after the end of that shot, which its "seconds" give
