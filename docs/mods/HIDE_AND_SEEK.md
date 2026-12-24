@@ -246,9 +246,9 @@ needs 10 seconds to recharge.
 
 ### Put the files in place
 
-1. Copy the `H&S_` maps, `BoostStdLib.cs` and `repath.cs` into the game's `multiplayer` folder. The readme says to put
-   `repath.cs` there "along with all the maps".
-2. Do you have a `repath.cs` there already? The readme says to overwrite it. Make a backup first.
+1. Copy the `H&S_` maps and `BoostStdLib.cs` into the game's `multiplayer` folder.
+2. Copy `repath.cs` into the Starsiege folder, beside `Starsiege.exe`. Do you have a `repath.cs` there already? The
+   readme says to overwrite it. Make a backup first. It counts from the next start.
 3. For a dedicated server, copy the two server files into the game folder, beside the stock `Server_*.cs` files.
 
 **Players install nothing.** The maps use terrain that comes with the game, and the mod has no script for the player's
@@ -277,8 +277,12 @@ How to run a server in general is in [`SERVERS_AND_LIFECYCLE.md`](../SERVERS_AND
 <details>
 <summary>Evidence and details</summary>
 
-- Steps 1 and 2 of the first list are from `MIB_MapPack6_Readme.rtf` and the readme of 6.1 [C]. They do not say where
-  the server files go; step 3 follows where the stock ones are [S].
+- Steps 1 and 2 of the first list are from `MIB_MapPack6_Readme.rtf` and the readme of 6.1 [C], except the place of
+  `repath.cs` (next point). They do not say where the server files go; step 3 follows where the stock ones are [S].
+- **Where `repath.cs` goes:** the readme says "in the multiplayer folder along with all the maps". But stock
+  `console.cs` runs `repath` before `multiplayer` is on the search path, and the game looks for it first in the game
+  folder and `scripts\` [S, E; read, not run]. Slade's campaign packs put the same kind of file into the Starsiege
+  folder [C].
 - The readme says that the pack's maps "DO NOT require you to have any special terrain files to play". On a stock
   terrain only the server needs the `.mis` and `.cs`: see [`SERVERS_AND_LIFECYCLE.md`](../SERVERS_AND_LIFECYCLE.md), "When a player cannot join".
 - That `&` ends a command is how the Windows command line works; the mod's files say nothing about it.

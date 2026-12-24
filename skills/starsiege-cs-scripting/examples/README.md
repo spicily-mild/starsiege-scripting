@@ -13,7 +13,7 @@ a proposal, not an example.
 
 The code of each is the code that was run; only the comments at its head were written again for a reader who has
 only the file (and the names were given the prefix `ss_`). Give your own names a short prefix of your own in the same
-way, so that they cannot meet a stock or community name (the `.cs` skill, section 1.2).
+way, so that they cannot meet a stock or community name (the `.cs` skill, section 1.2; `GETTING_STARTED.md`, section 9).
 
-The script generator's test vectors (`cs_gen/`; in the release, `tools/cs_gen_vectors/`) are not examples: they were
-not run in the game (`CS_GEN.md`, section 9).
+The script generator's test vectors (in the release, `tools/cs_gen_vectors/`) are not examples: they were not run in
+the game (`CS_GEN.md`, section 9).

@@ -44,9 +44,16 @@ All of them go into the folder `multiplayer` of the game.
 
 1. In `multiplayer`, copy `DM_Avalanche.mis` and call the copy `DM_Avalanche_Streak.mis`. Change nothing in it.
 2. Put `recordsLib.cs`, `rcd_records.cs` and `DM_Avalanche_Streak.cs` beside it.
-3. Start the game, choose Multiplayer, Create Game, and pick `DM_Avalanche_Streak`. On a dedicated server (one that
-   runs on its own, with a server file such as `Server_DM_ALL.cs`) write the name into a copy of that file instead:
+3. Start the game, choose Multiplayer, Create Game, and pick `DM_Avalanche_Streak` as deathmatch.
+
+**On a dedicated server** (one that runs on its own, with a server file) do this in place of step 3. The server files lie in
+the game's main folder, where `Starsiege.exe` is.
+
+1. Make a copy of `Server_DM_ALL.cs` and name it `Server_Records.cs`. Open the copy in Notepad.
+2. Change this line where it stands. Do not write it a second time, because a later line wins:
    `$MissionCycling::Stage0 = "DM_Avalanche_Streak";`
+3. Delete the other lines that begin with `$MissionCycling::Stage`.
+4. Start the server with `Starsiege.exe -s Server_Records.cs`.
 
 The rule of this map: your kills count in a row until you are destroyed, leave, or the map ends. A kill counts only when
 the other player had hit somebody since dropping in. So a friend who stands still, or a player who has only just
@@ -59,8 +66,12 @@ is no record.
    `RACE_WC_Atlanta.mis` into `multiplayer`. The race is by Com. Sentinal [M.I.B.], the track by Gen. Deathrow [M.I.B.].
 2. Copy `RACE_WC_Atlanta.mis` and call the copy `RACE_WC_Atlanta_Records.mis`. Change nothing in it.
 3. Put `recordsLib.cs`, `rcd_records.cs` and `RACE_WC_Atlanta_Records.cs` beside it.
-4. Host it like any NASHERC track. On a dedicated server use the pack's `Server_NASHERC_WC.cs`, with
-   `$MissionCycling::Stage0 = "RACE_WC_Atlanta_Records";`
+4. Host it like any NASHERC track, as deathmatch.
+
+**On a dedicated server** take the pack's own server file. Put a copy of `Server_NASHERC_WC.cs` into the game's main folder,
+where `Starsiege.exe` is, not into `multiplayer`, and name it `Server_Race.cs`. Then go on as above from step 2, with
+`$MissionCycling::Stage0 = "RACE_WC_Atlanta_Records";` and `Starsiege.exe -s Server_Race.cs`. The other tracks in its list
+must go: they are not in your folder.
 
 **Any other NASHERC track:** open its `.cs` and `RACE_WC_Atlanta_Records.cs` in Notepad. Copy the part below
 `THE RECORDS` to the end of the track's file. Change two things in it:
@@ -68,7 +79,9 @@ is no record.
 - the key `"atlanta_wc_lap"`: another one for each track and each series
 - the `60`: seconds, a little less than the fastest lap you think possible
 
-If the track's file has one of those five functions already, put the lines inside it instead of adding a second one.
+The track's file has these five functions already, most of them with nothing in them. That does no harm: of two functions
+with one name the game keeps the last. But if there are lines in one of them, copy those lines into yours, or the track
+loses them. In the Fan Pack that is so on California, Deep Space, Phoenix, Sewer and Sidewinder.
 
 ## Settings
 
@@ -129,7 +142,7 @@ switch the first one off.
 
 ## Undo it
 
-Delete the four files and the two `.mis` copies, and take the maps' names out of your server file. In a
+Delete the four files, the two `.mis` copies and your server files. In a
 map of your own, take out the `exec` line and the lines with `rcd_`. Nothing else in the game was changed.
 
 ## What is not known

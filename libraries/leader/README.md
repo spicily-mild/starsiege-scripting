@@ -24,15 +24,18 @@ A destroyed player drops in again at once, as in every team game. Nobody sits ou
 
 **If somebody leaves the server:**
 
-- When everybody has left, the rounds won go back to 0. Who comes next begins a new game.
+- When everybody has left, the rounds won go back to 0. Who comes next begins a new game. The time limit of the map does
+  not begin anew (read in the game's program, not seen in play), so the next map may cut that game short.
 - The decoy follows a leader who leaves, or another team mate if there is no decoy.
 - If the enemy was the last to hit the leader, his leaving counts as his fall. The game gives the enemy that kill too.
 - The vehicle lab destroys your vehicle. A leader who goes there loses the round. The game information says so.
+- While no player at all is in the field, the computer's vehicles play the round to its end. The next one waits for a player.
 
 ## How many players it needs
 
 | Players | What it is like |
 |---|---|
+| more than seven on one side | the game goes on, but only seven of a side are taken back to the base: a team has seven drop points there. The rest are repaired where they stand. Now and then two may still arrive on one point |
 | four and more | the game as it is meant: from two against two on, each team has a leader and a decoy |
 | three | the single player is a leader without a decoy |
 | two | one against one, a duel for rounds. Better: the map with computer vehicles |
@@ -61,27 +64,37 @@ Only the server needs them.
 4. Only for the map with computer vehicles: see that there is a folder named `Temp` in your Starsiege folder. If not,
    make one.
 
-**To host from the game's menu:** choose Multiplayer, Create Game, the map, and Team Play.
+**To host from the game's menu:** choose Multiplayer, Create Game, the map, and Team Play. Leave the frag limit empty: it
+counts kills and would end the map before a team has its five rounds.
 
 The map leaves out Yellow and Purple. Their boxes may stay grey when you pick another map afterwards that does not set them
 itself, as most stock deathmatch maps do not. Start the game anew, and they are back.
 
-**For a dedicated server** (a server started on its own, for others to join), make a copy of `Server_TDM_ALL.cs`, name it
-for example `Server_Leader.cs`, and set these lines in it. The game reads the team lines only there:
+**For a dedicated server** (a server started on its own, for others to join):
 
-```
-$server::TeamPlay = true;
-$server::AllowTeamBlue = true;
-$server::AllowTeamRed = true;
-$server::AllowTeamYellow = false;
-$server::AllowTeamPurple = false;
-$MissionCycling::Stage0 = "TDM_Leader";
-$MissionCycling::Stage1 = "TDM_LeaderBots";
-$server::Mission = $MissionCycling::Stage0;
-```
+1. The server files lie in the game's main folder, where `Starsiege.exe` is. Make a copy of `Server_TDM_ALL.cs` there and
+   name it, for example, `Server_Leader.cs`.
+2. Open the copy in Notepad. Change these lines where they stand, so that they read as here. Do not write them a second
+   time: a later line wins. The game reads the team lines only there.
 
-Take out the other `$MissionCycling::Stage...` lines. The time limit (`$server::TimeLimit`, in minutes) still counts:
-give it 30 or more, or the map may end in the middle of a game.
+   ```
+   $server::FragLimit = 0;
+   $server::TimeLimit = 30;
+   $server::TeamPlay = true;
+   $server::AllowTeamRed = true;
+   $server::AllowTeamYellow = false;
+   $server::AllowTeamBlue = true;
+   $server::AllowTeamPurple = false;
+   $MissionCycling::Stage0 = "TDM_Leader";
+   $MissionCycling::Stage1 = "TDM_LeaderBots";
+   ```
+
+3. Delete the other lines that begin with `$MissionCycling::Stage`. If you want one of the two maps only, name it at `Stage0`
+   and delete `Stage1` too.
+4. Start the server with `Starsiege.exe -s Server_Leader.cs`.
+
+The time limit is in minutes. With less than 30 the map may end in the middle of a game. A frag limit would end it after so
+many kills.
 
 ## Settings
 
@@ -91,6 +104,7 @@ Write them into the map file, below the line `exec("leaderLib.cs");`.
 |---|---|---|
 | `$ldr_time` | 300 | seconds a round may last; at least 30 |
 | `$ldr_pause` | 15 | seconds between two rounds; at least 5. If a player of a team is still choosing a vehicle, it waits up to 15 more. In a map with computer vehicles make it longer than `$rwn_wait` of `respawnLib.cs`, or a team can start without a decoy |
+| `$ldr_spots` | 7 | drop points of one team in your map, 7 in nearly every stock map. No more players of a side than this go back to the base at the start of a round |
 | `$ldr_win` | 5 | rounds a team needs to win the game; 0 means that it goes on until the time limit |
 
 ## Putting it into a map of your own
@@ -117,8 +131,8 @@ one of the two scores.
 
 ## Taking it out again
 
-Delete the files you copied into `multiplayer`, and `TDM_Leader.mis` and `TDM_LeaderBots.mis`. Take their names out of
-your server file. No file of the game was changed. In a map of your own, delete the lines that begin with `ldr_` and the
+Delete the files you copied into `multiplayer`, `TDM_Leader.mis`, `TDM_LeaderBots.mis` and
+`Server_Leader.cs`. No file of the game was changed. In a map of your own, delete the lines that begin with `ldr_` and the
 `exec` line.
 
 ## What is not known yet

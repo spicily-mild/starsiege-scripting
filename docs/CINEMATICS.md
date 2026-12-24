@@ -965,6 +965,10 @@ it stop there or write a larger number.
 The player's vehicle stands on the map all this time, and enemies can shoot at it. For a scene in the middle of a fight,
 keep it short.
 
+**If the player's own vehicle has to act, use a stand-in.** While the screen is black, copy it with `cloneVehicle()`, move
+the real one far away, and point the camera at the copy (`campaign/haunts/aa0.cs`; Mercurial, ShatteredStar, Grailen;
+their mission ends there) [C; not run]. If play goes on, delete the copy and bring the player back (a proposal).
+
 ### Outline 4: at the start of a mission
 
 `HE1.cs` and `ca0.cs` show a scene before the player can move. They start it from `onSPClientInit()`, the function the

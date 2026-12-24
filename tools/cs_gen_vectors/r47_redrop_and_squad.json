@@ -1,0 +1,33 @@
+{
+ "ai_respawns": {
+  "groups": [
+   {
+    "group": "MissionGroup/a",
+    "place": "redrop",
+    "squad": "delta",
+    "way": "ship"
+   },
+   {
+    "group": "MissionGroup/b",
+    "place": "reDrop",
+    "squad": "",
+    "way": "pod"
+   },
+   {
+    "group": "MissionGroup/c",
+    "orders": "redrop",
+    "squad": "my wedge",
+    "way": "pod"
+   },
+   {
+    "group": "MissionGroup/d",
+    "squad": 1,
+    "way": "pod"
+   }
+  ]
+ },
+ "author": "cs_gen vectors",
+ "game_type": "tdm",
+ "kind": "map_script",
+ "mission_name": "TDM_A"
+}

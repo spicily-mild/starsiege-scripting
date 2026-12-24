@@ -4,7 +4,7 @@
 // moves the front to the next one. The war is won behind the last map, and then a new one begins. The state is kept in a
 // file, so the war goes on after a restart of the server.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; an emptied server, newcomers at the end, the double point: 2026-12-24
 //
 // HOW TO USE IT (team play, on the server; players need to download nothing). The whole map: TDM_Sector_War.cs
 //   1. Put this file and wbm_state.cs (the file the war is kept in) into multiplayer\.
@@ -21,17 +21,22 @@
 //         player::onRemove(%this)                      wbm_onRemove(%this);
 //         onMissionEnd()                               wbm_stop();
 //   Every map in the list needs drop points for Blue and for Red, and must be built on DMstdLib.cs. All stock DM_ maps
-//   but two are fine (DM_Fear_in_Isolation has both teams in one place, DM_Requiem_for_Gen_Lanz moves players about).
+//   but one are fine (DM_Requiem_for_Gen_Lanz moves players about). In a game hosted from the menu leave out DM_Impact
+//   too: its meteor showers would go on on the maps after it.
 //
 // THE RULES
 //   * The battle begins when both sides have somebody in the field.
-//   * An enemy vehicle destroyed: 1 point. 2 points while the other side has at least twice as many players.
+//   * An enemy vehicle destroyed: 1 point. 2 points while the other side has at least twice as many players;
+//     what a computer vehicle destroys is always 1 point.
 //   * The first side with $wbm_goal points wins. The side that has been driven back needs fewer.
 //   * After $wbm_minutes the side with more points wins. As many on both sides: the front stands still.
 //   * A side with no player gets computer vehicles until somebody joins it. With $wbm_bots at 0 the battle ends when a
 //     side has left: the other one wins if it is ahead, else the front stands still. So nobody wins by leaving.
 //   * A player who has been destroyed and stays out of the field for a minute counts as gone. With nobody at all in the
 //     field the battle waits, until its time is up or the server is empty.
+//   * Once the last player has left the server, the map ends, also when no battle had begun: the server's time limit
+//     runs from the first drop-in, also while nobody is there (read in the game's program, not seen in play). So it
+//     begins anew for whoever comes next.
 //
 // ON THE SERVER'S CONSOLE
 //   wbm_show();     prints the state of the war
@@ -142,7 +147,7 @@ function wbm_rules()
       %text = %text @ "<F2>LAST BATTLE\n<F0>" @ $wbm_s_news @ "\n\n";
    %text = %text @ "<F2>THIS BATTLE\n<F0>Destroy enemy vehicles: 1 point each, 2 points while they have at least twice as many players as you. Blue needs " @ wbm_need(1) @ ", Red needs " @ wbm_need(2) @ ". The side that has been driven back needs fewer. After " @ $wbm_minutes @ " minutes the side with more points wins.\n\n";
    if ($wbm_bots > 0)
-      %text = %text @ "A side with no player gets computer vehicles until somebody joins it.\n\n";
+      %text = %text @ "A side with no player gets computer vehicles until somebody joins it. What they destroy is always 1 point.\n\n";
    %text = %text @ "<F2>THE WAR\n<F0>The winner moves the front one map on. Who wins on the enemy's last map has won the war. Wars won: Blue " @ $wbm_s_won1 @ ", Red " @ $wbm_s_won2 @ ".";
    setGameInfo(%text);
 }
@@ -151,7 +156,7 @@ function wbm_rules()
 function wbm_onAdd(%this)
 {
    %player = playerManager::vehicleIdToPlayerNum(%this);
-   if (%player == 0 || $wbm_here == "")              // 0: a computer vehicle
+   if (%player == 0 || $wbm_here == "" || $wbm_state == "over")      // 0: a computer vehicle; over: the next map tells him
       return;
    %side = wbm_side(getTeam(%player));
    if (%player.wbm_told != $wbm_serial)
@@ -206,7 +211,8 @@ function wbm_onDestroyed(%destroyed, %destroyer)
       return;
    %own = wbm_players(%won);
    $wbm_points[%won]++;
-   if (%own > 0 && wbm_players(%lost) >= 2 * %own)
+   // the double point is for few players, not for the computer vehicles that fight on beside them
+   if (%own > 0 && playerManager::vehicleIdToPlayerNum(%destroyer) != 0 && wbm_players(%lost) >= 2 * %own)
       $wbm_points[%won]++;
    if ($wbm_points[%won] >= wbm_need(%won))
    {
@@ -368,8 +374,13 @@ function wbm_look(%serial)
    if (%n[1] == 0 && %n[2] == 0)
    {
       // somebody is still here, choosing a vehicle: the battle waits for him, at most until its time is up
-      if ($wbm_state == "on" && playerManager::getPlayerCount() == 0)
-         wbm_over(0);
+      if (playerManager::getPlayerCount() == 0)
+      {
+         if ($wbm_state == "on")
+            wbm_over(0);
+         else if ($wbm_left[1] >= 0 || $wbm_left[2] >= 0)
+            missionEndConditionMet();                // somebody was in the field: the server's time limit runs, begin it anew
+      }
       return;
    }
    %full = 1;

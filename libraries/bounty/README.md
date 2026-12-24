@@ -18,7 +18,8 @@ rules are changed: computer pilots fill the list, you may shoot back, and a targ
 | anybody else | minus 1, also below zero |
 
 - One line names your target and says where it is: `Target: Magpie (Seeker), 1200 m north-east. Points: 2 of 5.`
-  While it is more than 400 m away you read this again every 30 seconds.
+  While it is more than 400 m away you read this again about every 30 seconds; after a new target the first time can
+  take up to a minute. Shoot nobody before you have read your first target, some seconds after you drop in.
 - When your hunter hits you for the first time: `Ann hunts you. You may shoot back.`
 - When you hit somebody else: `Ben is not your target: a kill costs you a point.`
 - Scan somebody, and you read whether you may shoot.
@@ -28,7 +29,8 @@ rules are changed: computer pilots fill the list, you may shoot back, and a targ
 
 Nobody holds up the game. If somebody else destroys your target, or it leaves, you get another one at once. If you have
 not hit it for four minutes, you get another one too, as long as there is one. So hiding does not help. Whoever leaves
-the game, or goes to the vehicle lab, after the hunter's hit gives the hunter the point.
+the game, or goes to the vehicle lab, gives the hunter the point if the hunter's hit was the last one on him. A later
+hit by somebody else, or his own crash into a building, takes the point away.
 
 ## Who can play
 
@@ -59,10 +61,9 @@ All of them go into the folder `multiplayer` in your Starsiege folder.
 2. Put `bountyLib.cs` and the map's `.cs` file beside it.
 3. To play from your own game: choose Multiplayer, create a game, pick the map and choose deathmatch. Leave the field
    Frag Limit empty.
-4. For a dedicated server (one started on its own, with a server file) copy a stock server file such as
-   `Server_DM_ALL.cs` under a new name, and open the copy in Notepad. Change the first three lines below where they
-   stand. Delete the lines that begin with `$MissionCycling::Stage`, and write the last two in their place. Leave the
-   rest. With one map only, write only the line with `Stage0`.
+4. For a dedicated server (one started on its own, with a server file): the server files lie in the game's main folder,
+   where `Starsiege.exe` is. Make a copy of `Server_DM_ALL.cs` and name it, for example, `Server_Bounty.cs`. Open the
+   copy in Notepad and change these lines where they stand. Do not write them a second time, because a later line wins:
 
    ```
    $server::TeamPlay = false;
@@ -71,6 +72,9 @@ All of them go into the folder `multiplayer` in your Starsiege folder.
    $MissionCycling::Stage0 = "DM_Bounty_Avalanche";
    $MissionCycling::Stage1 = "DM_Bounty_Moonstrike";
    ```
+
+   Delete the other lines that begin with `$MissionCycling::Stage`; with one map only, the line with `Stage1` too. Leave
+   the rest. Start the server with `Starsiege.exe -s Server_Bounty.cs`.
 
    The game's own kill count also counts computer pilots, so a frag limit would end the map too early. The time limit
    is up to you: when it runs out before anybody has won, the scoreboard shows who was ahead.
@@ -111,8 +115,8 @@ function twice.
 
 ## Taking it out again
 
-Delete the files you put into `multiplayer` (the `.cs` files and the copies of the `.mis` files) and take the map's name
-out of the server file. Nothing that came with the game was changed.
+Delete the files you put into `multiplayer` (the `.cs` files and the copies of the `.mis` files) and the server file you
+made. Nothing that came with the game was changed.
 
 ## What is not known
 

@@ -3,7 +3,7 @@
 // Get the Baron, a deathmatch game: the first kill makes a Baron, and he glows. Only kills with a Baron in them are
 // worth points. Whoever destroys a Baron takes his place.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; a message too many: 2026-12-24
 //
 // THE RULES
 //   * Nobody is a Baron at the start. While a title is free, the next one to destroy somebody takes it.
@@ -92,6 +92,7 @@ function brn_onDestroyed(%destroyed, %destroyer)
       $brn_bots--;
 
    %title = brn_find(%destroyed);       // 1 to 4 when a Baron fell, else 0
+   %fell = %title;
    if (%title != 0)
       brn_clear(%title);
 
@@ -125,7 +126,7 @@ function brn_onDestroyed(%destroyed, %destroyer)
    // his last shot may have hit after his own death
    if (!isGroupDestroyed(%destroyer))
       brn_give(%title, %destroyer);
-   else
+   else if (%fell != 0)                 // a title that was free before is no news
       brn_sayFree();
 }
 

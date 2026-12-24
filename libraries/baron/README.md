@@ -6,7 +6,8 @@ A deathmatch in which almost no kill counts, until somebody is a **Baron**.
 - Destroy a Baron: **1 point**, and you take his place and his colour.
 - Destroy anybody while you are a Baron: **2 points**.
 - Any other kill: nothing. A death costs nothing.
-- With 8 players there are two Barons, with 12 three, with 16 four, each in a colour of its own.
+- With 8 players there are two Barons, with 12 three, with 16 four, each in a colour of its own. The computer vehicles of
+  the second map count too: with its four, four people are enough for a second Baron.
 
 **Not yet played in the game; tried in a simulation of the script.** Try it on a server of your own first.
 
@@ -53,17 +54,21 @@ All folders are in your Starsiege folder, on the machine that runs the server.
 3. Make a copy of `DM_Moonstrike.mis` and name it `DM_Baron_Bots.mis`. Change nothing in the copies, and copy no `.ted.vol`.
 4. **To play from the Create Game screen:** go to the main menu, choose Multiplayer again, and pick `DM_Baron` or
    `DM_Baron_Bots`, as deathmatch. Leave the field FRAG LIMIT empty.
-5. **For a dedicated server** (a server on its own, started with a server file): copy a stock server file such as
-   `Server_DM_ALL.cs` under a new name. In the copy, change the first three lines below where they stand. Delete all lines
-   that begin with `$MissionCycling::Stage`, and write the last two in their place. Leave the rest:
+5. **For a dedicated server** (a server on its own, started with a server file): the server files lie in the game's main
+   folder, where `Starsiege.exe` is.
+   - Make a copy of `Server_DM_ALL.cs` and name it `Server_Baron.cs`. Open the copy in Notepad.
+   - Change these lines where they stand. Do not write them a second time, because a later line wins:
 
-   ```
-   $server::TeamPlay = false;
-   $server::FragLimit = 0;
-   $server::TimeLimit = 20;
-   $MissionCycling::Stage0 = "DM_Baron";
-   $MissionCycling::Stage1 = "DM_Baron_Bots";
-   ```
+     ```
+     $server::FragLimit = 0;
+     $server::TimeLimit = 20;
+     $server::TeamPlay = false;
+     $MissionCycling::Stage0 = "DM_Baron";
+     $MissionCycling::Stage1 = "DM_Baron_Bots";
+     ```
+
+   - Delete the other lines that begin with `$MissionCycling::Stage`.
+   - Start the server with `Starsiege.exe -s Server_Baron.cs`.
 
 `FragLimit` would end the map after a number of kills, and it counts the worthless ones too. So let the time end it
 (`TimeLimit`, in minutes).
@@ -72,8 +77,7 @@ All folders are in your Starsiege folder, on the machine that runs the server.
 "... is a Baron now (purple)." The scoreboard has a column "Baron". If the server's window says "this server is set to
 team play", look at `$server::TeamPlay` in the server file.
 
-**To undo it,** delete the three `.cs` files and the two `.mis` copies, and take the maps out of your server file. No
-stock file was changed.
+**To undo it,** delete the three `.cs` files, the two `.mis` copies and `Server_Baron.cs`. No stock file was changed.
 
 ## Settings
 

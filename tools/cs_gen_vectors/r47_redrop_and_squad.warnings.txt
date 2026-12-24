@@ -1,0 +1,1 @@
+ai_respawns.groups: a group that comes back by ship should have as many vehicles as a ship carries, or more (ship_load; 4 when you leave it out). A smaller group comes back only when all of it is destroyed, or after the time ship_longest

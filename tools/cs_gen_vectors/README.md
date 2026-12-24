@@ -1,12 +1,12 @@
 # cs_gen_vectors: the test vectors of cs_gen.py
 
-Version 1.6. Free to use and share; not to be sold.
+Version 1.7. Free to use and share; not to be sold.
 
 These are test cases for the script generator `cs_gen.py` (one folder up), not scripts to put into the game. Each
 vector is a small JSON spec and what `cs_gen.py` must make of it, byte for byte. The manual is `docs/CS_GEN.md`
 (section 9: the vectors and the check; section 10: the gate for a port of `build()` to JavaScript).
 
-352 vectors: 144 build, 208 are refused. And 37 project files: 11 build, 26 are refused.
+361 vectors: 149 build, 212 are refused. And 42 project files: 13 build, 29 are refused.
 
 ## The files
 

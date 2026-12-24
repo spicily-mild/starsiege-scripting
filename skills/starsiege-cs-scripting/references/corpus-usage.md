@@ -1,6 +1,6 @@
 # How real scripts call each engine command
 
-Counted from 4747 Starsiege scripts (stock 293, dynamix 782, installs 364, community 3308): **stock** are the scripts shipped with the game, **dynamix** the scripts of Dynamix's other discs (the betas, the German and French discs), **installs** scripts found in players' installs that are not stock, **community** the rest.
+Counted from 4812 Starsiege scripts (stock 293, dynamix 782, installs 364, community 3373): **stock** are the scripts shipped with the game, **dynamix** the scripts of Dynamix's other discs (the betas, the German and French discs), **installs** scripts found in players' installs that are not stock, **community** the rest.
 Counts are scripts (files), then calls. "args" lists how many arguments the calls pass. Under each argument the
 commonest values, a bare word counted in any case (`guard` and `Guard` are one value: names are not case-sensitive)
 and shown as most scripts write it. Examples: stock first, then dynamix, installs and community (author where the
@@ -10,7 +10,7 @@ exe's spelling (`## GetLeader`): search without case.
 
 ## The 100 commands most scripts call
 
-`exec` 1968, `cdAudioCycle` 1483, `say` 1481, `schedule` 1114, `newComponent` 1093, `newMountPoint` 1089, `newConfiguration` 1085, `defaultMountables` 1066, `playerManager::vehicleIdToPlayerNum` 998, `getObjectId` 978, `newHardPoint` 965, `setPosition` 948, `defaultWeapons` 940, `getTeam` 713, `randomInt` 705, `getHUDName` 688, `order` 680, `healObject` 655, `setGameInfo` 631, `messageBox` 604, `playerManager::getPlayerCount` 564, `hercAI` 563, `hercAnim` 563, `hercBase` 563, `hercColl` 563, `hercCpit` 563, `hercPos` 563, `hercRot` 563, `playerManager::getPlayerNum` 556, `setTeam` 554, `getPosition` 541, `newObject` 523, `playerManager::playerNumToVehicleId` 495, `deleteVariables` 469, `echo` 460, `deleteObject` 444, `getFancyDeathMessage` 439, `addToSet` 422, `missionEndConditionMet` 412, `getTerrainHeight` 411, `setNavMarker` 404, `getDistance` 403, `playAnimSequence` 403, `reloadObject` 380, `getName` 371, `allowComponent` 369, `allowWeapon` 350, `TankCpit` 342, `setPilotId` 339, `tankAnim` 339, `TankPos` 339, `TankRot` 339, `tankAI` 338, `TankBase` 338, `tankSound` 336, `TankColl` 334, `strcat` 332, `hardPointDamage` 327, `serverInitScoreBoard` 318, `setHudTimer` 283, `playSound` 279, `flushConsoleScheduler` 278, `isGroupDestroyed` 276, `allowVehicle` 265, `getVehicleName` 265, `redrop` 263, `setShapeVisibility` 251, `vehiclePilotable` 234, `dropPod` 232, `fadeEvent` 230, `strAlign` 229, `newFormation` 216, `getKills` 213, `damageObject` 200, `droneExplosion` 194, `getCurrentTime` 182, `hardPointSpecial` 181, `getNextObject` 175, `setFlybyCamera` 160, `deleteFunctions` 159, `focusServer` 158, `focusClient` 153, `loadObject` 150, `setVehicleRadarVisible` 148, `getObjectName` 147, `floor` 144, `getDeaths` 144, `sqrt` 144, `isShutdown` 141, `FlyerAI` 137, `FlyerBase` 137, `FlyerColl` 137, `FlyerCpit` 137, `FlyerPos` 137, `FlyerRot` 137, `FlyerNav` 136, `forceToDebrief` 134, `bindAction` 132, `cloneVehicle` 123, `setVehicleSpecialIdentity` 122
+`exec` 1975, `say` 1494, `cdAudioCycle` 1491, `schedule` 1138, `newComponent` 1094, `newMountPoint` 1090, `newConfiguration` 1086, `defaultMountables` 1067, `playerManager::vehicleIdToPlayerNum` 1006, `getObjectId` 999, `newHardPoint` 966, `setPosition` 954, `defaultWeapons` 941, `getTeam` 728, `randomInt` 712, `order` 701, `getHUDName` 688, `healObject` 655, `setGameInfo` 631, `messageBox` 604, `playerManager::getPlayerCount` 564, `hercAI` 563, `hercAnim` 563, `hercBase` 563, `hercColl` 563, `hercCpit` 563, `hercPos` 563, `hercRot` 563, `getPosition` 561, `playerManager::getPlayerNum` 556, `setTeam` 554, `newObject` 532, `playerManager::playerNumToVehicleId` 503, `deleteVariables` 470, `echo` 469, `deleteObject` 453, `getFancyDeathMessage` 439, `addToSet` 430, `getDistance` 425, `getTerrainHeight` 416, `missionEndConditionMet` 412, `setNavMarker` 411, `playAnimSequence` 404, `reloadObject` 380, `getName` 371, `allowComponent` 369, `allowWeapon` 350, `TankCpit` 343, `tankAnim` 340, `TankPos` 340, `TankRot` 340, `setPilotId` 339, `tankAI` 339, `TankBase` 339, `tankSound` 337, `TankColl` 335, `strcat` 332, `hardPointDamage` 328, `serverInitScoreBoard` 318, `setHudTimer` 283, `playSound` 282, `flushConsoleScheduler` 278, `isGroupDestroyed` 278, `getVehicleName` 269, `allowVehicle` 266, `redrop` 263, `setShapeVisibility` 251, `vehiclePilotable` 235, `dropPod` 233, `fadeEvent` 233, `strAlign` 230, `newFormation` 222, `getKills` 213, `damageObject` 202, `droneExplosion` 194, `getCurrentTime` 182, `hardPointSpecial` 181, `getNextObject` 179, `deleteFunctions` 161, `setFlybyCamera` 161, `focusServer` 159, `focusClient` 154, `loadObject` 152, `setVehicleRadarVisible` 150, `sqrt` 150, `getObjectName` 149, `isShutdown` 148, `floor` 145, `getDeaths` 144, `forceToDebrief` 141, `FlyerAI` 137, `FlyerBase` 137, `FlyerColl` 137, `FlyerCpit` 137, `FlyerPos` 137, `FlyerRot` 137, `FlyerNav` 136, `bindAction` 132, `cloneVehicle` 123, `setVehicleSpecialIdentity` 122
 
 ## addComponentToPlanetSalvage
 - scripts: stock 1, dynamix 3, installs 2, community 4; calls: stock 1, dynamix 3, installs 2, community 4
@@ -27,10 +27,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `addComponentToStashSalvage(%id, 1)` missionStdLib.cs:986
 
 ## addGeneralOrder
-- scripts: stock 12, dynamix 32, community 5; calls: stock 20, dynamix 50, community 14
-- args: 2: stock 20, dynamix 50, community 14
-  - arg 1: `*IDSTR_ORDER_HA2_1` 8, `*IDSTR_ORDER_HB4_1` 5, `*IDSTR_ORDER_HC2_1` 5, `*IDSTR_ORDER_HC2_2` 5, `*IDSTR_ORDER_HD2_1` 5 ... 30 other values
-  - arg 2: `"selectTurret(getObjectId(\"MissionGro..` 16, `"radioRecoveryTeam();"` 12, `"callInDropship();"` 5, `"onReportNexusPosition();"` 5, `"onReportSurvivors();"` 5 ... 21 other values
+- scripts: stock 12, dynamix 32, community 10; calls: stock 20, dynamix 50, community 25
+- args: 2: stock 20, dynamix 50, community 25
+  - arg 1: `*IDSTR_ORDER_HA2_1` 8, `"Call in dropship"` 5, `*IDSTR_ORDER_HB4_1` 5, `*IDSTR_ORDER_HC2_1` 5, `*IDSTR_ORDER_HC2_2` 5 ... 37 other values
+  - arg 2: `"selectTurret(getObjectId(\"MissionGro..` 16, `"radioRecoveryTeam();"` 12, `"callInDropship();"` 6, `"onReportNexusPosition();"` 5, `"onReportSurvivors();"` 5 ... 27 other values
   - [stock] `addGeneralOrder(*IDSTR_ORDER_HD2_1 , "useTransmitter();")` campaign/Human/hd2.cs:180
   - [stock] `addGeneralOrder(*IDSTR_ORDER_CD3_1,"directTurretFire();")` campaign/Cybrid (Advanced)/cd3.cs:320
   - [dynamix] `addGeneralOrder("Call in dropship", "callInDropship();")` campaign/Human/HA3.cs:388
@@ -87,11 +87,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `addToolGap(terrainBar, gap1)` dbshow/show2.cs:346
 
 ## addToSet
-- scripts: stock 3, dynamix 8, installs 14, community 397; calls: stock 7, dynamix 117, installs 30, community 3851
-- args: 2: stock 5, dynamix 115, installs 26, community 3829; 3: community 16; 4: stock 1, dynamix 1, installs 2, community 3; 5: stock 1, dynamix 1, installs 2, community 2; 7: community 1
-  - arg 1: `"MissionGroup"` 651, `%player.group` 647, `$AIhercs` 458, `$AIhercs2` 84, `"MissionGroup/dropShipGroup"` 82 ... 227 other values
-  - arg 2: `%herc` 890, `%trig` 111, `%pad` 90, `"dropShipGroup"` 82, `%clone` 73 ... 483 other values
-  - arg 3: `%name @ "_container2"` 14, `"World"` 7, `"terrain"` 7, `$NovaMainFrame` 2
+- scripts: stock 3, dynamix 8, installs 14, community 405; calls: stock 7, dynamix 117, installs 30, community 3910
+- args: 2: stock 5, dynamix 115, installs 26, community 3886; 3: community 18; 4: stock 1, dynamix 1, installs 2, community 3; 5: stock 1, dynamix 1, installs 2, community 2; 7: community 1
+  - arg 1: `"MissionGroup"` 651, `%player.group` 647, `$AIhercs` 458, `%name @ "_container"` 88, `$AIhercs2` 84 ... 237 other values
+  - arg 2: `%herc` 890, `%trig` 111, `%pad` 90, `"dropShipGroup"` 82, `%clone` 73 ... 491 other values
+  - arg 3: `%name @ "_container2"` 16, `"World"` 7, `"terrain"` 7, `$NovaMainFrame` 2
   - arg 4: `"DropPoints"` 7, `"sky"` 6, `"terrain2"` 1
   - arg 5: `"planet"` 6, `"terrain3"` 1
   - arg 6: `"sky"` 1
@@ -137,10 +137,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `allowComponent(%ComponentID,%bool)` Nova_NetLib.cs:1063
 
 ## allowVehicle
-- scripts: stock 24, dynamix 10, installs 1, community 230; calls: stock 588, dynamix 369, installs 83, community 3401
-- args: 2: stock 588, dynamix 369, installs 83, community 3401
-  - arg 1: `all` 515, `21` 203, `20` 193, `13` 191, `17` 135 ... 91 other values
-  - arg 2: `TRUE` 2759, `FALSE` 1609, `%onoff` 68, `%bool` 5
+- scripts: stock 24, dynamix 10, installs 1, community 231; calls: stock 588, dynamix 369, installs 83, community 3402
+- args: 2: stock 588, dynamix 369, installs 83, community 3402
+  - arg 1: `all` 516, `21` 203, `20` 193, `13` 191, `17` 135 ... 91 other values
+  - arg 2: `TRUE` 2760, `FALSE` 1609, `%onoff` 68, `%bool` 5
   - [stock] `allowVehicle("all", true)` multiplayer/CTF_City_on_the_Edge.cs:68 (Chupie Doll & Youth in Asia)
   - [stock] `allowVehicle(all, false)` Server_ATR_DM.cs:123
   - [dynamix] `allowVehicle(133, false)` multiplayer/defaultVehicles.cs:22
@@ -160,8 +160,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `allowWeapon(%weaponID,%bool)` Nova_NetLib.cs:1029
 
 ## appendSearchPath
-- scripts: stock 2, dynamix 3, installs 4, community 26; calls: stock 3, dynamix 4, installs 6, community 85
-- args: 0: stock 3, dynamix 4, installs 6, community 85
+- scripts: stock 2, dynamix 3, installs 4, community 27; calls: stock 3, dynamix 4, installs 6, community 91
+- args: 0: stock 3, dynamix 4, installs 6, community 91
   - [stock] `appendSearchPath()` newMission.cs:129
 
 ## armorInfo1
@@ -217,15 +217,15 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `ban(%player, 30, "\n\nAdministrative Ban")` RocksServerAdmin.cs:452
 
 ## bind
-- scripts: stock 6, dynamix 25, installs 4, community 70; calls: stock 45, dynamix 232, installs 53, community 850
-- args: 3: stock 10, dynamix 81, installs 20, community 50; 5: stock 14, dynamix 97, installs 21, community 282; 6: stock 21, dynamix 54, installs 12, community 463; 7: community 55
-  - arg 1: `keyboard0` 530, `keyboard` 348, `"keyboard"` 302
-  - arg 2: `make` 862, `"make"` 302, `break` 16
-  - arg 3: `alt` 262, `shift` 163, `"shift"` 86, `"control"` 60, `sysreq` 35 ... 68 other values
-  - arg 4: `TO` 263, `"TO"` 151, `shift` 55, `"numpad+"` 34, `"numpad-"` 34 ... 71 other values
-  - arg 5: `TO` 550, `"screenShot(simCanvas);"` 35, `"$SimGame::TimeScale = 0.0;"` 32, `"$SimGame::TimeScale = 0.05;"` 16, `"$SimGame::TimeScale = 0.1;"` 16 ... 96 other values
-  - arg 6: `TO` 55, `"nextRes(simCanvas);"` 28, `"prevRes(simCanvas);"` 28, `"combatCamera(L, 50);"` 13, `"flybyCamera(5, -6, 40, 2);"` 13 ... 133 other values
-  - arg 7: `"Mem::editDefaultPrefs();"` 6, `"if($pref::GWC::SIM_FS_MODE == 'Upscal..` 6, `"toggleBorder();"` 6, `"RocksNewServer(33);"` 2, `"remoteEval(2048, RocksRemote, 21);"` 2 ... 19 other values
+- scripts: stock 6, dynamix 25, installs 4, community 74; calls: stock 45, dynamix 232, installs 53, community 862
+- args: 3: stock 10, dynamix 81, installs 20, community 50; 5: stock 14, dynamix 97, installs 21, community 286; 6: stock 21, dynamix 54, installs 12, community 468; 7: community 58
+  - arg 1: `keyboard0` 536, `keyboard` 353, `"keyboard"` 302, `joystick0` 1
+  - arg 2: `make` 874, `"make"` 302, `break` 16
+  - arg 3: `alt` 264, `shift` 165, `"shift"` 86, `"control"` 60, `control` 38 ... 69 other values
+  - arg 4: `TO` 267, `"TO"` 151, `shift` 58, `"numpad+"` 35, `"numpad-"` 35 ... 71 other values
+  - arg 5: `TO` 555, `"screenShot(simCanvas);"` 36, `"$SimGame::TimeScale = 0.0;"` 32, `"$SimGame::TimeScale = 0.05;"` 16, `"$SimGame::TimeScale = 0.1;"` 16 ... 97 other values
+  - arg 6: `TO` 58, `"nextRes(simCanvas);"` 28, `"prevRes(simCanvas);"` 28, `"combatCamera(L, 50);"` 13, `"flybyCamera(5, -6, 40, 2);"` 13 ... 133 other values
+  - arg 7: `"Mem::editDefaultPrefs();"` 7, `"if($pref::GWC::SIM_FS_MODE == 'Upscal..` 7, `"toggleBorder();"` 7, `"RocksNewServer(33);"` 2, `"remoteEval(2048, RocksRemote, 21);"` 2 ... 19 other values
   - [stock] `bind(keyboard, make, space, TO, "skipWait();")` training/training2.cs:65
   - [stock] `bind(keyboard, make, alt, f5, TO, "meModetoggle();")` scripts/autoexec.cs:44
   - [dynamix] `bind(keyboard, make, m, TO, "dummy();")` training/training2.cs:23
@@ -269,18 +269,18 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `BindCommand(keyboard,make,%key,TO,"CDInterface();")` CDInterface.cs:437
 
 ## cameraLockFocus
-- scripts: stock 4, dynamix 6, community 1; calls: stock 9, dynamix 14, community 4
-- args: 1: stock 9, dynamix 14, community 4
-  - arg 1: `true` 14, `false` 13
+- scripts: stock 4, dynamix 6, community 3; calls: stock 9, dynamix 14, community 8
+- args: 1: stock 9, dynamix 14, community 8
+  - arg 1: `true` 16, `false` 15
   - [stock] `cameraLockFocus(false)` campaign/Human/HE1.cs:916
   - [stock] `cameraLockFocus(true)` campaign/Human/HE3.cs:478
 
 ## cdAudioCycle
-- scripts: stock 62, dynamix 72, installs 12, community 1337; calls: stock 63, dynamix 73, installs 12, community 1502; **also defined as a script function in the corpus**
-- args: 1: dynamix 9, community 80; 2: stock 12, dynamix 24, community 62; 3: stock 48, dynamix 33, installs 12, community 1175; 4: stock 3, dynamix 7, community 104; 5: community 68; 6: community 9; 7: community 4
-  - arg 1: `"Purge"` 475, `"CloudBurst"` 204, `"Yougot"` 149, `"Gnash"` 93, `"Mechsoul"` 87 ... 51 other values
-  - arg 2: `"Terror"` 363, `"Newtech"` 192, `"NewTech"` 168, `"Watching"` 135, `"Cloudburst"` 118 ... 45 other values
-  - arg 3: `"Mechsoul"` 408, `"Watching"` 310, `"Terror"` 145, `"Cyberntx"` 129, `"NewTech"` 58 ... 42 other values
+- scripts: stock 62, dynamix 72, installs 12, community 1345; calls: stock 63, dynamix 73, installs 12, community 1510; **also defined as a script function in the corpus**
+- args: 1: dynamix 9, community 80; 2: stock 12, dynamix 24, community 64; 3: stock 48, dynamix 33, installs 12, community 1181; 4: stock 3, dynamix 7, community 104; 5: community 68; 6: community 9; 7: community 4
+  - arg 1: `"Purge"` 476, `"CloudBurst"` 204, `"Yougot"` 149, `"Gnash"` 93, `"Mechsoul"` 87 ... 51 other values
+  - arg 2: `"Terror"` 364, `"Newtech"` 192, `"NewTech"` 168, `"Watching"` 135, `"Cloudburst"` 118 ... 45 other values
+  - arg 3: `"Mechsoul"` 408, `"Watching"` 311, `"Terror"` 145, `"Cyberntx"` 129, `gnash` 60 ... 42 other values
   - arg 4: `"Mechsoul"` 72, `"Watching"` 34, `"SS3"` 30, `"Terror"` 15, `"Cyberntx"` 10 ... 10 other values
   - arg 5: `"Cyberntx"` 37, `"NewTech"` 19, `"Mechsoul"` 11, `"Watching"` 6, `"Newtech"` 3 ... 2 other values
   - arg 6: `"Yougot"` 9, `"Mechsoul"` 2, `"Cloudburst"` 1, `"Cyberntx"` 1
@@ -298,8 +298,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `cdAudioFadeStop()` campaign/Human/cin_HD.cs:116
 
 ## cdAudioNew
-- scripts: stock 1, dynamix 6, installs 1, community 21; calls: stock 1, dynamix 6, installs 1, community 23
-- args: 0: stock 1, dynamix 6, installs 1, community 23
+- scripts: stock 1, dynamix 6, installs 1, community 22; calls: stock 1, dynamix 6, installs 1, community 24
+- args: 0: stock 1, dynamix 6, installs 1, community 24
   - [stock] `cdAudioNew()` console.cs:236
 
 ## checkDirectXVersion
@@ -313,9 +313,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `checkDisk()` console.cs:76
 
 ## checkDiskFreeSpace
-- scripts: stock 1, dynamix 3, installs 1, community 21; calls: stock 1, dynamix 3, installs 1, community 23
-- args: 1: stock 1, dynamix 3, installs 1, community 23
-  - arg 1: `8` 28
+- scripts: stock 1, dynamix 3, installs 1, community 22; calls: stock 1, dynamix 3, installs 1, community 24
+- args: 1: stock 1, dynamix 3, installs 1, community 24
+  - arg 1: `8` 29
   - [stock] `checkDiskFreeSpace(8)` console.cs:55
 
 ## checkForFile
@@ -332,13 +332,13 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `checkForFile("Nova.vol")` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/console.cs:14
 
 ## clientCursorOff
-- scripts: community 15; calls: community 16
-- args: 0: community 16
+- scripts: community 17; calls: community 18
+- args: 0: community 18
   - [community] `clientCursorOff()` Nova_OpenGL.cs:565
 
 ## clientCursorOn
-- scripts: stock 3, dynamix 22, installs 5, community 44; calls: stock 5, dynamix 45, installs 9, community 82
-- args: 0: stock 5, dynamix 45, installs 9, community 82
+- scripts: stock 3, dynamix 22, installs 5, community 47; calls: stock 5, dynamix 45, installs 9, community 89
+- args: 0: stock 5, dynamix 45, installs 9, community 89
   - [stock] `clientCursorOn()` stdlib.cs:143
 
 ## cloneVehicle
@@ -379,9 +379,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `connect($client::connectTo)` Nova_NetLib.cs:745
 
 ## Console::enable
-- scripts: stock 2, dynamix 7, installs 2, community 77; calls: stock 3, dynamix 13, installs 3, community 100
-- args: 1: stock 3, dynamix 13, installs 3, community 100
-  - arg 1: `true` 95, `false` 24
+- scripts: stock 2, dynamix 7, installs 2, community 78; calls: stock 3, dynamix 13, installs 3, community 101
+- args: 1: stock 3, dynamix 13, installs 3, community 101
+  - arg 1: `true` 96, `false` 24
   - [stock] `Console::enable(false)` console.cs:80
   - [stock] `Console::enable(true)` scripts/autoexec.cs:12
 
@@ -393,17 +393,17 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `Control::GetText($CDMenu::CounterName[%c])` CDInterface.cs:83
 
 ## Control::getValue
-- scripts: stock 1, dynamix 2, installs 2, community 16; calls: stock 2, dynamix 4, installs 4, community 35
-- args: 1: stock 2, dynamix 4, installs 4, community 35
-  - arg 1: `"mod" @ %mod @ "_checkbutton"` 14, `"FileList"` 7, `"GroupList"` 7, `"NameList"` 7, `InspectTagListObject @ %index` 6 ... 4 other values
+- scripts: stock 1, dynamix 2, installs 2, community 17; calls: stock 2, dynamix 4, installs 4, community 38
+- args: 1: stock 2, dynamix 4, installs 4, community 38
+  - arg 1: `"mod" @ %mod @ "_checkbutton"` 16, `"FileList"` 8, `"GroupList"` 7, `"NameList"` 7, `InspectTagListObject @ %index` 6 ... 4 other values
   - [stock] `Control::getValue("GroupList")` editor.cs:93
   - [dynamix] `Control::getValue("NameList")` editor.cs:102
   - [community] `control::getValue(InspectTagListObject @ %index)` Nova_LibExt.cs:752
   - [community] `control::getValue("mod" @ %mod @ "_checkbutton")` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:334
 
 ## Control::getVisible
-- scripts: stock 1, dynamix 2, installs 2, community 14; calls: stock 24, dynamix 48, installs 48, community 66
-- args: 1: stock 24, dynamix 48, installs 48, community 66
+- scripts: stock 1, dynamix 2, installs 2, community 15; calls: stock 24, dynamix 48, installs 48, community 68
+- args: 1: stock 24, dynamix 48, installs 48, community 68
   - arg 1: `"MEObjectList"` 70, `"TedBar"` 49, `"HelpCtrl"` 14, `"OptionsCtrl"` 14, `"TedOptionsCtrl"` 14 ... 3 other values
   - [stock] `Control::getVisible("TedOptionsCtrl")` editor.cs:212
   - [dynamix] `Control::getVisible("MEObjectList")` editor.cs:227
@@ -412,10 +412,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `control::getVisible(IDHUD_AIM_RET)` Nova_OpenGL.cs:1329
 
 ## Control::setActive
-- scripts: stock 1, dynamix 2, installs 2, community 21; calls: stock 5, dynamix 10, installs 10, community 114
-- args: 2: stock 5, dynamix 10, installs 10, community 114
-  - arg 1: `removemod_button` 21, `IDSTR_TAB_VEHICLE_LAB` 13, `reset_server_cache` 8, `"mod" @ %m @ "_checkbutton1"` 7, `addmod_button` 7 ... 14 other values
-  - arg 2: `0` 52, `$ME::SnapToGrid` 28, `false` 21, `true` 20, `%bool` 8 ... 2 other values
+- scripts: stock 1, dynamix 2, installs 2, community 23; calls: stock 5, dynamix 10, installs 10, community 127
+- args: 2: stock 5, dynamix 10, installs 10, community 127
+  - arg 1: `removemod_button` 24, `IDSTR_TAB_VEHICLE_LAB` 13, `"mod" @ %m @ "_checkbutton1"` 8, `addmod_button` 8, `addmod_popup` 8 ... 14 other values
+  - arg 2: `0` 59, `$ME::SnapToGrid` 28, `false` 25, `true` 22, `%bool` 8 ... 2 other values
   - [stock] `Control::setActive(RotationSnapCtrl, $ME::SnapRotations)` editor.cs:187
   - [dynamix] `Control::setActive(UseTerrainGrid, $ME::SnapToGrid)` editor.cs:174
   - [installs] `Control::setActive(XGridSnapCtrl, $ME::SnapToGrid)` editor.cs:243
@@ -423,10 +423,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `Control::setActive(check_showdronevehicles, false)` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:1273
 
 ## Control::setText
-- scripts: stock 1, dynamix 2, installs 2, community 30; calls: stock 9, dynamix 18, installs 18, community 549
-- args: 2: stock 9, dynamix 18, installs 18, community 549
-  - arg 1: `IDSTR_LOADING` 95, `"LockButton"` 28, `%name @ "_helpButton"` 28, `VehicleLoadPanelTab_Custom` 24, `%name @ "_text"` 21 ... 59 other values
-  - arg 2: `*IDSTR_NOVA_NET_INT_MOUNT_DATA` 40, `%text` 35, `"?"` 28, `"Gen: " @ $ME::terrainSeed` 21, `$modloader::mod[%m,fileName]` 21 ... 75 other values
+- scripts: stock 1, dynamix 2, installs 2, community 32; calls: stock 9, dynamix 18, installs 18, community 601
+- args: 2: stock 9, dynamix 18, installs 18, community 601
+  - arg 1: `IDSTR_LOADING` 95, `%name @ "_helpButton"` 32, `"LockButton"` 28, `%name @ "_text"` 24, `VehicleLoadPanelTab_Custom` 24 ... 59 other values
+  - arg 2: `%text` 40, `*IDSTR_NOVA_NET_INT_MOUNT_DATA` 40, `"?"` 32, `$modloader::mod[%m,fileName]` 24, `trunc($consoleWorld::frameRate) @ "FPS"` 24 ... 75 other values
   - [stock] `Control::setText(SeedTerrain, "Gen: " @ $ME::terrainSeed)` editor.cs:216
   - [dynamix] `Control::setText(TEDProcessAction, " -- Selection Action --")` editor.cs:427
   - [installs] `Control::setText("LockButton", "Unlock")` editor.cs:140
@@ -434,10 +434,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `control::setText("HudDLGChatInput", $pref::chatPrependText)` Nova_OpenGL.cs:901
 
 ## Control::setValue
-- scripts: stock 1, dynamix 2, installs 2, community 15; calls: stock 5, dynamix 10, installs 10, community 44
-- args: 2: stock 5, dynamix 10, installs 10, community 44
-  - arg 1: `"mod" @ $ml::m @ "_checkbutton"` 7, `"mod" @ %m @ "_checkbutton"` 7, `"mod" @ %mod @ "_checkbutton"` 7, `%name @ "_check"` 7, `MEUsePlaneMovement` 7 ... 5 other values
-  - arg 2: `$ME::UsePlaneMovement` 7, `$ME::XGridSnap` 7, `$ME::YGridSnap` 7, `$ME::ZGridSnap` 7, `$ME::terrainSeed` 7 ... 5 other values
+- scripts: stock 1, dynamix 2, installs 2, community 16; calls: stock 5, dynamix 10, installs 10, community 48
+- args: 2: stock 5, dynamix 10, installs 10, community 48
+  - arg 1: `"mod" @ $ml::m @ "_checkbutton"` 8, `"mod" @ %m @ "_checkbutton"` 8, `"mod" @ %mod @ "_checkbutton"` 8, `%name @ "_check"` 8, `MEUsePlaneMovement` 7 ... 5 other values
+  - arg 2: `$modloader::mod[$ml::m,enabled]` 8, `$modloader::mod[%m,enabled]` 8, `$modloader::mod[%mod,disabled]` 8, `true` 8, `$ME::UsePlaneMovement` 7 ... 5 other values
   - [stock] `Control::setValue(MEUsePlaneMovement, $ME::UsePlaneMovement)` editor.cs:230
   - [dynamix] `Control::setValue(TerrainSeedText, $ME::terrainSeed)` editor.cs:239
   - [installs] `Control::setValue(XGridSnapCtrl, $ME::XGridSnap)` editor.cs:252
@@ -445,10 +445,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `Control::setValue(YGridSnapCtrl, $ME::YGridSnap)` editor.cs:182
 
 ## Control::setVisible
-- scripts: stock 1, dynamix 2, installs 2, community 26; calls: stock 34, dynamix 68, installs 68, community 396
-- args: 2: stock 34, dynamix 68, installs 68, community 396
-  - arg 1: `"Creator"` 28, `"Inspector"` 28, `"LightingBox"` 28, `"MEObjectList"` 28, `"SaveBar"` 28 ... 60 other values
-  - arg 2: `false` 180, `0` 171, `true` 126, `1` 76, `%bool` 12 ... 1 other values
+- scripts: stock 1, dynamix 2, installs 2, community 27; calls: stock 34, dynamix 68, installs 68, community 425
+- args: 2: stock 34, dynamix 68, installs 68, community 425
+  - arg 1: `"mod" @ %m @ "_txt_version"` 32, `"Creator"` 28, `"Inspector"` 28, `"LightingBox"` 28, `"MEObjectList"` 28 ... 60 other values
+  - arg 2: `0` 189, `false` 182, `true` 127, `1` 83, `%bool` 13 ... 1 other values
   - [stock] `Control::setVisible("TedOptionsCtrl", false)` editor.cs:214
   - [dynamix] `Control::setVisible("TedOptionsCtrl", true)` editor.cs:238
   - [installs] `Control::setVisible("MEObjectList", false)` editor.cs:433
@@ -482,9 +482,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `cursorOff(simCanvas)` newMission.cs:190
 
 ## cursorOn
-- scripts: stock 3, dynamix 5, installs 6, community 18; calls: stock 6, dynamix 11, installs 12, community 33
-- args: 1: stock 6, dynamix 11, installs 12, community 33
-  - arg 1: `simCanvas` 58, `MainWindow` 4
+- scripts: stock 3, dynamix 5, installs 6, community 19; calls: stock 6, dynamix 11, installs 12, community 35
+- args: 1: stock 6, dynamix 11, installs 12, community 35
+  - arg 1: `simCanvas` 60, `MainWindow` 4
   - [stock] `cursorOn(simCanvas)` ted.cs:106
   - [dynamix] `cursorOn(MainWindow)` STARSIEG/SCRIPTS/TED.CS:105
 
@@ -494,13 +494,13 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `cycleCamera()` stdlib.cs:286
 
 ## damageArea
-- scripts: stock 4, dynamix 6, community 92; calls: stock 15, dynamix 6, community 246
-- args: 6: stock 15, dynamix 6, community 246
+- scripts: stock 4, dynamix 6, community 94; calls: stock 15, dynamix 6, community 248
+- args: 6: stock 15, dynamix 6, community 248
   - arg 1: `%target` 21, `%r` 13, `%player.bomb` 12, `%trigger` 10, `%scanned` 9 ... 73 other values
-  - arg 2: `0` 249, `10` 3, `-16` 2, `16` 2, `20` 2 ... 6 other values
-  - arg 3: `0` 238, `10` 12, `5` 3, `-40` 2, `-50` 2 ... 8 other values
-  - arg 4: `0` 235, `-8` 6, `5` 6, `-5` 5, `42.5` 4 ... 6 other values
-  - arg 5: `400` 72, `150` 48, `10` 25, `60` 12, `300` 11 ... 33 other values
+  - arg 2: `0` 249, `10` 3, `20` 3, `-16` 2, `16` 2 ... 6 other values
+  - arg 3: `0` 238, `10` 12, `-50` 3, `5` 3, `-40` 2 ... 8 other values
+  - arg 4: `0` 236, `-8` 6, `5` 6, `-5` 5, `42.5` 4 ... 6 other values
+  - arg 5: `400` 72, `150` 48, `10` 25, `60` 13, `300` 11 ... 33 other values
   - arg 6: `2000` 39, `0` 38, `750000` 36, `1000` 19, `7500000` 15 ... 31 other values
   - [stock] `damageArea(getObjectId($fodder2), 5,5,10,12,2000)` campaign/Cybrid (Advanced)/CE3.cs:326
   - [stock] `damageArea($transport.dead, 50,50,0, 60, 10000)` campaign/Human/hc1.cs:184
@@ -509,10 +509,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `damageArea(%vehicle, 0, 0, 0, %reactRad, %reactDam)` campaign/post-prometheus/PPcampaignStdLib.cs:609
 
 ## damageObject
-- scripts: stock 23, dynamix 46, installs 1, community 130; calls: stock 67, dynamix 93, installs 1, community 429
-- args: 2: stock 67, dynamix 93, installs 1, community 429
+- scripts: stock 23, dynamix 46, installs 1, community 132; calls: stock 67, dynamix 93, installs 1, community 431
+- args: 2: stock 67, dynamix 93, installs 1, community 431
   - arg 1: `%vehicle` 86, `%object` 43, `%vehicleId` 35, `%v` 31, `%target` 15 ... 180 other values
-  - arg 2: `50000` 116, `10000` 77, `5000` 47, `100000` 36, `1000` 30 ... 40 other values
+  - arg 2: `50000` 116, `10000` 77, `5000` 47, `100000` 37, `1000` 30 ... 40 other values
   - [stock] `damageObject("MissionGroup\\rebelGroup2\\rebe1", 4500)` campaign/Human/cin_HB.cs:146
   - [stock] `damageObject("MissionGroup\\impBase1\\Herc1", 7600)` campaign/Cybrid (Advanced)/cin_CB.cs:84
   - [dynamix] `damageObject("MissionGroup\\rebelGroup2\\eman", 4500)` campaign/Human/cin_HB.cs:144
@@ -531,8 +531,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `dataRelease(0, strcat(%playerNum, "snuff"))` SWARM_Mai_Lay_Dan.cs:326
 
 ## dataRetrieve
-- scripts: stock 8, dynamix 16, installs 2, community 75; calls: stock 44, dynamix 199, installs 2, community 722
-- args: 2: stock 44, dynamix 199, installs 2, community 722
+- scripts: stock 8, dynamix 16, installs 2, community 76; calls: stock 44, dynamix 199, installs 2, community 723
+- args: 2: stock 44, dynamix 199, installs 2, community 723
   - arg 1: `0` 358, `%vehicle` 99, `weaponDatabase` 42, `%destroyed` 38, `armorDatabase` 36 ... 31 other values
   - arg 2: `"hasFlag"` 138, `%key` 96, `%collectedKey` 54, `%flagKey` 41, `strcat(%color, "FlagCarried")` 39 ... 102 other values
   - [stock] `dataRetrieve(0, strcat(%color, "FlagCarried"))` CTFstdLib.cs:107
@@ -543,11 +543,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `dataRetrieve(turretDatabase, newturret_ @ $MLturr_arr)` Nova_Databases.cs:223
 
 ## dataStore
-- scripts: stock 11, dynamix 19, community 72; calls: stock 79, dynamix 267, community 722
-- args: 3: stock 79, dynamix 267, community 722
+- scripts: stock 11, dynamix 19, community 75; calls: stock 79, dynamix 267, community 725
+- args: 3: stock 79, dynamix 267, community 725
   - arg 1: `0` 589, `mountDatabase` 72, `%playerNum` 55, `%this` 38, `%attacker` 24 ... 37 other values
   - arg 2: `%flagCountKey` 77, `MLmnt_arr_id @ $MLmnt_arr++` 66, `"isActive"` 54, `%key` 52, `strcat(%color, "FlagCarried")` 37 ... 107 other values
-  - arg 3: `0` 306, `1` 147, `%id` 108, `True` 47, `"Yes"` 43 ... 62 other values
+  - arg 3: `0` 306, `1` 147, `%id` 108, `True` 49, `"Yes"` 43 ... 62 other values
   - [stock] `dataStore(0, %key, dataRetrieve(0, %key) + %amount)` CTFstdLib.cs:645
   - [stock] `dataStore(%offender, "hasCountdownSpawned", False)` multiplayerStdLib.cs:909
   - [dynamix] `dataStore(0, %tagKey, 1 + dataRetrieve(0, %tagKey))` STARSIEG/SCRIPTS/TAGSTDLI.CS:121
@@ -555,22 +555,22 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `dataStore(0, strcat(%playerNum, "friendlyKills"), 0)` tagStdLib.cs:206
 
 ## dbecho
-- scripts: stock 7, dynamix 23, installs 2, community 3; calls: stock 233, dynamix 650, installs 8, community 12
-- args: 2: stock 205, dynamix 564; 4: stock 14, dynamix 43, installs 4, community 6; 9: stock 14, dynamix 43, installs 4, community 6
-  - arg 1: `$LEVEL` 611, `1` 158, `5` 112, `3` 22
-  - arg 2: `"DEBUG: Distance difference: "` 67, `"DEBUG: checkDistance ( "` 45, `"Object " @ %name @ " not found."` 23, `"init()"` 23, `"initFormations()"` 23 ... 141 other values
-  - arg 3: `%obj1` 67, `%var` 67
-  - arg 4: `"m"` 67, `" "` 61, `""` 6
-  - arg 5: `%obj2` 67
-  - arg 6: `" ) "` 67
-  - arg 7: `%distance` 67
-  - arg 8: `"m CALLBACK: "` 67
+- scripts: stock 7, dynamix 23, installs 2, community 4; calls: stock 233, dynamix 650, installs 8, community 51
+- args: 2: stock 205, dynamix 564, community 35; 4: stock 14, dynamix 43, installs 4, community 8; 9: stock 14, dynamix 43, installs 4, community 8
+  - arg 1: `$LEVEL` 645, `1` 159, `5` 116, `3` 22
+  - arg 2: `"DEBUG: Distance difference: "` 69, `"DEBUG: checkDistance ( "` 46, `"Object " @ %name @ " not found."` 24, `"init()"` 24, `"initFormations()"` 24 ... 141 other values
+  - arg 3: `%obj1` 69, `%var` 69
+  - arg 4: `"m"` 69, `" "` 63, `""` 6
+  - arg 5: `%obj2` 69
+  - arg 6: `" ) "` 69
+  - arg 7: `%distance` 69
+  - arg 8: `"m CALLBACK: "` 69
   - [stock] `dbecho($LEVEL, "missionFailed(" @ %reason @ ")")` campaign/Human/HC2.cs:772
   - [stock] `dbecho($LEVEL, "vehicle::onSpot() = " @ %target)` campaign/Cybrid (Advanced)/CA4.cs:349
   - [dynamix] `dbecho($LEVEL, "caravanTalks(" @ %channel @ ")")` campaign/Human/HC2.cs:632
   - [installs] `dbEcho(5, "DEBUG: Distance difference: ", %var, "m")` missionstdlib.cs:1112
+  - [community] `dbecho($LEVEL, "onMissionStart(" @ %playerNum @ ")")` CA4.cs:80
   - [community] `dbEcho(3, "DEBUG: Distance difference: ", %var, "m")` sspw_mods/Krystal_Mod/missionStdLib.cs:1157
-  - [community] `dbEcho(3, "DEBUG: checkDistance ( ", %obj1, " ", %obj2, " ) ", %distance, "m CALLBACK: ", %callback)` scripts/scripts.vol/missionStdLib.cs:1109
 
 ## debug
 - scripts: dynamix 1; calls: dynamix 23; **also defined as a script function in the corpus**
@@ -579,16 +579,16 @@ exe's spelling (`## GetLeader`): search without case.
   - [dynamix] `debug("turrets onlined = " @ $repair.turretsOnlined)` STARSIEG/CAMPAIGN/HUMAN/HC3_CAGE.CS:582
 
 ## defaultMountables
-- scripts: stock 71, dynamix 278, installs 143, community 574; calls: stock 71, dynamix 278, installs 143, community 574; **also defined as a script function in the corpus**
-- args: 0: community 36; 2: stock 7, dynamix 10, installs 14, community 10; 3: stock 1, dynamix 1, installs 2, community 3; 4: stock 1, dynamix 4, installs 2, community 5; 5: stock 5, dynamix 19, installs 11, community 28; 6: stock 5, dynamix 17, installs 10, community 33; 7: dynamix 8, community 5; 8: stock 52, dynamix 219, installs 104, community 452; 9: community 2
+- scripts: stock 71, dynamix 278, installs 143, community 575; calls: stock 71, dynamix 278, installs 143, community 575; **also defined as a script function in the corpus**
+- args: 0: community 36; 2: stock 7, dynamix 10, installs 14, community 10; 3: stock 1, dynamix 1, installs 2, community 3; 4: stock 1, dynamix 4, installs 2, community 5; 5: stock 5, dynamix 19, installs 11, community 28; 6: stock 5, dynamix 17, installs 10, community 33; 7: dynamix 8, community 5; 8: stock 52, dynamix 219, installs 104, community 453; 9: community 2
   - arg 1: `102` 139, `101` 93, `110` 78, `143` 75, `108` 71 ... 29 other values
-  - arg 2: `200` 220, `204` 186, `202` 147, `201` 92, `230` 91 ... 11 other values
-  - arg 3: `801` 284, `800` 154, `806` 142, `802` 135, `0` 117 ... 9 other values
-  - arg 4: `928` 150, `926` 139, `927` 89, `306` 87, `307` 48 ... 40 other values
-  - arg 5: `927` 151, `411` 80, `926` 77, `930` 76, `400` 65 ... 36 other values
+  - arg 2: `200` 221, `204` 186, `202` 147, `201` 92, `230` 91 ... 11 other values
+  - arg 3: `801` 284, `800` 155, `806` 142, `802` 135, `0` 117 ... 9 other values
+  - arg 4: `928` 150, `926` 140, `927` 89, `306` 87, `307` 48 ... 40 other values
+  - arg 5: `927` 151, `411` 80, `926` 77, `930` 76, `400` 66 ... 36 other values
   - arg 6: `820` 96, `400` 88, `865` 71, `432` 56, `408` 47 ... 38 other values
-  - arg 7: `830` 210, `810` 89, `820` 84, `865` 70, `812` 66 ... 30 other values
-  - arg 8: `850` 137, `885` 129, `810` 87, `811` 59, `865` 52 ... 28 other values
+  - arg 7: `830` 210, `810` 89, `820` 85, `865` 70, `812` 66 ... 30 other values
+  - arg 8: `850` 137, `885` 130, `810` 87, `811` 59, `865` 52 ... 28 other values
   - [stock] `defaultMountables(101, 202, 801, 927 , 400, 885, 811, 865)` datTank_rb_aven.cs:81
   - [stock] `defaultMountables(108, 204, 801, 927, 400, 865, 830, 885)` datTank_pi_drea.cs:84
   - [dynamix] `defaultMountables(110, 204, 802, 928, 411, 810, 831, 885)` datTank_kn_pala.cs:79
@@ -597,10 +597,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `defaultMountables(111, 225, 806, 333, 932, 429, 850, 811)` datHerc_ca_basl2.cs:96
 
 ## defaultWeapons
-- scripts: stock 54, dynamix 236, installs 109, community 541; calls: stock 54, dynamix 236, installs 109, community 541; **also defined as a script function in the corpus**
-- args: 0: community 10; 1: stock 7, dynamix 19, installs 14, community 73; 2: stock 21, dynamix 100, installs 44, community 195; 3: stock 1, dynamix 5, installs 2, community 28; 4: stock 19, dynamix 91, installs 37, community 162; 5: community 4; 6: stock 6, dynamix 21, installs 12, community 66; 8: community 3
-  - arg 1: `103` 59, `127` 57, `102` 56, `101` 51, `118` 49 ... 67 other values
-  - arg 2: `103` 60, `107` 57, `127` 57, `102` 56, `101` 55 ... 61 other values
+- scripts: stock 54, dynamix 236, installs 109, community 542; calls: stock 54, dynamix 236, installs 109, community 542; **also defined as a script function in the corpus**
+- args: 0: community 10; 1: stock 7, dynamix 19, installs 14, community 73; 2: stock 21, dynamix 100, installs 44, community 196; 3: stock 1, dynamix 5, installs 2, community 28; 4: stock 19, dynamix 91, installs 37, community 162; 5: community 4; 6: stock 6, dynamix 21, installs 12, community 66; 8: community 3
+  - arg 1: `103` 59, `127` 57, `102` 56, `101` 52, `118` 49 ... 67 other values
+  - arg 2: `103` 60, `107` 57, `127` 57, `101` 56, `102` 56 ... 61 other values
   - arg 3: `117` 78, `109` 38, `121` 34, `133` 29, `104` 26 ... 53 other values
   - arg 4: `117` 76, `121` 46, `109` 38, `125` 25, `116` 24 ... 47 other values
   - arg 5: `126` 40, `105` 29, `111` 13, `101` 4, `103` 3 ... 17 other values
@@ -627,8 +627,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `defineKey(KEY_DECIMAL, ".", ".", "numpaddecimal")` quickchat.cs:689
 
 ## deleteFunctions
-- scripts: stock 2, dynamix 5, installs 4, community 148; calls: stock 18, dynamix 44, installs 36, community 8559
-- args: 1: stock 18, dynamix 44, installs 36, community 8559
+- scripts: stock 2, dynamix 5, installs 4, community 150; calls: stock 18, dynamix 44, installs 36, community 8565
+- args: 1: stock 18, dynamix 44, installs 36, community 8565
   - arg 1: `"*::structure::*"` 186, `"*::trigger::*"` 186, `"*::turret::*"` 186, `"*::vehicle::*"` 186, `"structure::*"` 186 ... 566 other values
   - [stock] `deleteFunctions("*::structure::*")` stdlib.cs:163
   - [stock] `deleteFunctions("onSPClientInit")` newMission.cs:98
@@ -638,9 +638,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `deleteFunctions("ZenTransporter1::trigger::onContact")` maps/starsiege/multiplayer/c_Arctic_Survey.cs:1310 (Slade)
 
 ## deleteObject
-- scripts: stock 3, dynamix 11, installs 7, community 423; calls: stock 7, dynamix 22, installs 19, community 3153
-- args: 1: stock 7, dynamix 22, installs 19, community 3146; 2: community 1; 7: community 6
-  - arg 1: `"MissionGroup"` 252, `"MissionCleanup"` 251, `%player.group` 90, `EditControl` 56, `%player.bomb` 53 ... 570 other values
+- scripts: stock 3, dynamix 11, installs 7, community 432; calls: stock 7, dynamix 22, installs 19, community 3186
+- args: 1: stock 7, dynamix 22, installs 19, community 3179; 2: community 1; 7: community 6
+  - arg 1: `"MissionGroup"` 252, `"MissionCleanup"` 251, `%player.group` 90, `EditControl` 64, `%player.bomb` 53 ... 571 other values
   - arg 2: `shellVol` 6, `%id` 1
   - arg 3: `darkstarVol` 6
   - arg 4: `editorVol` 6
@@ -660,8 +660,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `deleteServer()` Server.cs:59
 
 ## deleteVariables
-- scripts: stock 4, dynamix 22, installs 10, community 433; calls: stock 8, dynamix 41, installs 20, community 16665
-- args: 0: community 18; 1: stock 8, dynamix 41, installs 20, community 16647
+- scripts: stock 4, dynamix 22, installs 10, community 434; calls: stock 8, dynamix 41, installs 20, community 16689
+- args: 0: community 18; 1: stock 8, dynamix 41, installs 20, community 16671
   - arg 1: `"arg*"` 320, `"$ScoreBoard::PlayerColumn*"` 315, `"$ScoreBoard::TeamColumn*"` 311, `$navAlpha` 190, `$navBravo` 170 ... 937 other values
   - [stock] `deleteVariables("$ScoreBoard::PlayerColumn*")` CTFstdLib.cs:790
   - [stock] `deleteVariables("$ScoreBoard::TeamColumn*")` multiplayer/WAR_Martian_Standoff.cs:319
@@ -669,8 +669,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `deleteVariables("server::voteTotal" @ dataRetrieve(%IP,lastVoteArg))` Nova_NetLib.cs:1177
 
 ## disconnect
-- scripts: stock 1, dynamix 2, installs 2, community 16; calls: stock 1, dynamix 2, installs 2, community 19
-- args: 0: stock 1, dynamix 2, installs 2, community 19
+- scripts: stock 1, dynamix 2, installs 2, community 17; calls: stock 1, dynamix 2, installs 2, community 20
+- args: 0: stock 1, dynamix 2, installs 2, community 20
   - [stock] `disconnect()` editor.cs:698
 
 ## dist
@@ -766,8 +766,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `drop()` newMission.cs:179
 
 ## dropPod
-- scripts: stock 18, dynamix 30, community 184; calls: stock 96, dynamix 203, community 729
-- args: 1: stock 33, dynamix 64, community 10; 2: stock 31, dynamix 51, community 14; 3: stock 6, dynamix 8, community 41; 4: stock 6, dynamix 20, community 27; 6: stock 17, dynamix 57, community 305; 7: stock 3, dynamix 3, community 332
+- scripts: stock 18, dynamix 30, community 185; calls: stock 96, dynamix 203, community 740
+- args: 1: stock 33, dynamix 64, community 20; 2: stock 31, dynamix 51, community 14; 3: stock 6, dynamix 8, community 41; 4: stock 6, dynamix 20, community 27; 6: stock 17, dynamix 57, community 305; 7: stock 3, dynamix 3, community 333
   - arg 1: `%x` 140, `%scannerX` 67, `getObjectId("MissionGroup/podSpots/spo..` 64, `-686` 56, `-759` 56 ... 164 other values
   - arg 2: `%y` 141, `%scannerY` 67, `688` 28, `720` 28, `752` 28 ... 147 other values
   - arg 3: `117` 112, `%scannerZ` 67, `(%z + 1000)` 63, `%z` 57, `%spotterZ` 26 ... 85 other values
@@ -790,20 +790,20 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `dumpDamage(%id)` Nova_LibExt.cs:2025
 
 ## dynDataWriteClassType
-- scripts: dynamix 9, community 7; calls: dynamix 9, community 14
-- args: 2: dynamix 9, community 14
-  - arg 1: `Droppoint` 14, `"ScanXEntry"` 5, `"EncyclopediaEntry"` 4
-  - arg 2: `"modLoaderLog.html"` 7, `%file` 7, `"campaign\\human\\ScanX.ddb"` 5, `"campaign\\human\\Encyclopedia.ddb"` 3, `"Encyclopedia.ddb"` 1
+- scripts: dynamix 9, community 8; calls: dynamix 9, community 16
+- args: 2: dynamix 9, community 16
+  - arg 1: `Droppoint` 16, `"ScanXEntry"` 5, `"EncyclopediaEntry"` 4
+  - arg 2: `"modLoaderLog.html"` 8, `%file` 8, `"campaign\\human\\ScanX.ddb"` 5, `"campaign\\human\\Encyclopedia.ddb"` 3, `"Encyclopedia.ddb"` 1
   - [dynamix] `dynDataWriteClassType("EncyclopediaEntry", "Encyclopedia.ddb")` STARSIEG/CAMPAIGN/HUMAN/ENCYCLOP.CS:34
   - [community] `dynDataWriteClassType(Droppoint, "modLoaderLog.html")` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:2334
   - [community] `dynDataWriteClassType(droppoint, %file)` Nova_Lib.cs:2328
 
 ## echo
-- scripts: stock 26, dynamix 66, installs 21, community 347; calls: stock 99, dynamix 262, installs 157, community 2937
-- args: 0: community 1; 1: stock 94, dynamix 241, installs 150, community 2401; 2: stock 4, dynamix 15, installs 7, community 129; 3: stock 1, dynamix 4, community 66; 4: dynamix 2, community 29; 5: community 3; 6: community 44; 7: community 4; 8: community 80; 9: community 7; 10: community 16; 11: community 4; 12: community 48; 13: community 24; 14: community 8; 16: community 5; 18: community 16; 20: community 4; 22: community 8; 24: community 8; 26: community 4; 38: community 4; 48: community 8; 50: community 8; 66: community 4; 70: community 4
-  - arg 1: `%player@" "@getname(%player)@" purchas..` 438, `%errSelf` 42, `$CmdLineServerPrefs` 36, `"Could not locate specified file:"` 34, `*IDSTR_CONSOLE_CTF_SURRENDER @ " " @ p..` 32 ... 1018 other values
-  - arg 2: `$arg[%i++]` 268, `%id` 56, `$CmdLineServerPrefs` 36, `$pa[%i++]` 24, `*$arg[0]` 24 ... 35 other values
-  - arg 3: `" "` 304, `" not found."` 30, `"] - "` 16, `" already exists in the NovaUI setting..` 7, `" ]"` 6 ... 21 other values
+- scripts: stock 26, dynamix 66, installs 21, community 356; calls: stock 99, dynamix 262, installs 157, community 2989
+- args: 0: community 1; 1: stock 94, dynamix 241, installs 150, community 2442; 2: stock 4, dynamix 15, installs 7, community 138; 3: stock 1, dynamix 4, community 68; 4: dynamix 2, community 29; 5: community 3; 6: community 44; 7: community 4; 8: community 80; 9: community 7; 10: community 16; 11: community 4; 12: community 48; 13: community 24; 14: community 8; 16: community 5; 18: community 16; 20: community 4; 22: community 8; 24: community 8; 26: community 4; 38: community 4; 48: community 8; 50: community 8; 66: community 4; 70: community 4
+  - arg 1: `%player@" "@getname(%player)@" purchas..` 438, `%errSelf` 48, `$CmdLineServerPrefs` 37, `"Could not locate specified file:"` 35, `%msg` 33 ... 1025 other values
+  - arg 2: `$arg[%i++]` 268, `%id` 56, `$CmdLineServerPrefs` 37, `$pa[%i++]` 24, `*$arg[0]` 24 ... 36 other values
+  - arg 3: `" "` 304, `" not found."` 30, `"] - "` 16, `" already exists in the NovaUI setting..` 8, `" ]"` 7 ... 21 other values
   - arg 4: `$arg[%i++]` 268, `$pa[%i++]` 24, `*$arg[%i++]` 20, `*$arg[1]` 8, `" <= salvage at "` 3 ... 11 other values
   - arg 5: `" "` 292, `%x` 6, `%start` 3, `%vehicle.ingPoint` 3, `"y."` 2 ... 5 other values
   - arg 6: `$arg[%i++]` 256, `$pa[%i++]` 24, `" "` 8, `$arg[2]` 8, `flt($arg[%i++])` 4 ... 4 other values
@@ -824,11 +824,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `editActionMap(Herc)` keyMaps/_defJoystick.cs:9
 
 ## editBox
-- scripts: community 3; calls: community 5
-- args: 3: community 5
-  - arg 1: `"Animation Speed"` 1, `"AutoSave Time"` 1, `"Import which sequence?"` 1, `"Load Custom Shape"` 1, `"Object Class"` 1
-  - arg 2: `"Enter AutoSave Interval in Minutes:"` 1, `"Enter Object Classname (ex. SimGui::S..` 1, `"Enter sequence #"` 1, `"Higher the number, faster the Animati..` 1, `"Type in the name of the shape you wou..` 1
-  - arg 3: `"GLEdit::AutoSaveTime"` 1, `"GLEdit::NewCtrl"` 1, `Guishapeview::shape` 1, `Show::seqNum` 1, `Simgame::Timescale` 1
+- scripts: community 4; calls: community 6
+- args: 3: community 6
+  - arg 1: `"Load Custom Shape"` 2, `"Animation Speed"` 1, `"AutoSave Time"` 1, `"Import which sequence?"` 1, `"Object Class"` 1
+  - arg 2: `"Type in the name of the shape you wou..` 2, `"Enter AutoSave Interval in Minutes:"` 1, `"Enter Object Classname (ex. SimGui::S..` 1, `"Enter sequence #"` 1, `"Higher the number, faster the Animati..` 1
+  - arg 3: `Guishapeview::shape` 2, `"GLEdit::AutoSaveTime"` 1, `"GLEdit::NewCtrl"` 1, `Show::seqNum` 1, `Simgame::Timescale` 1
   - [community] `editBox("Import which sequence?", "Enter sequence #", Show::seqNum)` dbshow/show2.cs:104
   - [community] `EditBox("AutoSave Time","Enter AutoSave Interval in Minutes:","GLEdit::AutoSaveTime")` GLToolbar.cs:92
 
@@ -885,9 +885,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `engineInfo2(10 , C , 1000 , 1.0 , S , 10000)` sspw_mods/xj9/DatEngine.cs:426
 
 ## eval
-- scripts: stock 5, dynamix 14, installs 11, community 76; calls: stock 10, dynamix 20, installs 31, community 428
-- args: 1: stock 10, dynamix 20, installs 31, community 428
-  - arg 1: `"IDVEH_NET_IDENTITY = $arg[0], %identi..` 16, `strcat($ScoreBoard::PlayerColumnFuncti..` 15, `"return " @ %var @ ";"` 14, `$Opengl::UpscaleProfile[$pref::GWC::SI..` 14, `$Gui::OnErrScreen` 10 ... 138 other values
+- scripts: stock 5, dynamix 14, installs 11, community 79; calls: stock 10, dynamix 20, installs 31, community 445
+- args: 1: stock 10, dynamix 20, installs 31, community 445
+  - arg 1: `"IDVEH_NET_IDENTITY = $arg[0], %identi..` 16, `"return " @ %var @ ";"` 16, `$Opengl::UpscaleProfile[$pref::GWC::SI..` 16, `strcat($ScoreBoard::PlayerColumnFuncti..` 15, `$Gui::OnErrScreen` 10 ... 138 other values
   - [stock] `eval(Terrain:: @ %world @ "::createGridFile();")` newMission.cs:130
   - [stock] `eval("Terrain::" @ %world @ "::setTypes();")` editor.cs:643
   - [dynamix] `eval("Terrain::" @ %world @ "::setRules();")` editor.cs:643
@@ -896,9 +896,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `eval("function " @ %gui @ "::NovaFunction(){}")` Nova_start.cs:248
 
 ## exec
-- scripts: stock 86, dynamix 133, installs 28, community 1721; calls: stock 211, dynamix 487, installs 134, community 4869
-- args: 1: stock 211, dynamix 487, installs 134, community 4869
-  - arg 1: `"multiplayerStdLib.cs"` 1357, `"DMstdLib.cs"` 1048, `serverLocation` 165, `%script` 118, `"NASHERCstdLib.cs"` 116 ... 396 other values
+- scripts: stock 86, dynamix 133, installs 28, community 1728; calls: stock 211, dynamix 487, installs 134, community 4946
+- args: 1: stock 211, dynamix 487, installs 134, community 4946
+  - arg 1: `"multiplayerStdLib.cs"` 1358, `"DMstdLib.cs"` 1048, `serverLocation` 165, `%script` 118, `"NASHERCstdLib.cs"` 116 ... 400 other values
   - [stock] `exec("keymaps\\Key_Mouse_DigiJoy.cs")` training/training_fns.cs:55
   - [stock] `exec(strcat( %mission, ".cs" ))` stdlib.cs:180
   - [dynamix] `exec("keymaps\\Clavier_Souris_JoyNum.cs")` training/training_fns.cs:55
@@ -907,10 +907,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `exec("AI_CybriTron_Earth_Arena_fireworks.cs")` nightfall_v1.1/Multiplayer/AI_CybriTron_Earth_Arena.cs:43 (Nightfall[oAo] = = = = = = =)
 
 ## export
-- scripts: stock 1, dynamix 6, installs 2, community 86; calls: stock 2, dynamix 12, installs 4, community 168
-- args: 1: community 1; 2: stock 1, dynamix 6, installs 2, community 97; 3: stock 1, dynamix 6, installs 2, community 70
-  - arg 1: `"$MIplaceHolder"` 41, `"client::*"` 28, `"pref::*"` 23, `"$modloader::*"` 20, `"$IRC::*"` 13 ... 20 other values
-  - arg 2: `"defaultPrefs.cs"` 47, `"multiplayer\\MercsIncPlayerList.cs"` 31, `"playerPrefs.cs"` 28, `"Nova_Config.cs"` 26, `"multiplayer\\MercsIncMissionList.cs"` 7 ... 27 other values
+- scripts: stock 1, dynamix 6, installs 2, community 88; calls: stock 2, dynamix 12, installs 4, community 179
+- args: 1: community 1; 2: stock 1, dynamix 6, installs 2, community 108; 3: stock 1, dynamix 6, installs 2, community 70
+  - arg 1: `"$MIplaceHolder"` 41, `"client::*"` 32, `"pref::*"` 26, `"$modloader::*"` 23, `"$IRC::*"` 13 ... 20 other values
+  - arg 2: `"defaultPrefs.cs"` 50, `"playerPrefs.cs"` 32, `"multiplayer\\MercsIncPlayerList.cs"` 31, `"Nova_Config.cs"` 30, `"multiplayer\\MercsIncMissionList.cs"` 7 ... 27 other values
   - arg 3: `overwrite` 50, `true` 22, `False` 7
   - [stock] `export("$IRC::*", "defaultPrefs.cs", true)` stdlib.cs:33
   - [dynamix] `export("$pref::*","defaultPrefs.cs")` scripts/stdlib.cs:32
@@ -918,14 +918,14 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `export("$modloader::*", "modloaderConfig.cs")` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/console_old.cs:468
 
 ## fadeEvent
-- scripts: stock 24, dynamix 43, installs 9, community 154; calls: stock 139, dynamix 221, installs 18, community 579
-- args: 6: stock 139, dynamix 221, installs 18, community 579
-  - arg 1: `0` 773, `%playerNum` 44, `%player` 43, `%player2` 34, `%player3` 30 ... 7 other values
-  - arg 2: `in` 533, `out` 403, `"out"` 16, `"in"` 5
-  - arg 3: `1.0` 209, `0.5` 183, `1.5` 111, `0.3` 60, `2` 50 ... 30 other values
-  - arg 4: `0` 464, `1` 254, `1.0` 116, `3` 58, `0.5` 23 ... 14 other values
-  - arg 5: `0` 520, `1` 210, `1.0` 75, `3` 58, `0.0` 22 ... 16 other values
-  - arg 6: `0` 576, `1` 216, `3` 59, `1.0` 35, `0.0` 22 ... 15 other values
+- scripts: stock 24, dynamix 43, installs 9, community 157; calls: stock 139, dynamix 221, installs 18, community 592
+- args: 6: stock 139, dynamix 221, installs 18, community 592
+  - arg 1: `0` 786, `%playerNum` 44, `%player` 43, `%player2` 34, `%player3` 30 ... 7 other values
+  - arg 2: `in` 539, `out` 410, `"out"` 16, `"in"` 5
+  - arg 3: `1.0` 212, `0.5` 186, `1.5` 113, `0.3` 60, `2` 50 ... 30 other values
+  - arg 4: `0` 475, `1` 256, `1.0` 116, `3` 58, `0.5` 23 ... 14 other values
+  - arg 5: `0` 531, `1` 212, `1.0` 75, `3` 58, `0.0` 22 ... 16 other values
+  - arg 6: `0` 587, `1` 218, `3` 59, `1.0` 35, `0.0` 22 ... 15 other values
   - [stock] `fadeEvent(%playerNum, out, 1.0, 1.0, 1.0, 1.0)` multiplayerStdLib.cs:130
   - [stock] `fadeEvent(%playerNum, out, 2.5, 0.5,0.0,0.0)` multiplayer/CTF_Titanic_Assault.cs:284 (Chupie Doll & Youth in Asia)
   - [dynamix] `fadeEvent(%curPlayerNum, out, 6.0, %r, %g, %b)` multiplayer/CTFstdLib.cs:280
@@ -934,25 +934,25 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `fadeEvent(%x.p, in, (%v.ocmCharge / 2), 1, 1, 1)` 4101IntMounts.cs:67
 
 ## ffEvent
-- scripts: community 15; calls: community 30
-- args: 4: community 30
-  - arg 1: `0` 24, `1.0` 2, `10.0` 1, `72.0` 1, `73.0` 1 ... 1 other values
-  - arg 2: `0` 24, `0.0` 3, `1.5` 3
-  - arg 3: `0` 24, `999999.0` 3, `20.0` 1, `30.0` 1, `35.0` 1
-  - arg 4: `0` 23, `0.0` 3, `5.0` 3, `5` 1
+- scripts: community 16; calls: community 33
+- args: 4: community 33
+  - arg 1: `0` 27, `1.0` 2, `10.0` 1, `72.0` 1, `73.0` 1 ... 1 other values
+  - arg 2: `0` 27, `0.0` 3, `1.5` 3
+  - arg 3: `0` 27, `999999.0` 3, `20.0` 1, `30.0` 1, `35.0` 1
+  - arg 4: `0` 26, `0.0` 3, `5.0` 3, `5` 1
   - [community] `ffEvent(73.0, 1.5, 999999.0, 0.0)` Starsiege/Recordings/No Guns 4U.cs:2
   - [community] `ffEvent(93.0, 1.5, 999999.0, 0.0)` Starsiege/Recordings/Village Vandal.cs:2
 
 ## fileWrite
-- scripts: stock 1, dynamix 6, installs 2, community 102; calls: stock 2, dynamix 12, installs 4, community 674
-- args: 3: community 628; 4: community 4; 5: community 8; 6: community 2; 7: community 17; 11: community 2; 12: stock 1, dynamix 6, installs 2, community 6; 14: stock 1, dynamix 6, installs 2, community 6; 17: community 1
-  - arg 1: `"multiplayer\\MercsIncPlayerList.cs"` 165, `"multiplayer\\MercsIncMissionList.cs"` 90, `"multiplayer\\MercsIncMissionListMarsA..` 64, `"multiplayer\\serverlog.txt"` 54, `"multiplayer\\MercsIncMissionListEarth..` 48 ... 33 other values
-  - arg 2: `append` 668, `overwrite` 24
+- scripts: stock 1, dynamix 6, installs 2, community 109; calls: stock 2, dynamix 12, installs 4, community 685
+- args: 3: community 631; 4: community 7; 5: community 9; 6: community 2; 7: community 21; 11: community 2; 12: stock 1, dynamix 6, installs 2, community 6; 14: stock 1, dynamix 6, installs 2, community 6; 17: community 1
+  - arg 1: `"multiplayer\\MercsIncPlayerList.cs"` 165, `"multiplayer\\MercsIncMissionList.cs"` 90, `"multiplayer\\MercsIncMissionListMarsA..` 64, `"multiplayer\\serverlog.txt"` 54, `"multiplayer\\MercsIncMissionListEarth..` 48 ... 40 other values
+  - arg 2: `append` 677, `overwrite` 26
   - arg 3: `""` 64, `%outputString` 45, `"$MIPlayerMoney[" @ %i @ "] = " @ $MIP..` 27, `"$MIPlayerPassword[" @ %i @ "] = \"" @..` 27, `"$MIPlayer[" @ %i @ "] = \"" @ $MIPlay..` 27 ... 109 other values
-  - arg 4: `%_2` 16, `": "` 15, `"<html>"` 7, `" "` 6, `$GSEL::LogBackColor` 5 ... 11 other values
-  - arg 5: `%_3` 16, `%_1` 15, `"<body style='background-color:#000000..` 7, `getTime()` 6, `">"` 5 ... 8 other values
-  - arg 6: `%_4` 17, `%_2` 16, `"<h1 style=\"color:white;\">Modloader ..` 7, `" - "` 4, `" -----------------SERVER STARTED-----..` 2 ... 6 other values
-  - arg 7: `%_5` 16, `%_3` 15, `"<h2 style=\"color:white;\">Version: <..` 7, `"</td>"` 5, `%logstring` 2 ... 4 other values
+  - arg 4: `%_2` 16, `": "` 15, `"<html>"` 8, `" "` 6, `$GSEL::LogBackColor` 5 ... 18 other values
+  - arg 5: `%_3` 16, `%_1` 15, `"<body style='background-color:#000000..` 8, `getTime()` 6, `">"` 5 ... 12 other values
+  - arg 6: `%_4` 17, `%_2` 16, `"<h1 style=\"color:white;\">Modloader ..` 8, `" - "` 4, `" "` 3 ... 7 other values
+  - arg 7: `%_5` 16, `%_3` 15, `"<h2 style=\"color:white;\">Version: <..` 8, `"</td>"` 5, `%text` 3 ... 5 other values
   - arg 8: `%_6` 16, `%_4` 15, `" - "` 2
   - [stock] `fileWrite($missionLogFile, append, %_1, %_2, %_3, %_4, %_5, %_6, %_7, %_8, %_9, %_10)` missionStdLib.cs:803
   - [dynamix] `fileWrite($missionLogFile, append, getDate(1), ": ", %_1, %_2, %_3, %_4, %_5, %_6, %_7, %_8, %_9, %_10)` STARSIEG/SCRIPTS/MISSIONS.CS:182
@@ -960,8 +960,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `fileWrite("TerrainExporter.log", append, %input)` Starsiege Tools 4/Tools - Terrain Exporter/TerrainExporter.cs:337
 
 ## floor
-- scripts: community 144; calls: community 750
-- args: 1: community 750
+- scripts: community 145; calls: community 752
+- args: 1: community 752
   - arg 1: `%number` 523, `%n` 24, `%distance+0.5` 20, `%dist+0.5` 13, `$OVwave/%wN` 10 ... 66 other values
   - [community] `floor(getDistance( %victimVeh, %destroyerVeh ))` scripting/recon/notes/s031/TDM_City_Scale.cs:213
   - [community] `floor((getSimTime()-$client::pingStart)*1000)` Nova_NetLib.cs:1444
@@ -990,9 +990,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `flushPilots()` stdlib.cs:159
 
 ## flushTextureCache
-- scripts: stock 5, dynamix 12, installs 9, community 34; calls: stock 14, dynamix 28, installs 30, community 129
-- args: 0: stock 12, dynamix 19, installs 26, community 104; 1: stock 2, dynamix 9, installs 4, community 25
-  - arg 1: `"simCanvas"` 22, `simcanvas` 18
+- scripts: stock 5, dynamix 12, installs 9, community 36; calls: stock 14, dynamix 28, installs 30, community 137
+- args: 0: stock 12, dynamix 19, installs 26, community 110; 1: stock 2, dynamix 9, installs 4, community 27
+  - arg 1: `"simCanvas"` 22, `simcanvas` 20
   - [stock] `flushTextureCache("simCanvas")` stdlib.cs:287
   - [stock] `flushTextureCache()` scripts/3dHardwareCard.cs:12
   - [community] `flushTextureCache(simcanvas)` Nova_OpenGL.cs:578
@@ -1149,10 +1149,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `focus(easyCamera)` stdlib.cs:169
 
 ## focusCamera
-- scripts: stock 15, dynamix 23, community 44; calls: stock 73, dynamix 107, community 118
-- args: 1: community 95; 2: stock 73, dynamix 107, community 23
-  - arg 1: `splineCamera` 203, `player` 68, `8` 7, `%id` 6, `655` 6 ... 3 other values
-  - arg 2: `path1` 46, `path2` 32, `path4` 32, `path3` 30, `path5` 23 ... 12 other values
+- scripts: stock 15, dynamix 23, community 47; calls: stock 73, dynamix 107, community 129
+- args: 1: community 105; 2: stock 73, dynamix 107, community 24
+  - arg 1: `splineCamera` 204, `player` 77, `8` 8, `%id` 6, `655` 6 ... 3 other values
+  - arg 2: `path1` 47, `path2` 32, `path4` 32, `path3` 30, `path5` 23 ... 12 other values
   - [stock] `focusCamera(splineCamera, path2b)` campaign/Human/cin_HB.cs:82
   - [stock] `focusCamera(splineCamera, path1)` campaign/Human/cin_HD.cs:20
   - [dynamix] `focusCamera(splineCamera, path4c)` campaign/Human/cin_HB.cs:149
@@ -1160,41 +1160,42 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `focuscamera(splinecamera, endcamerapath)` SP_Dragonfly.cs:861 (/ {HM} Sabre -^)
 
 ## focusClient
-- scripts: stock 8, dynamix 33, installs 11, community 101; calls: stock 18, dynamix 95, installs 32, community 342
-- args: 0: stock 18, dynamix 95, installs 32, community 342
+- scripts: stock 8, dynamix 33, installs 11, community 102; calls: stock 18, dynamix 95, installs 32, community 345
+- args: 0: stock 18, dynamix 95, installs 32, community 345
   - [stock] `focusClient()` stdlib.cs:285
 
 ## focusServer
-- scripts: stock 8, dynamix 35, installs 11, community 104; calls: stock 18, dynamix 81, installs 31, community 292
-- args: 0: stock 18, dynamix 81, installs 31, community 292
+- scripts: stock 8, dynamix 35, installs 11, community 105; calls: stock 18, dynamix 81, installs 31, community 294
+- args: 0: stock 18, dynamix 81, installs 31, community 294
   - [stock] `focusServer()` stdlib.cs:210
 
 ## forceCommandPopup
-- scripts: stock 5, dynamix 15, installs 2, community 3; calls: stock 8, dynamix 24, installs 2, community 3
-- args: 0: stock 8, dynamix 24, installs 2, community 3
+- scripts: stock 5, dynamix 15, installs 2, community 6; calls: stock 8, dynamix 24, installs 2, community 9
+- args: 0: stock 8, dynamix 24, installs 2, community 9
   - [stock] `forceCommandPopup()` campaign/Human/HC2.cs:526
 
 ## forceFrameRender
-- scripts: stock 1, dynamix 9, installs 1, community 19; calls: stock 1, dynamix 9, installs 1, community 19
-- args: 0: stock 1, dynamix 9, installs 1, community 13; 1: community 6
-  - arg 1: `true` 6
+- scripts: stock 1, dynamix 9, installs 1, community 20; calls: stock 1, dynamix 9, installs 1, community 20
+- args: 0: stock 1, dynamix 9, installs 1, community 13; 1: community 7
+  - arg 1: `true` 7
   - [stock] `forceFrameRender()` console.cs:161
   - [community] `forceframerender(true)` Nova_OpenGL.cs:12
 
 ## forceScope
-- scripts: stock 6, dynamix 11, community 1; calls: stock 48, dynamix 55, community 3
-- args: 2: stock 48, dynamix 55, community 3
-  - arg 1: `getObjectId( "MissionGroup/pickupTeam/..` 20, `"MissionGroup\\vehicles\\rebels\\artil..` 12, `"MissionGroup/impPatrol1/imp1"` 5, `"MissionGroup/impPatrol1/imp2"` 5, `getObjectId( "MissionGroup/impBase/car..` 5 ... 38 other values
-  - arg 2: `9999` 105, `99999` 1
+- scripts: stock 6, dynamix 11, community 3; calls: stock 48, dynamix 55, community 20
+- args: 2: stock 48, dynamix 55, community 20
+  - arg 1: `getObjectId( "MissionGroup/pickupTeam/..` 20, `"MissionGroup\\vehicles\\rebels\\artil..` 12, `getObjectId( $dropship )` 6, `"MissionGroup/impPatrol1/imp1"` 5, `"MissionGroup/impPatrol1/imp2"` 5 ... 38 other values
+  - arg 2: `9999` 121, `99999` 2
   - [stock] `forceScope("MissionGroup/podStuff/rocks/rock1", 9999)` campaign/Cybrid (Advanced)/ca0.cs:112
   - [stock] `forceScope("MissionGroup/impPatrol1/imp1", 9999)` campaign/Human/HA2.cs:236
   - [dynamix] `forceScope("MissionGroup/impPatrol1/imp2", 9999)` campaign/Menschen/HA2.cs:237
-  - [community] `forceScope("MissionGroup\\vehicles\\rebels\\artillery\\art1", 9999)` starsparkle2/Predator_Cage.cs:255
+  - [community] `forceScope("MissionGroup/podStuff/rocks/rock2", 9999)` ca0.cs:114
+  - [community] `forceScope(getObjectId( $dropship ), 9999)` HA3.cs:245
 
 ## forceToDebrief
-- scripts: stock 35, dynamix 75, community 24; calls: stock 146, dynamix 309, community 64
-- args: 0: stock 105, dynamix 190, community 48; 1: stock 41, dynamix 119, community 16
-  - arg 1: `*IDSTR_MISSION_FAILED` 85, `*IDSTR_MISSION_SUCCESSFUL` 58, `%msg` 7, `"You Win"` 5, `"Mission Successful!"` 2 ... 18 other values
+- scripts: stock 35, dynamix 75, community 31; calls: stock 146, dynamix 309, community 93
+- args: 0: stock 105, dynamix 190, community 70; 1: stock 41, dynamix 119, community 23
+  - arg 1: `*IDSTR_MISSION_FAILED` 89, `*IDSTR_MISSION_SUCCESSFUL` 61, `%msg` 7, `"You Win"` 5, `"Mission Successful!"` 2 ... 18 other values
   - [stock] `forceToDebrief(*IDSTR_MISSION_SUCCESSFUL)` campaign/Human/HA4.cs:794
   - [stock] `forceToDebrief(*IDSTR_MISSION_FAILED)` campaign/Human/HA2.cs:571
   - [dynamix] `forceToDebrief("You have failed to defend Sa Thauri!")` STARSIEG/CAMPAIGN/HUMAN/HC3_CAGE.CS:253
@@ -1206,9 +1207,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `ForceToShellRes()` console.cs:155
 
 ## fov
-- scripts: community 13; calls: community 27
-- args: 1: community 27
-  - arg 1: `_($client::fov,68)` 13, `$client::fov` 7, `68` 7
+- scripts: community 15; calls: community 31
+- args: 1: community 31
+  - arg 1: `_($client::fov,68)` 15, `$client::fov` 8, `68` 8
   - [community] `fov(_($client::fov,68))` Nova_OpenGL.cs:658
   - [community] `fov($client::fov)` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:764
 
@@ -1226,21 +1227,21 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `getCDRomDrive()` console.cs:77
 
 ## getComponentCount
-- scripts: stock 1, dynamix 5, installs 2, community 42; calls: stock 1, dynamix 5, installs 2, community 45
-- args: 1: stock 1, dynamix 5, installs 2, community 45
-  - arg 1: `%this` 30, `%vehicle` 10, `%id` 5, `%target` 2, `%v` 2 ... 4 other values
+- scripts: stock 1, dynamix 5, installs 2, community 49; calls: stock 1, dynamix 5, installs 2, community 55
+- args: 1: stock 1, dynamix 5, installs 2, community 55
+  - arg 1: `%this` 30, `%vehicle` 10, `%id` 9, `$SEAI4::id[%slot]` 2, `$SEAI::id[%slot]` 2 ... 7 other values
   - [stock] `getComponentCount(%this)` missionStdLib.cs:973
-  - [community] `getComponentCount(%player.rc_tv)` maps/DF_RemoteLib.cs:716
-  - [community] `getComponentCount($Sim::Veh)` Campaign/Traces/TA3.cs:117 (SoMeOnE)
+  - [community] `getComponentCount($SEAIHuman::id[%slot])` generated/Campaign/Human/seai_human_shields.cs:54
+  - [community] `getComponentCount($SEAI4::id[%slot])` generated/Campaign/Human/seai_ha4_shields.cs:54
 
 ## getComponentId
-- scripts: stock 1, dynamix 5, installs 2, community 46; calls: stock 1, dynamix 5, installs 2, community 51
-- args: 2: stock 1, dynamix 5, installs 2, community 51
-  - arg 1: `%this` 30, `%vehicle` 13, `%id` 5, `%target` 2, `%v` 2 ... 6 other values
-  - arg 2: `%index` 34, `%i` 7, `%count` 6, `%iter++` 5, `%I` 3 ... 3 other values
+- scripts: stock 1, dynamix 5, installs 2, community 53; calls: stock 1, dynamix 5, installs 2, community 61
+- args: 2: stock 1, dynamix 5, installs 2, community 61
+  - arg 1: `%this` 30, `%vehicle` 13, `%id` 9, `$SEAI4::id[%slot]` 2, `$SEAI::id[%slot]` 2 ... 9 other values
+  - arg 2: `%index` 34, `%i` 17, `%count` 6, `%iter++` 5, `%I` 3 ... 3 other values
   - [stock] `getComponentId(%this, %index)` missionStdLib.cs:977
-  - [community] `GetComponentID("VehicleData", %I)` TargetInfo.cs:74
-  - [community] `getComponentId(%vehicle, %index)` Harvest_StdLib_26.cs:2448
+  - [community] `getComponentId($SEAIHuman::id[%slot], %i)` generated/Campaign/Human/seai_human_shields.cs:57
+  - [community] `getComponentId($SEAI4::id[%slot], %i)` generated/Campaign/Human/seai_ha4_shields.cs:57
 
 ## getConnectedClient
 - scripts: stock 2, dynamix 2, community 4; calls: stock 2, dynamix 2, community 4
@@ -1258,12 +1259,12 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getConnection(%target.num)` BoPMaps/multiplayer/BoPstdlib.cs:606 (~BoP~Crow)
 
 ## getCurrentTargetID
-- scripts: stock 2, dynamix 6, community 14; calls: stock 7, dynamix 16, community 46
-- args: 1: stock 7, dynamix 16, community 46
-  - arg 1: `%vehicle` 36, `$playerId` 23, `%v` 5, `%herc` 3, `%thisHerc` 2
+- scripts: stock 2, dynamix 6, community 21; calls: stock 7, dynamix 16, community 56
+- args: 1: stock 7, dynamix 16, community 56
+  - arg 1: `%vehicle` 36, `$playerId` 23, `%v` 5, `$SEAIHA3::player` 3, `$SEAIHA4::player` 3 ... 4 other values
   - [stock] `getCurrentTargetID($playerId)` training/training4.cs:597
-  - [community] `getCurrentTargetID(%thisHerc)` war.7z/WAR_AI_ShakeUp.cs:1327
-  - [community] `getCurrentTargetID(%vehicle)` RocksServerAdmin.cs:700
+  - [community] `getCurrentTargetID($SEAIProbe::player)` mod/seai_probe.cs:114
+  - [community] `getCurrentTargetID($SEAIHA3::player)` mod/seai_tactics.cs:145
 
 ## getCurrentTime
 - scripts: stock 3, dynamix 5, community 174; calls: stock 5, dynamix 6, community 1300
@@ -1271,9 +1272,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `getCurrentTime()` CTFstdLib.cs:557
 
 ## getDate
-- scripts: stock 1, dynamix 6, installs 2, community 81; calls: stock 1, dynamix 6, installs 2, community 227
-- args: 0: community 142; 1: stock 1, dynamix 6, installs 2, community 85
-  - arg 1: `1` 94
+- scripts: stock 1, dynamix 6, installs 2, community 91; calls: stock 1, dynamix 6, installs 2, community 238
+- args: 0: community 143; 1: stock 1, dynamix 6, installs 2, community 95
+  - arg 1: `1` 104
   - [stock] `getDate(1)` missionStdLib.cs:815
   - [community] `getDate()` MercsIncMarsA.cs:268 (Orogogus)
 
@@ -1289,10 +1290,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getDeaths(%playernum)` archive/web.archive.org/csl.sri.com/users/hogsett/scan.cs:29 (~BoP~Crow)
 
 ## getDistance
-- scripts: stock 32, dynamix 84, installs 2, community 285; calls: stock 148, dynamix 423, installs 6, community 1142; **also defined as a script function in the corpus**
-- args: 2: stock 148, dynamix 423, installs 6, community 1142
-  - arg 1: `%obj1` 373, `%scanner` 159, `$playerId` 112, `%thing` 111, `$playerNum.id` 110 ... 146 other values
-  - arg 2: `%obj2` 283, `%playerVeh` 112, `%scanned` 100, `$playerId` 71, `%i` 56 ... 220 other values
+- scripts: stock 32, dynamix 84, installs 2, community 307; calls: stock 148, dynamix 423, installs 6, community 1202; **also defined as a script function in the corpus**
+- args: 2: stock 148, dynamix 423, installs 6, community 1202
+  - arg 1: `%obj1` 377, `%scanner` 159, `$playerNum.id` 118, `$playerId` 114, `%thing` 111 ... 155 other values
+  - arg 2: `%obj2` 287, `%playerVeh` 112, `%scanned` 100, `$playerId` 76, `getObjectId("MissionGroup/navMarkers/n..` 63 ... 227 other values
   - [stock] `getDistance("MissionGroup/NTDF/SgtCassell", $playerId)` campaign/Human/hd2.cs:253
   - [stock] `getDistance($convoyLeader,"MissionGroup/dShip/dShip2")` campaign/Human/HB4.CS:324
   - [dynamix] `getDistance("MissionGroup/CybridTransport", $playerId)` campaign/Menschen/hd2.cs:273
@@ -1312,9 +1313,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getFancyDeathMessage(getHUDName(%victim), getHUDName(%destroyer))` CandHstdLib.cs:90
 
 ## getGroup
-- scripts: stock 15, dynamix 24, installs 3, community 46; calls: stock 65, dynamix 122, installs 3, community 148
-- args: 1: stock 65, dynamix 122, installs 3, community 148
-  - arg 1: `%this` 162, `%NovaMainFrame` 36, `%destroyer` 23, `%destroyed` 18, `%who` 17 ... 23 other values
+- scripts: stock 15, dynamix 24, installs 3, community 50; calls: stock 65, dynamix 122, installs 3, community 169
+- args: 1: stock 65, dynamix 122, installs 3, community 169
+  - arg 1: `%this` 168, `%NovaMainFrame` 42, `%destroyer` 23, `%who` 19, `%destroyed` 18 ... 23 other values
   - [stock] `getGroup(getGroup(%this))` campaign/Cybrid (Advanced)/CC2.cs:511
   - [stock] `getGroup(%destroyer)` campaign/Human/HA4.cs:641
   - [dynamix] `getGroup(%destroyed)` campaign/Cybride/cd1.cs:535
@@ -1377,10 +1378,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [dynamix] `getNavMarkerStatus(%arg)` training/training_fns.cs:165
 
 ## getNextObject
-- scripts: stock 11, dynamix 19, installs 4, community 141; calls: stock 56, dynamix 123, installs 32, community 633
-- args: 1: community 2; 2: stock 56, dynamix 123, installs 32, community 631
-  - arg 1: `%group` 77, `squad` 64, `%player.group` 56, `%MOI` 48, `$playerSquad` 38 ... 76 other values
-  - arg 2: `0` 336, `%obj` 84, `%iter` 48, `%liveHerc` 38, `%ob` 32 ... 54 other values
+- scripts: stock 11, dynamix 19, installs 4, community 145; calls: stock 56, dynamix 123, installs 32, community 650
+- args: 1: community 2; 2: stock 56, dynamix 123, installs 32, community 648
+  - arg 1: `%group` 77, `squad` 70, `%player.group` 56, `%MOI` 48, `$playerSquad` 40 ... 76 other values
+  - arg 2: `0` 347, `%obj` 84, `%iter` 50, `%liveHerc` 38, `%ob` 32 ... 54 other values
   - [stock] `GetNextObject($playerSquad, $playerSquad.num[%num - 1])` campaign/Human/HC2.cs:215
   - [stock] `getNextObject(getObjectId("PLAYERSQUAD"),%curMem)` campaign/Cybrid (Advanced)/ce4.cs:257
   - [dynamix] `GetNextObject($escapeRoute, $escapePoint)` campaign/Human/HB3.cs:797
@@ -1389,9 +1390,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getNextObject("MainMenuGui",getNextObject("MainMenuGui",0))` console.cs:12
 
 ## getObjectId
-- scripts: stock 52, dynamix 107, installs 10, community 809; calls: stock 791, dynamix 1468, installs 86, community 10316
-- args: 1: stock 791, dynamix 1468, installs 86, community 10316
-  - arg 1: `$navAlpha` 422, `$navBravo` 298, `"MissionGroup\\BlueBase\\Splash1"` 270, `"MissionGroup\\BlueBase\\Splash2"` 270, `"MissionGroup\\BlueBase\\Splash3"` 270 ... 3253 other values
+- scripts: stock 52, dynamix 107, installs 10, community 830; calls: stock 791, dynamix 1468, installs 86, community 10570
+- args: 1: stock 791, dynamix 1468, installs 86, community 10570
+  - arg 1: `$navAlpha` 422, `$navBravo` 298, `"MissionGroup\\BlueBase\\Splash1"` 270, `"MissionGroup\\BlueBase\\Splash2"` 270, `"MissionGroup\\BlueBase\\Splash3"` 270 ... 3262 other values
   - [stock] `getObjectId("MissionGroup/Targets/Nav Bravo/Turret1")` training/training4.cs:601
   - [stock] `getObjectId("MissionGroup/Targets/Nav Charlie/Herc1")` training/training3.cs:364
   - [dynamix] `getObjectId("MissionGroup/vehicles/cybrid/art1Group")` campaign/Cybride/cd1.cs:133
@@ -1400,8 +1401,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getObjectId("MissionGroup\\AIPaths\\Nexus1\\marker4")` MTC MP1/MTC_Into_Thick_Air.cs:631
 
 ## getObjectName
-- scripts: stock 13, dynamix 23, installs 2, community 109; calls: stock 27, dynamix 46, installs 2, community 464
-- args: 1: stock 27, dynamix 46, installs 2, community 464
+- scripts: stock 13, dynamix 23, installs 2, community 111; calls: stock 27, dynamix 46, installs 2, community 467
+- args: 1: stock 27, dynamix 46, installs 2, community 467
   - arg 1: `%trigger` 95, `%i` 76, `%object` 50, `%destroyed` 35, `%player.car` 33 ... 34 other values
   - [stock] `getObjectName($patrolA.start)` campaign/Human/ha6.cs:355
   - [stock] `getObjectName(getGroup(%id1))` campaign/Cybrid (Advanced)/cb3.cs:292
@@ -1430,10 +1431,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `getPlanet()` missionStdLib.cs:980
 
 ## getPosition
-- scripts: stock 18, dynamix 29, installs 4, community 490; calls: stock 102, dynamix 176, installs 15, community 7107
-- args: 1: stock 1, dynamix 3, community 274; 2: stock 101, dynamix 173, installs 15, community 6831; 4: community 2
-  - arg 1: `%attacked` 732, `%vehicleId` 623, `%nav` 575, `%object` 508, `%target` 390 ... 360 other values
-  - arg 2: `y` 2760, `x` 2759, `z` 1357, `rot` 110, `r` 35 ... 7 other values
+- scripts: stock 18, dynamix 29, installs 4, community 510; calls: stock 102, dynamix 176, installs 15, community 7302
+- args: 1: stock 1, dynamix 3, community 274; 2: stock 101, dynamix 173, installs 15, community 7026; 4: community 2
+  - arg 1: `%attacked` 732, `%vehicleId` 623, `%nav` 575, `%object` 508, `%target` 429 ... 367 other values
+  - arg 2: `y` 2832, `x` 2831, `z` 1403, `rot` 114, `r` 36 ... 7 other values
   - arg 3: `%y` 2
   - arg 4: `%z` 2
   - [stock] `getPosition(getObjectId("MissionGroup/impBase/cargoMarker"), x)` campaign/Human/HA2.cs:582
@@ -1444,10 +1445,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getPosition("MissionGroup/Paths/striker/marker1",x)` campaign/post-prometheus/ab3.cs:343
 
 ## getShieldDirStr
-- scripts: stock 1, dynamix 3; calls: stock 1, dynamix 3
-- args: 1: stock 1, dynamix 3
-  - arg 1: `$playerId` 4
+- scripts: stock 1, dynamix 3, community 3; calls: stock 1, dynamix 3, community 3
+- args: 1: stock 1, dynamix 3, community 3
+  - arg 1: `$playerId` 4, `%id` 3
   - [stock] `getShieldDirStr($playerId)` training/training4.cs:170
+  - [community] `getShieldDirStr(%id)` generated/Campaign/Human/seai_ha4_shields.cs:235
 
 ## getSimTime
 - scripts: community 17; calls: community 85
@@ -1464,20 +1466,20 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getSquad(%playerNum)` KOTH_02/multiplayer/KOTHstdLib.cs:476 (RedPhoenix)
 
 ## getTargetId
-- scripts: stock 2, dynamix 6, installs 2, community 48; calls: stock 2, dynamix 6, installs 2, community 72
-- args: 1: stock 2, dynamix 6, installs 2, community 72
-  - arg 1: `%vehicleId` 47, `%playerVehId` 11, `GetNextObject(Squad,0)` 7, `$playerNum.id` 3, `%scanner` 3 ... 6 other values
+- scripts: stock 2, dynamix 6, installs 2, community 58; calls: stock 2, dynamix 6, installs 2, community 100
+- args: 1: stock 2, dynamix 6, installs 2, community 100
+  - arg 1: `%vehicleId` 47, `%playerVehId` 11, `%id` 10, `GetNextObject(Squad,0)` 7, `$SEAI4::id[%slot]` 3 ... 16 other values
   - [stock] `getTargetId($playerNum.id)` campaign/Cybrid (Advanced)/cd3.cs:327
   - [stock] `getTargetId(%playerVehId)` missionStdLib.cs:1186
   - [community] `getTargetId(playerManager::playerNumToVehicleId(%player))` SS_Sorcery.cs:1093 (Com. Sentinal [M.I.B.])
   - [community] `getTargetID(getNextObject("Squad", 0))` RocksSock.cs:239
 
 ## getTeam
-- scripts: stock 31, dynamix 64, installs 11, community 607; calls: stock 147, dynamix 377, installs 76, community 4259; **also defined as a script function in the corpus**
+- scripts: stock 31, dynamix 64, installs 11, community 622; calls: stock 147, dynamix 377, installs 76, community 4303; **also defined as a script function in the corpus**
 - also named as a player scoreboard column (`$ScoreBoard::PlayerColumnFunctionN = "getTeam";`) in 197 scripts, stock `CTFstdLib.cs`'s `initScoreBoard()` and `DMstdLib.cs`'s `initScoreBoard()` among them: the board, for every player row, calls it by name, so every map whose chain sets that column calls it, and the counts above are low
 - also named as a team scoreboard column (`$ScoreBoard::TeamColumnFunctionN = "getTeam";`) in 4 scripts: the team board calls it by name, so every map whose chain sets that column calls it, and the counts above are low
-- args: 1: stock 147, dynamix 377, installs 76, community 4259
-  - arg 1: `%this` 895, `%player` 581, `%destroyer` 560, `%vehicleId` 503, `%destroyed` 428 ... 102 other values
+- args: 1: stock 147, dynamix 377, installs 76, community 4303
+  - arg 1: `%this` 899, `%player` 581, `%destroyer` 560, `%vehicleId` 503, `%destroyed` 428 ... 107 other values
   - [stock] `getTeam(playerManager::vehicleIdToPlayerNum(%this))` CTFstdLib.cs:100
   - [stock] `getTeam(%this == *IDSTR_TEAM_RED)` campaign/Cybrid (Advanced)/CC3.cs:243
   - [dynamix] `getTeam(playerManager::vehicleIdToPlayerNum(%destroyed))` STARSIEG/MULTIPLA/CTF_STAB.CS:76
@@ -1504,7 +1506,7 @@ exe's spelling (`## GetLeader`): search without case.
 - args: 1: stock 1, dynamix 7, community 78
   - arg 1: `%a` 66, `%team` 20
   - [stock] `getTeamDeaths(%a)` DMstdLib.cs:139
-  - [community] `getTeamDeaths(%team)` sshmaps/OCC_Alpha_Construct.cs:455 (Chupie Doll & Youth in Asia)
+  - [community] `getTeamDeaths(%team)` sshmaps/OCC_Alpha_Construct.cs:455 (Temujin (rules text; the head is left ..)
 
 ## getTeamKills
 - scripts: stock 1, dynamix 6, community 65; calls: stock 1, dynamix 6, community 78; **also defined as a script function in the corpus**
@@ -1512,7 +1514,7 @@ exe's spelling (`## GetLeader`): search without case.
 - args: 1: stock 1, dynamix 6, community 78
   - arg 1: `%a` 63, `%team` 22
   - [stock] `getTeamKills(%a)` DMstdLib.cs:139
-  - [community] `getTeamKills(%team)` sshmaps/OCC_Alpha_Construct.cs:470 (Chupie Doll & Youth in Asia)
+  - [community] `getTeamKills(%team)` sshmaps/OCC_Alpha_Construct.cs:470 (Temujin (rules text; the head is left ..)
 
 ## getTeamNameFromTeamId
 - scripts: stock 5, dynamix 13, installs 11, community 72; calls: stock 7, dynamix 20, installs 20, community 199
@@ -1525,10 +1527,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getTeamNameFromTeamID(%color)` RocksServerAdmin.cs:1484
 
 ## getTerrainHeight
-- scripts: stock 14, dynamix 21, community 376; calls: stock 26, dynamix 43, community 1612
-- args: 2: stock 26, dynamix 43, community 1612
-  - arg 1: `%x` 1104, `%x+30` 57, `%x-30` 57, `%destroyed.x` 45, `%x2` 38 ... 94 other values
-  - arg 2: `%y` 1101, `%y+30` 57, `%y-30` 57, `%destroyed.y` 45, `%y2` 40 ... 96 other values
+- scripts: stock 14, dynamix 21, community 381; calls: stock 26, dynamix 43, community 1623
+- args: 2: stock 26, dynamix 43, community 1623
+  - arg 1: `%x` 1109, `%x+30` 57, `%x-30` 57, `%destroyed.x` 45, `%x2` 38 ... 96 other values
+  - arg 2: `%y` 1106, `%y+30` 57, `%y-30` 57, `%destroyed.y` 45, `%y2` 40 ... 98 other values
   - [stock] `getTerrainHeight(-1112.644531, 281.721679)` campaign/Human/HE1.cs:911
   - [stock] `getTerrainHeight(%endX, %endY)` multiplayerStdLib.cs:637
   - [dynamix] `getTerrainHeight(%x, %y)` campaign/Cybride/CC1.cs:901
@@ -1536,8 +1538,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `getTerrainHeight($circle::xOffset, $circle::yOffset)` ss-mappingtools-master/ShapeLogics/circleStdLib.cs:309 (^TFW^ Wilzuun)
 
 ## getTime
-- scripts: community 68; calls: community 220
-- args: 0: community 220
+- scripts: community 69; calls: community 226
+- args: 0: community 226
   - [community] `getTime()` GSE_libMultiplayer.cs:141
 
 ## getVehicleAvailableMass
@@ -1557,9 +1559,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `GetVehicleHudName($VehicleCount[%num])` VirtualHud.cs:150
 
 ## getVehicleName
-- scripts: dynamix 6, community 259; calls: dynamix 6, community 1450
-- args: 1: dynamix 6, community 1450
-  - arg 1: `%this` 238, `%object` 208, `%vehicleId` 143, `$AI2` 108, `$AI3` 108 ... 32 other values
+- scripts: dynamix 6, community 263; calls: dynamix 6, community 1454
+- args: 1: dynamix 6, community 1454
+  - arg 1: `%this` 238, `%object` 208, `%vehicleId` 143, `$AI2` 108, `$AI3` 108 ... 33 other values
   - [dynamix] `getVehicleName(%vehicle)` multiplayer/CTF_Titanic_Assault.cs:287
   - [community] `getVehicleName(playerManager::playerNumToVehicleId(%who))` MTC MP1/multiCampaignStdlib.cs:746
   - [community] `getVehicleName(playerManager::playerNumToVehicleId(%playerID))` Nova_NetLib.cs:864
@@ -1586,21 +1588,21 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `GetVehicleTechBase($VehicleCount[%num])` VirtualHud.cs:132
 
 ## getWeaponCount
-- scripts: stock 1, dynamix 5, installs 2, community 49; calls: stock 1, dynamix 5, installs 2, community 94
-- args: 1: stock 1, dynamix 5, installs 2, community 94
-  - arg 1: `%this` 35, `%vehicle` 14, `%destroyer` 13, `%target` 8, `%i` 6 ... 13 other values
+- scripts: stock 1, dynamix 5, installs 2, community 59; calls: stock 1, dynamix 5, installs 2, community 107
+- args: 1: stock 1, dynamix 5, installs 2, community 107
+  - arg 1: `%this` 35, `%vehicle` 14, `%destroyer` 13, `%target` 8, `%i` 6 ... 20 other values
   - [stock] `getWeaponCount(%this)` missionStdLib.cs:992
-  - [community] `GetWeaponCount($Client_Target)` TargetInfo.cs:43
-  - [community] `getWeaponCount(%player.rc_tv)` maps/DF_RemoteLib.cs:706
+  - [community] `getWeaponCount($SEAIHuman::id[%slot])` generated/Campaign/Human/seai_human_tactics.cs:511
+  - [community] `getWeaponCount($SEAIHuman::id[%s])` generated/Campaign/Human/seai_human_engagement.cs:540
 
 ## getWeaponId
-- scripts: stock 1, dynamix 5, installs 2, community 46; calls: stock 1, dynamix 5, installs 2, community 70
-- args: 2: stock 1, dynamix 5, installs 2, community 70
-  - arg 1: `%this` 30, `%vehicle` 18, `%target` 8, `%i` 6, `%vid` 4 ... 9 other values
-  - arg 2: `%index` 34, `%i` 19, `%j` 8, `%coun2` 5, `%W` 3 ... 7 other values
+- scripts: stock 1, dynamix 5, installs 2, community 56; calls: stock 1, dynamix 5, installs 2, community 83
+- args: 2: stock 1, dynamix 5, installs 2, community 83
+  - arg 1: `%this` 30, `%vehicle` 18, `%target` 8, `%i` 6, `%id` 4 ... 16 other values
+  - arg 2: `%index` 37, `%i` 26, `%j` 8, `%coun2` 5, `%W` 3 ... 8 other values
   - [stock] `getWeaponId(%this, %index)` missionStdLib.cs:996
-  - [community] `GetWeaponID($Client_Target, %W)` TargetInfo.cs:48
-  - [community] `getWeaponId(%vehicle, %index)` Harvest_StdLib_26.cs:2459
+  - [community] `getWeaponId($SEAIHuman::id[%slot], %index)` generated/Campaign/Human/seai_human_tactics.cs:515
+  - [community] `getWeaponId($SEAI4::id[%slot], %index)` generated/Campaign/Human/seai_ha4_tactics.cs:515
 
 ## GoFullWhenBoth640x480
 - scripts: stock 1, dynamix 9, installs 1, community 17; calls: stock 1, dynamix 9, installs 1, community 19; **also defined as a script function in the corpus**
@@ -1608,8 +1610,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `GoFullWhenBoth640x480()` console.cs:154
 
 ## GoToShellRes
-- scripts: community 12; calls: community 12; **also defined as a script function in the corpus**
-- args: 0: community 12
+- scripts: community 13; calls: community 13; **also defined as a script function in the corpus**
+- args: 0: community 13
   - [community] `goToShellRes()` Nova_OpenGL.cs:450
 
 ## GuiEditMode
@@ -1636,10 +1638,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `GuiInspect(simCanvas)` editor.cs:32
 
 ## GuiLoadContentCtrl
-- scripts: stock 4, dynamix 20, installs 8, community 37; calls: stock 9, dynamix 41, installs 21, community 92
-- args: 2: stock 9, dynamix 41, installs 21, community 92
-  - arg 1: `simCanvas` 83, `"simCanvas"` 80
-  - arg 2: `"Play.gui"` 32, `"splash.gui"` 30, `"Splash.gui"` 24, `"play.gui"` 21, `%a` 16 ... 9 other values
+- scripts: stock 4, dynamix 20, installs 8, community 38; calls: stock 9, dynamix 41, installs 21, community 97
+- args: 2: stock 9, dynamix 41, installs 21, community 97
+  - arg 1: `simCanvas` 88, `"simCanvas"` 80
+  - arg 2: `"splash.gui"` 34, `"Play.gui"` 32, `"Splash.gui"` 24, `"play.gui"` 21, `%a` 16 ... 9 other values
   - [stock] `GuiLoadContentCtrl("simCanvas", "editor.gui")` editor.cs:485
   - [stock] `GuiLoadContentCtrl("simCanvas", "Play.gui")` stdlib.cs:236
   - [dynamix] `GuiLoadContentCtrl(simCanvas, "Splash.gui")` STARSIEG/SCRIPTS/CONSOLE.CS:104
@@ -1665,17 +1667,17 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `GuiNewContentCtrl(simCanvas, %a)` stdlib.cs:377
 
 ## GuiPopDialog
-- scripts: stock 1, dynamix 1, installs 2, community 24; calls: stock 1, dynamix 1, installs 2, community 53
-- args: 2: stock 1, dynamix 1, installs 2, community 53
-  - arg 1: `simcanvas` 57
-  - arg 2: `0` 57
+- scripts: stock 1, dynamix 1, installs 2, community 26; calls: stock 1, dynamix 1, installs 2, community 58
+- args: 2: stock 1, dynamix 1, installs 2, community 58
+  - arg 1: `simcanvas` 62
+  - arg 2: `0` 62
   - [stock] `GuiPopDialog(simCanvas, 0)` newMission.cs:196
 
 ## GuiPushDialog
-- scripts: stock 1, dynamix 1, installs 2, community 14; calls: stock 1, dynamix 1, installs 2, community 20
-- args: 2: stock 1, dynamix 1, installs 2, community 20
-  - arg 1: `simCanvas` 24
-  - arg 2: `"NovaUI.dlg"` 7, `"newmission.gui"` 7, `"CDInterface.dlg"` 1, `"GameInspector.dlg"` 1, `"RIConfirmBox.dlg"` 1 ... 7 other values
+- scripts: stock 1, dynamix 1, installs 2, community 15; calls: stock 1, dynamix 1, installs 2, community 21
+- args: 2: stock 1, dynamix 1, installs 2, community 21
+  - arg 1: `simCanvas` 25
+  - arg 2: `"NovaUI.dlg"` 8, `"newmission.gui"` 7, `"CDInterface.dlg"` 1, `"GameInspector.dlg"` 1, `"RIConfirmBox.dlg"` 1 ... 7 other values
   - [stock] `GuiPushDialog(simCanvas, "newmission.gui")` newMission.cs:246
   - [community] `guiPushDialog(simCanvas, "RIOptionEditBox.dlg")` remoteInteract.cs:425
   - [community] `GuiPushDialog(simcanvas,"GameInspector.dlg")` GameInspector.cs:137
@@ -1725,9 +1727,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `GuiToolbar(simCanvas)` stdlib.cs:26
 
 ## hardPointDamage
-- scripts: stock 20, dynamix 78, installs 40, community 189; calls: stock 33, dynamix 127, installs 66, community 375; **also defined as a script function in the corpus**
-- args: 1: stock 33, dynamix 127, installs 66, community 375
-  - arg 1: `2000` 193, `3000` 160, `2500` 62, `5000` 49, `1000` 31 ... 12 other values
+- scripts: stock 20, dynamix 78, installs 40, community 190; calls: stock 33, dynamix 127, installs 66, community 377; **also defined as a script function in the corpus**
+- args: 1: stock 33, dynamix 127, installs 66, community 377
+  - arg 1: `2000` 193, `3000` 160, `2500` 62, `5000` 49, `1000` 31 ... 13 other values
   - [stock] `HardPointDamage(2000)` datTank_pi_drea.cs:35
   - [stock] `HardPointDamage(5000)` datTank_superPred.cs:38
   - [dynamix] `HardPointDamage(1000)` scripts/datTank_ha_pred.cs:38
@@ -1869,10 +1871,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `hideToolWin(LightMenu)` dtsviewer.cs:236
 
 ## HTMLOpenAndGoWin
-- scripts: community 2; calls: community 3
-- args: 2: community 3
-  - arg 1: `simCanvas` 3
-  - arg 2: `"http://www.planettribes.com/alphablue..` 1, `"http://www.starsiegemods.com"` 1, `$RI::Website` 1
+- scripts: community 3; calls: community 4
+- args: 2: community 4
+  - arg 1: `simCanvas` 4
+  - arg 2: `"http://www.planettribes.com/alphablue..` 2, `"http://www.starsiegemods.com"` 1, `$RI::Website` 1
   - [community] `HTMLOpenAndGoWin(simCanvas,"http://www.starsiegemods.com")` dtsviewer.cs:257
   - [community] `HTMLopenAndGoWin(simCanvas, $RI::Website)` remoteInteract.cs:130
 
@@ -1938,9 +1940,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `initializeServer()` Server.cs:8
 
 ## inputActivate
-- scripts: stock 2, dynamix 17, installs 3, community 29; calls: stock 3, dynamix 26, installs 4, community 60
-- args: 1: stock 3, dynamix 26, installs 4, community 60
-  - arg 1: `all` 75, `"mouse0"` 16, `keyboard0` 1, `mouse0` 1
+- scripts: stock 2, dynamix 17, installs 3, community 30; calls: stock 3, dynamix 26, installs 4, community 63
+- args: 1: stock 3, dynamix 26, installs 4, community 63
+  - arg 1: `all` 78, `"mouse0"` 16, `keyboard0` 1, `mouse0` 1
   - [stock] `inputActivate("mouse0")` stdlib.cs:17
   - [stock] `inputActivate(all)` console.cs:153
   - [community] `inputActivate(keyboard0)` dbshow/show2.cs:374
@@ -1960,11 +1962,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `inspectObject(%id)` Nova_LibExt.cs:1422
 
 ## inventoryComponentAdjust
-- scripts: stock 5, dynamix 14, installs 6, community 24; calls: stock 742, dynamix 1815, installs 1466, community 2442
-- args: 3: stock 742, dynamix 1815, installs 1466, community 2442
-  - arg 1: `venus` 1387, `mars` 1348, `pluto` 728, `titan` 596, `-1` 573 ... 7 other values
-  - arg 2: `801` 392, `927` 390, `810` 242, `204` 230, `865` 230 ... 107 other values
-  - arg 3: `1` 5911, `2` 518, `0` 15, `4` 13, `3` 4 ... 2 other values
+- scripts: stock 5, dynamix 14, installs 6, community 28; calls: stock 742, dynamix 1815, installs 1466, community 2937
+- args: 3: stock 742, dynamix 1815, installs 1466, community 2937
+  - arg 1: `venus` 1475, `mars` 1383, `pluto` 808, `titan` 652, `desert` 616 ... 7 other values
+  - arg 2: `927` 421, `801` 419, `810` 259, `865` 248, `204` 243 ... 107 other values
+  - arg 3: `1` 6353, `2` 570, `0` 16, `4` 13, `3` 4 ... 2 other values
   - [stock] `inventoryComponentAdjust(getPlanet(), %id, 1)` missionStdLib.cs:980
   - [stock] `InventoryComponentAdjust(temperate, 132, 2)` cy_planet_init.cs:921
   - [dynamix] `InventoryComponentAdjust(temperate, 228, 2)` cy_planet_init.cs:903
@@ -1973,24 +1975,24 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `inventoryComponentAdjust(Mercury, %item2, 1)` campaign/haunts/AA3.cs:275
 
 ## inventoryComponentSet
-- scripts: stock 2, dynamix 5, installs 4, community 10; calls: stock 627, dynamix 1758, installs 1254, community 1962
-- args: 3: stock 627, dynamix 1758, installs 1254, community 1962
-  - arg 1: `titan` 995, `mars` 807, `venus` 793, `pluto` 784, `temperate` 498 ... 6 other values
-  - arg 2: `800` 75, `801` 75, `810` 75, `850` 75, `811` 74 ... 126 other values
-  - arg 3: `2` 1900, `0` 1472, `1` 1418, `4` 517, `3` 162 ... 4 other values
+- scripts: stock 2, dynamix 5, installs 4, community 12; calls: stock 627, dynamix 1758, installs 1254, community 2589
+- args: 3: stock 627, dynamix 1758, installs 1254, community 2589
+  - arg 1: `titan` 1066, `mars` 872, `venus` 858, `pluto` 855, `temperate` 569 ... 6 other values
+  - arg 2: `800` 84, `801` 84, `810` 84, `850` 84, `811` 83 ... 126 other values
+  - arg 3: `2` 2165, `1` 1580, `0` 1576, `4` 580, `3` 176 ... 4 other values
   - [stock] `InventoryComponentSet(temperate, 225, 4)` cy_planet_init.cs:525
   - [stock] `InventoryComponentSet(venus, 200, 2)` hu_planet_init.cs:234
   - [dynamix] `InventoryComponentSet(temperate, 226, 4)` cy_planet_init.cs:522
   - [installs] `InventoryComponentSet(temperate, 227, 4)` cy_planet_init.cs:527
   - [community] `InventoryComponentSet(temperate, 228, 2)` cy_planet_init.cs:528
-  - [community] `InventoryComponentSet(temperate, 229, 2)` scripts/scripts.vol/cy_planet_init.cs:529
+  - [community] `InventoryComponentSet(temperate, 229, 2)` cy_planet_init.cs:529
 
 ## inventoryPilotSet
-- scripts: stock 3, dynamix 10, installs 6, community 17; calls: stock 129, dynamix 456, installs 258, community 426
-- args: 3: stock 129, dynamix 456, installs 258, community 426
-  - arg 1: `mars` 286, `titan` 185, `pluto` 150, `venus` 150, `temperate` 104 ... 8 other values
-  - arg 2: `2` 105, `5` 103, `3` 102, `1` 101, `10` 99 ... 17 other values
-  - arg 3: `TRUE` 715, `FALSE` 554
+- scripts: stock 3, dynamix 10, installs 6, community 21; calls: stock 129, dynamix 456, installs 258, community 542
+- args: 3: stock 129, dynamix 456, installs 258, community 542
+  - arg 1: `mars` 307, `titan` 200, `pluto` 165, `venus` 165, `temperate` 114 ... 8 other values
+  - arg 2: `2` 114, `3` 112, `5` 112, `1` 110, `10` 109 ... 17 other values
+  - arg 3: `TRUE` 780, `FALSE` 605
   - [stock] `InventoryPilotSet(temperate, 8, FALSE)` cy_planet_init.cs:616
   - [stock] `InventoryPilotSet(temperate, 8, TRUE)` missionStdLib.cs:699
   - [dynamix] `InventoryPilotSet(temperate, 10, FALSE)` cy_planet_init.cs:613
@@ -1999,17 +2001,17 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `InventoryPilotSet(temperate, 10, TRUE)` cy_planet_init.cs:618
 
 ## inventoryVehicleAdjust
-- scripts: stock 4, dynamix 11, installs 6, community 20; calls: stock 91, dynamix 225, installs 180, community 320
-- args: 2: dynamix 1; 3: stock 91, dynamix 224, installs 180, community 320
-  - arg 1: `venus` 173, `mars` 164, `pluto` 91, `-1` 81, `titan` 75 ... 7 other values
-  - arg 2: `22` 46, `30` 46, `33` 46, `21` 44, `6` 37 ... 27 other values
-  - arg 3: `1` 741, `2` 71, `3` 2, `0` 1
+- scripts: stock 4, dynamix 11, installs 6, community 24; calls: stock 91, dynamix 225, installs 180, community 381
+- args: 2: dynamix 1; 3: stock 91, dynamix 224, installs 180, community 381
+  - arg 1: `venus` 184, `mars` 168, `pluto` 101, `-1` 84, `titan` 82 ... 7 other values
+  - arg 2: `21` 49, `22` 49, `30` 48, `33` 48, `25` 41 ... 27 other values
+  - arg 3: `1` 796, `2` 77, `3` 2, `0` 1
   - [stock] `InventoryVehicleAdjust(temperate, 23, 1)` missionStdLib.cs:709
   - [stock] `InventoryVehicleAdjust(temperate, 21, 2)` cy_planet_init.cs:919
   - [dynamix] `InventoryVehicleAdjust(temperate, 20, 1)` cy_planet_init.cs:912
   - [installs] `InventoryVehicleAdjust(temperate, 25, 1)` cy_planet_init.cs:943
   - [community] `InventoryVehicleAdjust(temperate, 26, 2)` cy_planet_init.cs:954
-  - [community] `InventoryVehicleAdjust(temperate, 22, 2)` scripts/scripts.vol/cy_planet_init.cs:966
+  - [community] `InventoryVehicleAdjust(temperate, 22, 2)` cy_planet_init.cs:966
 
 ## inventoryVehicleSet
 - scripts: dynamix 2, community 2; calls: dynamix 288, community 169
@@ -2022,30 +2024,30 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `InventoryVehicleSet(-1, 4, 0)` QSS_libSequence_Haunts.cs:128
 
 ## inventoryWeaponAdjust
-- scripts: stock 12, dynamix 29, installs 6, community 27; calls: stock 175, dynamix 430, installs 304, community 559
-- args: 3: stock 175, dynamix 430, installs 304, community 559
-  - arg 1: `-1` 356, `venus` 248, `mars` 202, `pluto` 161, `desert` 128 ... 5 other values
-  - arg 2: `102` 117, `104` 113, `107` 100, `105` 86, `117` 77 ... 38 other values
-  - arg 3: `2` 1172, `1` 175, `4` 119, `10` 1, `20` 1
+- scripts: stock 12, dynamix 29, installs 6, community 32; calls: stock 175, dynamix 430, installs 304, community 660
+- args: 3: stock 175, dynamix 430, installs 304, community 660
+  - arg 1: `-1` 376, `venus` 262, `mars` 203, `pluto` 178, `desert` 140 ... 5 other values
+  - arg 2: `102` 126, `104` 123, `107` 107, `105` 92, `117` 86 ... 38 other values
+  - arg 3: `2` 1249, `1` 187, `4` 131, `10` 1, `20` 1
   - [stock] `InventoryweaponAdjust(temperate, 121, 2)` missionStdLib.cs:710
   - [stock] `InventoryweaponAdjust(temperate, 102, 4)` cy_planet_init.cs:920
   - [dynamix] `InventoryweaponAdjust(temperate, 118, 4)` cy_planet_init.cs:901
   - [installs] `InventoryweaponAdjust(temperate, 117, 2)` cy_planet_init.cs:932
   - [community] `InventoryweaponAdjust(temperate, 111, 2)` cy_planet_init.cs:944
-  - [community] `InventoryweaponAdjust(temperate, 104, 2)` scripts/scripts.vol/cy_planet_init.cs:955
+  - [community] `InventoryweaponAdjust(temperate, 104, 2)` cy_planet_init.cs:955
 
 ## inventoryWeaponSet
-- scripts: stock 3, dynamix 5, installs 4, community 10; calls: stock 415, dynamix 966, installs 828, community 1268
-- args: 3: stock 415, dynamix 966, installs 828, community 1268
-  - arg 1: `titan` 589, `mars` 498, `venus` 493, `pluto` 460, `temperate` 322 ... 5 other values
-  - arg 2: `101` 76, `106` 76, `115` 76, `105` 75, `107` 75 ... 75 other values
-  - arg 3: `0` 1692, `2` 870, `4` 445, `1` 206, `6` 130 ... 11 other values
+- scripts: stock 3, dynamix 5, installs 4, community 13; calls: stock 415, dynamix 966, installs 828, community 1683
+- args: 3: stock 415, dynamix 966, installs 828, community 1683
+  - arg 1: `titan` 635, `mars` 544, `venus` 539, `pluto` 506, `temperate` 368 ... 5 other values
+  - arg 2: `101` 85, `106` 85, `107` 85, `115` 85, `105` 84 ... 75 other values
+  - arg 3: `0` 1876, `2` 999, `4` 511, `1` 214, `6` 147 ... 11 other values
   - [stock] `InventoryWeaponSet(temperate, 101, 8)` cy_planet_init.cs:477
   - [stock] `InventoryWeaponSet(venus, 101, 2)` hu_planet_init.cs:186
   - [dynamix] `InventoryWeaponSet(temperate, 102, 4)` cy_planet_init.cs:474
   - [installs] `InventoryWeaponSet(temperate, 103, 0)` cy_planet_init.cs:479
   - [community] `InventoryWeaponSet(temperate, 104, 6)` cy_planet_init.cs:480
-  - [community] `InventoryWeaponSet(temperate, 105, 2)` scripts/scripts.vol/cy_planet_init.cs:481
+  - [community] `InventoryWeaponSet(temperate, 105, 2)` cy_planet_init.cs:481
 
 ## ircConnect
 - scripts: community 1; calls: community 1
@@ -2075,9 +2077,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `isEqualIP($BanIP[%i], %subnet)` RocksServerAdmin.cs:1705
 
 ## isFile
-- scripts: stock 4, dynamix 24, installs 4, community 80; calls: stock 10, dynamix 84, installs 12, community 300
-- args: 1: stock 10, dynamix 84, installs 12, community 300
-  - arg 1: `"patch.vol"` 42, `"Missions.vol"` 36, `$CmdLineServerPrefs` 36, `"dbstarsiege.ilc"` 32, `"rbstarsiege.ilc"` 32 ... 62 other values
+- scripts: stock 4, dynamix 24, installs 4, community 84; calls: stock 10, dynamix 84, installs 12, community 318
+- args: 1: stock 10, dynamix 84, installs 12, community 318
+  - arg 1: `"patch.vol"` 43, `"Missions.vol"` 37, `$CmdLineServerPrefs` 37, `"dbstarsiege.ilc"` 33, `"rbstarsiege.ilc"` 33 ... 63 other values
   - [stock] `isFile($CmdLineServerPrefs)` console.cs:200
   - [stock] `isFile("tempAddrBook.cs")` stdlib.cs:326
   - [dynamix] `isFile("defaultPrefs.cs")` scripts/autoexec.cs:5
@@ -2086,28 +2088,28 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `isFile("mods\\" @ $modloader::mod[%mod,fileName])` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:328
 
 ## isFullscreenMode
-- scripts: community 6; calls: community 6
-- args: 1: community 6
-  - arg 1: `simcanvas` 6
+- scripts: community 7; calls: community 7
+- args: 1: community 7
+  - arg 1: `simcanvas` 7
   - [community] `isFullscreenMode(simcanvas)` Nova_OpenGL.cs:523
 
 ## isGfxDriver
-- scripts: community 13; calls: community 17
-- args: 2: community 17
-  - arg 1: `simcanvas` 16, `MainWindow` 1
-  - arg 2: `Glide` 12, `OpenGL` 4, `"Glide"` 1
+- scripts: community 15; calls: community 20
+- args: 2: community 20
+  - arg 1: `simcanvas` 19, `MainWindow` 1
+  - arg 2: `Glide` 14, `OpenGL` 5, `"Glide"` 1
   - [community] `isGfxDriver(MainWindow, "Glide")` dbshow/show2.cs:255
   - [community] `isGfxDriver(simcanvas,OpenGL)` Nova_start.cs:84
 
 ## isGroupDestroyed
-- scripts: stock 17, dynamix 40, community 219; calls: stock 80, dynamix 143, community 1430
-- args: 1: stock 80, dynamix 143, community 1430
+- scripts: stock 17, dynamix 40, community 221; calls: stock 80, dynamix 143, community 1437
+- args: 1: stock 80, dynamix 143, community 1437
   - arg 1: `%playerVeh` 485, `"MissionGroup/squad1"` 62, `"MissionGroup/squad2"` 62, `"MissionGroup/squad3"` 62, `"MissionGroup/squad4"` 62 ... 205 other values
   - [stock] `isGroupDestroyed(myGetObjectId("MissionGroup/RebelEvac"))` campaign/Human/HA5.cs:289
   - [stock] `isGroupDestroyed("MissionGroup/CybridLandingZone/ComTower")` campaign/Human/hd2.cs:316
   - [dynamix] `isGroupDestroyed("MissionGroup/Artillery/Artillery"@%who)` campaign/Human/HA5.cs:355
+  - [community] `isGroupDestroyed("MissionGroup/DestroyObjective/Cache2")` CA1.cs:208
   - [community] `isGroupDestroyed("MissionGroup/Alliance/Command/trail1")` campaign/post-prometheus/ab6.cs:736
-  - [community] `isGroupDestroyed("MissionGroup/Cybrids/REINFORCEMENTS")` campaign/post-prometheus/ab2.cs:454
 
 ## isMember
 - scripts: community 59; calls: community 133
@@ -2123,9 +2125,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `isMultiplayer()` missionStdLib.cs:796
 
 ## isObject
-- scripts: stock 3, dynamix 8, installs 6, community 60; calls: stock 5, dynamix 12, installs 10, community 1180
-- args: 1: stock 5, dynamix 12, installs 10, community 1180
-  - arg 1: `playGUI` 130, `waitroomGUI` 113, `editorGUI` 93, `mapviewGUI` 81, `EditControl` 56 ... 109 other values
+- scripts: stock 3, dynamix 8, installs 6, community 89; calls: stock 5, dynamix 12, installs 10, community 1378
+- args: 1: stock 5, dynamix 12, installs 10, community 1378
+  - arg 1: `playGUI` 149, `waitroomGUI` 114, `editorGUI` 104, `mapviewGUI` 92, `%id` 80 ... 137 other values
   - [stock] `isObject(serverDelegate)` Server.cs:50
   - [stock] `isObject($ME::camera)` editor.cs:478
   - [dynamix] `isObject(EditorGui)` editor.cs:484
@@ -2133,22 +2135,22 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `isObject("NamedGuiSet\\CampaignFaceOverrideBox")` Nova_LibExt.cs:1177
 
 ## isSafe
-- scripts: stock 25, dynamix 49, community 11; calls: stock 53, dynamix 93, community 24
-- args: 2: dynamix 1; 3: stock 52, dynamix 89, community 24; 4: stock 1, dynamix 3
-  - arg 1: `*IDSTR_TEAM_YELLOW` 154, `*IDSTR_TEAM_RED` 15, `"MissionGroup/pickupSite/dropShip1"` 1
-  - arg 2: `$playerId` 50, `getObjectId($nav1)` 18, `$playerNum.id` 14, `getObjectId($navAlpha)` 12, `$missionObject.playerId` 11 ... 25 other values
-  - arg 3: `1000` 37, `600` 13, `$missionObject.dist_safeDistance` 12, `1500` 11, `9999` 11 ... 19 other values
-  - arg 4: `true` 4
+- scripts: stock 25, dynamix 49, community 16; calls: stock 53, dynamix 93, community 38
+- args: 2: dynamix 1; 3: stock 52, dynamix 89, community 37; 4: stock 1, dynamix 3, community 1
+  - arg 1: `*IDSTR_TEAM_YELLOW` 166, `*IDSTR_TEAM_RED` 17, `"MissionGroup/pickupSite/dropShip1"` 1
+  - arg 2: `$playerId` 54, `getObjectId($nav1)` 20, `$playerNum.id` 15, `getObjectId($navAlpha)` 12, `$missionObject.playerId` 11 ... 25 other values
+  - arg 3: `1000` 44, `600` 13, `800` 13, `$missionObject.dist_safeDistance` 12, `1500` 11 ... 19 other values
+  - arg 4: `true` 5
   - [stock] `isSafe(*IDSTR_TEAM_RED, getObjectId($nav1), 350)` campaign/Cybrid (Advanced)/CD4.cs:220
   - [stock] `isSafe(*IDSTR_TEAM_YELLOW, $playerNum.id, 1200)` campaign/Human/HA0.cs:220
   - [dynamix] `IsSafe(*IDSTR_TEAM_YELLOW, $playerId, 1000, true)` campaign/Cybride/CA4.cs:173
   - [community] `isSafe(*IDSTR_TEAM_YELLOW, $navCybrids, 1500)` campaign/post-prometheus/ab6.cs:1612
-  - [community] `isSafe(*IDSTR_TEAM_YELLOW,$PatrolLeader,750)` campaign/post-prometheus/ab2.cs:583
+  - [community] `isSafe(*IDSTR_TEAM_YELLOW, getObjectId($nav1), 1000)` ca0.cs:377
 
 ## isShutdown
-- scripts: stock 4, dynamix 11, installs 2, community 124; calls: stock 9, dynamix 18, installs 4, community 350
-- args: 1: stock 9, dynamix 18, installs 4, community 350
-  - arg 1: `%object` 196, `%vehicleId` 139, `%vehicle` 24, `%veh` 9, `%scanner` 6 ... 4 other values
+- scripts: stock 4, dynamix 11, installs 2, community 131; calls: stock 9, dynamix 18, installs 4, community 357
+- args: 1: stock 9, dynamix 18, installs 4, community 357
+  - arg 1: `%object` 196, `%vehicleId` 139, `%vehicle` 24, `%veh` 9, `%id` 7 ... 5 other values
   - [stock] `isShutdown(%object)` missionStdLib.cs:1078
   - [community] `isshutdown(%vehicleId)` C&D Deepest Darkness.cs:2620 (Gen. Raven [M.I.B.])
   - [community] `isShutdown($Sim::Veh)` Campaign/Traces/TA3.cs:195 (SoMeOnE)
@@ -2161,8 +2163,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `joinServer($client::connectTo,$client::Password)` quickchat.cs:2832
 
 ## killChannel
-- scripts: stock 16, dynamix 38, community 19; calls: stock 36, dynamix 86, community 45
-- args: 1: stock 36, dynamix 86, community 45
+- scripts: stock 16, dynamix 38, community 21; calls: stock 36, dynamix 86, community 48
+- args: 1: stock 36, dynamix 86, community 48
   - arg 1: `%this` 32, `%destroyee` 24, `$EvacChannel` 14, `$cnlChannel` 14, `200` 10 ... 18 other values
   - [stock] `killChannel(getObjectId( $prometheus ))` campaign/Human/HE3.cs:409
   - [stock] `killChannel($convoyChannel)` campaign/Human/HB4.CS:226
@@ -2178,13 +2180,13 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `lightTerrain(Terrain)` stdlib.cs:324
 
 ## listDevices
-- scripts: community 6; calls: community 6
-- args: 0: community 6
+- scripts: community 7; calls: community 7
+- args: 0: community 7
   - [community] `listDevices()` Nova_start.cs:206
 
 ## loadExplosionTables
-- scripts: stock 1, dynamix 9, installs 1, community 23; calls: stock 1, dynamix 9, installs 1, community 25
-- args: 0: stock 1, dynamix 9, installs 1, community 25
+- scripts: stock 1, dynamix 9, installs 1, community 24; calls: stock 1, dynamix 9, installs 1, community 26
+- args: 0: stock 1, dynamix 9, installs 1, community 26
   - [stock] `loadExplosionTables()` console.cs:174
 
 ## loadMissionSoundVolume
@@ -2193,8 +2195,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `loadMissionSoundVolume()` stdlib.cs:181
 
 ## loadObject
-- scripts: stock 1, dynamix 8, installs 4, community 137; calls: stock 1, dynamix 8, installs 4, community 625
-- args: 1: community 1; 2: stock 1, dynamix 8, installs 4, community 624
+- scripts: stock 1, dynamix 8, installs 4, community 139; calls: stock 1, dynamix 8, installs 4, community 628
+- args: 1: community 1; 2: stock 1, dynamix 8, installs 4, community 627
   - arg 1: `"Veh"` 52, `%name` 41, `getObjectName(%object)` 41, `"ghost"` 38, `"Arena Prop"` 19 ... 75 other values
   - arg 2: `"copyObject.tmp"` 78, `"CopyObject2.tmp"` 20, `"ghostgoad1.gse"` 15, `"ghostgoad2.gse"` 15, `$server::MissionFileName` 14 ... 171 other values
   - [stock] `loadObject("MissionGroup", $server::MissionFileName)` stdlib.cs:183
@@ -2204,9 +2206,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `loadObject(%name @ "_footer", "label_footer.object")` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:1914
 
 ## localMessageBox
-- scripts: community 28; calls: community 131
-- args: 1: community 131
-  - arg 1: `*IDSTR_NOVA_MODE_INGAME_ERR` 12, `*IDSTR_NOVA_UPSCALED_OPENGL_RELOAD_NOT..` 12, `"---- VEHICLE ID CONFLICTS ----\n\nThe..` 7, `"Modloader is unable to locate this mo..` 7, `"Modloader was unable to find the foll..` 7 ... 34 other values
+- scripts: community 30; calls: community 143
+- args: 1: community 143
+  - arg 1: `*IDSTR_NOVA_MODE_INGAME_ERR` 14, `*IDSTR_NOVA_UPSCALED_OPENGL_RELOAD_NOT..` 14, `"---- VEHICLE ID CONFLICTS ----\n\nThe..` 8, `"Modloader is unable to locate this mo..` 8, `"Modloader was unable to find the foll..` 8 ... 34 other values
   - [community] `localMessageBox(*IDSTR_NOVA_UPSCALED_OPENGL_RELOAD_NOTIFY)` Nova_OpenGL.cs:274
   - [community] `localMessageBox("QC Additions: SayHi: Alt + Z,X (9/17)")` quickchat.cs:2811
 
@@ -2218,16 +2220,16 @@ exe's spelling (`## GetLeader`): search without case.
   - [dynamix] `localNavIgnoreObject($hut)` campaign/Menschen/HE3.cs:490
 
 ## lockUserInput
-- scripts: stock 2, dynamix 2, community 4; calls: stock 4, dynamix 4, community 14
-- args: 1: stock 4, dynamix 4, community 14
-  - arg 1: `false` 11, `true` 10, `ture` 1
+- scripts: stock 2, dynamix 2, community 5; calls: stock 4, dynamix 4, community 16
+- args: 1: stock 4, dynamix 4, community 16
+  - arg 1: `false` 12, `true` 11, `ture` 1
   - [stock] `lockUserInput(false)` campaign/Human/HE1.cs:919
   - [stock] `lockUserInput(true)` campaign/Cybrid (Advanced)/ca0.cs:247
   - [community] `lockUserInput(ture)` Campaign/Traces/TA0.cs:343 (SoMeOnE)
 
 ## lockWindowSize
-- scripts: community 7; calls: community 7
-- args: 0: community 6; 1: community 1
+- scripts: community 8; calls: community 8
+- args: 0: community 7; 1: community 1
   - arg 1: `simcanvas` 1
   - [community] `lockwindowsize(simcanvas)` Loadpal.cs:5
   - [community] `lockWindowSize()` Nova_OpenGL.cs:526
@@ -2465,11 +2467,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `messagebox(%vehicleId,"óÂò = ][ónè~Ancient~ónè][")` starsparkle2/Gladiator_a][u_Mars_Systems.cs:374
 
 ## messageCanvasDevice
-- scripts: stock 1, dynamix 9, installs 1, community 30; calls: stock 1, dynamix 9, installs 1, community 53
-- args: 2: community 28; 3: stock 1, dynamix 9, installs 1, community 25
-  - arg 1: `simcanvas` 64
-  - arg 2: `enableCacheNoise` 36, `flushCache` 28
-  - arg 3: `0.13` 30, `0` 6
+- scripts: stock 1, dynamix 9, installs 1, community 32; calls: stock 1, dynamix 9, installs 1, community 58
+- args: 2: community 32; 3: stock 1, dynamix 9, installs 1, community 26
+  - arg 1: `simcanvas` 69
+  - arg 2: `enableCacheNoise` 37, `flushCache` 32
+  - arg 3: `0.13` 30, `0` 7
   - [stock] `messageCanvasDevice(simCanvas, enableCacheNoise, 0.13)` console.cs:184
   - [community] `messageCanvasDevice(simcanvas, enableCacheNoise, 0)` Nova_OpenGL.cs:1251
   - [community] `messageCanvasDevice(simcanvas, flushCache)` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:274
@@ -2779,13 +2781,13 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `newCloak(832 , 14000 , 0.30 , 0.50 , 0.10 , 5)` sspw_mods/Krystal_Mod/datIntMounts.cs:228
 
 ## newComponent
-- scripts: stock 72, dynamix 281, installs 146, community 594; calls: stock 765, dynamix 3168, installs 1549, community 6638; **also defined as a script function in the corpus**
-- args: 5: stock 765, dynamix 3168, installs 1549, community 6638
-  - arg 1: `Armor` 1048, `LeftServos` 959, `RightServos` 949, `Pilot` 879, `Head` 562 ... 56 other values
-  - arg 2: `Armor` 1048, `LeftServos` 959, `RightServos` 949, `Pilot` 879, `Head` 562 ... 56 other values
-  - arg 3: `none` 4789, `Body` 1455, `Head` 1152, `Pelvis` 1144, `LeftLeg` 903 ... 12 other values
-  - arg 4: `300` 1160, `500` 661, `400` 408, `200` 376, `1000` 303 ... 318 other values
-  - arg 5: `IDCOM_ARMOR` 1048, `IDCOM_HEAD` 1030, `IDCOM_PILOT` 879, `IDCOM_LEFT_FOOT` 657, `IDCOM_LEFT_LEG_SERVOS` 581 ... 28 other values
+- scripts: stock 72, dynamix 281, installs 146, community 595; calls: stock 765, dynamix 3168, installs 1549, community 6648; **also defined as a script function in the corpus**
+- args: 5: stock 765, dynamix 3168, installs 1549, community 6648
+  - arg 1: `Armor` 1049, `LeftServos` 960, `RightServos` 950, `Pilot` 880, `Head` 562 ... 56 other values
+  - arg 2: `Armor` 1049, `LeftServos` 960, `RightServos` 950, `Pilot` 880, `Head` 562 ... 56 other values
+  - arg 3: `none` 4794, `Body` 1460, `Head` 1152, `Pelvis` 1144, `LeftLeg` 903 ... 12 other values
+  - arg 4: `300` 1161, `500` 663, `400` 408, `200` 376, `1000` 309 ... 318 other values
+  - arg 5: `IDCOM_ARMOR` 1049, `IDCOM_HEAD` 1031, `IDCOM_PILOT` 880, `IDCOM_LEFT_FOOT` 657, `IDCOM_LEFT_LEG_SERVOS` 581 ... 28 other values
   - [stock] `newComponent(Bumper, Bumper, Body, 3000 ,IDCOM_BUMPER)` datTank_pi_drea.cs:64
   - [stock] `newComponent(Tail, Tail, FlyerBody, 100.0, IDCOM_TAIL)` datFlyer_cy_advo.cs:53
   - [dynamix] `newComponent(Pelvis, Pelvis, none, 1080 ,IDCOM_PELVIS)` datHerc_kn_apoc.cs:59
@@ -2811,11 +2813,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `newComputer(800 , Computer, 0.75, 300 , t, f, t, f)` datIntMounts.cs:18
 
 ## newConfiguration
-- scripts: stock 71, dynamix 280, installs 144, community 590; calls: stock 756, dynamix 3245, installs 1529, community 6875; **also defined as a script function in the corpus**
-- args: 3: stock 756, dynamix 3245, installs 1529, community 6875
-  - arg 1: `Armor` 7885, `LeftServos` 2254, `RightServos` 2244, `Tail` 22
-  - arg 2: `LeftLeg` 1118, `RightLeg` 1118, `LeftCalf` 1116, `LeftFoot` 1116, `RightCalf` 1116 ... 45 other values
-  - arg 3: `0.35` 1666, `0.25` 1557, `0.3` 972, `0.10` 940, `0.1` 898 ... 61 other values
+- scripts: stock 71, dynamix 280, installs 144, community 591; calls: stock 756, dynamix 3245, installs 1529, community 6883; **also defined as a script function in the corpus**
+- args: 3: stock 756, dynamix 3245, installs 1529, community 6883
+  - arg 1: `Armor` 7891, `LeftServos` 2255, `RightServos` 2245, `Tail` 22
+  - arg 2: `LeftLeg` 1118, `RightLeg` 1118, `LeftCalf` 1116, `LeftFoot` 1116, `RightCalf` 1116 ... 46 other values
+  - arg 3: `0.35` 1666, `0.25` 1558, `0.3` 972, `0.10` 940, `0.1` 898 ... 61 other values
   - [stock] `newConfiguration(RightServos, RightTread, 1.00)` datTank_pi_drea.cs:81
   - [stock] `newConfiguration(RightServos, RightThigh, 0.25)` datHerc_cy_seek.cs:95
   - [dynamix] `newConfiguration(Armor, FlyerRightFoot1, 0.111)` scripts/datFlyer_cy_drop.cs:64
@@ -2880,16 +2882,16 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `newFlyer(%id, %techBase)` datVehicleTarazedi.cs:19
 
 ## newFormation
-- scripts: stock 44, dynamix 84, installs 2, community 86; calls: stock 102, dynamix 195, installs 24, community 177
-- args: 4: stock 1, dynamix 1, installs 2, community 4; 7: stock 4, dynamix 14, installs 2, community 4; 10: stock 33, dynamix 67, installs 2, community 22; 13: stock 49, dynamix 92, installs 2, community 119; 16: stock 7, dynamix 15, installs 2, community 2; 19: stock 2, dynamix 3, installs 2, community 3; 22: stock 2, dynamix 1, installs 4, community 5; 24: community 1; 25: stock 1, installs 2, community 5; 28: stock 2, dynamix 1, installs 4, community 2; 31: stock 1, dynamix 1, installs 2, community 10
-  - arg 1: `Line` 108, `Delta` 90, `Wedge` 54, `wall` 21, `Follow` 15 ... 52 other values
-  - arg 2: `0` 498
-  - arg 3: `0` 457, `-40` 36, `-30` 5
-  - arg 4: `0` 498
-  - arg 5: `0` 154, `-60` 65, `-40` 57, `-30` 47, `20` 34 ... 17 other values
-  - arg 6: `-40` 184, `0` 74, `-20` 72, `-60` 61, `-30` 49 ... 12 other values
-  - arg 7: `0` 489, `0 -20` 1
-  - arg 8: `0` 132, `40` 76, `60` 64, `30` 43, `20` 34 ... 18 other values
+- scripts: stock 44, dynamix 84, installs 2, community 92; calls: stock 102, dynamix 195, installs 24, community 187
+- args: 4: stock 1, dynamix 1, installs 2, community 4; 7: stock 4, dynamix 14, installs 2, community 5; 10: stock 33, dynamix 67, installs 2, community 27; 13: stock 49, dynamix 92, installs 2, community 122; 16: stock 7, dynamix 15, installs 2, community 3; 19: stock 2, dynamix 3, installs 2, community 3; 22: stock 2, dynamix 1, installs 4, community 5; 24: community 1; 25: stock 1, installs 2, community 5; 28: stock 2, dynamix 1, installs 4, community 2; 31: stock 1, dynamix 1, installs 2, community 10
+  - arg 1: `Line` 110, `Delta` 91, `Wedge` 56, `wall` 22, `Follow` 16 ... 52 other values
+  - arg 2: `0` 508
+  - arg 3: `0` 467, `-40` 36, `-30` 5
+  - arg 4: `0` 508
+  - arg 5: `0` 156, `-60` 66, `-40` 58, `-30` 47, `20` 36 ... 17 other values
+  - arg 6: `-40` 188, `0` 77, `-20` 73, `-60` 62, `-30` 49 ... 12 other values
+  - arg 7: `0` 499, `0 -20` 1
+  - arg 8: `0` 134, `40` 78, `60` 65, `30` 43, `20` 34 ... 18 other values
   - [stock] `newFormation(Nexus, 0,0,0, -60,60,0, 60,60,0, 0,-80,0)` campaign/Human/HE2.cs:91
   - [stock] `newFormation(Line, 0,0,0, 0,-40,0, 0,-80,0, 0,-120,0)` campaign/Human/HA2.cs:100
   - [dynamix] `newFormation(escort, 0,0,0, 0,-40,0, 10,45,0, 0,-80,0)` STARSIEG/TRAINING/TRAININ0.CS:13
@@ -2898,14 +2900,14 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `newFormation(brokenDelta, 0,0,0, -60,-40,0, 30,-20,0)` campaign/post-prometheus/ab3.cs:169
 
 ## newHardPoint
-- scripts: stock 55, dynamix 241, installs 111, community 558; calls: stock 167, dynamix 759, installs 336, community 1762; **also defined as a script function in the corpus**
-- args: 11: stock 167, dynamix 759, installs 336, community 1762
-  - arg 1: `0` 967, `1` 833, `2` 480, `3` 441, `4` 149 ... 4 other values
-  - arg 2: `M` 1058, `X` 1028, `L` 586, `S` 347, `%size` 5
-  - arg 3: `T` 1039, `R` 714, `L` 688, `I` 334, `B` 238 ... 2 other values
-  - arg 4: `Head` 893, `LeftPod` 667, `RightPod` 611, `TankHead` 514, `TopPod` 51 ... 18 other values
+- scripts: stock 55, dynamix 241, installs 111, community 559; calls: stock 167, dynamix 759, installs 336, community 1764; **also defined as a script function in the corpus**
+- args: 11: stock 167, dynamix 759, installs 336, community 1764
+  - arg 1: `0` 968, `1` 834, `2` 480, `3` 441, `4` 149 ... 4 other values
+  - arg 2: `M` 1060, `X` 1028, `L` 586, `S` 347, `%size` 5
+  - arg 3: `T` 1039, `R` 715, `L` 689, `I` 334, `B` 238 ... 2 other values
+  - arg 4: `Head` 893, `LeftPod` 667, `RightPod` 611, `TankHead` 516, `TopPod` 51 ... 18 other values
   - arg 5: `-2.5` 271, `2.5` 271, `0.0` 249, `1.75` 162, `-1.5` 137 ... 120 other values
-  - arg 6: `-2.0` 279, `0.5` 234, `0.0` 229, `-1.5` 193, `-0.75` 170 ... 75 other values
+  - arg 6: `-2.0` 279, `0.5` 234, `0.0` 229, `-1.5` 193, `-0.75` 172 ... 75 other values
   - arg 7: `1.0` 207, `3.5` 200, `0.75` 192, `0.0` 188, `1.90` 162 ... 77 other values
   - arg 8: `-25.0` 790, `-45.0` 395, `-15.0` 282, `-60.0` 252, `-35.0` 242 ... 29 other values
   - [stock] `newHardPoint(0, X, T, TankHead, 0, 0.0, 0, -25.0, 45.0, -60.0, 60)` datTank_rb_bike.cs:37
@@ -2988,16 +2990,16 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `newMountable(911 , AgravGenerator)` sspw_mods/Krystal_Mod/datIntMounts.cs:432
 
 ## newMountPoint
-- scripts: stock 71, dynamix 280, installs 144, community 594; calls: stock 499, dynamix 2097, installs 1012, community 4596; **also defined as a script function in the corpus**
-- args: 4: stock 356, dynamix 1482, installs 721, community 3097; 5: stock 14, dynamix 49, installs 30, community 85; 6: stock 7, dynamix 33, installs 14, community 156; 7: dynamix 57, community 34; 8: dynamix 80, community 53; 9: dynamix 28, community 30; 10: stock 1, dynamix 56, installs 1, community 72; 11: stock 1, dynamix 53, installs 1, community 16; 12: community 20; 13: community 23; 14: community 13; 15: dynamix 95, community 10; 16: stock 52, dynamix 14, installs 107, community 475; 17: stock 6, installs 12, community 57; 18: dynamix 150, community 14; 19: stock 62, installs 125, community 439; 20: installs 1, community 2
-  - arg 1: `0` 1089, `1` 1089, `2` 1048, `3` 1041, `4` 1041 ... 5 other values
-  - arg 2: `L` 3220, `M` 2936, `S` 1343, `X` 697, `XL` 8
-  - arg 3: `Head` 1578, `Body` 1371, `TankHead` 952, `Pelvis` 919, `none` 902 ... 26 other values
-  - arg 4: `ECM` 1717, `Engine` 1089, `Reactor` 1089, `Armor` 1042, `Computer` 1041 ... 17 other values
-  - arg 5: `ThermalDiffuser` 1781, `ECM` 193, `Sensors` 119, `ShieldCapacitor` 118, `Battery` 43 ... 15 other values
-  - arg 6: `LaserTargeting` 1653, `Sensors` 151, `ShieldAmplifier` 123, `ThermalDiffuser` 68, `NanoRepair` 63 ... 13 other values
-  - arg 7: `NanoRepair` 1691, `Battery` 100, `Capacitor` 66, `FieldStabilizer` 55, `LaserTargeting` 50 ... 11 other values
-  - arg 8: `Battery` 1626, `Cloak` 89, `LifeSupport` 79, `FieldStabilizer` 52, `LaserTargeting` 38 ... 12 other values
+- scripts: stock 71, dynamix 280, installs 144, community 595; calls: stock 499, dynamix 2097, installs 1012, community 4604; **also defined as a script function in the corpus**
+- args: 4: stock 356, dynamix 1482, installs 721, community 3102; 5: stock 14, dynamix 49, installs 30, community 85; 6: stock 7, dynamix 33, installs 14, community 156; 7: dynamix 57, community 34; 8: dynamix 80, community 53; 9: dynamix 28, community 30; 10: stock 1, dynamix 56, installs 1, community 72; 11: stock 1, dynamix 53, installs 1, community 16; 12: community 20; 13: community 23; 14: community 13; 15: dynamix 95, community 10; 16: stock 52, dynamix 14, installs 107, community 478; 17: stock 6, installs 12, community 57; 18: dynamix 150, community 14; 19: stock 62, installs 125, community 439; 20: installs 1, community 2
+  - arg 1: `0` 1090, `1` 1090, `2` 1049, `3` 1042, `4` 1042 ... 5 other values
+  - arg 2: `L` 3223, `M` 2937, `S` 1347, `X` 697, `XL` 8
+  - arg 3: `Head` 1578, `Body` 1374, `TankHead` 954, `Pelvis` 919, `none` 903 ... 26 other values
+  - arg 4: `ECM` 1720, `Engine` 1090, `Reactor` 1090, `Armor` 1043, `Computer` 1042 ... 17 other values
+  - arg 5: `ThermalDiffuser` 1784, `ECM` 193, `Sensors` 119, `ShieldCapacitor` 118, `Battery` 43 ... 15 other values
+  - arg 6: `LaserTargeting` 1656, `Sensors` 151, `ShieldAmplifier` 123, `ThermalDiffuser` 68, `NanoRepair` 63 ... 13 other values
+  - arg 7: `NanoRepair` 1694, `Battery` 100, `Capacitor` 66, `FieldStabilizer` 55, `LaserTargeting` 50 ... 11 other values
+  - arg 8: `Battery` 1629, `Cloak` 89, `LifeSupport` 79, `FieldStabilizer` 52, `LaserTargeting` 38 ... 12 other values
   - [stock] `newMountPoint(5, M, FlyerBody, thermalDiffuser, Sensors)` datFlyer_tr_conv.cs:43
   - [stock] `newMountPoint(4, S, FlyerBody, Cloak, ECM, Sensors)` datFlyer_kn_bans.cs:47
   - [dynamix] `newMountPoint(5, M, TankHead, Cloak, ThermalDiffuser, ECM)` scripts/datTank_ha_pred.cs:48
@@ -3006,16 +3008,16 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `newMountPoint(6, S, FlyerHead, Shield, FieldStabilizer)` datFlyer_ta_amax.cs:25
 
 ## newObject
-- scripts: stock 7, dynamix 37, installs 17, community 462; calls: stock 51, dynamix 378, installs 95, community 4182
-- args: 2: stock 19, dynamix 146, installs 33, community 1002; 3: stock 20, dynamix 156, installs 39, community 2739; 4: stock 1, dynamix 10, installs 3, community 14; 5: stock 3, dynamix 14, installs 5, community 30; 6: community 236; 7: stock 1, dynamix 10, installs 1, community 26; 8: stock 1, dynamix 1, installs 2, community 97; 9: stock 2, dynamix 16, installs 4, community 16; 10: stock 1, dynamix 8, installs 2, community 7; 13: stock 1, dynamix 8, installs 2, community 8; 15: stock 2, dynamix 9, installs 4, community 7
-  - arg 1: `"Veh"` 454, `%name` 435, `""` 192, `"Item"` 111, `"Drop Ship"` 88 ... 605 other values
-  - arg 2: `SimGroup` 791, `SimVolume` 756, `Herc` 620, `"Herc"` 307, `Tank` 264 ... 79 other values
-  - arg 3: `0` 135, `%which` 123, `%i` 83, `130` 82, `10` 78 ... 332 other values
-  - arg 4: `0` 145, `1` 50, `-4` 34, `640` 34, `"LOOPBACK"` 32 ... 35 other values
-  - arg 5: `245` 55, `0` 54, `250` 49, `12` 43, `1` 42 ... 28 other values
-  - arg 6: `1` 46, `true` 34, `11` 33, `15` 28, `16` 28 ... 31 other values
-  - arg 7: `""` 58, `0` 58, `1` 41, `%var` 28, `64` 22 ... 8 other values
-  - arg 8: `0` 77, `"localMessageBox(*" @ %helpTag @ ");"` 28, `%function` 28, `1` 17, `_(%conCmd,%null)` 8 ... 9 other values
+- scripts: stock 7, dynamix 37, installs 17, community 471; calls: stock 51, dynamix 378, installs 95, community 4254
+- args: 2: stock 19, dynamix 146, installs 33, community 1017; 3: stock 20, dynamix 156, installs 39, community 2752; 4: stock 1, dynamix 10, installs 3, community 15; 5: stock 3, dynamix 14, installs 5, community 30; 6: community 267; 7: stock 1, dynamix 10, installs 1, community 26; 8: stock 1, dynamix 1, installs 2, community 109; 9: stock 2, dynamix 16, installs 4, community 16; 10: stock 1, dynamix 8, installs 2, community 7; 13: stock 1, dynamix 8, installs 2, community 8; 15: stock 2, dynamix 9, installs 4, community 7
+  - arg 1: `"Veh"` 454, `%name` 438, `""` 197, `"Item"` 111, `"Drop Ship"` 88 ... 606 other values
+  - arg 2: `SimGroup` 793, `SimVolume` 769, `Herc` 620, `"Herc"` 307, `Tank` 264 ... 79 other values
+  - arg 3: `0` 153, `%which` 123, `10` 84, `%i` 83, `130` 82 ... 332 other values
+  - arg 4: `0` 162, `1` 50, `-4` 39, `640` 34, `"LOOPBACK"` 32 ... 35 other values
+  - arg 5: `245` 62, `250` 57, `0` 54, `12` 46, `1` 42 ... 28 other values
+  - arg 6: `1` 46, `11` 38, `true` 34, `15` 32, `16` 32 ... 31 other values
+  - arg 7: `""` 66, `0` 58, `1` 41, `%var` 32, `64` 22 ... 8 other values
+  - arg 8: `0` 77, `"localMessageBox(*" @ %helpTag @ ");"` 32, `%function` 32, `1` 17, `"$ml::m=" @ %m @ ";modloadergui::updat..` 8 ... 9 other values
   - [stock] `newObject(cDel, ESCSDelegate, false, "LOOPBACK", 0)` console.cs:251
   - [stock] `newObject(cinematicVol, SimVolume, "cinematic.vol")` sound.cs:10
   - [dynamix] `newObject("serverDelegate", "ESCSDelegate", 28002)` scripts/stdlib.cs:467
@@ -3153,11 +3155,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [dynamix] `notifyMissionEnd()` STARSIEG/SCRIPTS/TAGSTDLI.CS:217
 
 ## openFile
-- scripts: community 3; calls: community 8
-- args: 3: community 7; 5: community 1
-  - arg 1: `Show::diskFile` 5, `"GLEdit::File"` 2, `Guishapeview::shape` 1
-  - arg 2: `"Shape files"` 3, `"Control Group (*.grp)"` 1, `"DTS shape files"` 1, `"Data Transition Shape (*.dts)"` 1, `"GUI (*.gui)"` 1 ... 1 other values
-  - arg 3: `"*.dts"` 5, `"*.grp"` 1, `"*.gui"` 1, `"*.ppl"` 1
+- scripts: community 4; calls: community 9
+- args: 3: community 8; 5: community 1
+  - arg 1: `Show::diskFile` 5, `"GLEdit::File"` 2, `Guishapeview::shape` 2
+  - arg 2: `"Shape files"` 3, `"Data Transition Shape (*.dts)"` 2, `"Control Group (*.grp)"` 1, `"DTS shape files"` 1, `"GUI (*.gui)"` 1 ... 1 other values
+  - arg 3: `"*.dts"` 6, `"*.grp"` 1, `"*.gui"` 1, `"*.ppl"` 1
   - arg 4: `"Dialog (*.dlg)"` 1
   - arg 5: `"*.dlg"` 1
   - [community] `openFile(Show::diskFile, "Palette files", "*.ppl")` dbshow/show2.cs:83
@@ -3172,13 +3174,13 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `orbitCamera("MissionGroup/transports/ds4", 120, 45)` campaign/Cybrid (Advanced)/CC3.cs:273
 
 ## order
-- scripts: stock 53, dynamix 103, installs 13, community 511; calls: stock 1591, dynamix 3357, installs 189, community 8135
-- args: 2: stock 14, dynamix 26, community 136; 3: stock 1551, dynamix 3280, installs 187, community 7901; 4: stock 26, dynamix 51, installs 2, community 6; 5: community 92
-  - arg 1: `%herc` 987, `%this` 348, `%player.group` 144, `$harabec` 128, `$squad1Herc1` 126 ... 1568 other values
-  - arg 2: `guard` 4135, `speed` 2400, `attack` 2256, `shutdown` 1815, `Formation` 600 ... 24 other values
-  - arg 3: `true` 2587, `high` 1921, `false` 890, `%target` 349, `Low` 225 ... 1132 other values
-  - arg 4: `%y` 71, `600` 28, `%Ay` 9, `%param2` 6, `400` 6 ... 28 other values
-  - arg 5: `%z` 66, `getterrainheight(%x, %y)` 10, `60` 6, `10` 3, `20` 3 ... 2 other values
+- scripts: stock 53, dynamix 103, installs 13, community 532; calls: stock 1591, dynamix 3357, installs 189, community 8421
+- args: 2: stock 14, dynamix 26, community 151; 3: stock 1551, dynamix 3280, installs 187, community 8166; 4: stock 26, dynamix 51, installs 2, community 9; 5: community 95
+  - arg 1: `%herc` 989, `%this` 354, `%player.group` 144, `$harabec` 128, `$squad1Herc1` 126 ... 1576 other values
+  - arg 2: `guard` 4179, `speed` 2420, `attack` 2311, `shutdown` 1856, `Formation` 628 ... 24 other values
+  - arg 3: `true` 2688, `high` 1937, `false` 919, `%target` 355, `Low` 226 ... 1135 other values
+  - arg 4: `%y` 71, `600` 28, `%Ay` 9, `%param2` 6, `400` 6 ... 31 other values
+  - arg 5: `%z` 66, `getterrainheight(%x, %y)` 10, `60` 6, `0` 4, `10` 3 ... 2 other values
   - [stock] `order($patrol1.lead, Attack, pick(playerSquad))` campaign/Human/HC2.cs:412
   - [stock] `order($harabec, Guard, "MissionGroup/harPath1")` campaign/Human/HA2.cs:233
   - [dynamix] `order("MissionGroup/CybridA", Formation, Wedge)` campaign/Menschen/hd2.cs:188
@@ -3202,9 +3204,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `orderSquadMate($Order::Recipient, Acknowledge, True)` scripts/scripts.vol/missionStdLib.cs:1577
 
 ## Pick
-- scripts: stock 23, dynamix 44, community 12; calls: stock 151, dynamix 289, community 35
-- args: 1: stock 138, dynamix 265, community 35; 2: stock 5, dynamix 6; 3: stock 3, dynamix 5; 5: stock 2, dynamix 6; 6: stock 3, dynamix 7
-  - arg 1: `playerSquad` 336, `squad` 34, `$orphir` 29, `$base` 17, `"MissionGroup/city/primeGroup1"` 6 ... 16 other values
+- scripts: stock 23, dynamix 44, community 14; calls: stock 151, dynamix 289, community 57
+- args: 1: stock 138, dynamix 265, community 57; 2: stock 5, dynamix 6; 3: stock 3, dynamix 5; 5: stock 2, dynamix 6; 6: stock 3, dynamix 7
+  - arg 1: `playerSquad` 357, `squad` 34, `$orphir` 29, `$base` 17, `"MissionGroup/city/primeGroup1"` 6 ... 16 other values
   - arg 2: `$utility` 12, `$art2` 6, `%target2` 6, `"MissionGrop/Convoy"` 4, `$upLink` 4 ... 4 other values
   - arg 3: `$shuttle` 12, `$art3` 6, `playerSquad` 4, `%target3` 3, `"playerSquad"` 1
   - arg 4: `$fuel` 12, `$art4` 6
@@ -3213,15 +3215,15 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `pick($art1, $art2, $art3, $art4, $art5, $art6)` campaign/Cybrid (Advanced)/cd1.cs:390
   - [stock] `pick($base, $utility, $shuttle, $fuel, $upLink)` campaign/Human/HD1.cs:658
   - [dynamix] `pick(playerSquad, "MissionGrop/Convoy")` campaign/Human/HB4.CS:401
-  - [community] `pick(playerSquad)` starsiege_complete/campaign/Human/hd2.cs:319
-  - [community] `pick(squad)` Nova_NetLib.cs:887
+  - [community] `Pick("MissionGroup/imps")` HA3.cs:702
+  - [community] `pick(playerSquad)` CA4.cs:644
 
 ## playAnimSequence
-- scripts: stock 18, dynamix 25, community 360; calls: stock 57, dynamix 82, community 1714
-- args: 2: stock 10, dynamix 23, community 69; 3: stock 47, dynamix 59, community 1645
+- scripts: stock 18, dynamix 25, community 361; calls: stock 57, dynamix 82, community 1717
+- args: 2: stock 10, dynamix 23, community 69; 3: stock 47, dynamix 59, community 1648
   - arg 1: `getObjectId("MissionGroup\\BlueBase\\S..` 405, `getObjectId("MissionGroup\\Stuff\\Door..` 124, `getObjectId("MissionGroup\\Doors\\Door..` 92, `getObjectId("MissionGroup\\Triggers\\D..` 72, `getObjectId("MissionGroup\\spawnArea\\..` 31 ... 325 other values
-  - arg 2: `0` 1658, `0.0` 60, `true` 54, `2` 47, `Sequence01` 28 ... 3 other values
-  - arg 3: `true` 1153, `false` 480, `1.0` 78, `1` 23, `%bool` 4 ... 12 other values
+  - arg 2: `0` 1661, `0.0` 60, `true` 54, `2` 47, `Sequence01` 28 ... 3 other values
+  - arg 3: `true` 1156, `false` 480, `1.0` 78, `1` 23, `%bool` 4 ... 12 other values
   - [stock] `playAnimSequence("MissionGroup\\DiasIrae\\hTitanBeam1", 0, 1)` campaign/Human/cin_HD.cs:48
   - [stock] `playAnimSequence("MissionGroup\\CaTalk\\CaTalk", 0, 1)` campaign/Human/cin_HB.cs:160
   - [dynamix] `playAnimSequence("MissionGroup/Thumper/ThumpEffect1", 0)` campaign/Human/HB4.CS:339
@@ -3229,9 +3231,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `playAnimSequence(getObjectId("MissionGroup\\D1"), 0, true)` multiplayer/IHI_Games.cs:111 (Com. Sentinal [M.I.B.])
 
 ## playDemo
-- scripts: community 6; calls: community 6
-- args: 1: community 6
-  - arg 1: `"mods/ScriptGL/RenderContext"` 6
+- scripts: community 7; calls: community 7
+- args: 1: community 7
+  - arg 1: `"mods/ScriptGL/RenderContext"` 7
   - [community] `playDemo("mods/ScriptGL/RenderContext")` Nova_OpenGL.cs:701
 
 ## PlayerDropNavMarker
@@ -3277,20 +3279,20 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `playerManager::getPlayerNum(randomInt( 0, playerManager::getPlayerCount() - 1 ))` 1.MAPS/1.MAPS/WAR/pickplayer.cs:7
 
 ## playerManager::playerNumToVehicleId
-- scripts: stock 30, dynamix 72, installs 5, community 388; calls: stock 44, dynamix 100, installs 6, community 1700
-- args: 1: stock 44, dynamix 100, installs 6, community 1700
-  - arg 1: `%player` 1475, `$playerNum` 92, `%player3` 61, `%playerNum` 35, `2049` 33 ... 24 other values
+- scripts: stock 30, dynamix 72, installs 5, community 396; calls: stock 44, dynamix 100, installs 6, community 1711
+- args: 1: stock 44, dynamix 100, installs 6, community 1711
+  - arg 1: `%player` 1475, `$playerNum` 97, `%player3` 61, `2049` 37, `%playerNum` 35 ... 25 other values
   - [stock] `playerManager::playerNumToVehicleId($missionObject.playerNum)` campaign/Cybrid (Advanced)/CB4.cs:95
   - [stock] `playerManager::playerNumToVehicleId(%curPlayerNum)` multiplayerStdLib.cs:555
   - [dynamix] `playerManager::playerNumToVehicleId(%destroyedNum)` multiplayer/SWARM_Mai_Lay_Dan.cs:250
   - [installs] `playerManager::playerNumToVehicleId(%player)` Starsiege/Multiplayer/tdm_ai_2_die_4.cs:213 (Louie McCrady (Hercasaurus Rex/Tyranny)
+  - [community] `playerManager::playerNumToVehicleId($SEAIHumanBoot::playerNum)` mod/seai_human_support.cs:41
   - [community] `playerManager::playerNumToVehicleId(%player.selectPlayer)` RocksServerAdmin.cs:2361
-  - [community] `playerManager::playerNumToVehicleId(%player.target)` duelStdLib.cs:1037 (:e: Drake)
 
 ## playerManager::vehicleIdToPlayerNum
-- scripts: stock 37, dynamix 72, installs 13, community 876; calls: stock 90, dynamix 181, installs 136, community 6627
-- args: 1: stock 90, dynamix 181, installs 136, community 6627
-  - arg 1: `%vehicleId` 1549, `%object` 1499, `%scanner` 697, `%this` 606, `%who` 586 ... 62 other values
+- scripts: stock 37, dynamix 72, installs 13, community 884; calls: stock 90, dynamix 181, installs 136, community 6635
+- args: 1: stock 90, dynamix 181, installs 136, community 6635
+  - arg 1: `%vehicleId` 1549, `%object` 1499, `%scanner` 697, `%this` 611, `%who` 586 ... 63 other values
   - [stock] `playerManager::vehicleIdToPlayerNum(%attackerVehicleId)` multiplayer/Starsiege_Football.cs:274 (Brother Youth in Asia of the clan NHMK)
   - [stock] `playerManager::vehicleIdToPlayerNum(%trigger.special)` multiplayerStdLib.cs:439
   - [dynamix] `playerManager::vehicleIdToPlayerNum(%destroyerId)` STARSIEG/SCRIPTS/TAGSTDLI.CS:68
@@ -3309,11 +3311,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [dynamix] `playMovie()` STARSIEG/CAMPAIGN/HUMAN/HA1_THEO.CS:766
 
 ## playSound
-- scripts: stock 12, dynamix 19, community 248; calls: stock 42, dynamix 49, community 1739
-- args: 3: stock 37, dynamix 44, community 1660; 4: stock 3, dynamix 1, community 55; 6: stock 2, dynamix 4, community 24
-  - arg 1: `0` 1159, `%player` 303, `%player2` 195, `%player1` 109, `%player3` 34 ... 10 other values
+- scripts: stock 12, dynamix 19, community 251; calls: stock 42, dynamix 49, community 1753
+- args: 3: stock 37, dynamix 44, community 1674; 4: stock 3, dynamix 1, community 55; 6: stock 2, dynamix 4, community 24
+  - arg 1: `0` 1173, `%player` 303, `%player2` 195, `%player1` 109, `%player3` 34 ... 10 other values
   - arg 2: `"sfx_quake.wav"` 282, `"sfx_electrical_bzzt.wav"` 233, `"explo3.wav"` 135, `"sfx_shrk.wav"` 128, `"sfx_fog.wav"` 123 ... 118 other values
-  - arg 3: `IDPRF_2D` 1735, `IDPRF_NEAR` 44, `IDPRF_FIRE` 39, `IDPRF_FAR` 7, `"bullet_armor.wav"` 1 ... 4 other values
+  - arg 3: `IDPRF_2D` 1749, `IDPRF_NEAR` 44, `IDPRF_FIRE` 39, `IDPRF_FAR` 7, `"bullet_armor.wav"` 1 ... 4 other values
   - arg 4: `%x` 18, `$soundHigh` 14, `$soundLow` 14, `%object` 13, `1191` 10 ... 8 other values
   - arg 5: `%y` 18, `2429` 10, `$y` 1, `%Y` 1
   - arg 6: `%z` 18, `500` 10, `$z` 1, `%Z` 1
@@ -3324,11 +3326,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `playSound(%player2, "sfx_cybrid_com.wav", IDPRF_2D)` SS_Sorcery.cs:2054 (Com. Sentinal [M.I.B.])
 
 ## Popup::addLine
-- scripts: stock 2, dynamix 3, installs 4, community 15; calls: stock 8, dynamix 13, installs 16, community 185
-- args: 3: stock 8, dynamix 13, installs 16, community 185
-  - arg 1: `HudElementSel` 84, `KeyPopup` 69, `%button` 7, `BrushDetail` 7, `MaterialList` 7 ... 10 other values
-  - arg 2: `$terrainTypes[%i, description]` 14, `"Level " @ %j` 7, `$worldTypes[%i, type]` 7, `$worldTypes[%wi, skyname, %i]` 7, `*IDSTR_NOVA_HUD_ALL` 7 ... 95 other values
-  - arg 3: `%p++` 84, `%i++` 69, `%i` 31, `%j` 28, `1` 2 ... 6 other values
+- scripts: stock 2, dynamix 3, installs 4, community 16; calls: stock 8, dynamix 13, installs 16, community 197
+- args: 3: stock 8, dynamix 13, installs 16, community 197
+  - arg 1: `HudElementSel` 96, `KeyPopup` 69, `%button` 7, `BrushDetail` 7, `MaterialList` 7 ... 10 other values
+  - arg 2: `$terrainTypes[%i, description]` 14, `*IDSTR_NOVA_HUD_ALL` 8, `*IDSTR_NOVA_HUD_CHATBOX` 8, `*IDSTR_NOVA_HUD_CHATBOX_TEXT` 8, `*IDSTR_NOVA_HUD_DAMAGE_STATUS` 8 ... 95 other values
+  - arg 3: `%p++` 96, `%i++` 69, `%i` 31, `%j` 28, `1` 2 ... 6 other values
   - [stock] `Popup::addLine(SkyType, $worldTypes[%wi, skyname, %i], %i)` newMission.cs:15
   - [stock] `Popup::addLine(MaterialList, Ted::getMaterialName(%j), %j)` editor.cs:397
   - [dynamix] `Popup::addLine(Terrains, $terrainTypes[%i, description], %i)` editor.cs:418
@@ -3356,10 +3358,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [installs] `Popup::getSelected(Terrains)` editor.cs:722
 
 ## Popup::setSelected
-- scripts: stock 2, dynamix 3, installs 4, community 13; calls: stock 8, dynamix 13, installs 16, community 108
-- args: 2: stock 8, dynamix 13, installs 16, community 108
-  - arg 1: `HudElementSel` 84, `%button` 7, `BrushDetail` 7, `MaterialList` 7, `SkyType` 7 ... 8 other values
-  - arg 2: `1` 11, `2` 8, `$NM::skyIndex` 7, `$NM::terrainIndex` 7, `$NM::worldIndex` 7 ... 15 other values
+- scripts: stock 2, dynamix 3, installs 4, community 14; calls: stock 8, dynamix 13, installs 16, community 120
+- args: 2: stock 8, dynamix 13, installs 16, community 120
+  - arg 1: `HudElementSel` 96, `%button` 7, `BrushDetail` 7, `MaterialList` 7, `SkyType` 7 ... 8 other values
+  - arg 2: `1` 12, `2` 9, `10` 8, `11` 8, `12` 8 ... 15 other values
   - [stock] `Popup::setSelected(MaterialList, Ted::getMaterialIndex())` editor.cs:398
   - [stock] `Popup::setSelected(TerrainType, $NM::terrainIndex)` newMission.cs:22
   - [dynamix] `Popup::setSelected(TerrainTypes, Ted::getTerrainType())` editor.cs:382
@@ -3374,11 +3376,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `PopupButton::makeCurrent(TEDModeOne)` editor.cs:423
 
 ## postAction
-- scripts: stock 1, dynamix 3, installs 4, community 25; calls: stock 4, dynamix 9, installs 14, community 75
-- args: 2: community 2; 3: stock 4, dynamix 9, installs 14, community 73
-  - arg 1: `EditorGui` 28, `%vehicleId` 18, `%vid` 16, `"NamedGuiSet\\scriptGL_textureHasher"` 7, `getnextobject(squad,0)` 7 ... 10 other values
-  - arg 2: `Attach` 28, `"Attach"` 20, `IDACTION_SHIELD_TRACK` 10, `IDACTION_SHIELD_FOCUS_ADJ` 7, `IDACTION_ZOOM_ADJ` 7 ... 11 other values
-  - arg 3: `1` 41, `$ME::camera` 28, `655` 14, `-1` 7, `easycamera` 6 ... 3 other values
+- scripts: stock 1, dynamix 3, installs 4, community 29; calls: stock 4, dynamix 9, installs 14, community 86
+- args: 2: community 2; 3: stock 4, dynamix 9, installs 14, community 84
+  - arg 1: `EditorGui` 28, `%vehicleId` 18, `%vid` 16, `"PlayerSquad/SquadMate" @ %slot` 9, `"NamedGuiSet\\scriptGL_textureHasher"` 8 ... 11 other values
+  - arg 2: `Attach` 28, `"Attach"` 21, `IDACTION_SHIELD_TRACK` 10, `IDACTION_ZOOM_ADJ` 8, `IDACTION_SHIELD_FOCUS_ADJ` 7 ... 14 other values
+  - arg 3: `1` 41, `$ME::camera` 28, `655` 15, `-1` 8, `"+" @ %target` 6 ... 5 other values
   - [stock] `postAction(EditorGui, Attach, $ME::camera)` editor.cs:308
   - [dynamix] `postAction($playerId, IDACTION_STOP, 0.0)` training/training4.cs:374
   - [installs] `postAction($THIS, IDACTION_USE_SHIELD_CAPACITOR,1)` Starsiege/Multiplayer/MY SCRIPTS!!/IDEAS_txt.cs:4
@@ -3416,8 +3418,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `purgeDebris()` stdlib.cs:152
 
 ## purgeResources
-- scripts: stock 1, dynamix 1, installs 2, community 18; calls: stock 2, dynamix 2, installs 4, community 101
-- args: 0: stock 2, dynamix 2, installs 4, community 101
+- scripts: stock 1, dynamix 1, installs 2, community 19; calls: stock 2, dynamix 2, installs 4, community 106
+- args: 0: stock 2, dynamix 2, installs 4, community 106
   - [stock] `purgeResources()` newMission.cs:84
 
 ## quit
@@ -3437,10 +3439,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `randomFloat(0.0,1.0)` CTF_Titanic_Assault.cs:571
 
 ## randomInt
-- scripts: stock 41, dynamix 76, installs 10, community 578; calls: stock 232, dynamix 374, installs 30, community 3731; **also defined as a script function in the corpus**
-- args: 2: stock 232, dynamix 374, installs 30, community 3731
-  - arg 1: `1` 1445, `0` 609, `20` 141, `%OVbaseX-%maxRange` 126, `%OVbaseY-%maxRange` 126 ... 250 other values
-  - arg 2: `4` 302, `3` 203, `5` 196, `10` 180, `2` 179 ... 309 other values
+- scripts: stock 41, dynamix 76, installs 10, community 585; calls: stock 232, dynamix 374, installs 30, community 3765; **also defined as a script function in the corpus**
+- args: 2: stock 232, dynamix 374, installs 30, community 3765
+  - arg 1: `1` 1463, `0` 610, `20` 142, `%OVbaseX-%maxRange` 126, `%OVbaseY-%maxRange` 126 ... 250 other values
+  - arg 2: `4` 308, `3` 205, `5` 196, `10` 194, `2` 179 ... 309 other values
   - [stock] `randomInt((0 - %source.range), %source.range)` missionStdLib.cs:1342
   - [stock] `randomInt(1, %playersOnField)` multiplayer/Starsiege_Football.cs:773 (Brother Youth in Asia of the clan NHMK)
   - [dynamix] `randomInt(-%dist/5,%dist/5)` campaign/Cybriden/cd3.cs:236
@@ -3544,15 +3546,15 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `remoteEval(%playerID, modloader::flushClientSounds)` Nova_NetLib.cs:1078
 
 ## removeGeneralOrder
-- scripts: stock 11, dynamix 26, installs 2, community 9; calls: stock 38, dynamix 81, installs 38, community 92
-- args: 1: stock 38, dynamix 81, installs 38, community 92
-  - arg 1: `*IDSTR_ORDER_CD3_1` 16, `*IDSTR_ORDER_HB4_1` 14, `*IDSTR_ORDER_HB4_2` 14, `*IDSTR_ORDER_HC2_1` 14, `*IDSTR_ORDER_HC2_2` 14 ... 33 other values
+- scripts: stock 11, dynamix 26, installs 2, community 15; calls: stock 38, dynamix 81, installs 38, community 112
+- args: 1: stock 38, dynamix 81, installs 38, community 112
+  - arg 1: `*IDSTR_ORDER_CD3_1` 16, `*IDSTR_ORDER_HB4_1` 14, `*IDSTR_ORDER_HB4_2` 14, `*IDSTR_ORDER_HC2_1` 14, `*IDSTR_ORDER_HC2_2` 14 ... 43 other values
   - [stock] `removeGeneralOrder(*IDSTR_ORDER_HA4_1)` campaign/Human/HA4.cs:746
   - [stock] `removeGeneralOrder(*IDSTR_ORDER_HC2_1)` campaign/Human/HC2.cs:538
   - [dynamix] `removeGeneralOrder("Online Turret" @ %orderNum)` STARSIEG/CAMPAIGN/HUMAN/HC3_CAGE.CS:665
   - [installs] `removeGeneralOrder(*IDSTR_ORDER_HA2_1)` missionstdlib.cs:1206
-  - [community] `removeGeneralOrder(*IDSTR_TA3_HEALCOM)` Campaign/Traces/TA3.cs:242 (SoMeOnE)
-  - [community] `removeGeneralOrder("Attack my target")` campaign/post-prometheus/aa2.cs:567
+  - [community] `removeGeneralOrder("SEAI: Restore normal squad fire")` generated/Campaign/Human/seai_human_engagement_ui.cs:25
+  - [community] `removeGeneralOrder($SEAIHumanEngageUI::yesLabel)` mod/seai_human_transition.cs:42
 
 ## removeSquadOrder
 - scripts: stock 1, dynamix 1, installs 2, community 4; calls: stock 7, dynamix 20, installs 14, community 31
@@ -3565,10 +3567,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `removeSquadOrder(*IDSTR_SQORDER_4)` scripts/scripts.vol/missionStdLib.cs:1556
 
 ## renameObject
-- scripts: installs 2, community 20; calls: installs 32, community 110
-- args: 2: installs 32, community 110
-  - arg 1: `Nova::findGuiTagControl($currentGUI, I..` 54, `%InspectTagListObject` 12, `%object` 6, `getNextObject("NamedGuiSet\\HudDLGChat..` 6, `getNextObject(ProfileGUI,0)` 6 ... 26 other values
-  - arg 2: `"InspectTagListObject" @ %i++` 12, `"PrimaryButtons"` 12, `%name` 7, `"HudDLGChatInput"` 6, `VehicleLoadPanelCANCELButton` 6 ... 32 other values
+- scripts: installs 2, community 21; calls: installs 32, community 113
+- args: 2: installs 32, community 113
+  - arg 1: `Nova::findGuiTagControl($currentGUI, I..` 54, `%InspectTagListObject` 12, `getNextObject("NamedGuiSet\\HudDLGChat..` 7, `%object` 6, `Nova::findGuiTagControl(OptionsGUI, ID..` 6 ... 26 other values
+  - arg 2: `"InspectTagListObject" @ %i++` 12, `"PrimaryButtons"` 12, `"HudDLGChatInput"` 7, `%name` 7, `OptionsGUI_fullscreenModeBox` 6 ... 32 other values
   - [installs] `RenameObject($ContextPosition,ContextPosition)` editor.cs:192
   - [community] `renameObject(%playerID, %playerID @ "_Net::PacketStream")` Nova_NetLib.cs:18
   - [community] `renameObject(getNextObject(ProfileGUI,0),"PrimaryButtons")` Nova_LibExt.cs:1162
@@ -3618,14 +3620,14 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `saveTerrain(Terrain, $tedVol)` stdlib.cs:326
 
 ## say
-- scripts: stock 63, dynamix 136, installs 11, community 1271; calls: stock 500, dynamix 1217, installs 260, community 25016
-- args: 1: community 1; 2: dynamix 5, community 40; 3: stock 237, dynamix 571, installs 44, community 18699; 4: stock 251, dynamix 601, installs 216, community 6276; 5: stock 9, dynamix 25; 6: stock 3, dynamix 6; 7: dynamix 9
-  - arg 1: `%player` 8386, `0` 8091, `"Everybody"` 4989, `%this` 1143, `%playerId` 711 ... 105 other values
-  - arg 2: `0` 8585, `%player` 6478, `1` 4891, `1234` 1346, `2` 895 ... 233 other values
-  - arg 3: `""` 1374, `%txt` 988, `%message` 444, `"GEN_OC01.wav"` 248, `"The leader, " @ %object.name @ ", is ..` 240 ... 5975 other values
+- scripts: stock 63, dynamix 136, installs 11, community 1284; calls: stock 500, dynamix 1217, installs 260, community 25094
+- args: 1: community 1; 2: dynamix 5, community 40; 3: stock 237, dynamix 571, installs 44, community 18742; 4: stock 251, dynamix 601, installs 216, community 6310; 5: stock 9, dynamix 25; 6: stock 3, dynamix 6, community 1; 7: dynamix 9
+  - arg 1: `%player` 8386, `0` 8145, `"Everybody"` 4989, `%this` 1143, `%playerId` 711 ... 108 other values
+  - arg 2: `0` 8609, `%player` 6478, `1` 4909, `1234` 1350, `2` 897 ... 233 other values
+  - arg 3: `""` 1379, `%txt` 988, `%message` 444, `"GEN_OC01.wav"` 252, `"The leader, " @ %object.name @ ", is ..` 240 ... 5983 other values
   - arg 4: `"friend_struct_des.wav"` 519, `"ene_struct_dest.wav"` 470, `"alarm2.wav"` 434, `"sfx_electrical_bzzt.wav"` 246, `"rules_violated.wav"` 142 ... 2121 other values
-  - arg 5: `1` 21, `1.0` 6, `"HA3_1DS03.wav"` 5, `"GEN_HAR02.wav"` 3, `"GEN_HAR06.wav"` 3 ... 6 other values
-  - arg 6: `"HA3_1DS04.wav"` 5, `"GEN_HAR03.wav"` 3, `"GEN_HAR07.wav"` 3, `1` 3, `"GEN_HAR04.wav"` 2 ... 1 other values
+  - arg 5: `1` 21, `"HA3_1DS03.wav"` 6, `1.0` 6, `"GEN_HAR02.wav"` 3, `"GEN_HAR06.wav"` 3 ... 6 other values
+  - arg 6: `"HA3_1DS04.wav"` 6, `"GEN_HAR03.wav"` 3, `"GEN_HAR07.wav"` 3, `1` 3, `"GEN_HAR04.wav"` 2 ... 1 other values
   - arg 7: `"GEN_HAR04.wav"` 3, `"GEN_HAR08.wav"` 3, `1` 3
   - [stock] `Say(0, 0, "WARNING: Meteor shower detected!")` multiplayer/DM_Impact.cs:80 (Chupie Doll & Youth in Asia)
   - [stock] `Say(%sayTo, %sayTo, *IDMULT_YOU_KILLED_BUDDHA)` multiplayer/DM_Terran_Conquest.cs:34 (Chupie Doll & Youth in Asia)
@@ -3669,10 +3671,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `scanxWrite("campaign\\Humain\\ScanX.ddb")` Mods/French/Campaign/Human/scanX.cs:2507
 
 ## schedule
-- scripts: stock 63, dynamix 131, installs 18, community 902; calls: stock 1536, dynamix 2936, installs 235, community 21089
-- args: 1: stock 1, dynamix 2; 2: stock 1535, dynamix 2934, installs 235, community 21089
-  - arg 1: `"goUp(" @ %scanner @ ");"` 588, `"missionEndConditionMet();"` 548, `"healObject("@%vehicleid@",50000);"` 400, `%func` 348, `"missionFailed();"` 242 ... 5191 other values
-  - arg 2: `5` 1776, `1` 1733, `3` 1691, `10` 1457, `2` 1094 ... 729 other values
+- scripts: stock 63, dynamix 131, installs 18, community 926; calls: stock 1536, dynamix 2936, installs 235, community 21435
+- args: 1: stock 1, dynamix 2; 2: stock 1535, dynamix 2934, installs 235, community 21435
+  - arg 1: `"goUp(" @ %scanner @ ");"` 588, `"missionEndConditionMet();"` 548, `"healObject("@%vehicleid@",50000);"` 400, `%func` 350, `"missionFailed();"` 242 ... 5221 other values
+  - arg 2: `5` 1784, `1` 1760, `3` 1703, `10` 1466, `2` 1115 ... 729 other values
   - [stock] `schedule("fadeEvent( 0, in, 1.5, 0, 0, 0 );", 1.5)` campaign/Human/HA2.cs:382
   - [stock] `schedule("fadeEvent( 0, in, 0.5, 0, 0, 0 );", 4.5)` campaign/Human/cin_HB.cs:94
   - [dynamix] `schedule("turretOnlined(" @ %turretId @ ");",30.0)` campaign/Human/hc3.cs:599
@@ -3777,21 +3779,21 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setCombatCamera($vehicle, %destroyer, L, 60)` SP_Dragonfly.cs:1120 (/ {HM} Sabre -^)
 
 ## setCursor
-- scripts: stock 1, dynamix 9, installs 1, community 25; calls: stock 1, dynamix 9, installs 1, community 39
-- args: 2: stock 1, dynamix 9, installs 1, community 39
-  - arg 1: `simCanvas` 49, `MainWindow` 1
-  - arg 2: `"cursor.bmp"` 49, `"Arrow.bmp"` 1
+- scripts: stock 1, dynamix 9, installs 1, community 26; calls: stock 1, dynamix 9, installs 1, community 42
+- args: 2: stock 1, dynamix 9, installs 1, community 42
+  - arg 1: `simCanvas` 52, `MainWindow` 1
+  - arg 2: `"cursor.bmp"` 52, `"Arrow.bmp"` 1
   - [stock] `setCursor(simCanvas, "cursor.bmp")` console.cs:232
   - [community] `setCursor(MainWindow, "Arrow.bmp")` dbshow/show2.cs:166
 
 ## setDominantCamera
-- scripts: stock 12, dynamix 34, community 37; calls: stock 16, dynamix 46, community 90
-- args: 2: stock 12, dynamix 39, community 53; 5: stock 4, dynamix 7, community 37
+- scripts: stock 12, dynamix 34, community 39; calls: stock 16, dynamix 46, community 92
+- args: 2: stock 12, dynamix 39, community 54; 5: stock 4, dynamix 7, community 38
   - arg 1: `$reinforcement1` 21, `%destroyer` 12, `$Caanon` 7, `$emperor` 7, `%destroyed` 7 ... 45 other values
   - arg 2: `$emperor` 14, `%who` 12, `%destroyer` 11, `$Sim::veh` 9, `%destroyed` 9 ... 38 other values
-  - arg 3: `0` 26, `-200` 8, `-25` 7, `100` 7
-  - arg 4: `-100` 20, `-200` 8, `-10` 7, `-25` 7, `0` 3 ... 3 other values
-  - arg 5: `15` 9, `10` 7, `3` 7, `30` 7, `50` 7 ... 5 other values
+  - arg 3: `0` 26, `-200` 9, `-25` 7, `100` 7
+  - arg 4: `-100` 20, `-200` 9, `-10` 7, `-25` 7, `0` 3 ... 3 other values
+  - arg 5: `15` 10, `10` 7, `3` 7, `30` 7, `50` 7 ... 5 other values
   - [stock] `setDominantCamera(getObjectId($drop), $thePlayer, -200,-200,15)` campaign/Cybrid (Advanced)/ca0.cs:676
   - [stock] `setDominantCamera($thePlayer, getObjectId($cage), -200,-200, 30)` campaign/Human/HA4.cs:638
   - [dynamix] `setDominantCamera($Caanon, "MissionGroup/Misc/Shep")` campaign/Human/HE2.cs:278
@@ -3799,26 +3801,26 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setDominantCamera($reinforcement1, $emperor, 0, -100, 15)` sshmaps/Defend_Alexandria.cs:928 (Com. Sentinal [M.I.B.])
 
 ## setDropPodParams
-- scripts: stock 6, dynamix 8, community 1; calls: stock 6, dynamix 11, community 1
-- args: 4: stock 3, dynamix 9; 6: stock 3, dynamix 2, community 1
-  - arg 1: `0.25` 13, `0` 4, `0.15` 1
-  - arg 2: `0.25` 13, `0` 4, `0.55` 1
-  - arg 3: `-0.935` 12, `-0.7` 6
-  - arg 4: `5000` 6, `( (getTerrainHeight(%x, %y) ) + 1000 )` 4, `( (getTerrainHeight(%x, %y) ) + 500 )` 3, `( (getTerrainHeight(%x, %y) ) + 2000 )` 2, `2000.0` 2 ... 1 other values
-  - arg 5: `300` 4, `500` 2
-  - arg 6: `2000` 6
+- scripts: stock 6, dynamix 8, community 2; calls: stock 6, dynamix 11, community 2
+- args: 4: stock 3, dynamix 9; 6: stock 3, dynamix 2, community 2
+  - arg 1: `0.25` 14, `0` 4, `0.15` 1
+  - arg 2: `0.25` 14, `0` 4, `0.55` 1
+  - arg 3: `-0.935` 12, `-0.7` 7
+  - arg 4: `5000` 7, `( (getTerrainHeight(%x, %y) ) + 1000 )` 4, `( (getTerrainHeight(%x, %y) ) + 500 )` 3, `( (getTerrainHeight(%x, %y) ) + 2000 )` 2, `2000.0` 2 ... 1 other values
+  - arg 5: `300` 4, `500` 3
+  - arg 6: `2000` 7
   - [stock] `setDropPodParams(0.25,0.25,-0.7, 5000, 300, 2000)` campaign/Cybrid (Advanced)/CE3.cs:61
   - [stock] `setDropPodParams(0.25,0.25,-0.7, 5000, 500, 2000)` campaign/Cybrid (Advanced)/ca0.cs:97
   - [dynamix] `setDropPodParams(0, 0, -0.935, ( (getTerrainHeight(%x, %y) ) + 500 ))` campaign/Human/HB4.CS:628
   - [community] `setDropPodParams(0.15,0.55,-0.7, 5000, 500, 2000)` 1on1.cs:513
 
 ## setFlybyCamera
-- scripts: stock 8, dynamix 19, community 133; calls: stock 11, dynamix 28, community 187
-- args: 1: dynamix 1, community 39; 4: stock 11, dynamix 27, community 146; 7: community 2
+- scripts: stock 8, dynamix 19, community 134; calls: stock 11, dynamix 28, community 188
+- args: 1: dynamix 1, community 39; 4: stock 11, dynamix 27, community 147; 7: community 2
   - arg 1: `%object` 81, `$reinforcement1` 28, `%vehicleId` 8, `$Technician` 7, `$genLeader` 7 ... 32 other values
-  - arg 2: `-15` 73, `-50` 37, `0` 17, `-100` 12, `-150` 7 ... 15 other values
-  - arg 3: `0` 69, `50` 38, `150` 21, `60` 17, `40` 14 ... 8 other values
-  - arg 4: `15` 69, `50` 46, `190` 11, `0` 8, `100` 8 ... 12 other values
+  - arg 2: `-15` 73, `-50` 37, `0` 17, `-100` 13, `-150` 7 ... 15 other values
+  - arg 3: `0` 69, `50` 38, `150` 21, `60` 18, `40` 14 ... 8 other values
+  - arg 4: `15` 69, `50` 46, `190` 12, `0` 8, `100` 8 ... 12 other values
   - arg 5: `0` 1, `20` 1
   - arg 6: `0` 1, `11` 1
   - arg 7: `3` 1, `5` 1
@@ -3829,27 +3831,27 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setFlyByCamera($Sim::HERC.Drn6, -6, 40, 2, 0, 0, 5)` Campaign/Traces/TA0.cs:344 (SoMeOnE)
 
 ## setFSResolution
-- scripts: community 3; calls: community 6
-- args: 2: community 6
-  - arg 1: `simcanvas` 6
-  - arg 2: `"640x480"` 5, `"1280x1024"` 1
+- scripts: community 4; calls: community 8
+- args: 2: community 8
+  - arg 1: `simcanvas` 8
+  - arg 2: `"640x480"` 6, `"1280x1024"` 2
   - [community] `setFSResolution(simcanvas, "1280x1024")` dtsviewer.cs:13
   - [community] `setFSresolution(simcanvas, "640x480")` quickchat.cs:862
 
 ## setFullscreenDevice
-- scripts: stock 1, dynamix 9, installs 1, community 24; calls: stock 1, dynamix 9, installs 1, community 36
-- args: 2: stock 1, dynamix 9, installs 1, community 36
-  - arg 1: `simCanvas` 45, `MainWindow` 2
-  - arg 2: `Glide` 36, `OpenGL` 6, `Software` 3, `$NoCD::fullScreenType` 2
+- scripts: stock 1, dynamix 9, installs 1, community 25; calls: stock 1, dynamix 9, installs 1, community 38
+- args: 2: stock 1, dynamix 9, installs 1, community 38
+  - arg 1: `simCanvas` 47, `MainWindow` 2
+  - arg 2: `Glide` 37, `OpenGL` 7, `Software` 3, `$NoCD::fullScreenType` 2
   - [stock] `setFullscreenDevice(simCanvas, Glide)` console.cs:151
   - [community] `setFullscreenDevice(simCanvas, $NoCD::fullScreenType)` console.cs:243
   - [community] `setFullscreenDevice(MainWindow, Software)` dbshow/show2.cs:262
 
 ## setFullscreenMode
-- scripts: community 7; calls: community 13
-- args: 2: community 13
-  - arg 1: `simcanvas` 13
-  - arg 2: `false` 7, `true` 6
+- scripts: community 8; calls: community 15
+- args: 2: community 15
+  - arg 1: `simcanvas` 15
+  - arg 2: `false` 8, `true` 7
   - [community] `setFullscreenMode(simcanvas,false)` Nova_start.cs:530
   - [community] `setFullscreenMode(simcanvas,true)` Nova_start.cs:456
 
@@ -3863,9 +3865,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setGameInfo(%ausgabe1 @ %ausgabe2)` mills maps/DM_Mills_and_Snows_Place.cs:102 (*~Milliardo~* & TAO~Ldr. Snowman)
 
 ## setHercOwner
-- scripts: stock 16, dynamix 32, community 36; calls: stock 49, dynamix 62, community 328
-- args: 2: stock 49, dynamix 62, community 327; 3: community 1
-  - arg 1: `%player.group` 309, `$playerId` 32, `$playerSquad.num[%num]` 19, `getObjectId( $harabec )` 5, `playerSquad` 5 ... 33 other values
+- scripts: stock 16, dynamix 32, community 37; calls: stock 49, dynamix 62, community 329
+- args: 2: stock 49, dynamix 62, community 328; 3: community 1
+  - arg 1: `%player.group` 309, `$playerId` 32, `$playerSquad.num[%num]` 20, `getObjectId( $harabec )` 5, `playerSquad` 5 ... 33 other values
   - arg 2: `%vehicleId` 104, `%player.group` 103, `%player.turgroup` 103, `$artillery` 21, `$art` 12 ... 41 other values
   - arg 3: `$Artil2` 1
   - [stock] `setHercOwner(playerSquad, "MissionGroup/CybridTransport")` campaign/Human/hd2.cs:181
@@ -3875,10 +3877,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setHercOwner("MissionGroup\\vehicles\\imperials\\guard", $art)` starsparkle2/Predator_Cage.cs:409
 
 ## setHostile
-- scripts: stock 9, dynamix 31, community 16; calls: stock 22, dynamix 72, community 49
-- args: 1: stock 8, dynamix 25, community 15; 2: stock 14, dynamix 47, community 28; 3: community 4; 5: community 2
-  - arg 1: `*IDSTR_TEAM_PURPLE` 41, `*IDSTR_TEAM_RED` 36, `*IDSTR_TEAM_YELLOW` 36, `"Red Team"` 5, `"Yellow Team"` 5 ... 9 other values
-  - arg 2: `*IDSTR_TEAM_RED` 47, `*IDSTR_TEAM_YELLOW` 29, `"Purple Team"` 6, `"Red Team"` 3, `*IDSTR_TEAM_BLUE` 3 ... 5 other values
+- scripts: stock 9, dynamix 31, community 17; calls: stock 22, dynamix 72, community 52
+- args: 1: stock 8, dynamix 25, community 16; 2: stock 14, dynamix 47, community 30; 3: community 4; 5: community 2
+  - arg 1: `*IDSTR_TEAM_PURPLE` 42, `*IDSTR_TEAM_RED` 37, `*IDSTR_TEAM_YELLOW` 37, `"Red Team"` 5, `"Yellow Team"` 5 ... 9 other values
+  - arg 2: `*IDSTR_TEAM_RED` 48, `*IDSTR_TEAM_YELLOW` 30, `"Purple Team"` 6, `"Red Team"` 3, `*IDSTR_TEAM_BLUE` 3 ... 5 other values
   - arg 3: `*IDSTR_TEAM_PURPLE` 2, `*IDSTR_TEAM_YELLOW` 2, `*IDSTR_TEAM_BLUE` 1, `*IDSTR_TEAM_RED` 1
   - arg 4: `*IDSTR_TEAM_BLUE` 2
   - arg 5: `*IDSTR_TEAM_PURPLE` 2
@@ -3895,21 +3897,21 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `setHudChatDisplayType(1)` training/training_fns.cs:100
 
 ## setHudLabel
-- scripts: community 15; calls: community 47
-- args: 5: community 47
-  - arg 1: `0` 21, `1` 21, `%index` 5
-  - arg 2: `""` 10, `0` 10, `%string` 5, `"WEAPON LOADOUT (" @ %weaponCount @ ")..` 4, `%txt` 4 ... 8 other values
-  - arg 3: `0` 20, `0.075` 18, `%xPos` 5, `$qcHUDx` 4
-  - arg 4: `0` 20, `0.535` 9, `0.56` 8, `%yPos` 5, `$qcHUDy` 2 ... 2 other values
-  - arg 5: `true` 27, `0` 10, `false` 10
+- scripts: community 16; calls: community 49
+- args: 5: community 49
+  - arg 1: `0` 22, `1` 22, `%index` 5
+  - arg 2: `0` 12, `""` 10, `%string` 5, `"WEAPON LOADOUT (" @ %weaponCount @ ")..` 4, `%txt` 4 ... 8 other values
+  - arg 3: `0` 22, `0.075` 18, `%xPos` 5, `$qcHUDx` 4
+  - arg 4: `0` 22, `0.535` 9, `0.56` 8, `%yPos` 5, `$qcHUDy` 2 ... 2 other values
+  - arg 5: `true` 27, `0` 12, `false` 10
   - [community] `setHudLabel(1, "Climb/Decent:", 0.075, 0.555, True)` Altimiter_HUD.cs:141
   - [community] `sethudlabel(1, "WEAPON LOADOUT: N/A", 0.075, 0.56, true)` quickchat.cs:3146
 
 ## setHudMapViewOffset
-- scripts: stock 2, dynamix 8, installs 4, community 15; calls: stock 2, dynamix 8, installs 4, community 21
-- args: 2: stock 2, dynamix 8, installs 4, community 21
-  - arg 1: `$server::HudMapViewOffsetX` 21, `GetPosition(getNextObject(squad,0),X)` 12, `-8500` 1, `8352` 1
-  - arg 2: `$server::HudMapViewOffsetY` 21, `GetPosition(getNextObject(squad,0),Y)` 12, `-512` 1, `0` 1
+- scripts: stock 2, dynamix 8, installs 4, community 16; calls: stock 2, dynamix 8, installs 4, community 23
+- args: 2: stock 2, dynamix 8, installs 4, community 23
+  - arg 1: `$server::HudMapViewOffsetX` 21, `GetPosition(getNextObject(squad,0),X)` 14, `-8500` 1, `8352` 1
+  - arg 2: `$server::HudMapViewOffsetY` 21, `GetPosition(getNextObject(squad,0),Y)` 14, `-512` 1, `0` 1
   - [stock] `setHudMapViewOffset($server::HudMapViewOffsetX, $server::HudMapViewOffsetY)` stdlib.cs:182
   - [community] `setHUDMapViewOffSet(8352,-512)` SS_Mega_Arena.cs:1313 (Gen. Powio [MIB])
   - [community] `setHUDMapViewOffSet(-8500,0)` DM_Dookie_Land.cs:43 (Gen. Powio [MIB])
@@ -3929,9 +3931,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `sethudtimer(10, -1, "PURPLE CYBRITRON SPAWNS IN:", 1)` nightfall_v1.1/Multiplayer/AI_CybriTron_Venus_systems.cs:580 (Nightfall[oAo] = = = = = = =)
 
 ## setMainWindow
-- scripts: stock 2, dynamix 10, installs 4, community 18; calls: stock 2, dynamix 10, installs 4, community 20
-- args: 1: stock 2, dynamix 10, installs 4, community 20
-  - arg 1: `$Ted::mainWindow` 23, `simcanvas` 12, `MainWindow` 1
+- scripts: stock 2, dynamix 10, installs 4, community 20; calls: stock 2, dynamix 10, installs 4, community 22
+- args: 1: stock 2, dynamix 10, installs 4, community 22
+  - arg 1: `$Ted::mainWindow` 23, `simcanvas` 14, `MainWindow` 1
   - [stock] `setMainWindow($Ted::mainWindow)` stdlib.cs:140
   - [community] `setMainWindow(MainWindow)` dbshow/show2.cs:153
   - [community] `setmainwindow(simcanvas)` Nova_start.cs:122
@@ -3944,11 +3946,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [dynamix] `setMissionButtonChecked(Pause, true)` scripts/stdlib.cs:262
 
 ## setNavMarker
-- scripts: stock 39, dynamix 84, installs 11, community 270; calls: stock 164, dynamix 312, installs 30, community 1009
-- args: 2: stock 59, dynamix 101, installs 6, community 78; 3: stock 105, dynamix 211, installs 24, community 931
-  - arg 1: `$navAlpha` 186, `$navBravo` 183, `$navDelta` 77, `$navEcho` 59, `$navCharlie` 40 ... 180 other values
-  - arg 2: `true` 1013, `false` 501, `%status` 1
-  - arg 3: `-1` 362, `%vehicleId` 354, `%playerVeh` 228, `%this` 161, `%vehicle` 42 ... 11 other values
+- scripts: stock 39, dynamix 84, installs 11, community 277; calls: stock 164, dynamix 312, installs 30, community 1062
+- args: 2: stock 59, dynamix 101, installs 6, community 102; 3: stock 105, dynamix 211, installs 24, community 960
+  - arg 1: `$navAlpha` 186, `$navBravo` 183, `$navDelta` 77, `$navEcho` 59, `$nav001` 41 ... 180 other values
+  - arg 2: `true` 1039, `false` 528, `%status` 1
+  - arg 3: `-1` 388, `%vehicleId` 354, `%playerVeh` 228, `%this` 161, `%vehicle` 42 ... 11 other values
   - [stock] `setNavMarker("MissionGroup/NavPoints/NavAlpha", False)` campaign/Human/HA2.cs:501
   - [stock] `setNavMarker("MissionGroup/NavPoints/NavBravo", False)` campaign/Human/HA3.cs:414
   - [dynamix] `setNavMarker("MissionGroup/NAV/NavCharlie", true, -1)` campaign/Menschen/hd2.cs:357
@@ -3957,12 +3959,12 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setNavMarker("MissionGroup/navMarkers/NavOne", True, 2)` nightfall_v1.1/Multiplayer/CTF_Balance_of_Power_Revision.cs:160 (Nightfall[oAo] = = = = = = =)
 
 ## setOrbitCamera
-- scripts: stock 5, dynamix 13, community 6; calls: stock 6, dynamix 13, community 11
-- args: 1: stock 2, dynamix 6, community 5; 3: stock 2, dynamix 3; 4: stock 2, dynamix 4, community 6
-  - arg 1: `$dropship` 5, `%who` 5, `$patrolA.leader` 4, `$hut` 2, `"MissionGroup\\db"` 1 ... 13 other values
-  - arg 2: `100` 5, `15` 2, `205` 2, `45` 2, `50` 2 ... 4 other values
-  - arg 3: `20` 3, `90.6` 3, `10` 2, `140` 2, `90` 2 ... 5 other values
-  - arg 4: `0` 5, `20` 2, `50` 2, `10` 1, `200` 1 ... 1 other values
+- scripts: stock 5, dynamix 13, community 7; calls: stock 6, dynamix 13, community 12
+- args: 1: stock 2, dynamix 6, community 5; 3: stock 2, dynamix 3; 4: stock 2, dynamix 4, community 7
+  - arg 1: `$dropship` 6, `%who` 5, `$patrolA.leader` 4, `$hut` 2, `"MissionGroup\\db"` 1 ... 13 other values
+  - arg 2: `100` 5, `205` 3, `15` 2, `45` 2, `50` 2 ... 4 other values
+  - arg 3: `140` 3, `20` 3, `90.6` 3, `10` 2, `90` 2 ... 5 other values
+  - arg 4: `0` 5, `50` 3, `20` 2, `10` 1, `200` 1 ... 1 other values
   - [stock] `setOrbitCamera($missionObject.omniCrawler, 100, 45)` campaign/Cybrid (Advanced)/CC3.cs:227
   - [stock] `setOrbitCamera($dropship, 205, 140, 50)` campaign/Human/HA3.cs:514
   - [dynamix] `setOrbitCamera(myGetObjectId("MissionGroup/Imps/Artillery"), 70, 10, 20)` campaign/Human/HA5.cs:391
@@ -3979,19 +3981,19 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setPilotId(%herc, MercsAIList::GetPilot($MImissionParameter[2]))` MI_SandD_StdLib.cs:497
 
 ## setPlayerCamera
-- scripts: stock 8, dynamix 21, community 27; calls: stock 8, dynamix 22, community 45
-- args: 0: stock 8, dynamix 22, community 45
+- scripts: stock 8, dynamix 21, community 29; calls: stock 8, dynamix 22, community 47
+- args: 0: stock 8, dynamix 22, community 47
   - [stock] `setPlayerCamera()` campaign/Human/HA4.cs:386
 
 ## setPosition
-- scripts: stock 28, dynamix 72, installs 14, community 834; calls: stock 108, dynamix 275, installs 15, community 6114
-- args: 4: stock 108, dynamix 263, installs 15, community 4680; 5: community 963; 6: dynamix 2, community 462; 7: dynamix 10, community 9
-  - arg 1: `%object` 1297, `%vehicleId` 541, `%herc` 449, `%attacked` 240, `%trig` 112 ... 806 other values
-  - arg 2: `%x` 2132, `10000` 195, `0` 151, `900` 122, `$checkpoint1x` 81 ... 1281 other values
-  - arg 3: `%y` 2115, `10000` 192, `900` 127, `0` 120, `$checkpoint1y` 81 ... 1291 other values
-  - arg 4: `%z` 1638, `-500` 203, `-1000` 105, `%z2` 96, `%z4` 86 ... 1046 other values
-  - arg 5: `0` 257, `%rot` 245, `90` 169, `180` 117, `$checkpoint1rot` 66 ... 64 other values
-  - arg 6: `180` 292, `0` 66, `-90` 32, `177` 12, `90` 12 ... 28 other values
+- scripts: stock 28, dynamix 72, installs 14, community 840; calls: stock 108, dynamix 275, installs 15, community 6127
+- args: 4: stock 108, dynamix 263, installs 15, community 4692; 5: community 963; 6: dynamix 2, community 463; 7: dynamix 10, community 9
+  - arg 1: `%object` 1299, `%vehicleId` 541, `%herc` 449, `%attacked` 240, `%trig` 112 ... 806 other values
+  - arg 2: `%x` 2135, `10000` 195, `0` 151, `900` 122, `$checkpoint1x` 81 ... 1281 other values
+  - arg 3: `%y` 2118, `10000` 192, `900` 127, `0` 121, `$checkpoint1y` 81 ... 1291 other values
+  - arg 4: `%z` 1640, `-500` 203, `-1000` 105, `%z2` 96, `%z4` 86 ... 1046 other values
+  - arg 5: `0` 258, `%rot` 245, `90` 169, `180` 117, `$checkpoint1rot` 66 ... 64 other values
+  - arg 6: `180` 292, `0` 66, `-90` 33, `177` 12, `90` 12 ... 28 other values
   - arg 7: `0` 3, `144` 3, `145` 3, `148` 3, `150` 3 ... 4 other values
   - [stock] `setPosition(%squad, %x, %y, getTerrainHeight(%x, %y))` campaign/Cybrid (Advanced)/CC1.cs:935
   - [stock] `setPosition(getObjectId( $olympian ), 168, 2426, 455)` campaign/Human/HA3.cs:218
@@ -4036,10 +4038,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setStaticShapeLongName(%ghost, "Ghost of " @ getName(%player))` SS_Sorcery.cs:1944 (Com. Sentinal [M.I.B.])
 
 ## setStaticShapeShortName
-- scripts: stock 2, dynamix 3, community 38; calls: stock 8, dynamix 12, community 347
-- args: 2: stock 8, dynamix 12, community 347
-  - arg 1: `%tur` 280, `%player.car` 12, `$blueMatch` 8, `$redMatch` 8, `%target.car` 6 ... 24 other values
-  - arg 2: `getName(%player)@"'s Artillery Turret"` 28, `getName(%player)@"'s EMP Turret"` 26, `getName(%player)@"'s HLAS Turret"` 26, `getName(%player)@"'s MFAC Turret"` 26, `getName(%player)@"'s BLINK Turret"` 25 ... 55 other values
+- scripts: stock 2, dynamix 3, community 40; calls: stock 8, dynamix 12, community 355
+- args: 2: stock 8, dynamix 12, community 355
+  - arg 1: `%tur` 280, `%player.car` 12, `$blueMatch` 8, `$redMatch` 8, `myGetObjectId("MissionGroup/Enterance/..` 8 ... 24 other values
+  - arg 2: `*IDACS_C_NOPOWERTURRET` 28, `getName(%player)@"'s Artillery Turret"` 28, `getName(%player)@"'s EMP Turret"` 26, `getName(%player)@"'s HLAS Turret"` 26, `getName(%player)@"'s MFAC Turret"` 26 ... 55 other values
   - [stock] `setStaticShapeShortName($turret1, *IDACS_C_NOPOWERTURRET)` campaign/Cybrid (Advanced)/CA4.cs:255
   - [stock] `setStaticShapeShortName(myGetObjectId("MissionGroup/Enterance/Turrets/T1"), *IDACS_C_NOPOWERTURRET)` campaign/Cybrid (Advanced)/CA1.cs:183
   - [dynamix] `setStaticShapeShortName($turret2, *IDACS_C_NOPOWERTURRET)` campaign/Cybride/CA4.cs:256
@@ -4081,13 +4083,13 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setTerrainDetail(Terrain, 120.0, 0.1)` stdlib.cs:311
 
 ## setTerrainVisibility
-- scripts: stock 1, dynamix 1, installs 4, community 16; calls: stock 1, dynamix 1, installs 4, community 18
-- args: 5: stock 1, dynamix 1, installs 4, community 18
-  - arg 1: `8` 13, `"terrain"` 7, `$VAR_TerrainName` 2, `"terrain2"` 1, `"terrain3"` 1
-  - arg 2: `_($pref::terrainVisDist,2000)` 13, `$terrainTypes[%ti, visDistance]` 6, `$visibleDistance` 3, `$VAR_VisDistance` 2
-  - arg 3: `_($pref::terrainVisDist*0.4725,1750)` 13, `$terrainTypes[%ti, hazeDistance]` 6, `$hazeDistance` 3, `$VAR_HazeDistance` 2
-  - arg 4: `0` 13, `1000` 9, `$VAR_HazeVertMin` 2
-  - arg 5: `0` 13, `2000` 9, `$VAR_HazeVertMax` 2
+- scripts: stock 1, dynamix 1, installs 4, community 17; calls: stock 1, dynamix 1, installs 4, community 19
+- args: 5: stock 1, dynamix 1, installs 4, community 19
+  - arg 1: `8` 14, `"terrain"` 7, `$VAR_TerrainName` 2, `"terrain2"` 1, `"terrain3"` 1
+  - arg 2: `_($pref::terrainVisDist,2000)` 14, `$terrainTypes[%ti, visDistance]` 6, `$visibleDistance` 3, `$VAR_VisDistance` 2
+  - arg 3: `_($pref::terrainVisDist*0.4725,1750)` 14, `$terrainTypes[%ti, hazeDistance]` 6, `$hazeDistance` 3, `$VAR_HazeDistance` 2
+  - arg 4: `0` 14, `1000` 9, `$VAR_HazeVertMin` 2
+  - arg 5: `0` 14, `2000` 9, `$VAR_HazeVertMax` 2
   - [stock] `setTerrainVisibility("terrain", $terrainTypes[%ti, visDistance], $terrainTypes[%ti, hazeDistance], 1000, 2000)` newMission.cs:150
   - [installs] `setTerrainVisibility($VAR_TerrainName,$VAR_VisDistance,$VAR_HazeDistance,$VAR_HazeVertMin,$VAR_HazeVertMax)` editor.cs:219
   - [community] `setTerrainVisibility("terrain", $visibleDistance, $hazeDistance, 1000, 2000)` newMission.cs:267
@@ -4113,8 +4115,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setToolWinPos(terrainBar, 600, 600)` dbshow/show2.cs:357
 
 ## setTowerCamera
-- scripts: stock 6, dynamix 11, community 14; calls: stock 8, dynamix 13, community 28
-- args: 4: stock 7, dynamix 10, community 28; 7: stock 1, dynamix 3
+- scripts: stock 6, dynamix 11, community 15; calls: stock 8, dynamix 13, community 30
+- args: 4: stock 7, dynamix 10, community 30; 7: stock 1, dynamix 3
   - arg 1: `$cameraMarker` 7, `$reinforcement1` 7, `"MissionGroup\\vehicles\\rebels\\artil..` 4, `$knight1` 4, `getObjectId($upLink)` 4 ... 18 other values
   - arg 2: `-342.52` 7, `-835` 7, `-717` 4, `cameraPosition -285` 4, `-2549` 3 ... 20 other values
   - arg 3: `1351.67` 7, `1450` 7, `1640` 4, `485` 4, `-47` 3 ... 20 other values
@@ -4138,15 +4140,15 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setTurretOwner(%player.turgroup, %player.group)` C&D Antipode.cs:378 (Gen. Raven [M.I.B.])
 
 ## setVehicleRadarVisible
-- scripts: stock 8, dynamix 12, community 128; calls: stock 71, dynamix 163, community 1403
-- args: 2: stock 71, dynamix 163, community 1403
-  - arg 1: `$squad2Herc1` 84, `$squad2Herc2` 84, `$squad2Herc3` 84, `$squad3Herc1` 84, `$squad3Herc2` 84 ... 153 other values
-  - arg 2: `false` 854, `true` 783
+- scripts: stock 8, dynamix 12, community 130; calls: stock 71, dynamix 163, community 1449
+- args: 2: stock 71, dynamix 163, community 1449
+  - arg 1: `$squad2Herc1` 84, `$squad2Herc2` 84, `$squad2Herc3` 84, `$squad3Herc1` 84, `$squad3Herc2` 84 ... 157 other values
+  - arg 2: `false` 883, `true` 800
   - [stock] `setVehicleRadarVisible(getObjectId( "MissionGroup/stuff/v1" ), False)` campaign/Human/HA3.cs:237
   - [stock] `setVehicleRadarVisible(getObjectId( "MissionGroup/impPatrol2/imp1" ), True)` campaign/Human/HB1.cs:135
   - [dynamix] `setVehicleRadarvisible("MissionGroup/Artillery/Artillery1", false)` campaign/Human/HA5.cs:189
   - [community] `setVehicleRadarVisible(getObjectId($Sim::HERC.pir05), false)` Campaign/Traces/TA4.cs:120 (SoMeOnE)
-  - [community] `setVehicleRadarVisible($MIdronefarm.showroomModel, False)` MercsInc_LobbyStdLib.cs:724 (Orogogus)
+  - [community] `setVehicleRadarVisible(getObjectId( "MissionGroup/stuff/v2" ), False)` HA3.cs:250
 
 ## setVehicleSpecialIdentity
 - scripts: stock 4, dynamix 23, community 95; calls: stock 6, dynamix 46, community 273
@@ -4161,26 +4163,26 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `setVehicleSpecialIdentity(%vehicleId, true, $impactFlashGlowColor)` STUN_Heavens_Peak.cs:344
 
 ## setWidescreen
-- scripts: stock 16, dynamix 15, community 10; calls: stock 20, dynamix 23, community 22
-- args: 1: stock 20, dynamix 23, community 22
-  - arg 1: `true` 48, `False` 17
+- scripts: stock 16, dynamix 15, community 12; calls: stock 20, dynamix 23, community 26
+- args: 1: stock 20, dynamix 23, community 26
+  - arg 1: `true` 50, `False` 19
   - [stock] `setWidescreen(False)` campaign/Human/HE1.cs:922
   - [stock] `setWidescreen(true)` campaign/Human/cin_HD.cs:19
 
 ## setWindowSize
-- scripts: community 12; calls: community 44
-- args: 3: community 44
-  - arg 1: `simcanvas` 44
-  - arg 2: `640` 24, `854` 12, `_($pref::GWC::SIM_FS_WIDTH,640)` 8
-  - arg 3: `480` 36, `_($pref::GWC::SIM_FS_HEIGHT,480)` 8
+- scripts: community 14; calls: community 51
+- args: 3: community 51
+  - arg 1: `simcanvas` 51
+  - arg 2: `640` 28, `854` 14, `_($pref::GWC::SIM_FS_WIDTH,640)` 9
+  - arg 3: `480` 42, `_($pref::GWC::SIM_FS_HEIGHT,480)` 9
   - [community] `setWindowSize(simcanvas, 640, 480)` Nova_OpenGL.cs:459
   - [community] `setWindowSize(simcanvas, 854,480)` Nova_start.cs:104
 
 ## setWindowTitle
-- scripts: stock 1, dynamix 9, installs 1, community 21; calls: stock 1, dynamix 9, installs 1, community 29
-- args: 1: stock 1, dynamix 9, installs 1, community 23; 2: community 6
-  - arg 1: `"Starsiege [ port " @ $server::UDPPort..` 34, `simcanvas` 6
-  - arg 2: `"Starsiege [Nova]"` 6
+- scripts: stock 1, dynamix 9, installs 1, community 22; calls: stock 1, dynamix 9, installs 1, community 31
+- args: 1: stock 1, dynamix 9, installs 1, community 24; 2: community 7
+  - arg 1: `"Starsiege [ port " @ $server::UDPPort..` 35, `simcanvas` 7
+  - arg 2: `"Starsiege [Nova]"` 7
   - [stock] `setWindowTitle("Starsiege [ port " @ $server::UDPPortNumber @ " : " @ $cargv2 @ " ]")` console.cs:215
   - [community] `setWindowTitle(simcanvas, "Starsiege [Nova]")` Nova_start.cs:123
 
@@ -4212,11 +4214,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `sfxAdd3Dprofile(IDPRF_FAR, 0.0, 10.0, 1000.0, SFX_IS_PITCHING)` sound.cs:24
 
 ## sfxAddPair
-- scripts: stock 1, dynamix 6, installs 2, community 28; calls: stock 228, dynamix 774, installs 456, community 1368; **also defined as a script function in the corpus**
-- args: 3: stock 228, dynamix 774, installs 456, community 1194; 4: community 174
-  - arg 1: `IDSFX_REACTOR_OFF` 33, `IDSFX_REACTOR_ON` 33, `IDSFX_ROLLOVER` 29, `IDCV_LOW_ENERGY` 15, `IDSFX_AML` 15 ... 315 other values
-  - arg 2: `IDPRF_COMP` 1009, `IDPRF_WEAPON` 770, `IDPRF_2D` 527, `IDPRF_NEAR` 156, `IDPRF_TANK` 93 ... 13 other values
-  - arg 3: `"sfx_ara.wav"` 39, `"sfx_cmd.wav"` 39, `"sfx_prx.wav"` 39, `"button_down.wav"` 30, `"Tank_engine.wav"` 29 ... 337 other values
+- scripts: stock 1, dynamix 6, installs 2, community 29; calls: stock 228, dynamix 774, installs 456, community 1370; **also defined as a script function in the corpus**
+- args: 3: stock 228, dynamix 774, installs 456, community 1196; 4: community 174
+  - arg 1: `IDSFX_REACTOR_OFF` 33, `IDSFX_REACTOR_ON` 33, `IDSFX_ROLLOVER` 31, `IDCV_LOW_ENERGY` 15, `IDSFX_AML` 15 ... 315 other values
+  - arg 2: `IDPRF_COMP` 1009, `IDPRF_WEAPON` 770, `IDPRF_2D` 529, `IDPRF_NEAR` 156, `IDPRF_TANK` 93 ... 13 other values
+  - arg 3: `"sfx_ara.wav"` 39, `"sfx_cmd.wav"` 39, `"sfx_prx.wav"` 39, `"mous_ovr.wav"` 31, `"button_down.wav"` 30 ... 337 other values
   - arg 4: `1` 174
   - [stock] `sfxAddPair(IDSFX_HLAS, IDPRF_WEAPON, "sfx_hlas.wav")` sound.cs:37
   - [dynamix] `sfxAddPair(IDSFX_CLAS, IDPRF_WEAPON, "sfx_clas.wav")` sound.cs:36
@@ -4275,8 +4277,8 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `shieldInfo2(127 , X , 2981 , 10.0 , M , 1620)` X ModSet 1/datShield.cs:101
 
 ## showVersion
-- scripts: stock 1, dynamix 9, installs 1, community 23; calls: stock 1, dynamix 9, installs 1, community 25
-- args: 0: stock 1, dynamix 9, installs 1, community 25
+- scripts: stock 1, dynamix 9, installs 1, community 24; calls: stock 1, dynamix 9, installs 1, community 26
+- args: 0: stock 1, dynamix 9, installs 1, community 26
   - [stock] `showVersion()` console.cs:256
 
 ## simTreeAddSet
@@ -4354,9 +4356,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `snow(5, 0, 0)` DM_Frostbite.cs:33 (Gen. Stormtrooper [M.I.B.])
 
 ## sqrt
-- scripts: stock 2, dynamix 1, community 141; calls: stock 2, dynamix 1, community 366
-- args: 1: stock 2, dynamix 1, community 366
-  - arg 1: `(%deltaX*%deltaX) + (%deltaY*%deltaY)` 126, `%temp` 63, `(%deltaX * %deltaX) + (%deltaY * %delt..` 52, `(%hyp * %hyp) + (%deltaZ * %deltaZ)` 26, `%dx*%dx+%dy*%dy` 20 ... 19 other values
+- scripts: stock 2, dynamix 1, community 147; calls: stock 2, dynamix 1, community 390
+- args: 1: stock 2, dynamix 1, community 390
+  - arg 1: `(%deltaX*%deltaX) + (%deltaY*%deltaY)` 126, `%temp` 63, `(%deltaX * %deltaX) + (%deltaY * %delt..` 52, `(%hyp * %hyp) + (%deltaZ * %deltaZ)` 26, `%dx*%dx+%dy*%dy` 20 ... 23 other values
   - [stock] `sqrt(%timeDrop)` multiplayerStdLib.cs:670
   - [community] `sqrt((%deltaX * %deltaX) + (%deltaY * %deltaY))` SS_Golf.cs:680 (Com. Sentinal [M.I.B.])
   - [community] `sqrt((%sidex * %sidex) + (%sidey * %sidey))` GhostStdLib.cs:180
@@ -4378,10 +4380,10 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `squawkEnabled($SquadMateThree, true)` campaign/post-prometheus/ab2.cs:398
 
 ## stopAnimSequence
-- scripts: stock 3, dynamix 6, community 12; calls: stock 11, dynamix 26, community 57
-- args: 2: stock 11, dynamix 26, community 55; 3: community 2
-  - arg 1: `$OVeSpawn` 10, `$OVnSpawn` 10, `$OVsSpawn` 10, `$OVwSpawn` 10, `"MissionGroup/Thumper/Thump1"` 4 ... 22 other values
-  - arg 2: `0` 75, `Sequence01` 11, `2` 8
+- scripts: stock 3, dynamix 6, community 13; calls: stock 11, dynamix 26, community 60
+- args: 2: stock 11, dynamix 26, community 58; 3: community 2
+  - arg 1: `$OVeSpawn` 10, `$OVnSpawn` 10, `$OVsSpawn` 10, `$OVwSpawn` 10, `myGetObjectId("MissionGroup/CommTowers..` 6 ... 22 other values
+  - arg 2: `0` 78, `Sequence01` 11, `2` 8
   - arg 3: `false` 2
   - [stock] `stopAnimSequence("MissionGroup/Thumper/Thump1", 2)` campaign/Human/HB4.CS:366
   - [stock] `stopAnimSequence(myGetObjectId("MissionGroup/CommTowers/Comm1"), 0)` campaign/Cybrid (Advanced)/CA2.cs:246
@@ -4398,20 +4400,20 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `stopPlayerVehicle(%object)` nightfall_v1.1/Multiplayer/CTF_Balance_of_Power_Revision.cs:2363 (Nightfall[oAo] = = = = = = =)
 
 ## storeObject
-- scripts: installs 2, community 77; calls: installs 2, community 171
-- args: 2: installs 2, community 171
-  - arg 1: `%object` 42, `_dummyVehicle` 24, `$LargePadTrigger` 6, `%vehicle` 6, `628` 6 ... 56 other values
-  - arg 2: `"copyObject.tmp"` 41, `"CopyObject2.tmp"` 20, `"mods\\session\\" @ *$zzmodloader::veh..` 12, `"mods\\session\\[" @ $zzmodloader::veh..` 12, `'temp\\\\clip.tmp'` 6 ... 43 other values
+- scripts: installs 2, community 78; calls: installs 2, community 172
+- args: 2: installs 2, community 172
+  - arg 1: `%object` 42, `_dummyVehicle` 24, `628` 7, `$LargePadTrigger` 6, `%vehicle` 6 ... 56 other values
+  - arg 2: `"copyObject.tmp"` 41, `"CopyObject2.tmp"` 20, `"mods\\session\\" @ *$zzmodloader::veh..` 12, `"mods\\session\\[" @ $zzmodloader::veh..` 12, `'temp\\\\clip.tmp'` 7 ... 43 other values
   - [installs] `StoreObject($ME::InspectObject,ObjectTmp)` editor.cs:161
   - [community] `storeobject("MissionGroup\\Ghosts\\merc", "merc.gse")` C&D Into The Light.cs:242 (Gen. Raven [M.I.B.])
   - [community] `StoreObject("Playgui\\RearViewWindow", RearViewWindow)` RearView.cs:98
 
 ## strAlign
-- scripts: stock 1, dynamix 6, installs 2, community 220; calls: stock 6, dynamix 36, installs 12, community 757
-- args: 3: stock 6, dynamix 36, installs 12, community 757
-  - arg 1: `1` 372, `3` 122, `20` 61, `strlen($modloader::mod[%m,fileName])-4` 55, `%strlen-3` 30 ... 32 other values
-  - arg 2: `left` 396, `l` 383, `r` 30, `"left"` 2
-  - arg 3: `getname(%player)` 268, `$modloader::mod[%m,fileName]` 62, `%name` 55, `%str` 33, `%script` 30 ... 66 other values
+- scripts: stock 1, dynamix 6, installs 2, community 221; calls: stock 6, dynamix 36, installs 12, community 767
+- args: 3: stock 6, dynamix 36, installs 12, community 767
+  - arg 1: `1` 373, `3` 122, `strlen($modloader::mod[%m,fileName])-4` 62, `20` 61, `%strlen-3` 30 ... 32 other values
+  - arg 2: `left` 396, `l` 393, `r` 30, `"left"` 2
+  - arg 3: `getname(%player)` 268, `$modloader::mod[%m,fileName]` 70, `%name` 55, `%str` 33, `%script` 30 ... 66 other values
   - [stock] `strAlign(20, l, getConnection(%playerNum))` missionStdLib.cs:885
   - [dynamix] `strAlign(%widths[%column], r, %score)` STARSIEG/SCRIPTS/MISSIONS.CS:242
   - [installs] `strAlign(20, l, getName(%playerNum))` missionstdlib.cs:885
@@ -4437,28 +4439,28 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `strcat(%do2, "\" @ *IDMULT_FOOTY_PENALTY_BOX);")` multiplayer/Hawks_Home.cs:818 (IHI*IG*Black Hawk(t)
 
 ## strlen
-- scripts: stock 1, dynamix 6, installs 2, community 74; calls: stock 1, dynamix 6, installs 2, community 2002
-- args: 1: stock 1, dynamix 6, installs 2, community 2002
-  - arg 1: `$modloader::mod[%m,fileName]` 62, `%string` 43, `%len` 42, `%playerID` 40, `$modloader::mod[%m++,fileName]` 37 ... 330 other values
+- scripts: stock 1, dynamix 6, installs 2, community 78; calls: stock 1, dynamix 6, installs 2, community 2119
+- args: 1: stock 1, dynamix 6, installs 2, community 2119
+  - arg 1: `$modloader::mod[%m,fileName]` 70, `%string` 47, `%len` 42, `$modloader::mod[%m++,fileName]` 41, `%playerID` 40 ... 334 other values
   - [stock] `strlen($ScoreBoard::PlayerColumnHeader[%column])` missionStdLib.cs:873
   - [community] `strlen($Net::flyer[%i, flyerExhaustOffset, %ii])` Nova_NetLib.cs:479
   - [community] `StrLen(Control::GetText($CDMenu::CounterName[%c]))` CDInterface.cs:83
 
 ## tankAI
-- scripts: stock 19, dynamix 78, installs 38, community 203; calls: stock 19, dynamix 78, installs 38, community 203; **also defined as a script function in the corpus**
-- args: 1: community 8; 4: stock 19, dynamix 78, installs 38, community 195
-  - arg 1: `"tankFire.ai"` 338
-  - arg 2: `"targetPart.ai"` 330
-  - arg 3: `"tankManeuver.ai"` 330
-  - arg 4: `"tankRetreat.ai"` 330
+- scripts: stock 19, dynamix 78, installs 38, community 204; calls: stock 19, dynamix 78, installs 38, community 204; **also defined as a script function in the corpus**
+- args: 1: community 8; 4: stock 19, dynamix 78, installs 38, community 196
+  - arg 1: `"tankFire.ai"` 339
+  - arg 2: `"targetPart.ai"` 331
+  - arg 3: `"tankManeuver.ai"` 331
+  - arg 4: `"tankRetreat.ai"` 331
   - [stock] `tankAI("tankFire.ai", "targetPart.ai","tankManeuver.ai","tankRetreat.ai")` datTank_pi_drea.cs:29
   - [community] `tankAI("tankFire.ai")` datTank_tr_disr.cs:29
 
 ## tankAnim
-- scripts: stock 19, dynamix 78, installs 38, community 204; calls: stock 19, dynamix 78, installs 38, community 204; **also defined as a script function in the corpus**
-- args: 2: stock 19, dynamix 78, installs 38, community 201; 4: community 3
-  - arg 1: `2.0` 319, `2` 17, `4` 3
-  - arg 2: `0.5` 198, `0.25` 137, `8` 3, `0.55` 1
+- scripts: stock 19, dynamix 78, installs 38, community 205; calls: stock 19, dynamix 78, installs 38, community 205; **also defined as a script function in the corpus**
+- args: 2: stock 19, dynamix 78, installs 38, community 202; 4: community 3
+  - arg 1: `2.0` 320, `2` 17, `4` 3
+  - arg 2: `0.5` 198, `0.25` 138, `8` 3, `0.55` 1
   - arg 3: `16` 3
   - arg 4: `28` 3
   - [stock] `tankAnim(2.0, 0.25)` datTank_pi_drea.cs:23
@@ -4467,16 +4469,16 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `tankAnim(2.0, 0.55)` sspw_mods/Krystal_Mod/datTank_wp_disr.cs:23
 
 ## TankBase
-- scripts: stock 19, dynamix 78, installs 38, community 203; calls: stock 19, dynamix 78, installs 38, community 203; **also defined as a script function in the corpus**
-- args: 8: stock 19, dynamix 78, installs 38, community 203
-  - arg 1: `IDVEH_CY_BOLO` 17, `IDVEH_KN_MYRM` 17, `IDVEH_RB_DREA` 17, `IDVEH_TR_DISR` 17, `IDVEH_TR_MYRM` 17 ... 70 other values
-  - arg 2: `"MYRM"` 38, `"PALA"` 38, `"DREA"` 35, `"DISR"` 34, `"PRED"` 24 ... 30 other values
-  - arg 3: `"ha_pred.dts"` 30, `"kn_myrm.dts"` 19, `"kn_pala.dts"` 19, `"rb_drea.dts"` 19, `"cy_bolo.dts"` 18 ... 41 other values
+- scripts: stock 19, dynamix 78, installs 38, community 204; calls: stock 19, dynamix 78, installs 38, community 204; **also defined as a script function in the corpus**
+- args: 8: stock 19, dynamix 78, installs 38, community 204
+  - arg 1: `IDVEH_CY_BOLO` 17, `IDVEH_KN_MYRM` 17, `IDVEH_RB_DREA` 17, `IDVEH_TR_DISR` 17, `IDVEH_TR_MYRM` 17 ... 71 other values
+  - arg 2: `"MYRM"` 38, `"PALA"` 38, `"DREA"` 35, `"DISR"` 34, `"PRED"` 24 ... 31 other values
+  - arg 3: `"ha_pred.dts"` 30, `"kn_myrm.dts"` 19, `"kn_pala.dts"` 19, `"rb_drea.dts"` 19, `"cy_bolo.dts"` 18 ... 42 other values
   - arg 4: `1.00` 29, `15.00` 29, `36.0` 28, `18.00` 26, `40.0` 25 ... 34 other values
-  - arg 5: `90.0` 87, `60.00` 50, `45.00` 30, `30.00` 28, `55.00` 25 ... 37 other values
-  - arg 6: `0.95` 90, `0.90` 54, `0.85` 43, `0.55` 34, `0.70` 20 ... 25 other values
-  - arg 7: `4` 104, `2` 85, `1` 53, `5` 38, `3` 33 ... 5 other values
-  - arg 8: `3000` 32, `3215` 28, `2215` 20, `1200` 15, `6000` 14 ... 73 other values
+  - arg 5: `90.0` 87, `60.00` 50, `45.00` 30, `30.00` 28, `55.00` 25 ... 38 other values
+  - arg 6: `0.95` 90, `0.90` 54, `0.85` 43, `0.55` 35, `0.70` 20 ... 25 other values
+  - arg 7: `4` 104, `2` 85, `1` 54, `5` 38, `3` 33 ... 5 other values
+  - arg 8: `3000` 32, `3215` 28, `2215` 20, `1200` 15, `6000` 14 ... 74 other values
   - [stock] `tankBase(IDVEH_TR_SUPR, TRUPSR, "tr_supr.dts", 5.0, 60.0, 0.9, 2 , 2000)` datTank_tr_supr.cs:10
   - [stock] `tankBase(IDVEH_RB_ARTL, RBARTL, "rb_artl.dts", 20.0 ,90.0 , 0.95 , 4 , 3000)` datTank_rb_artl.cs:10
   - [dynamix] `tankBase(IDVEH_TR_SUPR, TRUPSR, "tr_supr.dts", 5.0, 60.0, 0.9, 2 , 3325)` datTank_tr_supr.cs:10
@@ -4485,12 +4487,12 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `tankBase(IDgXv_pipoun, "BIKE", "23_poun.dts", 6, 25, 0.40, 4, 625)` 23_poun.cs:2
 
 ## TankColl
-- scripts: stock 19, dynamix 78, installs 38, community 199; calls: stock 19, dynamix 78, installs 38, community 199; **also defined as a script function in the corpus**
-- args: 4: stock 19, dynamix 78, installs 38, community 199
-  - arg 1: `0.0` 315, `0` 19
-  - arg 2: `0.0` 315, `0` 19
-  - arg 3: `2.9` 218, `6.9` 97, `5.9` 13, `4.4` 2, `3.1` 1 ... 3 other values
-  - arg 4: `3` 217, `7` 97, `6` 13, `4.5` 2, `10` 1 ... 4 other values
+- scripts: stock 19, dynamix 78, installs 38, community 200; calls: stock 19, dynamix 78, installs 38, community 200; **also defined as a script function in the corpus**
+- args: 4: stock 19, dynamix 78, installs 38, community 200
+  - arg 1: `0.0` 316, `0` 19
+  - arg 2: `0.0` 316, `0` 19
+  - arg 3: `2.9` 218, `6.9` 97, `5.9` 13, `4.4` 2, `2.6` 1 ... 4 other values
+  - arg 4: `3` 218, `7` 97, `6` 13, `4.5` 2, `10` 1 ... 4 other values
   - [stock] `tankColl(0.0, 0.0, 2.9, 3)` datTank_pi_drea.cs:20
   - [stock] `tankColl(0.0, 0.0, 6.9, 7)` datTank_rb_artl.cs:22
   - [installs] `tankColl(0.0, 0.0, 5.9, 6)` dattank_tr_supr.cs:22
@@ -4498,11 +4500,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `tankColl(0.0, 0.0, 4.4, 4.5)` dattank_kn_myrm.cs:20
 
 ## TankCpit
-- scripts: stock 19, dynamix 78, installs 38, community 207; calls: stock 19, dynamix 78, installs 38, community 207; **also defined as a script function in the corpus**
-- args: 3: stock 19, dynamix 78, installs 38, community 207
-  - arg 1: `0.0` 320, `0` 21, `0.01` 1
-  - arg 2: `0.0` 251, `0.15` 32, `0.75` 21, `0` 19, `0.5` 14 ... 5 other values
-  - arg 3: `0` 209, `0.0` 94, `-0.3` 32, `0.5` 2, `-0.7` 1 ... 4 other values
+- scripts: stock 19, dynamix 78, installs 38, community 208; calls: stock 19, dynamix 78, installs 38, community 208; **also defined as a script function in the corpus**
+- args: 3: stock 19, dynamix 78, installs 38, community 208
+  - arg 1: `0.0` 321, `0` 21, `0.01` 1
+  - arg 2: `0.0` 251, `0.15` 32, `0.75` 21, `0` 19, `0.5` 14 ... 6 other values
+  - arg 3: `0` 209, `0.0` 94, `-0.3` 32, `0.5` 2, `-0.7` 1 ... 5 other values
   - [stock] `tankCpit(0.0, 0.15, -0.3)` datTank_kn_disr.cs:17
   - [stock] `tankCpit(0.0, 0.0, 0.0)` datTank_rb_artl.cs:19
   - [dynamix] `tankCpit(0.0, 0.75, 0)` datTank_rb_bike.cs:17
@@ -4511,12 +4513,12 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `tankCpit(0.0, 5.0, -0.7)` sspw_mods/Shadow_Army_Mod/datTank_cy_artl.cs:19
 
 ## TankPos
-- scripts: stock 19, dynamix 78, installs 38, community 204; calls: stock 19, dynamix 78, installs 38, community 204; **also defined as a script function in the corpus**
-- args: 4: stock 19, dynamix 78, installs 38, community 204
-  - arg 1: `15.00` 87, `25.00` 83, `30.00` 50, `20.00` 48, `20.0` 11 ... 30 other values
-  - arg 2: `3.00` 283, `4` 22, `3.0` 12, `6.00` 8, `1.00` 5 ... 4 other values
+- scripts: stock 19, dynamix 78, installs 38, community 205; calls: stock 19, dynamix 78, installs 38, community 205; **also defined as a script function in the corpus**
+- args: 4: stock 19, dynamix 78, installs 38, community 205
+  - arg 1: `15.00` 87, `25.00` 83, `30.00` 51, `20.00` 48, `20.0` 11 ... 30 other values
+  - arg 2: `3.00` 284, `4` 22, `3.0` 12, `6.00` 8, `1.00` 5 ... 4 other values
   - arg 3: `27.00` 63, `30.00` 63, `36.00` 26, `28.00` 22, `38.00` 17 ... 53 other values
-  - arg 4: `-22.95` 90, `-25.50` 76, `-27.20` 30, `-30.60` 25, `-27.63` 24 ... 44 other values
+  - arg 4: `-22.95` 90, `-25.50` 77, `-27.20` 30, `-30.60` 25, `-27.63` 24 ... 44 other values
   - [stock] `tankPos(25.00 , 3.00 , 30.00 , -25.50)` datTank_pi_drea.cs:11
   - [stock] `tankPos(15.00 , 3.00 , 27.00 , -22.95)` datTank_rb_artl.cs:13
   - [dynamix] `tankPos(20.00 , 3.00 , 31.00 , -25.50)` datTank_kn_pala.cs:11
@@ -4525,11 +4527,11 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `tankPos(55.00 , 5.00 , 120.00 , -50.95)` sspw_mods/xj9/dattank_tr_myrm.cs:11
 
 ## TankRot
-- scripts: stock 19, dynamix 78, installs 38, community 204; calls: stock 19, dynamix 78, installs 38, community 204; **also defined as a script function in the corpus**
-- args: 4: stock 19, dynamix 78, installs 38, community 204
-  - arg 1: `6.00` 135, `3.00` 89, `4.50` 31, `5.00` 21, `2.00` 17 ... 12 other values
-  - arg 2: `75.00` 97, `55.00` 89, `90.00` 78, `82.50` 16, `75.0` 12 ... 27 other values
-  - arg 3: `45.00` 94, `25.00` 90, `35.00` 50, `55.00` 44, `35.0` 12 ... 22 other values
+- scripts: stock 19, dynamix 78, installs 38, community 205; calls: stock 19, dynamix 78, installs 38, community 205; **also defined as a script function in the corpus**
+- args: 4: stock 19, dynamix 78, installs 38, community 205
+  - arg 1: `6.00` 135, `3.00` 89, `4.50` 31, `5.00` 21, `2.00` 17 ... 13 other values
+  - arg 2: `75.00` 97, `55.00` 89, `90.00` 78, `82.50` 16, `75.0` 12 ... 28 other values
+  - arg 3: `45.00` 94, `25.00` 90, `35.00` 50, `55.00` 44, `35.0` 12 ... 23 other values
   - arg 4: `45.00` 65, `90.00` 63, `50.00` 60, `10.00` 37, `75.00` 37 ... 26 other values
   - [stock] `tankRot(4.50 , 90.00 , 45.00 , 50.00)` datTank_pi_drea.cs:14
   - [stock] `tankRot(3.00 , 55.00 , 25.00 , 10.00)` datTank_rb_artl.cs:16
@@ -4539,18 +4541,18 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `tankRot(6.00 , 108.00 , 66.00 , 108.00)` vehicles/DATTAN~3.CS:14
 
 ## tankSlide
-- scripts: stock 3, dynamix 7, installs 6, community 50; calls: stock 3, dynamix 7, installs 6, community 50; **also defined as a script function in the corpus**
-- args: 1: stock 3, dynamix 7, installs 6, community 50
-  - arg 1: `0.5` 44, `0` 10, `1` 3, `1.0` 3, `0.6` 2 ... 3 other values
+- scripts: stock 3, dynamix 7, installs 6, community 51; calls: stock 3, dynamix 7, installs 6, community 51; **also defined as a script function in the corpus**
+- args: 1: stock 3, dynamix 7, installs 6, community 51
+  - arg 1: `0.5` 45, `0` 10, `1` 3, `1.0` 3, `0.6` 2 ... 3 other values
   - [stock] `tankSlide(0.5)` datTank_superPred.cs:29
   - [community] `tankSlide(0.75)` dattank_cy_bolo.cs:29
   - [community] `tankSlide(0.85)` dattank_cy_recl.cs:29
 
 ## tankSound
-- scripts: stock 19, dynamix 78, installs 38, community 201; calls: stock 19, dynamix 78, installs 38, community 201; **also defined as a script function in the corpus**
-- args: 1: community 1; 2: stock 19, dynamix 78, installs 38, community 200
-  - arg 1: `IDSFX_TANK_ENGINE_1` 94, `IDSFX_TANK_ENGINE_0` 74, `IDSFX_TANK_ENGINE_3` 73, `IDSFX_TANK_ENGINE_4` 63, `IDSFX_TANK_ENGINE_2` 29 ... 2 other values
-  - arg 2: `TRUE` 326, `FALSE` 9
+- scripts: stock 19, dynamix 78, installs 38, community 202; calls: stock 19, dynamix 78, installs 38, community 202; **also defined as a script function in the corpus**
+- args: 1: community 1; 2: stock 19, dynamix 78, installs 38, community 201
+  - arg 1: `IDSFX_TANK_ENGINE_1` 94, `IDSFX_TANK_ENGINE_0` 74, `IDSFX_TANK_ENGINE_3` 74, `IDSFX_TANK_ENGINE_4` 63, `IDSFX_TANK_ENGINE_2` 29 ... 2 other values
+  - arg 2: `TRUE` 327, `FALSE` 9
   - [stock] `tankSound(IDSFX_TANK_ENGINE_0, TRUE)` datTank_pi_drea.cs:26
   - [stock] `tankSound(IDSFX_TANK_ENGINE_3, TRUE)` datTank_rb_artl.cs:28
   - [dynamix] `tankSound(IDSFX_TANK_ENGINE_1, TRUE)` datTank_kn_pala.cs:26
@@ -4843,19 +4845,19 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `Ted::window($Ted::mainWindow)` stdlib.cs:138
 
 ## TextList::AddLine
-- scripts: stock 1, dynamix 2, installs 2, community 11; calls: stock 2, dynamix 4, installs 4, community 24
-- args: 2: stock 2, dynamix 4, installs 4, community 24
-  - arg 1: `"FileList"` 16, `"GroupList"` 7, `"NameList"` 7, `"Catagory"@%i@"List"` 2, `Internal_Info` 1 ... 1 other values
-  - arg 2: `%fileName` 11, `$ME::Group[%group, %i]` 7, `$ME::Group[%i]` 7, `%modName @ " (" @ %fileName @ ")"` 5, `$CDMenu::ButtonText[%i,%d]@$CDMenu::Bu..` 2 ... 2 other values
+- scripts: stock 1, dynamix 2, installs 2, community 12; calls: stock 2, dynamix 4, installs 4, community 27
+- args: 2: stock 2, dynamix 4, installs 4, community 27
+  - arg 1: `"FileList"` 19, `"GroupList"` 7, `"NameList"` 7, `"Catagory"@%i@"List"` 2, `Internal_Info` 1 ... 1 other values
+  - arg 2: `%fileName` 13, `$ME::Group[%group, %i]` 7, `$ME::Group[%i]` 7, `%modName @ " (" @ %fileName @ ")"` 6, `$CDMenu::ButtonText[%i,%d]@$CDMenu::Bu..` 2 ... 2 other values
   - [stock] `TextList::AddLine("NameList", $ME::Group[%group, %i])` editor.cs:97
   - [dynamix] `TextList::AddLine("GroupList", $ME::Group[%i])` editor.cs:323
   - [community] `textList::AddLine("FileList", %modName @ " (" @ %fileName @ ")")` github/PlagueDog_memstar/NOVA_CLIENT_PACKER/Nova_Lib.cs:562
   - [community] `TextList::AddLine(Internal_Info, $TarComponent[%I])` TargetInfo.cs:84
 
 ## TextList::Clear
-- scripts: stock 1, dynamix 2, installs 2, community 10; calls: stock 3, dynamix 6, installs 6, community 17
-- args: 1: stock 3, dynamix 6, installs 6, community 17
-  - arg 1: `"NameList"` 14, `"FileList"` 7, `"GroupList"` 7, `Internal_Info` 2, `Weapon_Info` 2
+- scripts: stock 1, dynamix 2, installs 2, community 11; calls: stock 3, dynamix 6, installs 6, community 18
+- args: 1: stock 3, dynamix 6, installs 6, community 18
+  - arg 1: `"NameList"` 14, `"FileList"` 8, `"GroupList"` 7, `Internal_Info` 2, `Weapon_Info` 2
   - [stock] `TextList::clear("GroupList")` editor.cs:319
   - [dynamix] `TextList::clear("NameList")` editor.cs:92
   - [community] `TextList::Clear(Internal_Info)` TargetInfo.cs:32
@@ -4896,12 +4898,12 @@ exe's spelling (`## GetLeader`): search without case.
   - [community] `turretBase(IDTRT_C_MSSL, "cMissleTurret.dts", "HULK_10X10.DTS", 1.0, 500.0, 1.0, 0.2, -1, 12, 1)` datTurret.cs:60
 
 ## unbind
-- scripts: stock 1, dynamix 2, community 9; calls: stock 2, dynamix 4, community 24
-- args: 3: stock 2, dynamix 4, community 15; 4: community 8; 5: community 1
-  - arg 1: `keyboard0` 24, `keyboard` 6
-  - arg 2: `make` 30
-  - arg 3: `escape` 14, `control` 7, `m` 3, `space` 3, `$CDMenu::KeybindKey` 1 ... 2 other values
-  - arg 4: `"r"` 7, `$CDMenu::KeybindKey` 1, `shift` 1
+- scripts: stock 1, dynamix 2, community 11; calls: stock 2, dynamix 4, community 28
+- args: 3: stock 2, dynamix 4, community 18; 4: community 9; 5: community 1
+  - arg 1: `keyboard0` 27, `keyboard` 6, `joystick0` 1
+  - arg 2: `make` 34
+  - arg 3: `escape` 16, `control` 8, `m` 3, `space` 3, `$CDMenu::KeybindKey` 1 ... 3 other values
+  - arg 4: `"r"` 8, `$CDMenu::KeybindKey` 1, `shift` 1
   - arg 5: `"J"` 1
   - [stock] `unbind(keyboard, make, space)` training/training2.cs:60
   - [dynamix] `unbind(keyboard, make, m)` training/training2.cs:27
@@ -4923,9 +4925,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `UnFocusCamera($ME::camera)` newMission.cs:71
 
 ## unlockWindowSize
-- scripts: community 16; calls: community 16
-- args: 1: community 16
-  - arg 1: `simcanvas` 16
+- scripts: community 17; calls: community 17
+- args: 1: community 17
+  - arg 1: `simcanvas` 17
   - [community] `unlockWindowSize(simcanvas)` Nova_start.cs:97
 
 ## vehicleArtillery
@@ -4935,9 +4937,9 @@ exe's spelling (`## GetLeader`): search without case.
   - [stock] `vehicleArtillery(true)` datTank_rb_artl.cs:7
 
 ## vehiclePilotable
-- scripts: stock 18, dynamix 46, installs 36, community 134; calls: stock 18, dynamix 46, installs 36, community 176; **also defined as a script function in the corpus**
-- args: 0: community 2; 1: stock 18, dynamix 46, installs 36, community 174
-  - arg 1: `false` 166, `true` 108
+- scripts: stock 18, dynamix 46, installs 36, community 135; calls: stock 18, dynamix 46, installs 36, community 177; **also defined as a script function in the corpus**
+- args: 0: community 2; 1: stock 18, dynamix 46, installs 36, community 175
+  - arg 1: `false` 166, `true` 109
   - [stock] `vehiclePilotable(false)` datTank_pi_drea.cs:6
   - [installs] `vehiclePilotable(true)` datflyer_kn_bans.cs:6
   - [community] `vehiclePilotable()` mod Vehicle Pack/dattank_ss_bus.cs:6

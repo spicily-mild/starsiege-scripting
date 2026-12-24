@@ -2,7 +2,7 @@
 //
 // An example map for quickBattleLib.cs. GAME TYPE: quick battle, all players against waves of Cybrids.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; the purple pad: 2026-12-24
 //
 // TO INSTALL (the server only; players need to download nothing)
 //   1. Copy multiplayer\DM_Moonstrike.mis, unchanged, to multiplayer\TDM_QuickBattle.mis.
@@ -55,6 +55,7 @@ function onMissionLoad()               // cs_lint: ok, as in the stock maps: it 
 
 function onMissionStart()
 {
+   $zenWaitTime = 90;                  // as in DM_Moonstrike.cs: seconds until the purple pad works again
    moonSounds();
    qbt_start(*IDSTR_TEAM_BLUE, *IDSTR_TEAM_RED);
 }

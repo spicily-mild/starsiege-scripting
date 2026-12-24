@@ -20,10 +20,13 @@ server needs these files: players download nothing.
 2. Whoever scans the Herc, or comes within 150 m of it, has found it. A clock starts, 150 seconds. Cybrids come in waves.
 3. At the end of the clock help falls from the sky in a drop pod. The Herc is started again and both walk home.
 4. 20 seconds later the next call comes. After five calls everybody reads how many were brought home, and the next map
-   loads.
+   loads (in a game you host from the menu, the same map again).
 
 A Herc is lost when it is destroyed, or when nobody finds it in five minutes. One Herc is down for one to three
 players on the field, two for four to six, three for more. Who sits in the wait room does not count.
+
+Do not shoot the Herc yourself. If a player destroys it, the game's own rule against killing a team mate destroys his
+vehicle; the second time it throws him off the server (not the host of a game started from the menu).
 
 **Data posts**
 
@@ -33,10 +36,10 @@ players on the field, two for four to six, three for more. Who sits in the wait 
 3. Any player within 200 m keeps it running. With nobody near for 10 seconds it breaks off; the next scan starts it from the
    beginning.
 4. The example map has four posts, one in each base, in a drawn order. A post is lost when it is destroyed or not read
-   out within seven minutes. After the last one the next map loads.
+   out within seven minutes. After the last one the next map loads, as in the rescue.
 
 **Points** (the Score column): 1 for each Cybrid, 2 for finding a Herc, 5 for everybody who stands near and is not shut down
-when a Herc or the data is saved. "Near" is 400 m.
+when a Herc or the data is saved. "Near" is 400 m. A team's Score is the points of its players together.
 
 **Who can play:** one person alone, two, up to eight, in any Herc or tank. The waves grow: one Cybrid, and one more for every
 two players on the field. Whoever joins late gets the clocks and the direction as he drops in. Whoever leaves or dies stops nothing.
@@ -59,22 +62,28 @@ Computer vehicles on your side may help to fight, but only people find a Herc or
 1. Copy the four files into `multiplayer\`.
 2. In the same folder make a copy of `DM_Avalanche.mis` and name it `TDM_Rescue.mis`. Make a copy of
    `DM_Cold_Titan_Night.mis` and name it `TDM_Data_Posts.mis`. Copy no other file, above all none ending in `.ted.vol`.
-3. **From the game:** go to the main menu, then Multiplayer, Create Game, and pick `TDM_Rescue`.
-   **On a dedicated server** (one started on its own, with a server file): copy the stock `Server_TDM.cs` under a new
-   name. Open the copy in Notepad and change the first seven lines below where they stand. Delete all lines that
-   begin with `$MissionCycling::Stage`, and write the last two in their place. Leave the rest:
+3. **From the game:** go to the main menu, then Multiplayer, Create Game, and pick `TDM_Rescue`. Choose team play, a time
+   limit of 45 minutes or none, and no frag limit (0, or the field left empty).
+
+   **On a dedicated server** (one started on its own). The server files lie in the game's main folder, where `Starsiege.exe`
+   is. Make a copy of `Server_TDM.cs` there and name it `Server_Rescue.cs`. Open the copy in Notepad and change these lines
+   where they stand. Do not write them a second time: a later line wins.
 
    ```
-   $server::TimeLimit = 45;
    $server::FragLimit = 0;
+   $server::TimeLimit = 45;
    $server::TeamPlay = true;
-   $server::AllowTeamYellow = true;
    $server::AllowTeamRed = false;
+   $server::AllowTeamYellow = true;
    $server::AllowTeamBlue = false;
    $server::AllowTeamPurple = false;
    $MissionCycling::Stage0 = "TDM_Rescue";
    $MissionCycling::Stage1 = "TDM_Data_Posts";
+   $server::Mission = $MissionCycling::Stage0;
    ```
+
+   Delete the other lines that begin with `$MissionCycling::Stage`. The line with `$server::Mission` is there already; it must
+   stay below the `Stage` lines. Then start the server in the game's main folder with `Starsiege.exe -s Server_Rescue.cs`.
 
    `TimeLimit` is in minutes. The stock 20 can end a rescue before its fifth call. `FragLimit` would end the
    map after a number of kills.
@@ -127,15 +136,16 @@ The first lines of each library say it step by step. In short:
 - **Data posts:** both `exec` lines, `rescueLib.cs` first. In `onMissionStart()` one `rsc_dataPost(building, name);` for
   each building, then `rsc_dataStart(home);`. Two short functions pass scans and destroyed buildings on: copy them from
   `TDM_Data_Posts.cs`.
-- **The Score column:** copy `getPlayerScore()` from an example map.
+- **The Score columns:** copy `getPlayerScore()` and `getTeamScore()` from an example map: one is for the players, the other
+  for the team.
 - One map has one of the two games, not both.
 
 **Beside another library.** Every name here begins with `rsc_`, and the libraries replace no function of the map. So they
 can stand beside another one that brings enemies or respawns, `respawnLib.cs` for example. If the other library has a
-scoreboard of its own, or ends the map, choose which of the two does it: leave `getPlayerScore()` out, or set
-`$rsc_calls = 0;` for the rescue. The data posts always end the map after the last post. The rescue uses all three clocks
-on the players' screens, the data posts the first two: do not put them beside another library with a clock of its own
-(`quickBattleLib.cs`, `leaderLib.cs`, the siege, match and CTF teamwork libraries). The pilot number 94 is used here.
+scoreboard of its own, or ends the map, choose which of the two does it: leave `getPlayerScore()` and
+`getTeamScore()` out, or set `$rsc_calls = 0;` for the rescue. The data posts always end the map after the last post.
+The rescue uses all three clocks on the players' screens, the data posts the first two: do not put them beside another
+library with a clock of its own (`quickBattleLib.cs`, `leaderLib.cs`, the siege, match and CTF teamwork libraries). The pilot number 94 is used here.
 
 The data posts need a line in `structure::onScan()` and one in `structure::onDestroyed()`. If your map or another library's
 example has one of these functions already (`acesLib.cs` uses the first), do not write it twice: put all the lines into
@@ -147,8 +157,9 @@ shut in the same way.
 
 ## To undo it
 
-Delete the four `.cs` files and the two copies `TDM_Rescue.mis` and `TDM_Data_Posts.mis`. Nothing else was changed. Take
-the maps out of your server file if you put them there. In a map of your own, take out the lines you added.
+Delete the four `.cs` files and the two copies `TDM_Rescue.mis` and `TDM_Data_Posts.mis`. Delete `Server_Rescue.cs` too, if
+you made it, or take the maps out of the server file you put them in. Nothing else was changed. In a map of your own, take
+out the lines you added.
 
 ## What is not known
 

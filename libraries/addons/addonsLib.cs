@@ -3,7 +3,7 @@
 // One join point for small add-ons. An add-on signs up for what it wants to hear of (a player joined, a vehicle was
 // destroyed ...), and several run side by side, instead of each replacing the other's functions.
 // New and not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; 2026-12-24: early kills
 //
 // WHO NEEDS IT: the server only. Players download nothing. It is a tool for scripters and hosts; by itself nobody
 // sees anything of it. Two add-ons come with it: addonPractice.cs and addonStreaks.cs.
@@ -189,7 +189,7 @@ function ado_onLeave(%player)
 function ado_onSpawn(%vehicle)
 {
    %player = playerManager::vehicleIdToPlayerNum(%vehicle);
-   if (!%player || %vehicle.ado_in || $ado_isOver)
+   if (!%player || %vehicle.ado_in || %vehicle.ado_dead || $ado_isOver)     // ado_dead: two destroyed each other
       return;
    %vehicle.ado_in = true;
    ado_onStart();
@@ -204,7 +204,10 @@ function ado_onDestroyed(%destroyed, %destroyer)
    %destroyed.ado_dead = true;
    %by = 0;
    if (%destroyer > 0)                  // -1 after damageArea()
+   {
       %by = %destroyer;
+      ado_onSpawn(%by);                 // ado_watch() may not have seen his drop-in yet
+   }
    ado_tell("destroyed", %destroyed @ ", " @ %by);
 }
 

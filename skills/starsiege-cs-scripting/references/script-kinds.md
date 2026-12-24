@@ -87,14 +87,20 @@ function win()
   `HE2.cs` each write it in their own block) [S]. The campaign screen is skipped: no vehicle bay and no save; only the
   briefing and the start are offered. The player's Herc is repaired and its ammunition refilled, and each living squad
   mate's vehicle is repaired; weapons lost and squad members lost stay lost.
-- Objective status values: `*IDSTR_OBJ_ACTIVE`, `*IDSTR_OBJ_COMPLETED`, `*IDSTR_OBJ_FAILED`. A script sets a data-block
-  field with `missionObjective1.status = …`.
+- Objective status values: `*IDSTR_OBJ_ACTIVE`, `*IDSTR_OBJ_COMPLETED`, `*IDSTR_OBJ_FAILED`, `*IDSTR_OBJ_IGNORE`. A
+  script sets a data-block field with `missionObjective1.status = …`.
+- **An objective the player is not to have yet starts as `*IDSTR_OBJ_IGNORE`** and is set to `*IDSTR_OBJ_ACTIVE` when it
+  begins; one that no longer counts goes back to it. 11 stock missions do so (`CE2.cs` declares five of its seven that
+  way; `HE1.cs`'s `updateMissionObjectives()` puts 1-6 to Ignore, 7 and 8 to Active) [S]. dun_Starscaper's comment in
+  Post-Prometheus `ab6.cs`: "Hide if not yours, else display failure" [C]; not run: what the screen shows.
 - **A choice of drop points is one `DropPoint` block for each:**
   `DropPoint One { name = "MissionGroup\\DropPointGroup1\\001"; desc = "Drop Point 001"; };`
   (`CC1.cs`; `CB1.cs` and `cd1.cs` have three too),
   `name` the path of the drop point in the `.mis`. The player picks one in the briefing, and `$Client::DropPointName`
   holds its `name` (`client-server.md`, section 5). A mission with one drop point needs no block (`HA5.cs` has none)
   [S; E, retail 1.000]. Not run: a choice in a training mission; the four stock ones have one drop point each.
+  In dun_Starscaper's `ab6.cs` an AI squad stands at each of the three points: `vehicle::onAdd()` finds the player's
+  point from his place and destroys the squad that stands there [C; not run].
 - Every tag a mission uses must be defined in a `*.strings.cs` file; stock missions name a few that are not, and those
   show as blank text.
 
@@ -184,14 +190,16 @@ function win()
 - **Training missions are a campaign folder of their own,** the game's `training\` folder [S]:
   - `campaign.cs`: a `Campaign campaignInfo` block and one `TrainingMission trainingMission<n>` block per lesson
     (`desc`, `name = "training1";`, `bmp`, `playerVeh = "TR_Emancipator.fvh";`, `squadMate1`-`3`, `squadMateVeh1`-`3`);
-  - `training1.cs` to `training4.cs`, with their `.mis` of the same names; each `exec()`s `training_fns.cs` on its
-    first line;
+  - `training1.cs` to `training4.cs`, with their `.mis` of the same names; each `exec()`s `training_fns.cs` near
+    its top;
   - `training_fns.cs` defines `onSPClientInit()` (reads the nav points, switches them all off with
     `disableAllNavPoints()`, calls `initTrainer()`), `onMissionStart()` (the music, a key map,
     `$Client::TrainingMissionStatus = "IN_PROGRESS";`), `player::onAdd()`, `vehicle::onAdd()` and the pass and fail
     helpers;
   - each lesson's own `initTrainer()` starts it: the instructor's lines as a `schedule()` list, then the first task
-    (`schedule("setNavAlpha();", 115);`, `training1.cs`);
+    (`schedule("setNavAlpha();", 115);`, `training1.cs`). So a lesson that runs `training_fns.cs` puts its
+    start into `initTrainer()`: an `onSPClientInit()` of its own, below the `exec()`, would replace the library's, and
+    the nav points would stay on;
   - the instructor speaks through `training_fns.cs`'s `msay()`: `msay(0, 1234, *IDSTR_TR1_HNTR01, "TR01_HNTR01.WAV");`
     is `say()` with the same arguments, silent once the lesson is passed or failed; `""` in place of the tag plays the
     voice with no text;
@@ -324,6 +332,10 @@ function win()
   write `"campaign\\Human"`. Retail 1.000 has no `appendSearchPath()`.
 - `campaign.cs` must define exactly one `Campaign` object (with none, the exe makes `Campaign campaignInfo {
   usePlanetInv = true; };`).
+- **A campaign's starting inventory goes into `campaignInitInventories()` in `campaign.cs`:** `function
+  campaignInitInventories() { exec("hu_planet_init.cs"); }`, and that file holds the `Inventory...Set()` lines (section
+  2, "Campaign inventory") [S, `campaign\Human\campaign.cs`; C, Post-Prometheus, the Haunts campaign]. No script calls
+  the function: the game does, by its name [E, 1.004]; that this is at the start of a new campaign is a reading, not run.
 
 ## 2. Campaign and cinematic idioms [S]
 
@@ -338,11 +350,31 @@ function win()
     `getNavMarkerStatus()` before any call, yet shows no label until `setNavMarker(marker, true, -1)` or the player's N
     key (next nav point) selects it [R, 1.003r]. In multiplayer `setNavMarker(marker, true, %vehicle)` drew no label
     either; N drew it with or without the call [R, retail 1.000 server, 1.003r client].
+  - **A nav point that travels with a vehicle:** a function moves the marker to it and schedules itself, as long as a
+    `$global` is set (stock `CE2.cs`; `HB4.CS`'s has no such stop) [S]. Start it with `$navConvoyOn = true;
+    navTheConvoy();`, once (a second call runs a second loop); `$navConvoyOn = false;` ends it:
+
+    ```
+    function navTheConvoy()
+    {
+       if($navConvoyOn)
+       {
+          %convoy = getObjectId("MissionGroup/Convoy/Leader");
+          setPosition("MissionGroup/NAV/Nav001", getPosition(%convoy, x), getPosition(%convoy, y), getPosition(%convoy, z));
+          schedule("navTheConvoy();", 0.1);
+       }
+    }
+    ```
 - **Order menu entries.** `addGeneralOrder(label, "code();")` adds a line to the player's command menu that runs the
   code when chosen; `removeGeneralOrder(label)` takes it away. `addSquadOrder(label, "code();")` does the same for
   squad-mate orders; when a squad order runs, the engine has set `$Order::Recipient` (and the library reads
   `$Order::Target`), so handlers look like `orderSquadMate($Order::Recipient, Attack, $Order::Target);`.
   `forceCommandPopup()` opens the menu. Labels are starred tags (`*IDSTR_ORDER_…`).
+  - **A menu for AI that are not the player's squad mates:** `addGeneralOrder("Attack my target", "attackTarget();");`
+    runs your own function, which orders their group: `order($squad, holdFire, false); order($squad, attack,
+    $playerTarget);`. dun_Starscaper's `aa2.cs` sets `$playerTarget` in `<class>::vehicle::onTargeted()` when `%targeter`
+    is the player's vehicle, and back to 0 when that vehicle is destroyed; with 0 it orders nothing and a wingman says so.
+    `removeGeneralOrder()` takes the entries away at the win [C; not run].
 - **What the engine sets before squad-order code runs** [E]:
   - `$Order::Target`: the player's current target id, or -1;
   - `$Order::PosX`/`PosY`: where the player's line of sight hits the ground, out to 2000 m (`$Order::LosDefaultLen` is
@@ -360,18 +392,26 @@ function win()
   (only when `$Order::NavPosSet`); hold fire / fire at will = `HoldFire` true / false;
   halt = `Clear` + `HoldPosition`. A mission overrides one by redefining `onAttackMyTarget()`
   etc., or removes them all with `removeSquadmateOrders()`.
+- **A squad order of your own beside these:** define a tag with its text (`IDSTR_SQORDER_9 = 00700302, "Make Repairs";`),
+  with a number that no other tag uses, then put `addSquadOrder(*IDSTR_SQORDER_9, "onFixUp();");` into your copy of
+  `addSquadmateOrders()` and the matching `removeSquadOrder()` into `removeSquadmateOrders()`. ShatteredStar's `onFixUp()` (`QSS_libSequence_Haunts.cs`) gives
+  `$Order::Recipient` the orders `Clear`, `HoldPosition`, `HoldFire` and `Shutdown`, then heals him 10 a second for as
+  long as `isShutDown()` is true [C; not run]. Start such a loop a few seconds after the order, since the vehicle may not
+  count as shut down in the same tick (a proposal).
 - **Nagging for an order:** `repeatGeneralOrder(%player, %orderText)` opens the command menu every 20 s until
   `dataRetrieve(%player, %orderText)` is true; the mission's order code must `dataStore(%player, %orderText, true)` to
   stop it. `clearGeneralOrders()` (run when the library loads) removes the campaign's own order labels.
 - **Polling helpers never stop:** `checkDistance`, `checkBoundary` and `cycleNavPoint` call back for as long as the
-  condition holds, so the callback guards itself with a flag (section 5).
+  condition holds, so the callback guards itself with a flag (section 5). One that stops after its callback: Dolf Kooz's
+  `MPcheckBoundary()` (`patterns.md`, section 2).
 - **Repair and reload triggers**: a trigger whose script class is `heal` or `reload` uses the library's
   `heal::trigger::onContact` / `reload::trigger::onContact`: only a **shut-down** vehicle (`isShutdown`) is healed by
   120 or reloaded by 10 per contact, and entering says "Entering repair area." (`heal`) or "Entering reload area."
   (`reload`) to the vehicle.
 - **The player's squad** is the named set `PlayerSquad` (`PlayerSquad\Player`, `PlayerSquad\squadmate1`…`3`);
-  `order(PlayerSquad, Formation, delta)` and `Pick(PlayerSquad)` use it. `squawkEnabled(mate, bool)` mutes a squad
-  mate's radio.
+  `order(PlayerSquad, Formation, delta)` and `Pick(PlayerSquad)` use it. `squawkEnabled(mate, false)` mutes a squad
+  mate's radio, `true` opens it; `squawkEnabled(false);` mutes all of them. "The player or one of his squad mates did it"
+  is `if( getGroup(%attr) == getObjectId(playerSquad) )`, `%attr` the attacker (stock `HD1.cs`) [S].
 - **Formations.** `newFormation(name, x,y,z, x,y,z, …)` gives one offset per slot. Stock pattern:
   `order(leader, MakeLeader, true);`, `order(leader, Speed, Low);`, then `order(groupPath, Formation, name);` on the
   whole group. `datFormation.cs` predefines `Att0`…`Att8`, `Delta`, `Pickup` and `SingleFile`.
@@ -388,6 +428,13 @@ function win()
   has landed: `schedule()` for that time; Rock's `RocksKlones.cs` drops from 3000 m (7.5 s) and gives the order 8 s
   later [C]. The game draws the falling pod as a fireball with a trail, not as a solid pod (the pictures of
   `fx_cyPod.dts`) [S].
+  - **A blast timed to the landing:** `%t` is the length of the flight in metres / 400, `%mark` an object at the landing
+    point: `schedule("damageArea(" @ %mark @ ", 0, 0, 0, 120, 5000);", %t);` (after Gen. Powio's `FTAG_Volcano.cs`, whose
+    own length formula has a `distX` without its `%`) [C; not run].
+  - **Pods as a show:** the second point may be above the first or level with it, and nothing need land.
+    `dropPod(%x, %y, %z, %x, %y, %z + 1000);` ten times, 0.25 s apart, is a column (Gen. Raven's
+    `DM_Ancient_Temple.cs`). Drake~{DWR}-;)'s fireworks (`SS_10th_Anniversary.cs`) send one up and, when it is there,
+    hundreds from that point [C; how it looks: not run].
 - **Campaign inventory.** A mission's `win()` calls the library's `updatePlanetInventory(key)`, the key a bare word, the
   mission's name (`updatePlanetInventory(ha1);`). The function is one `if (%key == ha0) { … }` block per stock mission,
   so a key with no block of its own grants nothing. A block grants rewards with `inventoryVehicleAdjust(planet,
@@ -400,9 +447,9 @@ function win()
   (`starsiege-data-scripts`, "Adding or changing a vehicle"). Planet start-up inventories (`cy_planet_init.cs`) use the
   `…Set` forms: `InventoryComponentSet`, `InventoryWeaponSet`, `InventoryPilotSet(planet, pilotId, bool)`. **There -1 as
   the id means all** components, weapons or vehicles; vehicles and pilots need a planet's name: they cannot go into the
-  stash [S, the same comments; not run]. To check a grant from the console, `inventoryList(planet, id);` (`-1` for the
-  stash) prints the component, weapon, vehicle and pilot entries of that number [R, an improved 1.004 build]; it too
-  needs a saved game loaded [R, retail 1.000].
+  stash [S, the same comments; not run]. Where these lines go: section 1, `campaignInitInventories()`. To check a grant
+  from the console, `inventoryList(planet, id);` (`-1` for the stash) prints the component, weapon, vehicle and pilot
+  entries of that number [R, an improved 1.004 build]; it too needs a saved game loaded [R, retail 1.000].
 - **Salvage** [S]: nothing is salvaged automatically. A mission calls the library's `vehicle::salvage(%vehicle)` from a
   destroy callback (`ambush::vehicle::onDestroyed(%this, %who) { vehicle::salvage(%this); }`, sometimes only on
   `randomInt(1, 4) == 1`). It does nothing in multiplayer. Otherwise every component and weapon of the wreck goes to
@@ -410,7 +457,9 @@ function win()
   stocks it, else to the stash (`-1`), and is listed on the debrief with `add{Component|Weapon}To{Planet|Stash}Salvage(id,
   1)`. Those print "no save game loaded" when run without a campaign save. Stock bug: the planet branch for **weapons**
   calls `inventoryComponentAdjust` with the weapon id, so those weapons are credited as a component id instead; a copy
-  of the function should use `inventoryWeaponAdjust` there.
+  of the function should use `inventoryWeaponAdjust` there. **Salvage by chance for each part:** ShatteredStar's
+  `QSSP::salvage(%this, %prob)` (`QSS_libSequence_Haunts.cs`) keeps a component or weapon of the wreck when
+  `randomInt(1, 100) < %prob`, and credits weapons the right way [C; not run].
 - **Speaker helper.** Missions define `actorTalks(%id, %tag, %wav)` as `say(0, %id, *(%tag), %wav);` and call
   `killChannel(%id)` when that actor dies.
 
@@ -566,6 +615,12 @@ function my_sceneEnd()
   called (Dynamix's comment in `ca0.cs`) [S].
 - One look at a thing needs no path and no fade: `setTowerCamera(...)`, then `schedule("setPlayerCamera();", 4);`
   (`HA4.cs`) [S].
+- **A scene in which the player's own vehicle acts uses a stand-in** (single player). Under a full fade: `%c =
+  cloneVehicle($veh);`, `setPilotId(%c, 32);` (a `Pilot` block of your own), the player's vehicle far away with
+  `setPosition()`, the copy where it stood, then `setDominantCamera(<other actor>, %c);`. The copy takes orders like any
+  actor (`campaign/haunts/aa0.cs`; Mercurial, ShatteredStar, Grailen, whose mission ends there) [C; not run]. Where play
+  goes on, delete the copy and bring the player back (a proposal). {HM} Sabre's `SP_Dragonfly.cs` treats an AI ship so:
+  its copy flies the scene while the keys are locked, and is deleted after it [C; not run].
 
 **What the campaign shows** is a recording, named in a block. The file lies in the campaign's own folder, beside the
 missions [S]:
@@ -676,7 +731,19 @@ is being set up." [S, `gui.strings.cs`]. A game mode that lets only some players
   "i tried 1 second but wasn't long enough"), with `Say(%player,0,"Sorry, you can't join until the next game.");`;
 - it lets the drop stand when `$OVjoinGameInProgress` is set or the game has not started; a team-killed player may
   drop again.
+
 Not known: a way to refuse a drop that keeps the player joined other than destroying the vehicle.
+
+**Starting a co-op or team map together** [C; not run]:
+- **With a fence of triggers** (Com. Sentinal's six `DED_` maps, e.g. `DED_Arctic_Infiltration.cs`): four thin triggers
+  stand round the drop zone. Whoever touches one too early is put back with `redrop(%object);` and told so. The fence
+  opens after `$dropZoneTime` (60 s), or as soon as all joined players have dropped in (`vehicle::onAdd()` sets
+  `%player.late = false;` and checks; `player::onRemove()` checks again, so one who quits holds nobody up). The first to
+  cross starts the mission, and the number of extra enemies follows the number of players. Who drops in later is
+  destroyed after 1 s, with a message.
+- **Without triggers:** Dungat's `MPTeamCheckBoundary()` (`multiCampaignStdlib.cs`) measures once a second how far each
+  living player is from a place of the team's own; in `MTC_Into_Thick_Air.cs` that is Yellow's starting place and, for
+  Red, the Nexus. 300 m warns the team (Red's warning text lacks its closing `);`), 500 m starts the game. While another team still has no player, whoever goes that far is destroyed and told to wait for somebody to join.
 
 **The mission list** [R, 1.004 and 1.000, nobody joined]:
 - **The game steps through `$MissionCycling::Stage0`, `Stage1`, ... by itself** when a mission ends (the time or frag
@@ -686,6 +753,27 @@ Not known: a way to refuse a drop that keeps the player joined other than destro
   next (`$MissionCycling::Stage1` while `Stage0` ran), the `DED_` maps set `$server::Mission` and
   `$MissionCycling::Stage0` [C] (`commands.md`, section 6). A different map for each winner is Orogogus's proposal: no
   script of the corpus does it.
+- **A hub map the server comes back to** (Gen. Deathrow's `Control_Center.cs`, with help from Com. Sentinal: one floating
+  drone per map, and shooting it picks the map) [C; not run]. In the hub's script, for the drone of the script class
+  `impact`:
+
+  ```
+  $hub_picked = false;                                  // at the top level: false again at each load of the hub
+
+  function impact::structure::onAttacked(%this, %attacker)
+  {
+     if ($hub_picked == false)                          // only the first hit counts
+     {
+        $hub_picked = true;
+        $MissionCycling::Stage0 = "DM_Impact";          // the map picked
+        $MissionCycling::Stage1 = "Control_Center";     // the hub itself
+        $server::Mission = $MissionCycling::Stage0;
+        schedule("missionEndConditionMet();", 5);
+     }
+  }
+  ```
+
+  Let the server file list no stage after `Stage1`, or that map comes in between.
 - A `$server::Mission` that is not in the list is played first, then `Stage0`.
 - **A stage naming a map that does not exist stops the cycle:** `exec: invalid script file <name>.cs.` and
   `loadObject: Error reading file`, then the server stays up with no mission and no fall-back to `Stage0`. Check every
@@ -851,6 +939,13 @@ enabled, Cybrid vehicles are not allowed to use human components", reads the oth
   make an allow call later than that: `onMissionStart()` runs at the first drop-in, after all of `loadMission()`, and
   one map, Com. Sentinal's `IHI_Games.cs`, calls `allowvehicle(150,true);` there [C]. Not run: what such a late call
   changes.
+- **To delete the forbidden vehicle instead of destroying it, schedule the `deleteObject()` a moment later:** Starsiege
+  Nova's `Nova::checkVehicleValid()` tells the player why with `messageBox()` and deletes after 0.05 s, "Don't delete it
+  too fast else Starsiege explodes" (PlagueDog) [C; not run]. Do not copy its loop: `getComponentID(%id, %iter++)`
+  skips component 0.
+- **A warning first:** 10 s after the first offence ShatteredStar's `cinnamon.cs` destroys the vehicle and warns the
+  player; the second is meant to kick [C; not run]. Set such an "already punished" flag inside the branch that found the offence:
+  his is set before the test, so only a vehicle's first weapon is ever judged.
 
 ## 4. Settings files read at start-up [S]
 
@@ -1069,7 +1164,7 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
 
 | Function | Use |
 |---|---|
-| `randomTransport(%obj, %x1, %y1, %x2, %y2)` | teleport to a random spot in the rectangle, with sound and fade: `setPosition()` 1 s later at `getTerrainHeight(%x, %y) + 60`. Its comment and Dynamix's `STDLIBIN.DOC` say 40 m; the code, which is what runs, adds 60 [S]. **Scripts from the betas call it with seven arguments** (the object, then x1, y1, z1, x2, y2, z2): in 1.004 take the two z values out, or the vehicle lands in the wrong place [S; read, not run] |
+| `randomTransport(%obj, %x1, %y1, %x2, %y2)` | teleport to a random spot in the rectangle, with sound and fade: `setPosition()` 1 s later at `getTerrainHeight(%x, %y) + 60`. Its comment and Dynamix's `STDLIBIN.DOC` say 40 m; the code, which is what runs, adds 60 [S]. **Scripts from the betas call it with seven arguments** (the object, then x1, y1, z1, x2, y2, z2): in 1.004 take the two z values out, or the vehicle lands in the wrong place [S; read, not run]. To one fixed spot: "Teleports", below |
 | `warp(%obj1, %obj2)` | move obj1 to obj2's position |
 | `withinDistance(%obj1, %obj2, %distance)` | true/false |
 | `blast(%exploder, %range, %damage [, %exclude])` | damage players' vehicles within `%range` of an object, falling off linearly to 0 at `%range`; vehicles only (use `damageArea` for structures); it calls `resetLastHitBy()` before each `damageObject()`, so nobody is credited [S]: a vehicle it destroys is its own `%destroyer` [E, 1.004; not run] |
@@ -1081,13 +1176,44 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
 | `antiTeamKill(%offender)` | stock team-kill penalty |
 | team-hit penalty (`vehicle::onAttacked` in `multiplayerStdLib.cs`) | off by default: turn it on with `$enableTeamHittingPenalty = true;` (team play only). Each hit on a team-mate adds `$teamHitPenalty` (7) offence points, at most once per `$probeFrequency` (1.5 s); at `$allowableOffenses` (10) the library calls the engine's `violate(%attacker)` (its comment: the Herc shut down, reactor, shields and ammo drained, probation for a time) and tells the player. The library also sets `$teamHittingPenalty = False;`, a name nothing reads: two community maps set it, with no effect. A map that defines its own `vehicle::onAttacked` loses the penalty [S] |
 | `Zen::onEnter(%trigger, %obj, %message, %isReady, %countdown)`, `Zen::work(%trigger, %obj, %healRate, %ammoRate, %reset, %shutdown)`, `Zen::onLeave(%trigger, %obj)` | heal and reload pads (below) |
-| `desertSounds()`, `iceSounds()`, `marsSounds()`, `moonSounds()`, `mercurySounds()`, `venusSounds()`, `europaSounds()`, `titanSounds()`, `plutoSounds()`, `temperateSounds()`, `windSounds()`, `stormSounds()` | ambient sound sets |
+| `desertSounds()`, `iceSounds()`, `marsSounds()`, `venusSounds()`; `avalancheSounds()`, `earthquakeSounds()`, `meteorSounds()`, `stormSounds()`, `windSounds()` | ambient sound sets, called in `onMissionStart()` |
+| `mercurySounds()`, `moonSounds()`, `europaSounds()`, `plutoSounds()`, `temperateSounds()`, `titanSounds()` | **these play nothing:** five are empty, and Titan's one sound is commented out. Dynamix's comments name others for three of the worlds: `earthquakeSounds()` "for Mercury", `meteorSounds()` "for Titan", `stormSounds()` "for Temperate" |
 | `alarmSoundsOn(%object, %sound)`, `alarmSoundsOff(%object)` | a looping alarm at an object: `alarmSoundsOn( getObjectId( "MissionGroup/impBase/hq" ), "alarm2.wav" );` (`HA2.cs`). **Give both the object's id, not its path:** the sound plays on the channel of the id, and `alarmSoundsOff()` flushes the channel it is handed, so with a path (`HB4.CS`) it does not reach the sound [S, read; not run] |
 | `checkDistance(%obj1, %obj2, %distance, %callback, %time)` | calls `%callback()` at every check (every 5 s) while the two are within `%distance`, and never stops by itself; `%time` is ignored. It called back at every check while the objects stayed in range, stopped while one was out of range, and a second `checkDistance` with the same callback doubled the calls [R, 1.004 and 1.000]: the callback sets a flag and ignores later calls |
-| `checkBoundary("enter"\|"leave", %a, %b, %distance, %callback)` | the same for entering or leaving a range (it uses `getGroupDistance`); it calls back at every 5 s check like `checkDistance` [R, 1.004 and 1.000] |
+| `checkBoundary("enter"\|"leave", %a, %b, %distance, %callback)` | the same for entering or leaving a range (it uses `getGroupDistance`); it calls back at every 5 s check like `checkDistance` [R, 1.004 and 1.000]. For any player, and once: `MPcheckBoundary()`, `patterns.md` 2 |
 | `cycleNavPoint(%player, %nav, %next)` | switches from `%nav` to `%next` (and selects it) whenever the player is within 250 m, checking every 2 s, forever |
 | `missionLog(...)` | one line in the mission log; writes only when `$missionLogFile` names a file [S]. What the stock maps write: section 10, "The mission log" |
 | `getPlayerScore(%p)`, `getTeamScore(%t)`, `initScoreBoard()`, `setRules()`, `teamToColor(%team)` | defined by the game-type library, `DMstdLib.cs` or `CTFstdLib.cs` (`teamToColor` by `CTFstdLib.cs` only) |
+
+**Teleports:**
+- **`randomTransport()` to one fixed spot:** give the point twice, `randomTransport(%vehicleId, -1890, 1681, -1890,
+  1681);` (stock `DM_State_of_Confusion.cs`) [S]. Mind the order x1, y1, x2, y2: `-5000, 5000, -5000, 5000`, meant as a
+  wide area in some community maps, is always the one point -5000 5000 [C, read].
+- **Not into another player:** `WAR_SearStrip.cs` (no author named) first measures from each exit marker to every
+  player's vehicle, and an exit with one nearer than 15 m (`getDistance($transportExit1, %curVehicle) < 15`) is not
+  taken; then it fades the screen and calls `warp(%vehicleId, $transportExit1);` 1 s later [C; not run]. In a copy look
+  at AI vehicles too, tell the player when no exit is free, and check again at the moment of the move (a proposal).
+
+**A background sound of your own** [S, `missionStdLib.cs`; not run], in `onMissionStart()` as the stock sets. Each player
+needs the `.wav`:
+
+```
+%obj = getObjectId("MissionGroup\\World\\terrain");
+createAmbientSoundSource(%obj, 0, 20, 40);                 // range in metres, then the wait: 20 to 40 s
+addToAmbientSoundSource(%obj, "my_wind.wav", IDPRF_2D);    // one such line for each sound
+```
+
+- The first sound added plays at once; after that a random one of them every 20 to 40 s.
+- **A range** (the 0 above) moves each sound to a random spot up to that many metres from the object. It needs a profile
+  that has a place, as `IDPRF_NEAR` in stock `humanBaseSounds()`; `IDPRF_2D` is heard everywhere (`commands.md` 1).
+- **One sound that loops:** the times 0, 0 and `IDPRF_2D_LOOPING`, as the rain of stock `stormSounds()`. A second sound
+  added there is never played.
+- **Two sources at once take two objects** (`stormSounds()`: `MissionGroup\World\terrainPal` and `MissionGroup\World`).
+  A second set on the same object starts a second timer; the stock planet sets use `MissionGroup\World\terrain`, so do
+  not call one beside the lines above.
+- `stopAmbientSoundSource(%obj);` ends it: a loop at once, a timed set when its next sound is due.
+- SoMeOnE's `gTDM_StrawberryHill.cs` makes a set of its own; `cdMusic.cs` (no author named) plays `.wav` copies of the
+  music this way [C].
 
 **`dropMeteor()`** [S, `multiplayerStdLib.cs` and its comment]:
 - `%type`, in Dynamix's comment: `focalStart` (meteorites start from one point), `focalEnd` (they hit one point),
@@ -1121,7 +1247,8 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
   of 120 m and 7000 at its landing (the distance / 400 s later). Stock `DM_Impact.mis` holds a StaticShape
   `MissionGroup/Meteorite` [S]. A map can make it by script: `$meteorite=newObject("meteorite",staticshape,
   "xobstacle.dts");`, then `addToSet("MissionGroup",$meteorite);` and `setShapeVisibility($meteorite,false);` (community
-  `CTF_Red_Star.cs`, RedStar.zip) [C]; the last line hides it.
+  `CTF_Red_Star.cs`, RedStar.zip) [C]; the last line hides it. His storm function does this before each shower, with
+  `deleteObject($meteorite);` first.
 
 **The Zen, heal and ammo pads** [S]:
 - Triggers with script class `ZenHeal`, `ZenAmmo`, `ZenAll` are already wired. So are twelve pads with a power
@@ -1146,6 +1273,8 @@ team-hit penalty and the `Zen::` pads; `DMstdLib.cs` or `CTFstdLib.cs` the scori
   Starsiege bitmap), a trigger at the same place, 40 40 40, collisions with projectiles off, contact rate 1 (Zen), 0.25
   (Heal), 2 (Ammo); generators named `<Color>ZenGenerator` and so on, short name `IDMULT_ZEN_POWER`,
   `IDMULT_HEAL_POWER` or `IDMULT_AMMO_POWER`, sustainable damage 25,000; one script class per trigger in a level.
+- **A generator made by `newObject()` has none of that:** no short name, team, script class or sustainable damage
+  ([OF]Pincushion, `objlist.cs`) [C; not run]. Set them in the mission editor, or load an object saved with them.
 - **An object has one script class,** so a generator given another class for a game mode's own handlers is no longer
   linked to its pad: Overrun's base generators, given class `target`, lost the stock rate cut (`OVStdLib.cs` 3.5's
   `target::structure::onDestroyed` divides no rate; Orogogus, tJY forum, 2000) [S, C].
@@ -1158,6 +1287,8 @@ and a trigger whose script class is `<color>FlagTrigger`. Settings come from the
 `$flagTime` (seconds a carrier may hold a flag; 0 = no limit), `$maxFlagCount` (captures to win),
 `$flagValue`, `$carrierValue`, `$killPoints`, `$deathPoints`.
 
+- **Placing flag and trigger** ([OF]Pincushion, `objlist.cs`) [C; not run]: he puts the trigger 5 m above the flag's
+  place. A flag made by `newObject()` does not have "Collisions Disabled" ticked: tick it in the mission editor.
 - State is kept in `dataStore(0, key, …)` on object 0: `<color>FlagCount` (1 = the flag is **not**
   at its base), `<color>FlagCarried`, `<color>FlagsCollected`, `<color>CarriersKilled`, and
   `<team>Count` (players alive on a team; the key is the team *name*). The carrier holds
@@ -1232,6 +1363,9 @@ has worked at it with limited success.
   speed 0 and stop [R, 1.000 server, 1.003r client]. The throttle does nothing because the server keeps the autopilot
   on for every flyer; pitch and roll are taken, once the player has bound keys to them [E, 1.004]. Not run: the order
   with the deathmatch chain's `vehicle::onAdd()` body kept beside it.
+- **Another way lifts the flyer from the server's side** (`cinnamon.cs`; ShatteredStar, Mercurial): 5 s after the
+  drop-in `setPosition()` puts it at half its ceiling, and the player's keys send `remoteEval(2048, CinnamonFlyer, 1);`
+  to raise it 10 m a second for 60 s, 2 to land, 3 to climb [C; not run]. It knows only its own mod's flyers.
 - **A Flyer needs a computer in its loadout.** A vehicle file whose Banshee had none was refused in the wait room with
   "THIS VEHICLE IS UNPILOTABLE BECAUSE IT DOES NOT HAVE A COMPUTER." and nothing dropped; the same file with computer
   801 in that mount flew [R, 1.000 server, 1.003r client]. The file was built from stock `HA1.mis`'s Banshee record.
@@ -1292,7 +1426,10 @@ Read from the stock scripts themselves (`console.cs`, `datLoad.cs`, `stdlib.cs`,
    - **`Missions.vol` is a free place for a mod's volume.** Stock `console.cs` opens a volume of that name when the game
      finds one: `if (isFile("Missions.vol")) { newObject( Missions, SimVolume, "Missions.vol" ); }`. So a mod's files
      packed under that name would be there at the start, before `datLoad.cs`, with no script changed [S, read in the
-     1.000 and 1.004 `console.cs`; not run]. Dynamix's test releases of 1998 kept their maps in it; no mod we know of uses it;
+     1.000 and 1.004 `console.cs`; not run]. Dynamix's test releases of 1998 kept their maps in it; no mod we know of uses it.
+     Whether the retail game plays a map out of a volume is in doubt: "Starsiege doesn't actually support loading
+     missions from volumes" (PlagueDog, Starsiege Nova's `console_old.cs`) [C; not run]. Keep a map's `.mis` and `.cs`
+     loose in `multiplayer\`;
    - between the splash screen and `master.cs`, Dynamix's `console.cs` calls `regOk(...)`: in a game folder copied, not
      installed, it plants a crash 4 to 7 minutes after the start; the community's "5-Min & Portable Crash Fix" `console.cs`
      comments it out, the other copies in the corpus still call it (`patterns.md` 8);
@@ -1426,6 +1563,14 @@ before a dot reaches the block's fields, to read and to write:
   and `mine`), and whether the engine plays a voice-line field in multiplayer. The campaign's pilot page never shows
   `primaryRedactorConcern`, nor `planetOfBirth` and `occupation`, which the game reads but the list leaves out: put such
   a text into the biography [E, 1.004].
+  - **In a human campaign pilot's block `name` holds the call sign and `callsign` the full name,** the reverse of what
+    the words say: `name = *IDPLT_CALL_COLOSSA;` ("Jaguar"), `callsign = *IDPLT_NAME_COLOSSA;` ("Colossa Eun Alba")
+    (stock `datPilot_hu.cs`). A Cybrid block has only `name` [S].
+  - **The voice lines,** by dun_Starscaper's comments in Post-Prometheus `datPilot_pp.cs` [C]: CR reports in, GN
+    acknowledges, AT attacking, GD defends your target, FM forms on you, RE retreating, GO going to a nav point, AW
+    arrived there, HF holds fire, FW fires at will, SD and SU reactor off and on, CC battle comments, HT hit, VB injured,
+    VD disabled, DC death, TS enemy spotted, TD target destroyed, WT "What target?", FU "Watch it!", AM out of
+    ammunition, VI victory, GC idle talk.
 - **A name not on the list cannot be added:** `MyPilot.mine = 5;` stores nothing, and reading it gives `False` with the
   console line `object: "MyPilot" does not have a field: "mine"`. A float read back may show its rounding: 0.9 written
   reads `0.899998` on 1.004 and 1.003r (`0.9` on 1.000).
@@ -1437,6 +1582,9 @@ before a dot reaches the block's fields, to read and to write:
   read back by its bare name) but no vehicle takes it, whether `setPilotId()` ran before or after it was made; a name
   written on it shows nowhere. This is why a map's block on 16-24 does not name the pilot: stock `missionStdLib.cs`
   defines those ids first.
+  - A copied block with its old `id` line is such a case. The `id` inside counts, not the block's name: in
+    `QSS_libSequence_Haunts.cs` (ShatteredStar) the block `pilotData35` has `id = 34;`, so `setPilotId(%mate, 35);` finds
+    no block [C, read; not run].
 - A vehicle with the block's name: once it is in MissionGroup, the bare name reads the block [R, 1.004, 1.000 and
   1.003r] (`dot-operator-variables.md`, "What may stand before the dot").
 
@@ -1555,6 +1703,24 @@ Functions can be redefined live by typing them on one console line. `$Console::l
   a dedicated server's too: in all copies looked at (the American, German and French discs, the test discs, community
   installs) `cin_drop.dts` and `cin_cydrop.dts` are there and `cinematic.vol` holds only sounds [S]. So the shapes
   probably load without the line (not run); Dynamix asks for it, so keep it.
+- **Models of your own in a volume: open the volume in `onMissionLoad()`, make the model in `onMissionStart()`.** With
+  both at one moment a player who is already in the game runs into the model and does not see it [R, 1.004 server].
+  The `true` makes the players' games open the volume too [E, 1.004]. Every player needs the file: one without it was
+  sent back to the main menu, "Could not load Volume: ..." [R, 1.004 server].
+
+  ```
+  function onMissionLoad()
+  {
+     newObject(my_models, SimVolume, "my_models.vol", true);
+  }
+
+  function onMissionStart()
+  {
+     $my_house = newObject("my_house", StaticShape, "my_house.dts");
+     addToSet("MissionGroup", $my_house);
+     setPosition($my_house, 100, 200, getTerrainHeight(100, 200));
+  }
+  ```
 
 **The terrain editor's `$TED::` values** [S; the engine side E]. Only the stock editor scripts set or read them; no
 map, server or client script of the corpus does. In the mission editor (`-me`) F4 runs `MEShowTed()` (stock `move.cs`)
@@ -1658,6 +1824,9 @@ line (`stdlib.cs`'s: `( 1 << 13 ); // from defs.h`), and it shows its window onl
   the visible distance [S, Mission Editor readme]. The stock maps have 1000 to 5000 visible, 470 to 4000 haze [S].
 - Buildings, shapes and vehicles are drawn to 85 percent of the visible distance, the ground to all of it [E, 1.004].
 - **The player can only shorten this,** with SCENERY DETAIL (section 4.1).
+- **Haze distance and ambient light may be changed on a stock map** without keeping players out: Slade did so in the
+  mission editor on `WAR_Martian_Standoff`'s map for his `Long Patrol`, and left the terrain editor and the editor's
+  lighting section alone [C; not run].
 - **Another vehicle appears only at about 1,200 m, however far the map's view reaches.** A multiplayer server does not
   tell a player's game of one that is farther off (how it measures, and the exceptions: `client-server.md` 1). In the
   campaign it is 1,200 m all round, and 3,000 m for a flyer [E, 1.004]. In two runs a crowd of 200 Hercs was seen from
@@ -1678,6 +1847,10 @@ line (`stdlib.cs`'s: `( 1 << 13 ); // from defs.h`), and it shows its window onl
   game of a player ends without a message at the first picture of a map with no ground, and when a building or a shape
   whose texture file he does not have comes into view [E, 1.004; not run]. A map that works for you alone: compare the
   `.dml` lists of your buildings (the lists of texture names) with the files in your `.vol`.
+- **Keep a shape, building or rock made for one planet on that planet's maps.** Some take their textures from the
+  planet's own file and can end the game elsewhere, in the mission editor too. Named so: the Mars cache (`mwarehouse.dis`,
+  two of whose textures are only in `Mars.Sim.vol`), the Mars mine's flash (`hMarsMine_FLASH.DTS`) and "the various
+  rocks" (Buzzbum's readme to `ROMOD.cs`), a Mars rock on a Venus map (SLaSh's `Mapper's_Lounge.cs`) [C; not run].
 - **A distant building whose foot the ground cuts off is not wrongly placed.** Under OpenGL some graphics drivers
   (AMD's, and Mesa on Linux) cannot tell two surfaces apart that lie close together far away: 0.4 m at 100 m, 1.5 m at
   200 m, about 10 m at 500 m [E, 1.004; seen with a 1.003 client, R, 1.003]. Do not raise the building: it would float
@@ -1712,6 +1885,14 @@ line (`stdlib.cs`'s: `( 1 << 13 ); // from defs.h`), and it shows its window onl
   getNextObject("MissionGroup\\DropPointGroup", 0);`, then `getPosition(%ob, x)` (`y`, `z`, `rot`) and
   `setPosition(%ob, ...)`, the next with `getNextObject("MissionGroup\\DropPointGroup", %ob)` (Tem's `moveDPG()` in
   `DM_City_moving_code.cs`, which moves a city and its drop points together) [C].
+- **A team base that travels:** in Velax's `S&S Check Your Seals.cs` a function runs every 10 s and puts one of the team's
+  ten drop points, in turn, beside the tank that leads the team's caravan
+  (`setPosition("MissionGroup\\dropPointGroup3\\droppoint" @ $dpn, $x + 10, $y + 10, $z + 20);`), and the team's nav
+  marker on it, so players come in at the convoy [C; not run].
+- **A map can do without drop points:** four maps of the pack `lowLag_Maps.zip` (SoMeOnE's `TDM_Winter_Wasteland.cs` is
+  one) have none and place each vehicle in `vehicle::onAdd()` with `setPosition()`, stepping through a row of places per
+  team with a `$global`, "to reduce download on cycle" [C]. The heading passed there does not turn a player's vehicle
+  (`commands.md`, `setPosition`), and `reDrop()` has no point to use (a reading).
 - **Sensorable** (a flag of a StaticInterior in the mission editor's inspector): with it off, the building is not drawn
   on the radar (with it on, a mark), yet it still stops a Herc driven into it and a Laser shot at a target behind it,
   and that target can still be selected [R, 1.000 server, 1.003r client]. SLaSh's `Mapper's_Lounge.cs` tells its

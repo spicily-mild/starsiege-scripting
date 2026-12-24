@@ -4,7 +4,7 @@
 // Yellow has ten minutes to destroy the headquarters and the five generators of the base in the west. Then the map is
 // loaded once more, the base and its turrets belong to Yellow, and Red must do better.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; its own welcome: 2026-12-24
 //
 // TO INSTALL (the server only; players need to download nothing)
 //   1. Copy multiplayer\WAR_Martian_Standoff.MIS, unchanged, to multiplayer\SIEGE_Martian_Halves.mis.
@@ -60,6 +60,13 @@ function onMissionLoad()               // cs_lint: ok, as in the stock maps: it 
    sgr_hDrops("MissionGroup/DropPointGroup3", "MissionGroup/DropPointGroup1", -1200, -700, 0, 100, 90);
 
    setGameInfo("<F2>GAME TYPE:<F0>  Siege in two halves\n\n<F2>MISSION:<F0>  SIEGE_Martian_Halves\n\n<F2>HALF " @ $sgr_hHalf @ " OF 2:<F0> " @ sgr_hAttacker() @ " attacks, " @ sgr_hDefender() @ " defends the base in the west.\n\nThe attackers have " @ timeDifference($sgr_hSeconds, 0) @ " to destroy six buildings: the headquarters and five generators. Each generator feeds a turret. Then the map is loaded again and the sides change.\n\nThe team that destroyed more wins; with the same number the quicker one.");
+}
+
+function player::onAdd(%this)
+{
+   // left over from DMstdLib.cs, with a welcome of this map's own
+   player::onAddLog(%this);
+   say(%this, 0, "<F1>Welcome to the siege in two halves! Check the Game Info tab for rules and scoring information.");
 }
 
 function onMissionStart()

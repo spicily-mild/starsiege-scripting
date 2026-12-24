@@ -536,6 +536,8 @@ if(%origColor != %capturedPad.owner) return;
 ```
 
 Nobody has to cancel anything when a base changes hands. The new owner's own call does the counting.
+This is so in the library. In the older `CnH_City_on_the_Edge.cs` a base lost and won back within 90 seconds has two
+timers, and both pay.
 
 ### Choosing a target by scanning
 

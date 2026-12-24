@@ -3,8 +3,9 @@
 // Computer-controlled vehicles that are destroyed come back: where they stood, by drop pod out of the sky, or in a
 // dropship. Shoot the dropship down before it has unloaded, and the vehicles aboard never come. One of them gets out:
 // it jumps while the ship is high in the air, or climbs out when the ship lies on the ground without lift.
+// A group can be one squad: a leader, the others in formation behind it, and whoever comes back joins it again.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-22; the one who gets out: 2026-12-23
+// starsiege-scripting, 2026-12-22; the one who gets out: 2026-12-23; the place "redrop" and squads: 2026-12-24
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing)
 //   1. Put this file beside the map and write  exec("respawnLib.cs");  after the exec of the stock libraries.
@@ -14,7 +15,8 @@
 //      group   the path of the group in the .mis, inside MissionGroup. One side to a group. Vehicles in a group
 //              inside it are not seen, nor is a vehicle put into it later
 //      way     "normal" (it simply stands there again), "pod" or "ship"
-//      place   "" = where each stood at the start; else the path of a marker or another object (they arrive there), or
+//      place   "redrop" = the next free drop point of its team, as for players: see WHICH PLACE below. Not for a ship.
+//              "" = where each stood at the start; else the path of a marker or another object (they arrive there), or
 //              of a group of markers or drop points (one of them at random). Its own height counts: it may stand on
 //              a building. Give a ship a marker of its own with open ground for 100 m round it
 //      orders  "" = each guards the place where it stood at the start; else the path of what they guard, a patrol's
@@ -44,7 +46,48 @@
 //         // here stands everything that is in DMstdLib.cs's vehicle::onDestroyed(), unchanged
 //         rwn_onDestroyed(%destroyed);
 //      }
-//   A whole map that uses it: TDM_Respawns.cs.
+//   Whole maps that use it: TDM_Respawns.cs (all three ways) and TDM_Squads.cs ("redrop", two squads).
+//
+// WHICH PLACE
+//   * "redrop" is the usual choice on a normal deathmatch, team deathmatch or capture the flag map. The game's own
+//     command redrop() picks the point, so a pod can come down there too ("pod", "redrop").
+//   * It needs drop points of that team in the .mis: MissionGroup/DropPointGroup1 is Yellow's, 2 Blue's, 3 Red's,
+//     4 Purple's; without team play it is MissionGroup/DropPointGroup. If the team has none, the command takes any drop
+//     point of the map, the players' too. With more vehicles than free points the last ones stand on top of each other.
+//   * On a map without any drop point the vehicle comes back where it stood at the start, and the console says so.
+//   * "" or a marker is for guards with a post of their own, and for new kinds of game whose drop points were not made
+//     for these vehicles. With "redrop" and "" as the orders, each drives from the drop point back to its old place.
+//
+// SQUADS
+//   One line more in onMissionStart(), below the group's rwn_add(), makes the group one squad:
+//         rwn_squad(group, formation);        rwn_squad("MissionGroup/red", "");
+//      formation  "" = "Delta", a wedge; else another name of stock datFormation.cs ("SingleFile"), or one that your map
+//                 has made with newFormation() before this line. A squad has 9 vehicles at most, as many as Delta has
+//                 places. The leader takes one of them. "Pickup" has places for 7. Where a formation has too few, the
+//                 last ones are sent to some place or other (read in 1.004's program)
+//   * The squad is formed two seconds later, so its first orders come from here: give it none yourself. The leader gets
+//     the orders of rwn_add(); with "" it guards its own place of the start. The others follow it in the formation.
+//   * When the leader is destroyed, the next living one leads at once. One that comes back, by any way, joins half a
+//     second after it could take orders. When nobody else is alive, it leads.
+//   * Whoever joins, the places are dealt again to all: MakeLeader (a new leader only), Formation, the leader's Guard.
+//     No script we know deals them to a squad on its way without a new order to its leader, so this one gives it too.
+//     Its price: a leader on a patrol starts again at the nearest marker, a leader in a fight is called back from it,
+//     and the others drop their targets for a moment (read in 1.004's program). Where many die, give the leader one
+//     marker, not a long patrol. Or set  $rwn_squadGuard = false;  then a living leader gets no new order and his patrol
+//     goes on: the order Formation reaches only the others (read there too, not seen in play).
+//   * Several who join within half a second, a whole ship's load for instance, are one deal, not one each. Orders
+//     lie on a pile (read in 1.004's program): one given twice lies on top of the same one, which does no harm.
+//   * A wreck in the group takes no place in the formation: the order passes it over (read in 1.004's program). The
+//     place of a dead one stays empty until the next deal.
+//   * vehicle::onNewLeader() belongs to your map; this file defines none. If you have one, the game runs it inside
+//     MakeLeader, before this library's Formation and Guard. So its orders end up below them. When a leader is destroyed
+//     it runs twice: the game first names a leader itself, just before vehicle::onDestroyed() (read in 1.004's program).
+//     Let it return at once for these groups, and do not write MakeLeader in it.
+//   * Put no player's vehicle into the group. The order Formation gives it a place too, and the game would then drive
+//     it for him (read in 1.004's program).
+//   * recallLib.cs leads its squads itself: a group in its rcl_squad() must not be in rwn_squad(). rwn_add() is fine.
+//   * Do not hold a squad with order(..., HoldPosition, true): see below, the ship that leaves. A squad gets many orders.
+//   * In deathmatch the members are each other's enemies. The squad is formed, but they will fight.
 //
 // CAPTURE THE FLAG needs two lines more.
 //   * initGlobalVars();  as the first line of your onMissionStart(): yours replaces CTFstdLib.cs's own, which does it.
@@ -86,6 +129,11 @@
 //     (Starsiege_Football.cs; [GoP]~SoMeOnE~TL and pLaGUe-DoG too, GoP_A_Maze_ing_Arena.cs).
 //   Rock: the pod that carries a vehicle (RocksHorsemen.cs). Velax: a player's own (S&S Dark Night of the Soul.cs).
 //   dun_Starscaper: a ship shot down takes its passengers with it (ab2.cs). Dolf Kooz and Slade: a ship made by script.
+//   Dynamix: leader, formation, one order to the leader (campaign HC2.cs), a new leader for a dead one (CC3.cs). A new
+//     leader who takes up the squad's path again: HB4.CS. A copy put down by redrop(), back in its squad under the living
+//     leader: the battle library tk_lib.cs of the Starsiege reconstruction project, whose maps did it 40,780 times in
+//     5.5 hours with 192 computer vehicles. That was on a changed build of the game, not on stock 1.004, and it was that
+//     library, not this one.
 //   One who jumps out of the falling ship is a proposal: no script we have does it.
 //   A dropship that brings dead vehicles back, and can be shot down, is a proposal: no multiplayer script we have does
 //     it. So are the waiting list, the search for a free place and the look every 5 seconds.
@@ -106,12 +154,16 @@
 //     which is switched off.
 //   * Whether a copy keeps its pilot. What is copied holds the pilot's number (read, not run). If yours fly differently
 //     after a death, give them their pilot in rwn_bring(), after cloneVehicle(), as Rock's RocksKlones.cs does.
+//   * How well a squad keeps together. Rock found the order Formation unreliable and sent his Horsemen to places of their
+//     own. One who comes back far away has to drive after the others alone.
+//   * Whether the order Formation does something to one who still hangs in his pod. He gets it again when he has landed.
+//   * Whether a copy keeps the Speed, HoldFire and other switches your map gave the first one. Do not count on it.
 //   * What a vehicle does when its pod comes down on a building, or on somebody who came there in the meantime.
 //   * $rwn_playerPods = "inside": Com. Sentinal's tutorial warns that a player's vehicle in a pod "has a tendency to
 //     crash the game"; Velax's two maps did it at every drop-in. Try it on a server of your own first.
 
 $rwn_serial++;                  // a new number at every load: what an older mission still had running stops itself
-$rwn_mission = $server::Mission;     // the map this file is loaded for, see rwn_live()
+$rwn_mission = $server::MissionFileName;     // the map this file is loaded for, see rwn_live()
 $rwn_lanes = 0;                 // groups taken in by rwn_add(), numbered from 1
 $rwn_run = 0;                   // ships sent, all groups together
 
@@ -135,6 +187,7 @@ $rwn_shipFrom = 700;            // metres to the side at which a ship appears (h
 $rwn_shipHeight = 600;          // chosen here: metres above the landing place at which it appears (hc1.cs: 1330 and up)
 $rwn_shipFlight = 120;          // chosen here: seconds until a ship that has not arrived is put over the landing place.
                                 // The way is about 920 m; in the run a ship made 25 to 35 m a second
+$rwn_squadGuard = true;         // when somebody joins a squad, its leader gets his order again; false: not, see SQUADS
 $rwn_playerPods = "meteor";     // rwn_playerPod(): "meteor", the player drops in as always and a fireball comes down
                                 // where they stand, nothing is left there; "inside", it carries them down, see above
 $rwn_playerPodHeight = 1200;    // metres for that empty pod: 3 s of fall, as long as in Starsiege_Football.cs
@@ -144,6 +197,7 @@ $rwn_gap = 40;                  // metres from a place that is taken to the next
 $rwn_shipGap = 65;              // the same round a ship (CE3.cs: the nearest was put 65 m from the ship's marker)
 $rwn_apart = 150;               // chosen here: metres between the landing places of two ships in the air at once
 $rwn_room = 25;                 // chosen here: a vehicle nearer than this to a place takes it
+$rwn_squadMost = 9;             // vehicles in a squad: the places of "Delta" (datFormation.cs)
 $rwn_offMap = -900;             // getTerrainHeight() reads -999 off the map
 $rwn_arrive = 60;               // chosen here: metres from its marker within which a ship has arrived (it stops at 12)
 $rwn_pause = 10;                // chosen here: seconds at least from one ship of a group to its next
@@ -272,6 +326,15 @@ function rwn_add(%group, %way, %place, %orders)
       echo("respawnLib: no team play: a pod in place of a ship for ", %group);
       %way = "pod";
    }
+   %redrop = false;
+   if (%place == "redrop" || %place == "reDrop")
+   {
+      %place = "";
+      if (%way == "ship")
+         echo("respawnLib: a ship needs a landing place, a marker, not \"redrop\": ", %group);
+      else
+         %redrop = true;
+   }
    if (%way == "ship" && %place == "")
       echo("respawnLib: no landing place for ", %group, ": the ship comes down where the first one dead had stood");
    if (%orders != "" && !isObject(%orders))
@@ -295,6 +358,10 @@ function rwn_add(%group, %way, %place, %orders)
    $rwn_land[%lane] = 0;                             // its two markers, made for the first ship
    $rwn_away[%lane] = 0;
    $rwn_place[%lane] = %place;
+   $rwn_redrop[%lane] = %redrop;                     // the game's own drop points
+   $rwn_squad[%lane] = "";                           // the formation, when rwn_squad() has made the group a squad
+   $rwn_lead[%lane] = 0;                             // who leads it; 0: nobody is there
+   $rwn_forming[%lane] = false;                      // the places are to be dealt in a moment
    $rwn_places[%lane] = 0;                           // how many places: $rwn_placeAt[lane, 1] and up
 
    %count = 0;
@@ -310,11 +377,40 @@ function rwn_add(%group, %way, %place, %orders)
       %walk++;
       %v = getNextObject(%g, %v);
    }
+   $rwn_size[%lane] = %count;
    if (%count == 0)
       echo("respawnLib: no vehicle in ", %group);
 
    // a vehicle or a marker made and placed in this same moment still reads 0 0 0
    schedule("rwn_ready(" @ %lane @ ", " @ $rwn_serial @ ");", 1);
+}
+
+// From onMissionStart(), after the group's rwn_add(): the group is one squad.
+function rwn_squad(%group, %formation)
+{
+   %g = getObjectId(%group);
+   %lane = 0;
+   for (%i = 1; %i <= $rwn_lanes; %i++)
+   {
+      if ($rwn_group[%i] == %g)
+         %lane = %i;
+   }
+   if (%lane == 0)
+   {
+      echo("respawnLib: rwn_squad() wants a group that rwn_add() has taken in, not: ", %group);
+      return;
+   }
+   if ($rwn_size[%lane] > $rwn_squadMost)
+   {
+      echo("respawnLib: more than ", $rwn_squadMost, " vehicles are no squad, make two groups of: ", %group);
+      return;
+   }
+   if ($server::TeamPlay != true)
+      echo("respawnLib: no team play: the members of a squad are enemies: ", %group);
+   if (%formation == "")
+      %formation = "Delta";
+   $rwn_squad[%lane] = %formation;
+   rwn_formIn(%lane, 2);                             // after rwn_ready(), which reads where they stand
 }
 
 // At the end of the map's vehicle::onDestroyed().
@@ -326,6 +422,12 @@ function rwn_onDestroyed(%destroyed)
    %destroyed.rwn_dead = 1;
    %destroyed.rwn_team = getTeam(%destroyed);        // here it still gives the wreck's team (CTFstdLib.cs)
    rwn_keepHome(%destroyed);
+
+   if ($rwn_squad[%lane] != "" && $rwn_lead[%lane] == %destroyed)
+   {
+      $rwn_lead[%lane] = 0;
+      rwn_newLeader(%lane);                          // at once, as stock CC3.cs
+   }
 
    if ($rwn_way[%lane] != "ship")
    {
@@ -358,10 +460,11 @@ function rwn_stop()
 }
 
 // Is this still the map a scheduled call was made on? A loadMission() typed on the console of a hosted game ends a map
-// without onMissionEnd(), and the next one may be without this library.
+// without onMissionEnd(), and the next one may be without this library. Stock loadMission() sets both names; but
+// $server::Mission a script may write in mid-game, to choose the next map.
 function rwn_live(%serial)
 {
-   return (%serial == $rwn_serial && $server::Mission == $rwn_mission);
+   return (%serial == $rwn_serial && $server::MissionFileName == $rwn_mission);
 }
 
 // ------------------------------------------------------------------------------------------------------------
@@ -456,6 +559,24 @@ function rwn_place(%v, %lane)
    $rwn_y = getPosition(%p, y);
    $rwn_z = getPosition(%p, z);
    $rwn_face = getPosition(%p, d);
+}
+
+// The game's own command puts %v, its team already set, on the next drop point, and its place can be read at once (seen
+// in a run). false: there is none on this map. Then it would stand at 0 0 0, under the ground (read, not seen).
+function rwn_dropPoint(%v, %lane)
+{
+   redrop(%v);
+   if (!rwn_hasPlace(%v))
+   {
+      echo("respawnLib: no drop points on this map: vehicles come back where they stood at the start");
+      $rwn_redrop[%lane] = false;
+      return false;
+   }
+   $rwn_x = getPosition(%v, x);
+   $rwn_y = getPosition(%v, y);
+   $rwn_z = getPosition(%v, z);
+   $rwn_face = getPosition(%v, d);
+   return true;
 }
 
 // Proposal. Moves $rwn_x, $rwn_y, $rwn_z to the first free place: the place itself (%from 0) or one of the sixteen
@@ -601,6 +722,7 @@ function rwn_bring(%old, %lane, %serial)
    %clone = rwn_copy(%old, %lane);
    if (!%clone)
       return;
+   %stands = false;                                  // true: redrop() has put it down already
    if ($rwn_way[%lane] == "ship")
    {
       $rwn_x = $rwn_landX[%lane];
@@ -611,8 +733,13 @@ function rwn_bring(%old, %lane, %serial)
    }
    else
    {
-      rwn_place(%clone, %lane);
-      rwn_clear(0, $rwn_gap);
+      if ($rwn_redrop[%lane])
+         %stands = rwn_dropPoint(%clone, %lane);
+      if (!%stands)
+      {
+         rwn_place(%clone, %lane);
+         rwn_clear(0, $rwn_gap);
+      }
    }
    // only now, or the copy itself would have been in the way. In MissionGroup: the next mission load deletes it
    addToSet($rwn_group[%lane], %clone);
@@ -630,7 +757,7 @@ function rwn_bring(%old, %lane, %serial)
       if ($rwn_podSound == true)
          say(0, 0, "sfx_meteor.wav");
    }
-   else
+   else if (!%stands)
       setPosition(%clone, $rwn_x, $rwn_y, $rwn_z + 5, $rwn_face);
    rwn_onItsWay(%clone, %lane, %wait);
 }
@@ -651,10 +778,76 @@ function rwn_order(%v, %lane, %serial)
       return;
    if (%v.rwn_lane != %lane)
       return;
+   if ($rwn_squad[%lane] != "")
+      rwn_formIn(%lane, 0.5);
+   else
+      rwn_send(%v, %lane);
+}
+
+// The orders of rwn_add(), for one vehicle or for the leader of a squad.
+function rwn_send(%v, %lane)
+{
    if ($rwn_orders[%lane] != "")
       order(%v, Guard, $rwn_orders[%lane]);
    else
       order(%v, Guard, %v.rwn_homeX, %v.rwn_homeY, getTerrainHeight(%v.rwn_homeX, %v.rwn_homeY));
+}
+
+// ------------------------------------------------------------------------------------------------------------
+// A squad
+// ------------------------------------------------------------------------------------------------------------
+
+// One deal for all who join within this time.
+function rwn_formIn(%lane, %wait)
+{
+   if ($rwn_forming[%lane])
+      return;
+   $rwn_forming[%lane] = true;
+   schedule("rwn_form(" @ %lane @ ", " @ $rwn_serial @ ");", %wait);
+}
+
+function rwn_form(%lane, %serial)
+{
+   if (!rwn_live(%serial))
+      return;
+   $rwn_forming[%lane] = false;
+   %lead = $rwn_lead[%lane];
+   if (!rwn_alive(%lead) || !%lead.rwn_leads)        // the second: a deleted leader's number was given to another one
+   {
+      rwn_newLeader(%lane);
+      return;
+   }
+   order($rwn_group[%lane], Formation, $rwn_squad[%lane]);
+   if ($rwn_squadGuard == true)
+      rwn_send(%lead, %lane);
+}
+
+// The first of the group that lives and stands on the ground. Nobody: the next one to come back asks again.
+function rwn_newLeader(%lane)
+{
+   %walk = 0;
+   %new = 0;
+   %v = getNextObject($rwn_group[%lane], 0);
+   while (%v != 0 && %walk < 64)
+   {
+      if (!%new && %v.rwn_lane == %lane && !%v.rwn_dead)
+      {
+         if (rwn_alive(%v) && !(%v.rwn_till && %v.rwn_till > getSimTime()))
+            %new = %v;
+      }
+      %walk++;
+      %v = getNextObject($rwn_group[%lane], %v);
+   }
+   $rwn_lead[%lane] = %new;
+   if (!%new)
+      return;
+   %new.rwn_leads = 1;
+
+   // Stock's order of the calls (HC2.cs): MakeLeader also moves the vehicle to the front of its group, where the order
+   // Formation looks for the leader
+   order(%new, MakeLeader, true);
+   order($rwn_group[%lane], Formation, $rwn_squad[%lane]);
+   rwn_send(%new, %lane);
 }
 
 // ------------------------------------------------------------------------------------------------------------

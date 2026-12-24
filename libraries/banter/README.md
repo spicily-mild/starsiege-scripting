@@ -58,17 +58,27 @@ All go into the folder `multiplayer` of the game.
    - `DM_Sacrifice_to_Bast.mis` becomes `DM_DeathSounds.mis`
 3. **Hosting from the game's menu:** go back to the main menu, then Multiplayer, Create Game, and pick the map. Choose
    team play for `TDM_Banter`, deathmatch for `DM_DeathSounds`.
-4. **On a dedicated server** name the map in your server file. `TDM_Banter` needs these lines there:
+4. **On a dedicated server** (a server on its own, started with a server file) make a server file for the map. The server
+   files lie in the game's main folder, where `Starsiege.exe` is.
+   - Make a copy of `Server_TDM_ALL.cs` and name it `Server_Banter.cs`. Open the copy in Notepad.
+   - Change these lines where they stand. Do not write them a second time, because a later line wins:
 
-   ```
-   $server::TeamPlay = true;
-   $server::AllowTeamYellow = true;
-   $server::AllowTeamRed = false;
-   $server::AllowTeamBlue = false;
-   $server::AllowTeamPurple = false;
-   ```
+     ```
+     $server::TeamPlay = true;
+     $server::AllowTeamRed = false;
+     $server::AllowTeamYellow = true;
+     $server::AllowTeamBlue = false;
+     $server::AllowTeamPurple = false;
+     $MissionCycling::Stage0 = "TDM_Banter";
+     ```
 
-   `DM_DeathSounds` needs `$server::TeamPlay = false;`.
+   - Delete the other lines that begin with `$MissionCycling::Stage`.
+   - Start the server with `Starsiege.exe -s Server_Banter.cs`.
+
+   `DM_DeathSounds` needs a server file of its own, because team play is set once for the whole server. Make a copy of
+   `Server_DM_ALL.cs` and name it `Server_DeathSounds.cs`. Change its first map to
+   `$MissionCycling::Stage0 = "DM_DeathSounds";` and delete the other lines that begin with `$MissionCycling::Stage`. The
+   rest of that file is right. Start the server with `Starsiege.exe -s Server_DeathSounds.cs`.
 5. Drop in. In `TDM_Banter` drive south-west, to where your wingmen go. Do not shoot them: the game's own rule destroys
    your vehicle the first time you destroy one of your side, and throws you off the server the second time.
 6. **Before you host another map from the game's menu,** restart the game. `TDM_Banter` shuts out every team but Yellow, and
@@ -108,10 +118,11 @@ Your map's `.cs` file starts, as every stock deathmatch map's, with `exec("multi
 1. Below those two write `exec("deathSoundsLib.cs");`.
 2. Copy the function `vehicle::onDestroyed()` from `DM_DeathSounds.cs` into your map. **Has your map such a function
    already?** Then keep yours, and put `bnr_deathSound(%destroyed, %destroyer);` right below the lines that say the death
-   message.
+   message. Does your function call `antiTeamKill()` before that message? Then put the line above the `if` that belongs to
+   that call, not inside its brackets.
 
-That is all. In a Capture the Flag map copy the function from `CTFstdLib.cs` and add the line to it. That use was tried
-in a simulation only.
+That is all. In a Capture the Flag map copy the function from `CTFstdLib.cs` and put the line right above
+`// enforce the rules`: there the rules come before the death message. That use was tried in a simulation only.
 
 ## Talk in your own map
 
@@ -128,7 +139,8 @@ These steps are for deathmatch and team deathmatch maps. For Capture the Flag se
    computer's, and a line below them would never be reached.
 
 **In a Capture the Flag map** the functions of `CTFstdLib.cs` must stay, or the flags stop working. Copy `vehicle::onAdd()` and
-`vehicle::onDestroyed()` from that file, not from ours, and add our lines. If you write an `onMissionStart()`, its first line
+`vehicle::onDestroyed()` from that file, not from ours, and add our lines. The other two, `vehicle::onTargeted()` and
+`vehicle::onAttacked()`, take from `TDM_Banter.cs`: `CTFstdLib.cs` has none. If you write an `onMissionStart()`, its first line
 is `initGlobalVars();`. That use was tried in a simulation only.
 
 **Nobody talks?** Look for these: a player must be within 600 metres. The map needs `bnr_start();` and all four functions.
@@ -140,7 +152,7 @@ and no pilot number is used.
 
 ## Undo it
 
-Delete the files you put into `multiplayer` and the two copied `.mis` files. No file of the game was changed.
+Delete the files you put into `multiplayer`, the two copied `.mis` files and your server files. No file of the game was changed.
 
 ## Good to know
 

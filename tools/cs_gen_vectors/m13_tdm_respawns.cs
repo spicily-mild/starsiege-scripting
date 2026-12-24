@@ -1,5 +1,5 @@
 // Author: cs_gen vectors
-// Made with cs_gen.py 1.6 (Starsiege scripting tools)
+// Made with cs_gen.py 1.7 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 //
@@ -9,7 +9,7 @@
 //
 // Needs respawnLib.cs beside it (given with this tool; not yet run in the game).
 // The copy this script was made for has the sha256
-// 43ca8a2da7a9da5abffb0a960a653679a5f183b99133ba91d5a9c261ed5a5abc
+// d4b51ef6bfeafb81978e6cf990f6e8a10ed917d6ebfaa8fcefcee5251eff150a
 //
 // COMPUTER VEHICLES THAT COME BACK, and what the .mis must hold (you make it in the mission editor):
 // 1. The vehicles in the group MissionGroup/AI/walkers come back without a pod or a ship.

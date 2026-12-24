@@ -3,7 +3,7 @@
 // The war goes on from map to map. The first map allows only the vehicles, weapons and parts of the first period, the
 // next map those of the second too, and so on. Each player reads once what is new.
 // New and not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; one map of a dedicated server: 2026-12-24
 //
 // WHAT IT NEEDS: a 1.004 server. Players need no file, and the maps are not changed. One player or sixteen.
 //
@@ -12,6 +12,8 @@
 //   2. Write as the LAST line of your server file:   exec("periodsLib.cs");
 //      It has to be the last: it replaces the function setAllowedItems() of the server file.
 //   A short server file that uses it: Server_Periods.cs. TO UNDO: take the line out again and start the server anew.
+//   All maps then have the periods. For one map only, in the list of a server without that line: DM_Periods.cs shows
+//   the lines the map needs. The other maps are then left alone.
 //
 // HOW TO USE IT IN A GAME OF YOUR OWN (the Create Game screen)
 //   Write  exec("periodsLib.cs");  into the map's .cs, below the exec lines of the stock libraries. When the map is over
@@ -29,12 +31,13 @@
 //   * Computer vehicles are not touched by any of this.
 //
 // RETAIL 1.000 never calls setAllowedItems(), so there nothing changes from map to map. A map of your own can do it
-//   itself: DM_Periods.cs shows the line.
+//   itself: DM_Periods.cs shows the line. What it has forbidden stays forbidden on the maps after it.
 //
 // WITH OTHER SCRIPTS
 //   * An allowVehicle(), allowWeapon() or allowComponent() line in a map's .cs runs after this and wins, on that map.
-//   * In a game of your own the periods are for the map that loads this file only. At the next other map, or a campaign
-//     mission, all is allowed again that stock Server_DM_ALL.cs allows.
+//   * Where a map loads this file, and not the server file, the periods are for that map only. At the next other map, or
+//     a campaign mission, all is allowed again that stock Server_DM_ALL.cs allows. So do not put such a map into the
+//     list of a server that forbids something itself, as Server_TDM.cs does.
 //   * A map that defines a setAllowedItems() of its own ends the periods until the server is started again.
 //   * $server::TechLevelLimit and the limits of mass and combat value count as well. Set them to 0.
 //
@@ -54,10 +57,15 @@ $prd_again = true;                     // after the last period: true, the first
 
 // ---- the library's own ----
 
-// A game of one's own: the map the periods are for. While a map is only being picked in Create Game there is no
-// $server::Mission: the screen deletes every $server:: variable before it runs the map's .cs.
+// When a server file brings this library, no map has been loaded yet. Then the periods are for every map. loadMission()
+// in stdlib.cs sets this name before it runs a map's .cs.
+if ($CmdLineServer && $server::MissionFileName == "")
+   $prd_all = true;
+
+// Else: the map the periods are for. While a map is only being picked in Create Game there is no $server::Mission: the
+// screen deletes every $server:: variable before it runs the map's .cs.
 $prd_map = "";
-if (!$CmdLineServer)
+if (!$prd_all)
    $prd_map = $server::Mission;
 
 // ---- writing a list ----
@@ -180,10 +188,10 @@ prd_parts(115, 890, 910, 931);                              // largest human eng
 function setAllowedItems()
 {
    $prd_serial++;                      // ends the looks of the map before
-   if (!$CmdLineServer && (!isMultiplayer() || ($prd_map != "" && $server::Mission != $prd_map)))
+   if (!$prd_all && (!isMultiplayer() || ($prd_map != "" && $server::Mission != $prd_map)))
    {
-      prd_giveBack();                  // a campaign mission or another map after a game of one's own: this function is
-      return;                          // still there, and loadMission() calls it
+      prd_giveBack();                  // a campaign mission or another map after the map with the periods: this function
+      return;                          // is still there, and loadMission() calls it
    }
    if ($prd_count < 1)
    {
@@ -230,17 +238,30 @@ function setAllowedItems()
    // The maps' own callbacks would tell when somebody joins or drops in, but no map is changed here: so a look every 10
    // seconds. A dedicated server sets its clock to 0 at a load and then lets it jump to the time it has been up. So there
    // the first look is asked for by the time of the last one before the load, or it would run too early, and many times.
+   // After a map without the periods that time is not known: there the map itself asks, prd_onMissionStart().
    %wait = 30;
    if ($CmdLineServer)
+   {
+      if (!$prd_all)
+         return;
       %wait += $prd_clock;
+   }
    schedule("prd_look(" @ $prd_serial @ ", 0);", %wait);
 }
 
-// Once, when the periods are over: what stock Server_DM_ALL.cs allows. Create Game itself sets the vehicles anew, but not
-// the weapons and parts.
+// The last line of a map's onMissionStart(), for a dedicated server that has the periods on this map only. The clock is
+// right by then: the first player has dropped in. Everywhere else this does nothing.
+function prd_onMissionStart()
+{
+   if ($CmdLineServer && !$prd_all)
+      schedule("prd_look(" @ $prd_serial @ ", 0);", 10);
+}
+
+// What stock Server_DM_ALL.cs allows. A dedicated server gets it before each map without the periods, as from its own
+// server file. A hosted game once: Create Game itself sets the vehicles anew, but not the weapons and parts.
 function prd_giveBack()
 {
-   if ($prd_now == "")
+   if ($prd_now == "" && !$CmdLineServer)
       return;
    $prd_now = "";
    if ($version == "V 001.000r")
@@ -255,7 +276,7 @@ function prd_giveBack()
 
 function prd_look(%serial, %empty)
 {
-   if (%serial != $prd_serial || (!$CmdLineServer && $server::Mission != $prd_map))      // of the map before
+   if (%serial != $prd_serial || (!$prd_all && $server::Mission != $prd_map))      // of the map before
       return;
    $prd_clock = getSimTime();
    %count = playerManager::getPlayerCount();

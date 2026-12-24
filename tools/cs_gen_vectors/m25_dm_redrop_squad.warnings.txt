@@ -1,0 +1,1 @@
+ai_respawns.groups item 1.squad: in a deathmatch every vehicle is everybody's enemy: the members of this squad will shoot at each other

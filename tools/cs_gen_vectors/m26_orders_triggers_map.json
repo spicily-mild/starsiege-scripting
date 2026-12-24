@@ -1,0 +1,46 @@
+{
+ "ai_respawns": {
+  "groups": [
+   {
+    "group": "missiongroup\\ai\\walkers",
+    "orders": "MissionGroup/AI/path",
+    "way": "pod"
+   },
+   {
+    "group": "MissionGroup/AI/guards",
+    "way": "normal"
+   }
+  ]
+ },
+ "author": "cs_gen vectors",
+ "game_type": "tdm",
+ "hud_map_offset_x": -1400,
+ "hud_map_offset_y": 2400.0,
+ "kind": "map_script",
+ "mission_name": "TDM_On_Patrol",
+ "orders": [
+  {
+   "to": "MissionGroup/AI/path",
+   "who": "MissionGroup/AI/walkers"
+  },
+  {
+   "to": "MissionGroup\\RedBase",
+   "who": "MissionGroup\\AI\\guards\\one"
+  }
+ ],
+ "planet_sound": "mars",
+ "teams": [
+  "red",
+  "blue"
+ ],
+ "triggers": [
+  {
+   "class": "northGate",
+   "say": "<F2>Somebody is at the north gate."
+  },
+  {
+   "class": "cave",
+   "say": "It's dark."
+  }
+ ]
+}

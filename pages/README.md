@@ -30,6 +30,12 @@ Each tool has a guide at the end of its page, with one example step by step.
 On GitHub, a click on a file shows its text, not the tool. Use the download button above the text, or download the whole folder with
 **Code > Download ZIP** on the front page.
 
-The checker in these pages is version 1.7; `tools/cs_lint.py` in this download is version 1.8 and knows more.
+## What is inside
+
+Made on 2026-12-24.
+
+- The checker, version 1.9, the same as `tools/cs_lint.py`: in `add-a-ready-part.html`, `check-a-map.html`, `check-a-script.html`, `read-a-script.html`, `write-one-line.html`.
+- The generator, version 1.7, the same as `tools/cs_gen.py`: in `add-a-ready-part.html`, `add-computer-opponents.html`, `check-a-map.html`.
+- The ready-made libraries, as they are in `libraries/` of this download: in `add-a-ready-part.html`. `add-computer-opponents.html` holds two of them, `respawnLib.cs` and `horsemenNavs.cs`.
 
 Free to use and share; not to be sold. Starsiege is a game by Dynamix (1999).

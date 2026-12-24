@@ -1,5 +1,6 @@
 missions[0].script.mission_name: must not be given: it is the name of the mission, beside "script"
-missions[0].script.orders: a web page writes this into the finished script itself, and this tool cannot: build the script with that page, or take the key out
 missions[0].terrain.map: must be one of the 24 multiplayer maps or the 35 campaign missions of the game, such as DM_Avalanche or HA0
 missions[0].objects[1].kind: a flag belongs on a map with "game_type": "ctf" only
+missions[0].script.orders: sends computer vehicles, and the .mis will have none: a map made from a project holds drop points, turrets, flags and pads only. Bring your own .mis (own_mis), or take this out
 missions[0].objects: has no drop point with team "none": in a deathmatch no player could start
+missions[0].script.orders: must be a list of at least one object with the keys who and to

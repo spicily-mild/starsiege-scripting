@@ -28,14 +28,15 @@ battle.
 ## The rules
 
 - An enemy vehicle destroyed is 1 point. It is 2 points while the other side has at least twice as many players as yours.
+  What a computer vehicle destroys is always 1 point.
 - The first side with 8 points wins the battle. After 12 minutes the side with more points wins. As many on both sides:
   the front stands still, and the same map is played again.
 - The side that has been driven back needs fewer points: 7 on the map next to the middle, 6 on its last one.
 - Damaging your own side, or destroying yourself, gives nobody a point.
 - If you leave, or stay out of the field for a minute, you no longer count as a player of your side. Nobody wins a
   battle by leaving or by hiding.
-- If nobody at all is in the field, the battle waits for the next one to drop in, until its 12 minutes are up. When the
-  last player has left the server, the battle ends without a winner.
+- If nobody at all is in the field, the battle waits for the next one to drop in, until its 12 minutes are up. A minute
+  after the last player has left the server, the battle ends without a winner. Whoever comes next finds a fresh one.
 
 ## Who can play
 
@@ -62,9 +63,13 @@ All three go into the folder `multiplayer` of the game.
    wants a file of this name to be there; the map that is played is chosen by the script.
 2. Put the three files beside it.
 3. **From the game:** Multiplayer, Create Game, pick `TDM_Sector_War`, choose team play, set the time limit
-   to 60 and leave the frag limit empty.
-   **On a dedicated server:** copy `Server_TDM.cs`, give the copy a name of its own, and change these lines in it. Delete
-   the other `$MissionCycling::Stage` lines.
+   to 60 and leave the frag limit empty. This map switches Yellow and Purple off. Restart the game before you host
+   another map that needs them, for they may stay switched off.
+
+   **On a dedicated server** (one started on its own, for others to join): the server files lie in the game's main
+   folder, where `Starsiege.exe` is. Make a copy of `Server_TDM.cs` there, name it for example `Server_War_Maps.cs`, and
+   open the copy in Notepad. Change these lines where they stand. Do not write them a second time, because a later line
+   wins:
 
    ```
    $server::TeamPlay = true;
@@ -75,8 +80,10 @@ All three go into the folder `multiplayer` of the game.
    $server::TimeLimit = 60;
    $server::FragLimit = 0;
    $MissionCycling::Stage0 = "TDM_Sector_War";
-   $server::Mission = $MissionCycling::Stage0;
    ```
+
+   Delete the other lines that begin with `$MissionCycling::Stage`. Leave the rest. Start the server with
+   `Starsiege.exe -s Server_War_Maps.cs`.
 
 4. Join, choose Blue or Red, and drop in.
 
@@ -92,11 +99,12 @@ Write them in `TDM_Sector_War.cs`, below the line `exec("warBetweenMapsLib.cs");
 | `$wbm_goal` | `8` | points that win a battle |
 | `$wbm_minutes` | `12` | the longest a battle lasts, 1 or more |
 | `$wbm_help` | `1` | so many points fewer for each step the front is away from the middle. `0`: no help |
-| `$wbm_bots` | `4` | the most computer vehicles for a side with no player. `0`: none |
+| `$wbm_bots` | `4` | the most computer vehicles for a side with no player, 1 to 4. `0`: none |
 | `$wbm_pilot` | `18` | how good they are: `17` weak, `18` average, `20` good, `22` excellent, `24` elite |
 | `$wbm_file` | `"wbm_state.cs"` | the file of this war |
 
-With `$wbm_bots = 0;` a battle ends one minute after the last player of a side has left. The other side wins it if it is
+With `$wbm_bots = 0;` a battle ends one minute after the last player of a side has left the server or stays out of the
+field, or half a minute after he has dropped in on the other side. The side that still has players wins it if it is
 ahead. If not, the front stands still. This is the right setting when two clans fight a war of their own: with computer
 vehicles, one side alone can move the front.
 
@@ -111,8 +119,9 @@ wbm_sector("DM_Heavens_Peak", "Earth");
 
 - First the map's file name without `.cs`, spelled exactly; then the name the players read, in plain letters.
 - Take 3 to 9 maps, an odd number, so that there is a middle.
-- Every map needs drop points for Blue and Red. All the game's own `DM_` maps have them. Two are not suited:
-  in `DM_Fear_in_Isolation` both sides start in the same place, and `DM_Requiem_for_Gen_Lanz` moves players about.
+- Take only deathmatch maps (`DM_`) with drop points for Blue and Red. All the game's own `DM_` maps have them. One is
+  not suited: `DM_Requiem_for_Gen_Lanz` moves players about. Capture the flag maps (`CTF_`) do not work here.
+- When you host from the game's menu, leave out `DM_Impact` too: its meteor showers would go on on the maps after it.
 - Another number of maps begins a new war at the next start of the server.
 - For a second war beside this one, copy `TDM_Sector_War.cs` and its `.mis` under a new name. Copy `wbm_state.cs` too,
   and name the copy in `$wbm_file`.
@@ -141,6 +150,8 @@ next turn.
 - Back up `wbm_state.cs` if you care for the war. Change it by hand only while the server is off. If it is damaged, a new
   war begins and the wars won are lost.
 - If the server's own time limit, or an admin, ends the map during a battle, the side with more points has won it.
+  The time limit runs from the first drop-in. So with `$wbm_bots = 0;` a battle can be cut short if somebody has waited
+  alone for most of the hour.
 - One server for each game folder. Two would write over each other's war.
 
 ## Undo it

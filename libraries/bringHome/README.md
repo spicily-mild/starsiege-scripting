@@ -48,19 +48,32 @@ All of them go into the folder `multiplayer` in your Starsiege folder.
 2. Put `bringHomeLib.cs` and the map's `.cs` file beside it; for `TDM_BringHome` also `respawnLib.cs`.
 3. `TDM_BringHome` only: your Starsiege folder must have a folder named `Temp`. If there is none, make it.
 4. Start the game, choose Multiplayer, create a game and pick the map.
-5. On a dedicated server (one started on its own, with a server file such as `Server_TDM.cs`) add the map to the list
-   of maps in the server file. The lines there are numbered: take the next free number, for instance
-   `$MissionCycling::Stage16 = "DM_BringHome";`. For `TDM_BringHome` the server file must also say this. Change the
-   lines with these names, do not write them twice. They hold for every map of that server, so give it a server file
-   of its own:
+5. For a dedicated server (one started on its own, with a server file): the server files lie in the game's main folder,
+   where `Starsiege.exe` is. Make a copy of the one that fits, under a new name, and open the copy in Notepad. Change
+   the lines below where they stand. Do not write them a second time, because a later line wins. Then delete the other
+   lines that begin with `$MissionCycling::Stage`.
+
+   For the deathmatch, a copy of `Server_DM_ALL.cs`, named for example `Server_BringHome.cs`:
 
    ```
+   $server::FragLimit = 0;
+   $MissionCycling::Stage0 = "DM_BringHome";
+   ```
+
+   For the Cybrids, a copy of `Server_TDM_ALL.cs`, named for example `Server_BringHomeTeam.cs`. Its team lines hold for
+   every map of the server, so give this map a server of its own:
+
+   ```
+   $server::FragLimit = 0;
+   $MissionCycling::Stage0 = "TDM_BringHome";
    $server::TeamPlay = true;
    $server::AllowTeamYellow = true;
    $server::AllowTeamRed = false;
    $server::AllowTeamBlue = false;
    $server::AllowTeamPurple = false;
    ```
+
+   Start the server with `Starsiege.exe -s Server_BringHome.cs`, or with the other name.
 
 Set a time limit (20 minutes, say), and leave the frag limit at 0: the frag limit counts plain kills, not these
 points. When the time is up, kills still carried are lost. The next map load starts everybody at 0.
@@ -113,8 +126,7 @@ map made by a player, look into its `.cs`: a pad counts if its `trigger::onEnter
 ## Taking it out
 
 Delete the files you put into `multiplayer`, the new `.mis` copies among them (keep `respawnLib.cs` if another map
-uses it), and the map's line in the server file; the lines you changed there for `TDM_BringHome` go back to what they
-were. In a map of your own take out the lines above. No file of the game was changed.
+uses it), and the server files you made. In a map of your own take out the lines above. No file of the game was changed.
 
 ## Good to know
 

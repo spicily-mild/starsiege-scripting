@@ -37,6 +37,9 @@ language. This page does not replace its texts: it points to them, credits them 
 1. Work through `GETTING_STARTED.md`. It builds a first map script step by step, then explains the basics.
 2. Read the basics card, `BASICS.md`, before you write a line of your own.
 3. Follow the ten steps below, in order.
+4. To read a finished game mode with its notes, pick one of the community mods: the folder `docs/mods/` of the
+   release, with its list in `docs/mods/README.md`. Ready-made games for a server are in the folder `libraries/`
+   (`libraries/README.md`).
 
 Two more pages help along the way:
 
@@ -79,6 +82,9 @@ that carry them. The M.I.B. documents come with the MIB map packs. The scripts o
 - finding syntax errors (typing mistakes the game cannot read) in the console.
 
 If you find more than one copy, take `mib_scripting_tutorial_1.doc`: it is the cleaner one.
+
+The M.I.B. squad's own maps, read with notes, are on three pages of the community mods: `MIB_WEAPON_MAPS.md`,
+`MIB_GAME_MAPS.md` and `MIB_CAMPAIGN.md`.
 
 **Step 2, Console Basics and Console Stuff**, teaches:
 
@@ -157,7 +163,8 @@ function onMissionStart()
 - lists kept in global arrays: numbered `$global` variables, such as `$array[0]`, `$array[1]`;
 - logging.
 
-It also shows how a library changed over five versions: compare 3.2 with 3.51.
+It also shows how a library changed over five versions: compare 3.2 with 3.51. Its page in the community mods:
+`OVERRUN.md`.
 
 **Step 8, `arrayFunctions.cs`**, builds arrays with `eval`, a command that runs a piece of text as script.
 
@@ -174,7 +181,7 @@ These guides show how to change a vehicle or a weapon, and how to let players us
 
 ## Pages to keep open while you write
 
-These four pages were made from about 4,500 scripts together. They are in the folder `references/` of the skill
+These four pages were made from about 4,800 scripts together. They are in the folder `references/` of the skill
 `starsiege-cs-scripting`. A skill is a folder of notes packed for an AI assistant; you can read its pages yourself.
 
 | You want to know | Page |
@@ -189,11 +196,11 @@ These four pages were made from about 4,500 scripts together. They are in the fo
 
 The same `references/` folder holds copies of three pages named under "Start here":
 
-| Page | Its copy in the skill |
+| Page | Its copy in the skill's `references/` folder |
 |---|---|
-| `BASICS.md` | `references/basics.md` |
-| `READING_SCRIPTS.md` | `references/reading-scripts.md` |
-| `FIXING_SCRIPTS.md` | `references/fixing-scripts.md` |
+| `BASICS.md` | basics.md |
+| `READING_SCRIPTS.md` | reading-scripts.md |
+| `FIXING_SCRIPTS.md` | fixing-scripts.md |
 
 </details>
 
@@ -222,7 +229,7 @@ This page is a reading list, so almost no line needs a tag. This page and the ot
 | Tag | Known from |
 |---|---|
 | none | experienced scripters |
-| [S] | the scripts that came with the game |
+| [S] | the scripts and documents that came with the game |
 | [C] | community scripts and documents, credited by handle |
 | [R, 1.004] | a run of that version of the game |
 | [E] | reading the game's program. This is the weakest: doubt it first |

@@ -545,6 +545,34 @@ The mission editor came with the 1.003 patch. It starts when the game is started
      `LS::ApplyLandscape();` and `LS::ApplyTextures();`
 
   With the world's name in a variable, the call is `eval(Terrain:: @ %world @ "::setRules();");`.
+- **To give a world other ground textures or rules (step 3),** the columns of its `<world>.terrain.cs`, in the exe's own
+  words [E, 1.004]:
+  - `LS::addRule(group, altMin, altMax, altMean, altSdev, altWeight, adjWeight, slopeMin, slopeMax, slopeMean, slopeSdev,
+    slopeWeight, adjSlopes)`, 13 values;
+  - `LS::addTerrainTexture(file, sides, rotate, percent, type, elasticity, friction)`: `sides` is "the four character
+    terrain type id's" (`SSSS`); `rotate` is `$FALL` (any flip or turn) or `$FNONE` (none), set in stock `stdlib.cs`;
+    `type` is the world and the surface, `$TERRAIN_MARS | $TS3_PackedEarthType` (`mars.terrain.cs`) [S].
+- **To build the ground from a picture (step 4),** add a type of your own to a loose copy of `terrains.cs` (Super Powio,
+  Terrain Importer v1.00, 2005) [C; not run; 1.003 and later]. Stock's types are 0 to 5, so yours is 6, with the same
+  five entries as theirs:
+
+  ```
+  $terrainTypes[6, type]         = "import";         // the middle word of the function's name
+  $terrainTypes[6, description]  = "From a picture";
+  $terrainTypes[6, visDistance]  = 3000;
+  $terrainTypes[6, hazeDistance] = 1500;
+  $terrainTypes[6, screenSize]   = 70;
+
+  function Terrain::import::create(%seed)
+  {
+     LS::addCommand("load heightmap.bmp");
+     LS::addCommand("smooth 0.005 5");               // takes off the blockiness
+     LS::addCommand("normalize 0 200");              // the lowest and the highest ground, in metres
+  }
+  ```
+
+  The picture is a 256 x 256 `.bmp`, 8-bit grayscale, black the lowest, in one of the game's folders. The type then
+  stands in the New Mission window's list under its description (`newMission.cs`) [S].
 - Not known: a 1.000 replacement for any `ME::` command. Nearest to `ME::PasteFile`: a group of objects stored with
   `storeObject()` and brought back with `loadObject()` ([`commands.md`](../skills/starsiege-cs-scripting/references/commands.md) 2, their row). Whether `loadObject()` reads a file
   the editor saved is not known either.
@@ -706,7 +734,8 @@ On a terrain that comes with the game, players do not need your map's `.mis` and
 ### Multiplayer maps on campaign terrain
 
 A multiplayer map can use a terrain from the campaign. The community's map packs do it with a changed `repath.cs` on
-the host. That script tells the game which folders to look in. A change to it takes effect at the next start.
+the host. That script tells the game which folders to look in. Put it in the Starsiege folder, beside `Starsiege.exe`
+(keep a copy of the one that is there); a change to it takes effect at the next start.
 
 Players need nothing: the campaign terrain ships with every install.
 
@@ -721,7 +750,11 @@ Players need nothing: the campaign terrain ships with every install.
 - The stock `repath.cs` sets `$basePath` to `.;keymaps;faces;scripts;vehicles;logos;movies;sounds` (and the CD's
   folders), no campaign folder. Stock `console.cs` runs it once, at start-up, with `exec(repath);` [S].
 - The pack's readme puts the file in the multiplayer folder and says that with it "anyone could join your server without
-  having to copy the campaign terrain files to their multiplayer folder". Other readmes put it in the main folder [C].
+  having to copy the campaign terrain files to their multiplayer folder". Other readmes, and Slade's campaign packs, put
+  it in the main folder [C]. Stock `console.cs` runs `repath` before `multiplayer` is on the search path, and the game
+  looks for it first in the game folder and `scripts\` [S, E; read, not run]: so the main folder.
+- A map whose `.mis` names its terrain with the folder (`campaign\Cybrid (Advanced)\cd1.ted.vol`) may not need
+  `repath.cs` at all: other packs with such maps come without one [C]. This was not tried.
 - A client with a stock install joins such a map [C, the map packs' readmes].
 
 </details>

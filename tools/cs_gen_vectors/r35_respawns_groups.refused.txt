@@ -1,4 +1,4 @@
-ai_respawns.groups item 1: must be an object with the keys group, orders, place, way
+ai_respawns.groups item 1: must be an object with the keys group, orders, place, squad, way
 ai_respawns.groups item 2.group: is required: the path of the vehicles' group in the .mis, such as MissionGroup/AI/red
 ai_respawns.groups item 2.way: is required: normal, pod or ship
 ai_respawns.groups item 3.leader: is not a key of this kind (see the manual for the keys)

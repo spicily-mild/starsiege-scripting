@@ -61,7 +61,7 @@ and touch no file, so that they can be ported line for line to JavaScript and ga
 """
 import sys, os, json, hashlib, re, subprocess, csv, tempfile, shutil, math, itertools, struct
 
-VERSION = '1.6'
+VERSION = '1.7'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -93,8 +93,11 @@ SERVER_KEYS = ['allow_mixed_tech', 'combat_value_limit', 'components', 'custom_m
                'factory_veh_only', 'frag_limit', 'hostname', 'items_form', 'log_file', 'mass_limit', 'max_players', 'missions',
                'password', 'private', 'start_stage', 'team_combat_value_limit', 'team_damage', 'team_mass_limit',
                'team_play', 'teams', 'tech_level_limit', 'time_limit', 'vehicles', 'weapons']
-MAP_KEYS = ['ai_respawns', 'allow_deathmatch', 'allow_team_play', 'ctf', 'disable_teams', 'game_type', 'mission_log', 'mission_name', 'music', 'pads',
-            'planet_sound', 'player_pods', 'teams', 'weather_sound']
+MAP_KEYS = ['ai_respawns', 'allow_deathmatch', 'allow_team_play', 'ctf', 'disable_teams', 'game_type', 'hud_map_offset_x',
+            'hud_map_offset_y', 'mission_log', 'mission_name', 'music', 'orders', 'pads', 'planet_sound', 'player_pods', 'teams', 'triggers',
+            'weather_sound']
+MAP_ORDER_KEYS = ['to', 'who']
+MAP_TRIGGER_KEYS = ['class', 'say']
 ITEM_KEYS = ['all', 'off', 'on']
 PAD_KEYS = ['ammo_rate', 'heal_rate', 'pad_wait_time', 'zen_wait_time']
 CTF_KEYS = ['carrier_value', 'death_points', 'flag_time', 'flag_value', 'kill_points', 'max_flag_count']
@@ -112,8 +115,10 @@ PAD_VARS = [['heal_rate', '$healRate'], ['ammo_rate', '$ammoRate'], ['pad_wait_t
 RESPAWN_LIB = 'respawnLib.cs'
 RESPAWN_KEYS = ['cybrid_ship', 'groups', 'human_ship', 'pod_height', 'pod_sound', 'ship_hover', 'ship_jumper', 'ship_load',
                 'ship_longest', 'ship_lost', 'wait']
-RESPAWN_GROUP_KEYS = ['group', 'orders', 'place', 'way']
+RESPAWN_GROUP_KEYS = ['group', 'orders', 'place', 'squad', 'way']
+RESPAWN_REDROP = 'redrop'                                # rwn_add()'s word for the place: the drop points of the vehicle's own team
 RESPAWN_WAYS = ['normal', 'pod', 'ship']                 # rwn_add()'s own words
+SQUAD_FORMS = ['Delta', 'SingleFile', 'Pickup']          # the formations of datFormation.cs that begin with a place for the leader, 0,0,0
 RESPAWN_LOST = ['for_good', 'next_ship']                 # $rwn_shipLost's
 # each key and the setting of respawnLib.cs it changes, in the library's order
 RESPAWN_VARS = [['wait', '$rwn_wait'], ['pod_height', '$rwn_podHeight'], ['pod_sound', '$rwn_podSound'],
@@ -758,6 +763,42 @@ def respawn_path(c, g, key, at):
     return mission_check_path(c, at + '.' + key, g[key])
 
 
+def respawn_check_squad(c, g, at, facts, gt, dm_too):
+    """squad of a group: true for the library's own formation, or the name of one. dm_too: a host may start the map as a deathmatch."""
+    if not ('squad' in g):
+        return
+    v = g['squad']
+    if not is_bool(v):
+        if not is_str(v) or mission_class_fault(v) is not None:
+            c.err(at + '.squad', 'must be true, or the name of a formation: letters, digits and _ only, such as SingleFile')
+            return
+        names = sorted_keys(facts['formations'])
+        found = ''
+        i = 0
+        while i < len(names):
+            if lower_ascii(names[i]) == lower_ascii(v):
+                found = names[i]
+            i += 1
+        if found != '' and found != v:
+            c.err(at + '.squad', '"' + v + '" must be written "' + found + '", as the game\'s datFormation.cs has it')
+            return
+        most = facts['own_libraries'][RESPAWN_LIB]['squad_most']
+        if found == '':
+            c.warn(at + '.squad', 'the game has no formation "' + v + '" (datFormation.cs). You must make it yourself: write a line with '
+                   'newFormation() into the script, above the line with rwn_squad()')
+        elif facts['formations'][v] < most:
+            c.warn(at + '.squad', 'the formation "' + v + '" has ' + num_text(facts['formations'][v]) + ' places, the one of the leader among '
+                   'them: put no more vehicles into this group')
+    if v is not False and gt == 'dm':
+        c.warn(at + '.squad', 'in a deathmatch every vehicle is everybody\'s enemy: the members of this squad will shoot at each other')
+    elif v is not False and dm_too:
+        c.warn(at + '.squad', 'when a host starts this map as a deathmatch (allow_deathmatch), the members of this squad will shoot at each other')
+
+
+def respawn_has_squad(g):
+    return 'squad' in g and g['squad'] is not False
+
+
 def check_respawns(c, spec, facts, gt):
     """ai_respawns and player_pods of a map_script."""
     if 'player_pods' in spec:
@@ -807,8 +848,17 @@ def check_respawns(c, spec, facts, gt):
                 c.err(at + '.way', 'is required: normal, pod or ship')
             else:
                 way = check_enum(c, g, 'way', RESPAWN_WAYS, None, at + '.')
-            place = respawn_path(c, g, 'place', at)
+            redrop = is_str(get(g, 'place', None)) and lower_ascii(g['place']) == RESPAWN_REDROP
+            place = None
+            if redrop and g['place'] != RESPAWN_REDROP:
+                c.err(at + '.place', '"' + g['place'] + '" must be written "' + RESPAWN_REDROP + '" (the case matters)')
+            elif redrop and way == 'ship':
+                c.err(at + '.place', '"' + RESPAWN_REDROP + '" is not for a ship: it needs a landing place of its own. Give the path of a marker '
+                      'with open ground for 100 m round it')
+            elif not redrop:
+                place = respawn_path(c, g, 'place', at)
             orders = respawn_path(c, g, 'orders', at)
+            respawn_check_squad(c, g, at, facts, gt, get(spec, 'allow_deathmatch', False) is True)
             if place is not None and place != '':
                 places.append([at + '.place', place])
             if orders is not None and orders != '':
@@ -915,6 +965,97 @@ def check_map_prefix(c, name, gt):
     c.warn('mission_name', '"' + name + '" does not start with ' + ' or '.join(own) + '. You may keep it: some community maps go '
            'without. The beginning of the name tells players and server owners what is played there: DM_ deathmatch, TDM_ team '
            'deathmatch, CTF_ capture the flag.' + other + ' If you change the name, change that of the .mis too')
+
+
+def check_map_orders(c, spec):
+    """orders of a map_script: who goes where at the start."""
+    if not ('orders' in spec):
+        return
+    lst = spec['orders']
+    if not is_list(lst) or len(lst) < 1:
+        c.err('orders', 'must be a list of at least one object with the keys who and to')
+        return
+    squads = []                    # the groups that respawnLib.cs leads itself
+    r = get(spec, 'ai_respawns', None)
+    groups = get(r, 'groups', None) if is_obj(r) else None
+    i = 0
+    while is_list(groups) and i < len(groups):
+        if is_obj(groups[i]) and is_str(get(groups[i], 'group', None)) and respawn_has_squad(groups[i]):
+            squads.append(respawn_same_path(groups[i]['group']))
+        i += 1
+    seen = []
+    i = 0
+    while i < len(lst):
+        o = lst[i]
+        at = 'orders item ' + str(i + 1)
+        if not is_obj(o):
+            c.err(at, 'must be an object with the keys who and to')
+            i += 1
+            continue
+        check_keys(c, o, MAP_ORDER_KEYS, at + '.')
+        if not ('who' in o):
+            c.err(at + '.who', 'is required: the path of a computer vehicle, or of a group of them, in the .mis')
+        else:
+            v = mission_check_path(c, at + '.who', o['who'])
+            if v is not None:
+                low = respawn_same_path(v)
+                if contains(seen, low):
+                    c.err(at + '.who', '"' + v + '" has an order already: only the later one would count')
+                seen.append(low)
+                j = 0
+                while j < len(squads):
+                    if low == squads[j] or low.find(squads[j] + '/') == 0:
+                        c.err(at + '.who', '"' + v + '" is a squad of ai_respawns, or stands in one, and respawnLib.cs gives a squad all its orders. '
+                              'Write where it goes into the key orders of that group')
+                    elif squads[j].find(low + '/') == 0:
+                        # parseOrder() goes through a group and the groups inside it (read in 1.004's program)
+                        c.err(at + '.who', '"' + v + '" holds a squad of ai_respawns, and an order for a group goes to the groups inside it too. '
+                              'respawnLib.cs gives a squad all its orders: name the other vehicles or groups one by one')
+                    j += 1
+        if not ('to' in o):
+            c.err(at + '.to', 'is required: the path of what they guard, or of a group of markers they patrol, in the .mis')
+        else:
+            mission_check_path(c, at + '.to', o['to'])
+        i += 1
+
+
+def check_map_triggers(c, spec, facts):
+    """triggers of a map_script: what is said when a vehicle enters one."""
+    if not ('triggers' in spec):
+        return
+    lst = spec['triggers']
+    if not is_list(lst) or len(lst) < 1:
+        c.err('triggers', 'must be a list of at least one object with the keys class and say')
+        return
+    seen = []
+    i = 0
+    while i < len(lst):
+        o = lst[i]
+        at = 'triggers item ' + str(i + 1)
+        if not is_obj(o):
+            c.err(at, 'must be an object with the keys class and say')
+            i += 1
+            continue
+        check_keys(c, o, MAP_TRIGGER_KEYS, at + '.')
+        if not ('class' in o):
+            c.err(at + '.class', 'is required: the Script Class of the trigger in the .mis')
+        else:
+            v = o['class']
+            f = mission_class_fault(v)
+            if f is not None:
+                c.err(at + '.class', f)
+            elif contains(facts['library_triggers'], lower_ascii(v)):
+                c.err(at + '.class', '"' + v + '" is the Script Class of a pad or a flag of the game, and this function would take the place of the '
+                      'one the game has for it. Give your trigger a class of its own')
+            else:
+                if contains(seen, lower_ascii(v)):
+                    c.err(at + '.class', '"' + v + '" is the class of an earlier item: only the later function would count')
+                seen.append(lower_ascii(v))
+        if not ('say' in o):
+            c.err(at + '.say', 'is required: what everybody reads when a vehicle enters')
+        elif not is_str(o['say']) or not plain(o['say']) or has_quote_or_backslash(o['say']) or campaign_blank(o['say']):
+            c.err(at + '.say', 'must be plain text on one line, not empty and without " and \\' + bad_char(o['say'], False))
+        i += 1
 
 
 def check_map(c, spec, facts, exe):
@@ -1044,7 +1185,17 @@ def check_map(c, spec, facts, exe):
                 k = CTF_KEYS[i]
                 check_whole(c, o, k, None, CTF_MIN[k], BIG, '', 'ctf.')
                 i += 1
+    # the middle of the map view: both or none, as swarm_map
+    if ('hud_map_offset_x' in spec) or ('hud_map_offset_y' in spec):
+        check_whole(c, spec, 'hud_map_offset_x', None, -BIG, BIG, ' (whole metres: round a fraction)')
+        check_whole(c, spec, 'hud_map_offset_y', None, -BIG, BIG, ' (whole metres: round a fraction)')
+    if ('hud_map_offset_x' in spec) and not ('hud_map_offset_y' in spec):
+        c.err('hud_map_offset_y', 'is required with hud_map_offset_x (the maps set both)')
+    if ('hud_map_offset_y' in spec) and not ('hud_map_offset_x' in spec):
+        c.err('hud_map_offset_x', 'is required with hud_map_offset_y (the maps set both)')
     check_respawns(c, spec, facts, gt)
+    check_map_orders(c, spec)
+    check_map_triggers(c, spec, facts)
 
 
 def check(spec, facts):
@@ -1250,6 +1401,9 @@ def respawn_head(spec, facts, out):
         r = spec['ai_respawns']
         groups = r['groups']
         ship = False
+        redrop = False
+        squads = 0
+        still = []                     # the groups that nobody orders at the start
         out.append('//')
         out.append('// COMPUTER VEHICLES THAT COME BACK, and what the .mis must hold (you make it in the mission editor):')
         i = 0
@@ -1270,20 +1424,51 @@ def respawn_head(spec, facts, out):
                     out.append('// ' + str(i + 1) + '. The vehicles in the group ' + g['group'] + ' come back by drop pod.')
                 else:
                     out.append('// ' + str(i + 1) + '. The vehicles in the group ' + g['group'] + ' come back without a pod or a ship.')
-                if place == '':
+                if place == RESPAWN_REDROP:
+                    redrop = True
+                    out.append('//    They arrive at the next free drop point, as players do: see DROP POINTS below.')
+                elif place == '':
                     out.append('//    Each arrives where it stood at the start.')
                 else:
                     out.append('//    They arrive at ' + place + ':')
                     out.append('//    a marker, or a group of markers (one is taken at random).')
-            if orders == '':
+            if respawn_has_squad(g):
+                squads += 1
+                most = lib['squad_most']
+                if is_str(g['squad']) and g['squad'] in facts['formations'] and facts['formations'][g['squad']] < most:
+                    most = facts['formations'][g['squad']]
+                out.append('//    They are a squad, ' + num_text(most) + ' vehicles at most: one leads, the others follow in formation.')
+                if orders == '':
+                    out.append('//    The leader guards the place where he stood at the start.')
+                else:
+                    out.append('//    The leader guards ' + orders + ':')
+                    out.append('//    an object, or a group of markers he patrols.')
+            elif orders == '':
                 out.append('//    Then each guards the place where it stood at the start.')
             else:
                 out.append('//    Then they guard ' + orders + ':')
                 out.append('//    an object, or a group of markers they patrol.')
+            if not respawn_has_squad(g) and not map_orders_group(spec, g['group']):
+                still.append(str(i + 1))
             i += 1
+        if redrop:
+            # respawnLib.cs, "WHICH PLACE"
+            out.append('// DROP POINTS: this script cannot see whether the .mis has them. Look in the mission editor:')
+            if spec['game_type'] != 'dm' or get(spec, 'allow_team_play', True) is True:
+                out.append('// with teams, MissionGroup/DropPointGroup1 is for Yellow, 2 for Blue, 3 for Red and 4 for Purple. A team without a')
+                out.append('// group gets any drop point of the map, the players\' too.')
+            if spec['game_type'] == 'dm' or get(spec, 'allow_deathmatch', False) is True:
+                out.append('// In a deathmatch it is MissionGroup/DropPointGroup, the same as for the players.')
+            out.append('// Have as many drop points as vehicles that can come back at once: else some stand on top of each other.')
         # the library's own head: how to use it, 3; good to know
         out.append('// One side to a group. The vehicles stand in the group itself, not in a group inside it.')
-        out.append('// This script gives them no order at the start: only those that come back get one.')
+        if len(still) == len(groups):
+            out.append('// This script gives them no order at the start: only those that come back get one.')
+        elif len(still) > 0:
+            out.append('// No order at the start, only for those that come back: group ' + ', '.join(still) + '.')
+        if squads > 0:
+            # respawnLib.cs, "SQUADS"
+            out.append('// Give a squad no orders of your own, and put no player\'s vehicle into its group: the game would drive it for him.')
         out.append('// The game folder needs its folder Temp: the command that copies a vehicle writes a file there.')
         if ship:
             load = num_text(get(r, 'ship_load', lib['settings']['$rwn_shipLoad']))
@@ -1307,6 +1492,38 @@ def respawn_head(spec, facts, out):
     if 'player_pods' in spec:
         out.append('//')
         out.append('// Where a player drops in, a fireball comes down from the sky too. It leaves nothing on the ground.')
+
+
+def map_orders_group(spec, group):
+    """The key orders sends this group, a group round it or something in it somewhere at the start."""
+    lst = get(spec, 'orders', [])
+    low = respawn_same_path(group)
+    i = 0
+    while i < len(lst):
+        who = respawn_same_path(lst[i]['who'])
+        if who == low or low.find(who + '/') == 0 or who.find(low + '/') == 0:
+            return True
+        i += 1
+    return False
+
+
+def map_needs_head(spec, out):
+    """The head's part on orders and triggers: what the .mis must hold."""
+    if not ('orders' in spec) and not ('triggers' in spec):
+        return
+    out.append('//')
+    out.append('// The .mis must hold what this script names:')
+    lst = get(spec, 'orders', [])
+    i = 0
+    while i < len(lst):
+        out.append('// - the computer vehicle or the group ' + lst[i]['who'])
+        out.append('//   and what it guards or patrols, ' + lst[i]['to'])
+        i += 1
+    lst = get(spec, 'triggers', [])
+    i = 0
+    while i < len(lst):
+        out.append('// - a trigger with the Script Class ' + lst[i]['class'])
+        i += 1
 
 
 def respawn_copy(facts, library, name, first, last, out):
@@ -1367,6 +1584,7 @@ def build_map(spec, facts, out):
     respawns = 'ai_respawns' in spec or 'player_pods' in spec
     if respawns:
         respawn_head(spec, facts, out)
+    map_needs_head(spec, out)
     out.append('')
     out.append('$missionName = "' + name + '";')                                # DM_Template.cs, CTF_Template.cs
     out.append('')
@@ -1403,6 +1621,13 @@ def build_map(spec, facts, out):
             while i < len(changed):
                 out.append(changed[i])
                 i += 1
+    if 'hud_map_offset_x' in spec:
+        # after the exec lines: DM_Moonstrike.cs, CTF_Titanic_Assault.cs; the comment: DM_Twin_Siege.cs, DM_Heavens_Peak.cs.
+        # loadMission() (stdlib.cs) sets both 0 before it execs the map and reads them after it
+        out.append('')
+        out.append('// move the map')
+        out.append('$server::HudMapViewOffsetX = ' + num_text(spec['hud_map_offset_x']) + ';')
+        out.append('$server::HudMapViewOffsetY = ' + num_text(spec['hud_map_offset_y']) + ';')
     out.append('')
     out.append('function setDefaultMissionOptions()')
     out.append('{')
@@ -1485,6 +1710,19 @@ def build_map(spec, facts, out):
             g = groups[i]
             body.append('   rwn_add("' + cnh_script_path(g['group']) + '", "' + g['way'] + '", "' +
                         cnh_script_path(get(g, 'place', '')) + '", "' + cnh_script_path(get(g, 'orders', '')) + '");')
+            if respawn_has_squad(g):            # respawnLib.cs, "SQUADS"; TDM_Squads.cs
+                body.append('   rwn_squad("' + cnh_script_path(g['group']) + '", "' + (g['squad'] if is_str(g['squad']) else '') + '");')
+            i += 1
+    if 'orders' in spec:
+        # stock WAR_Martian_Standoff.cs: $yellowHerc1 = getObjectId("MissionGroup/yellowHercs/h1"); and in onMissionStart(), last,
+        # order( $yellowHerc1, guard, $yellowHerc1Path ); with the path as text. HA1.cs: order(getObjectId("..."), guard, ...);
+        if len(body) > 0:
+            body.append('')
+        body.append('   // where the computer vehicles go')
+        i = 0
+        while i < len(spec['orders']):
+            o = spec['orders'][i]
+            body.append('   order(getObjectId("' + cnh_script_path(o['who']) + '"), Guard, "' + cnh_script_path(o['to']) + '");')
             i += 1
     if len(body) > 0:
         out.append('')
@@ -1516,6 +1754,19 @@ def build_map(spec, facts, out):
             out.append('function ' + pads[i][1] + '::trigger::onContact(%this, %object)')
             out.append('{')
             out.append('   Zen::work(%this, %object, ' + pads[i][3] + ', $padWaitTime, true);')
+            out.append('}')
+            i += 1
+    if 'triggers' in spec:
+        # the function: stock DM_Lunacy.cs, EasterEgg::trigger::onEnter(%this, %object). There the player who enters reads the text;
+        # Say(0, 0, "..."), to everybody, is DM_Impact.cs's
+        i = 0
+        while i < len(spec['triggers']):
+            o = spec['triggers'][i]
+            out.append('')
+            out.append('// a vehicle enters a trigger of the Script Class ' + o['class'] + ': everybody reads this')
+            out.append('function ' + o['class'] + '::trigger::onEnter(%this, %object)')
+            out.append('{')
+            out.append('   say(0, 0, "' + o['say'] + '");')
             out.append('}')
             i += 1
     if respawns:
@@ -6360,8 +6611,14 @@ def check_mode_on_stock_map(c, spec, facts, exe):
             sub['drop_zones'] = spec['drop_zones']
         check_overrun_map(c, sub, facts, exe)
         mos_check_start(c, spec, facts, m, stock)
-    if len(m['own_handlers']) > 0:
-        c.warn('stock_map', 'the script that came with ' + stock + ' also has functions for: ' + ', '.join(m['own_handlers']) +
+    missing = []
+    i = 0
+    while i < len(m['own_handlers']):
+        if not contains(m['own_without_effect'], m['own_handlers'][i]):
+            missing.append(m['own_handlers'][i])
+        i += 1
+    if len(missing) > 0:
+        c.warn('stock_map', 'the script that came with ' + stock + ' also has functions for: ' + ', '.join(missing) +
                '. They are not in the new script, so what they did is missing there')
     if lower_ascii(stock).find('ctf_') == 0:
         c.warn('stock_map', stock + ' is a capture the flag map. Its flags stand there, but nobody can take them')
@@ -7828,7 +8085,7 @@ PROJECT_DERIVED = [['author', 'stands at the top of the project'], ['exe', 'stan
                    ['mission_name', 'is the name of the mission, beside "script"'], ['planet', 'stands beside "script", in the mission'],
                    ['next_mission', 'follows from the order of the missions'], ['own_code', 'stands beside "script", in the mission'],
                    ['mis_made', 'follows from own_mis'], ['patrols', 'follows from the key patrol of the groups']]
-PROJECT_PAGE_KEYS = ['hud_map_offset_x', 'hud_map_offset_y', 'orders', 'triggers']      # a page writes these lines into the finished map script itself
+PROJECT_MAP_ONLY = ['orders', 'triggers']      # keys of map_script that no other kind of script has
 # the key that holds the mission's file name in the other kinds a map's script can be ('' : its script is not told its file name)
 PROJECT_MAP_KINDS = {'cinematic': 'name', 'cnh_map': 'mission_name', 'hunter_map': 'mission_name', 'map_script': 'mission_name',
                      'mercs_sandd_map': 'map_name', 'mode_on_stock_map': 'mission_name', 'nasherc_map': 'file_name', 'overrun_convoy_map': '',
@@ -8098,14 +8355,14 @@ def project_put_place(p, m, o, key):
     return out
 
 
-def project_script(m, page_too):
-    """The keys of a mission's script that are its own. page_too: those a page writes into the script too."""
+def project_script(m, all_keys):
+    """The keys of a mission's script that are its own. all_keys: false leaves out those of PROJECT_MAP_ONLY, which are refused before."""
     s = get(m, 'script', {})
     out = {}
     keys = sorted_keys(s)
     i = 0
     while i < len(keys):
-        derived = not page_too and contains(PROJECT_PAGE_KEYS, keys[i])
+        derived = not all_keys and contains(PROJECT_MAP_ONLY, keys[i])
         j = 0
         while j < len(PROJECT_DERIVED):
             if PROJECT_DERIVED[j][0] == keys[i]:
@@ -8189,7 +8446,7 @@ def project_spec(p, facts):
                 i += 1
     else:
         m = p['missions'][0]
-        out = project_script(m, False)
+        out = project_script(m, get(get(m, 'script', {}), 'kind', 'map_script') == 'map_script')
         if not ('kind' in out):
             out['kind'] = 'map_script'
         if out['kind'] == 'map_script':
@@ -8568,12 +8825,29 @@ def project_check_script_places(c, p, m, at, known):
         if r is not None and not own:
             c.err(at + 'script.ai_respawns', 'names groups of vehicles, and the .mis will have none: a map made from a project holds drop points, '
                   'turrets, flags and pads only. Bring your own .mis (own_mis), or take this out')
+        if not own:
+            if kind == 'map_script' and 'orders' in s:
+                c.err(at + 'script.orders', 'sends computer vehicles, and the .mis will have none: a map made from a project holds drop points, turrets, '
+                      'flags and pads only. Bring your own .mis (own_mis), or take this out')
+            if kind == 'map_script' and 'triggers' in s:
+                c.err(at + 'script.triggers', 'needs a trigger of your own, and the .mis will have only those of its pads and flags. Bring your own '
+                      '.mis (own_mis), or take this out')
             return
+        lst = get(s, 'orders', None)
+        i = 0
+        while kind == 'map_script' and is_list(lst) and i < len(lst):
+            if is_obj(lst[i]):
+                project_check_typed(c, p, m, at + 'script.orders[' + str(i) + '].who', get(lst[i], 'who', None), known)
+                project_check_typed(c, p, m, at + 'script.orders[' + str(i) + '].to', get(lst[i], 'to', None), known)
+            i += 1
         lst = get(r, 'groups', None) if is_obj(r) else None
         i = 0
         while is_list(lst) and i < len(lst):
             keys = ['group', 'place', 'orders']
             j = 0
+            v = get(lst[i], 'place', None) if is_obj(lst[i]) else None
+            if is_str(v) and lower_ascii(v) == RESPAWN_REDROP:
+                keys = ['group', 'orders']         # a word of respawnLib.cs, no path; its case is check_respawns()'s
             while is_obj(lst[i]) and j < len(keys):
                 project_check_typed(c, p, m, at + 'script.ai_respawns.groups[' + str(i) + '].' + keys[j], get(lst[i], keys[j], None), known)
                 j += 1
@@ -8654,9 +8928,9 @@ def project_check_script_keys(c, p, m, at):
                 if not known:
                     text += '. And no mission of the project is called "' + v + '"'
             c.err(at + 'script.' + k, text)
-        elif p['type'] == 'map' and contains(PROJECT_PAGE_KEYS, k):
-            c.err(at + 'script.' + k, 'a web page writes this into the finished script itself, and this tool cannot: build the script with that '
-                  'page, or take the key out')
+        elif p['type'] == 'map' and kind != 'map_script' and contains(PROJECT_MAP_ONLY, k):
+            c.err(at + 'script.' + k, 'is a key of map_script only: in this kind of script the functions it needs belong to the library of the mode. '
+                  'Take the key out, and write the lines into the finished script yourself')
         i += 1
     if 'kind' in s and p['type'] == 'campaign':
         c.err(at + 'script.kind', 'must not be given: every mission of a campaign is a campaign_mission')
@@ -9419,11 +9693,12 @@ def stock_map_facts(rows, script, pads, planets, weathers):
     out['weather_sounds'] = [w for w in called if w in weathers]
     out['music'] = re.findall(r'"([^"]+)"', re.search(r'cdAudioCycle\(([^)]*)\)', text).group(1))
     own = []
+    without_effect = []
     neutral = re.compile(r'^function turret::onAdd\(%this\)\s*\{\s*if\(\$server::TeamPlay == false\)\s*\{\s*'
                          r'setTeam\(%this, \*IDSTR_TEAM_NEUTRAL\);\s*\}\s*\}', re.M)
     if neutral.search(text) and all(not i.get('team') for p, t, i in rows if mis_tree.class_name(t) == 'Turret'):
-        text = neutral.sub('', text)                # it makes the turrets neutral in a deathmatch, as they are in the .mis
-    for m in re.finditer(r'^function (?:(\w+)::)?(trigger|structure|turret)::\w+\(', text, re.M | re.I):
+        without_effect.append('every turret')       # it makes the turrets neutral in a deathmatch, as they are in the .mis
+    for m in re.finditer(r'^function (?:(\w+)::)?(trigger|structure|turret|vehicle|player)::\w+\(', text, re.M | re.I):
         word = m.group(1) or 'every ' + m.group(2).lower()
         if (m.group(1) is None or (word.lower() in known and word.lower() not in classes)) and word.lower() not in [w.lower() for w in own]:
             own.append(word)
@@ -9436,6 +9711,7 @@ def stock_map_facts(rows, script, pads, planets, weathers):
                 ''.join(m.group(3).split()).lower() != stock.get((m.group(1) + '::' + m.group(2)).lower())):
             own.append(m.group(1))
     out['own_handlers'] = own
+    out['own_without_effect'] = without_effect
     return out
 
 
@@ -9488,6 +9764,7 @@ def own_library_facts(root, sources):
             body = text[text.index('\nfunction rwn_shipId('):]
             out[name]['ships'] = sorted(int(n) for n in re.findall(r'%id == (\d+)', body[:body.index('\n}')]))
             body = text[text.index('\nfunction rwn_shipMax('):]
+            out[name]['squad_most'] = int(re.search(r'^\$rwn_squadMost = (\d+);', text, re.M).group(1))
             out[name]['ship_load_max'] = int(re.search(r'%max > (\d+)', body[:body.index('\n}')]).group(1))
         if name == 'horsemenNavs.cs':
             # the maps of its own list with their places, and the shortest way between two bases of one map, whole metres
@@ -9526,6 +9803,31 @@ def stock_callback_facts(vol, sources):
                 raise RuntimeError('%s: %s is not plain text' % (lib, name))
             out[lib][name] = got
     return out
+
+
+def formation_facts(vol, sources):
+    """facts.json's "formations": {name: how many places it has}, from the lines newFormation(name, x, y, z, ...); of datFormation.cs."""
+    path = vol['datformation.cs']
+    sources['1.004/datformation.cs'] = sha_file(path)
+    out = {}
+    for m in re.finditer(r'^[ \t]*newFormation\(\s*(\w+)\s*,([^)]*)\)', read_text(path), re.M | re.I):
+        n = len(m.group(2).split(','))
+        if n % 3 or m.group(1) in out:
+            raise RuntimeError('datFormation.cs: %s does not read as expected' % m.group(1))
+        out[m.group(1)] = n // 3
+    return out
+
+
+def library_trigger_facts(vol, sources):
+    """facts.json's "library_triggers": the script classes, lower case, for which a stock library of the multiplayer maps has a function
+    of a trigger: the pads and the flags."""
+    out = set()
+    for name in ('missionStdLib.cs', 'multiplayerStdLib.cs', 'DMstdLib.cs', 'CTFstdLib.cs'):
+        path = vol[name.lower()]
+        sources['1.004/' + name.lower()] = sha_file(path)
+        for m in re.finditer(r'^[ \t]*function[ \t]+(\w+)::trigger::\w+', read_text(path), re.M | re.I):
+            out.add(m.group(1).lower())
+    return sorted(out)
 
 
 def library_facts(root, sources):
@@ -9697,6 +9999,8 @@ def make_facts(root=None):
             'own_libraries': own,
             'horsemen_server': horsemen_server_facts(root, sources),
             'stock_pads': stock_pads,
+            'formations': formation_facts(vol, sources),
+            'library_triggers': library_trigger_facts(vol, sources),
             'overrun_range': overrun_range(root),
             'grounds': ground_facts(root, sources),
             'flyers': [int(n) for n in re.findall(r'^buildFlyer\(\s*(\d+)', read_text(vol['datvehicle.cs']), re.M)],
@@ -9873,6 +10177,8 @@ def key_lists(facts):
         'spoils': spoils,
         'player_pods': [row('meteor', 'A fireball')],
         'ways': [row('normal', 'On the spot'), row('pod', 'By drop pod'), row('ship', 'By dropship', game_type=['tdm', 'ctf'])],
+        'squad_forms': [row(True, 'A wedge, as the library has it'), row(False, 'No squad: each for himself')] +
+                       [row(n, n + ' (%d places)' % facts['formations'][n]) for n in SQUAD_FORMS],
         'ship_lost': [row('for_good', 'Gone for good'), row('next_ship', 'They come with the next ship')],
         'ships': [row(n, ship_names[n]) for n in facts['own_libraries'][RESPAWN_LIB]['ships']],
         'tech': tech,
@@ -10105,9 +10411,15 @@ def keys_map(facts):
                         sample='pod', rule='A ship needs a landing place, and there is none in a deathmatch.'),
                     key_path('place', 'Where they come back', 'A marker, or a group of markers of which one is taken by chance.',
                              ['ESNavMarker', 'SimMarker', 'SimDropPoint', 'SimGroup'], 'MissionGroup/AI/landing',
-                             may_be_empty=True, default_text='where each stood at the start'),
+                             may_be_empty=True, words=[RESPAWN_REDROP], default_text='where each stood at the start',
+                             rule='In the place of a path you can write the word redrop: they come back at the drop points of their team, as '
+                                  'players do. Not for a ship.'),
                     key_path('orders', 'What they guard', 'An object they guard, or a group of markers between which they patrol.', [],
-                             'MissionGroup/AI/path', may_be_empty=True, default_text='the place where each stood at the start')]),
+                             'MissionGroup/AI/path', may_be_empty=True, default_text='the place where each stood at the start'),
+                    key('squad', 'A squad', 'choice', 'Whether the group is one squad: one leads, the others follow in formation.', level='more',
+                        list='squad_forms', other_values=True, chars='name', max_length=CAMPAIGN_NAME_MAX, default=False, sample=True,
+                        rule='At most 9 vehicles. In a deathmatch the members are enemies. Give a squad no line in the list of first orders. '
+                             'A formation of your own needs a line newFormation() in the script.')]),
                 setting('wait', 'Wait', 'How long it takes until a vehicle comes back.', 1, BIG, '$rwn_wait', unit='seconds',
                         rule='It counts for groups that come back on the spot or by pod.'),
                 setting('pod_height', 'Height of a pod', 'How high above the ground a pod starts to fall.', RESPAWN_HEIGHT_MIN, RESPAWN_HEIGHT_MAX,
@@ -10127,6 +10439,22 @@ def keys_map(facts):
                     sample=own['$rwn_human'], level='more', rule=ship),
                 key('cybrid_ship', 'Ship for Cybrids', 'choice', 'The ship that brings Cybrid vehicles.', list='ships', default=own['$rwn_cybrid'],
                     sample=own['$rwn_cybrid'], level='more', rule=ship)]),
+        key('orders', 'First orders', 'rows', 'Where computer vehicles go when the game begins.', level='more', min_items=1,
+            default_text='they stand where the map has them', keys=[
+                key_path('who', 'Who', 'A computer vehicle, or a group of them.', ['Herc', 'Tank', 'Flyer', 'SimGroup'], 'MissionGroup/AI/guards',
+                         required=True, unique=True),
+                key_path('to', 'Where to', 'An object they guard, or a group of markers between which they patrol.', [], 'MissionGroup/AI/path',
+                         required=True)]),
+        key('triggers', 'Texts at triggers', 'rows', 'What everybody reads when a vehicle enters a trigger of the map.', level='more', min_items=1,
+            default_text='nothing is said', keys=[
+                key('class', 'Script Class', 'text', 'The Script Class that the trigger has in the .mis.', required=True, unique=True, chars='name',
+                    min_length=1, max_length=CAMPAIGN_NAME_MAX, sample='myGate',
+                    rule='It does not start with a digit or with ID, and is none of the classes of the pads and flags of the game.'),
+                key('say', 'Text', 'colour_text', 'The text.', required=True, chars='no_quotes', not_blank=True, sample='Somebody is at the gate.')]),
+        key_number('hud_map_offset_x', 'Middle of the overhead map, east', 'The X of the middle of the map view.', -BIG, BIG, 0, default_text='the middle of the ground',
+                   unit='metres', together='hud_map_offset_y', level='more', rule='Give both numbers, or none.'),
+        key_number('hud_map_offset_y', 'Middle of the overhead map, north', 'The Y of the middle of the map view.', -BIG, BIG, 0, default_text='the middle of the ground',
+                   unit='metres', together='hud_map_offset_x', level='more', rule='Give both numbers, or none.'),
         key('player_pods', 'Where a player drops in', 'choice', 'Shows a falling fireball where a player drops in.', level='more',
             list='player_pods', default_text='nothing is shown', sample='meteor',
             rule='The script then needs respawnLib.cs beside it, which comes with this tool. It has not been run in the game yet.'),
@@ -10981,6 +11309,31 @@ VECTORS = [
                                'planet_sound': 'europa'},
      'a planet whose function is empty and for which the game has no other sound: the ice sounds are suggested (warning)'),
     # ---- refusals ----
+    ('m24_tdm_redrop_squads', {'kind': 'map_script', 'author': A, 'game_type': 'tdm', 'mission_name': 'TDM_They_Follow', 'allow_deathmatch': True,
+                               'ai_respawns': {'groups': [{'group': 'MissionGroup/AI/red', 'way': 'normal', 'place': 'redrop', 'squad': True,
+                                                           'orders': 'MissionGroup/AI/path'},
+                                                          {'group': 'MissionGroup\\AI\\blue', 'way': 'pod', 'place': 'redrop', 'squad': 'Pickup'},
+                                                          {'group': 'MissionGroup/AI/riders', 'way': 'ship', 'place': 'MissionGroup/AI/landing',
+                                                           'squad': 'myWedge'},
+                                                          {'group': 'MissionGroup/AI/guards', 'way': 'pod', 'place': '', 'squad': False}]}},
+     'computer vehicles that come back at the drop points of their team, and three squads: the library\'s formation, one with seven places, one '
+     'the author must make'),
+    ('m25_dm_redrop_squad', {'kind': 'map_script', 'author': A, 'game_type': 'dm', 'mission_name': 'DM_Enemies_All', 'allow_team_play': False,
+                             'ai_respawns': {'groups': [{'group': 'MissionGroup/AI', 'way': 'normal', 'place': 'redrop', 'squad': 'SingleFile'}]}},
+     'a deathmatch with a squad, whose members are enemies (a warning)'),
+    ('m26_orders_triggers_map', {'kind': 'map_script', 'author': A, 'game_type': 'tdm', 'mission_name': 'TDM_On_Patrol', 'teams': ['red', 'blue'],
+                                 'planet_sound': 'mars', 'hud_map_offset_x': -1400, 'hud_map_offset_y': 2400.0,
+                                 'orders': [{'who': 'MissionGroup/AI/walkers', 'to': 'MissionGroup/AI/path'},
+                                            {'who': 'MissionGroup\\AI\\guards\\one', 'to': 'MissionGroup\\RedBase'}],
+                                 'triggers': [{'class': 'northGate', 'say': '<F2>Somebody is at the north gate.'}, {'class': 'cave', 'say': 'It\'s dark.'}],
+                                 'ai_respawns': {'groups': [{'group': 'missiongroup\\ai\\walkers', 'way': 'pod', 'orders': 'MissionGroup/AI/path'},
+                                                            {'group': 'MissionGroup/AI/guards', 'way': 'normal'}]}},
+     'first orders, texts at two triggers and the middle of the map view, beside computer vehicles that come back'),
+    ('m27_ctf_orders_only_crlf', {'kind': 'map_script', 'author': A, 'line_end': 'crlf', 'game_type': 'ctf', 'mission_name': 'CTF_Watched',
+                                  'teams': ['blue', 'purple'], 'orders': [{'who': 'MissionGroup/BlueBase/guard', 'to': 'MissionGroup/BlueBase/blueFlag'}]},
+     'capture the flag with one order: initGlobalVars() stays the first line; CR LF line ends'),
+    ('m28_dm_triggers_only', {'kind': 'map_script', 'author': A, 'exe': '1000', 'game_type': 'dm', 'mission_name': 'DM_Whispers',
+                              'triggers': [{'class': '_pit', 'say': 'A step too far.'}]}, 'a text at a trigger and nothing else: no onMissionStart()'),
     ('r01_not_object', ['kind', 'map_script'], 'refused: the spec is not an object'),
     ('r02_no_kind', {'author': A}, 'refused: no kind'),
     ('r03_kind_case', {'kind': 'Map_Script', 'author': A}, 'refused: kind in the wrong case'),
@@ -11116,6 +11469,25 @@ VECTORS = [
     ('r44_empty_name', {'kind': 'map_script', 'author': A, 'game_type': 'dm', 'mission_name': ''}, 'refused: an empty map name'),
     ('r45_name_of_a_library', {'kind': 'map_script', 'author': A, 'game_type': 'dm', 'mission_name': 'dmSTDlib'},
      'refused: the name of a script that maps load'),
+    ('r47_redrop_and_squad', {'kind': 'map_script', 'author': A, 'game_type': 'tdm', 'mission_name': 'TDM_A',
+                              'ai_respawns': {'groups': [{'group': 'MissionGroup/a', 'way': 'ship', 'place': 'redrop', 'squad': 'delta'},
+                                                         {'group': 'MissionGroup/b', 'way': 'pod', 'place': 'reDrop', 'squad': ''},
+                                                         {'group': 'MissionGroup/c', 'way': 'pod', 'orders': 'redrop', 'squad': 'my wedge'},
+                                                         {'group': 'MissionGroup/d', 'way': 'pod', 'squad': 1}]}},
+     'refused: a ship at a drop point, redrop in another case or in the place of the orders, squads that are no formation\'s name'),
+    ('r48_squad_with_an_order', {'kind': 'map_script', 'author': A, 'game_type': 'tdm', 'mission_name': 'TDM_A',
+                                 'orders': [{'who': 'missiongroup\\AI\\red', 'to': 'MissionGroup/p'}, {'who': 'MissionGroup/AI/red/one', 'to': 'MissionGroup/p'},
+                                            {'who': 'MissionGroup/AI/reds', 'to': 'MissionGroup/p'}, {'who': 'MissionGroup/AI', 'to': 'MissionGroup/p'}],
+                                 'ai_respawns': {'groups': [{'group': 'MissionGroup/AI/red', 'way': 'pod', 'squad': True}]}},
+     'refused: a first order for a squad, for one of its vehicles and for the group round it; the group with the longer name may have one'),
+    ('r49_orders_triggers', {'kind': 'map_script', 'author': A, 'game_type': 'ctf', 'mission_name': 'CTF_A', 'hud_map_offset_x': 1.5,
+                             'orders': ['MissionGroup/a', {}, {'who': 'a', 'to': '@b', 'x': 1}, {'who': 'MissionGroup/a', 'to': 'MissionGroup/b'},
+                                        {'who': 'missiongroup\\A', 'to': 'MissionGroup/c'}],
+                             'triggers': [5, {}, {'class': 'BlueFlagTrigger', 'say': 'a "b"'}, {'class': 'zenheal', 'say': ''},
+                                          {'class': '1st', 'say': 'caf\u00e9'}, {'class': 'gate', 'say': 'a'}, {'class': 'GATE', 'say': 5, 'who': 'a'}]},
+     'refused: orders without a path or twice for one, triggers with a class of the game or twice with one, texts a script cannot hold, half a place'),
+    ('r50_empty_lists', {'kind': 'map_script', 'author': A, 'game_type': 'dm', 'mission_name': 'DM_A', 'orders': [], 'triggers': {},
+                         'hud_map_offset_y': 0}, 'refused: no order in the list, triggers that are no list, half a place'),
     ('r46_name_of_a_device', {'kind': 'map_script', 'author': A, 'game_type': 'dm', 'mission_name': 'NUL'},
      'refused: a name Windows keeps for a device'),
 ]
@@ -12503,6 +12875,22 @@ PROJECT_VECTORS = [
         {'group': 'MissionGroup\\AI\\red', 'way': 'pod', 'place': 'MissionGroup/AI/mark', 'orders': ''}]}}, None, terrain=None, own_mis=True),
      'a team deathmatch map whose .mis is the author\'s and at hand, with computer vehicles that come back',
      {'mis': {'tdm_mine': ['missiongroup', 'missiongroup/ai', 'missiongroup/ai/red', 'missiongroup/ai/mark']}, 'code': {}}),
+    ('pj12_edited_map', pj_map('TDM_Edited', {'game_type': 'tdm', 'teams': ['red', 'blue'], 'hud_map_offset_x': 120, 'hud_map_offset_y': -340,
+        'orders': [{'who': 'MissionGroup/AI/red', 'to': 'MissionGroup/AI/path'}], 'triggers': [{'class': 'myGate', 'say': 'Somebody is here.'}],
+        'ai_respawns': {'groups': [{'group': 'MissionGroup/AI/blue', 'way': 'pod', 'place': 'redrop', 'squad': True}]}}, None, terrain=None, own_mis=True),
+     'a map changed by hand: first orders, a text at a trigger, the middle of the map view, a squad that comes back at drop points',
+     {'mis': {'tdm_edited': ['missiongroup', 'missiongroup/ai', 'missiongroup/ai/red', 'missiongroup/ai/path', 'missiongroup/ai/blue']}, 'code': {}}),
+    ('pj13_map_view', pj_map('DM_Off_Centre', {'game_type': 'dm', 'hud_map_offset_x': 3000, 'hud_map_offset_y': 0}, [pj_drop(1, 'none', 3000, 10)]),
+     'a map made from the project with the middle of the map view', None),
+    ('pjr27_orders_and_triggers', pj_map('DM_Nobody', {'game_type': 'dm', 'orders': [{'who': 'MissionGroup/a', 'to': 'MissionGroup/b'}],
+        'triggers': [{'class': 'myGate', 'say': 'a'}], 'ai_respawns': {'groups': [{'group': 'MissionGroup/c', 'way': 'pod'}]}}, [pj_drop(1, 'none', 0, 0)]),
+     'refused, all at once: orders, vehicles that come back and texts at triggers on a map that will have neither computer vehicles nor triggers of the author\'s', None),
+    ('pjr28_orders_paths', pj_map('DM_Paths', {'game_type': 'dm', 'orders': [5, {'who': '@red', 'to': 'MissionGroup/b'}, {'who': 'MissionGroup/a', 'to': 'MissionGroup/gone'}]},
+        None, terrain=None, own_mis=True), 'refused: orders with paths that the author\'s own .mis does not have',
+     {'mis': {'dm_paths': ['missiongroup', 'missiongroup/a', 'missiongroup/b']}, 'code': {}}),
+    ('pjr29_orders_in_another_kind', pj_map('SWARM_Mine', {'kind': 'swarm_map', 'mission_name': 'SWARM_Mine', 'hud_map_offset_x': 0, 'hud_map_offset_y': 0,
+        'orders': [], 'triggers': []}, None, terrain=None, own_mis=True),
+     'refused: orders and triggers in a kind of script that has no such keys; the middle of the map view is one of its own', None),
     ('pj09_all_objects', pj_campaign(
         pj_mission('all1', [
             PJ_DROP, dict(PJ_HERC, pilot=16, above=0.5, name='Lead'), dict(PJ_HERC, id='h2', group='@g2', vehicle=130, above=17.6),
@@ -12580,7 +12968,7 @@ PROJECT_VECTORS = [
      'refused: a flag with a name, two of one team, one of another; a pad of nobody; a vehicle on a map; no purple base; a team without a drop point', None),
     ('pjr14_dm', pj_map('DM_Bad', {'game_type': 'dm', 'orders': [], 'mission_name': 'DM_Other'}, [
         pj_drop(1, 'blue', 0, 0), {'id': 'f1', 'kind': 'flag', 'team': 'blue', 'x': 0, 'y': 0}], terrain={'map': 'DM_My_Land'}),
-     'refused: a deathmatch without a drop point for everybody, a flag in it, ground that is not the game\'s, a key only a web page writes', None),
+     'refused: a deathmatch without a drop point for everybody, a flag in it, ground that is not the game\'s, orders where no computer vehicle can be', None),
     ('pjr15_tdm', pj_map('TDM_Bad', {'game_type': 'tdm'}, [pj_drop(1, 'blue', 0, 0)], terrain={'map': 'DM_Impact', 'world': 'Mars'}),
      'refused: a team deathmatch with one team, ground of both sorts', None),
     ('pjr16_derived', pj_campaign(

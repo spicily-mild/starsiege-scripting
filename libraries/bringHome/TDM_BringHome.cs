@@ -3,7 +3,7 @@
 // An example map for bringHomeLib.cs, together with respawnLib.cs. GAME TYPE: all players against the Cybrids.
 // Kills count only when you bring them home: they become points on a repair or reload pad.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; the place of $rwn_wait: 2026-12-24
 //
 // TO INSTALL (the server only; players need to download nothing)
 //   1. Copy multiplayer\DM_Cold_Titan_Night.mis, unchanged, to multiplayer\TDM_BringHome.mis.
@@ -22,9 +22,8 @@ $missionName = "TDM_BringHome";
 exec("multiplayerStdLib.cs");
 exec("DMstdLib.cs");
 exec("respawnLib.cs");
-exec("bringHomeLib.cs");               // settings of your own go below this line
-
 $rwn_wait = 90;                        // chosen here: a group cleared stays quiet long enough to choose the way home
+exec("bringHomeLib.cs");               // settings of your own go below this line
 
 $server::HudMapViewOffsetX = -222;     // the yellow base's nav marker in the .mis
 $server::HudMapViewOffsetY = 1259;

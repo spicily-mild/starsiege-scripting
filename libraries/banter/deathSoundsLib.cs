@@ -3,7 +3,7 @@
 // A sound with the death message, chosen by how it happened: a human pilot won, a Cybrid won, one shot the own side, or
 // nobody did it. The game's death message stays as it is. The sounds are ones every player's game has already.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; capture the flag: 2026-12-24
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing). README.md has it step by step.
 //   1. Put this file beside the map and write  exec("deathSoundsLib.cs");  after the exec of the stock libraries.
@@ -13,6 +13,8 @@
 //         bnr_deathSound(%destroyed, %destroyer);
 //      As the last line it works too, but then the sound for a shot at the own side is lost: antiTeamKill() destroys the
 //      one who did it, and that death comes first.
+//      In a copy of CTFstdLib.cs's function the rules stand above the message: there put the line right above
+//      "// enforce the rules".
 //   Nothing to start and nothing to stop: it has no clock.   A whole map that uses it: DM_DeathSounds.cs.
 //
 // GOOD TO KNOW

@@ -38,10 +38,22 @@ All go into the game's `multiplayer` folder.
 2. In the same folder, make a copy of the map file, and change nothing in it:
    - for carry it off: copy `DM_City_on_the_Edge.mis` and name the copy `DM_Carry_It_Off.mis`
    - for every point: copy `DM_Moonstrike.mis` and name the copy `DM_Every_Point.mis`
-3. Start the game. Choose Multiplayer, Create Game, the new map, and Deathmatch.
-4. A dedicated server: open its server file (for example `Server_DM_ALL.cs`) in Notepad. Put the map's name into the
-   rotation, for example `$MissionCycling::Stage0 = "DM_Carry_It_Off";`, and see that the file says
-   `$server::TeamPlay = false;`.
+3. Start the game. Choose Multiplayer, Create Game, the new map, and Deathmatch. Leave the frag limit empty: it counts
+   kills and would end the map in the middle of a round.
+4. **For a dedicated server** (one started on its own, for others to join): the server files lie in the game's main
+   folder, where `Starsiege.exe` is. Make a copy of `Server_DM_ALL.cs` there, name it for example `Server_Small.cs`, and
+   open the copy in Notepad. Change these lines where they stand. Do not write them a second time, because a later line
+   wins:
+
+   ```
+   $server::TeamPlay = false;
+   $server::FragLimit = 0;
+   $MissionCycling::Stage0 = "DM_Carry_It_Off";
+   $MissionCycling::Stage1 = "DM_Every_Point";
+   ```
+
+   Delete the other lines that begin with `$MissionCycling::Stage`; with one map only, write its name into the line
+   with `Stage0` and delete the line with `Stage1` too. Leave the rest. Start the server with `Starsiege.exe -s Server_Small.cs`.
 
 Do not copy the `.ted.vol` file. The new map uses the old one's.
 
@@ -86,6 +98,8 @@ The places and the 900 metres stand in the map's `onMissionStart()`.
 This is the smallest form. A map plays one of the two games.
 
 ```
+$missionName = "DM_My_Map";      // your map's file name without .cs; the page "game info" shows it
+
 exec("multiplayerStdLib.cs");
 exec("DMstdLib.cs");
 exec("smallModesLib.cs");
@@ -101,6 +115,9 @@ function onMissionEnd()
    smo_stop();
 }
 ```
+
+The page "game info" shows the ordinary deathmatch rules until you write your own. The example maps do it in
+`onMissionLoad()`.
 
 For the other game, write this in `onMissionStart()` instead, with 1 to 16 points:
 
@@ -124,7 +141,7 @@ its own, add the columns `smo_wins`, `smo_done` and `smo_where` to that one.
 ## Undo it
 
 Delete the files you put into `multiplayer`: `smallModesLib.cs`, the two example `.cs` files and the two copied `.mis`
-files. Take their names out of your server's rotation. No file of the game was changed.
+files. Delete `Server_Small.cs` too if you made it. No file of the game was changed.
 
 ## What is not known
 

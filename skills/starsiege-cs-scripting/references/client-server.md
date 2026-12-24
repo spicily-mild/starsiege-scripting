@@ -382,6 +382,20 @@ Bound text runs on the client; community scripts reach the server with `remoteEv
 | `isGfxDriver(simCanvas, Glide)`, `setFullscreenDevice(simCanvas, Glide)`, `isFullscreenMode(simCanvas)` | The display devices are named `Software`, `Glide` and `OpenGL`, the values `$pref::GWC::SIM_FS_DEVICE` takes. **`isGfxDriver()` says whether the canvas has a device of that name, not which one is drawing:** on a client drawing with OpenGL, a Glide wrapper's `glide2x.dll` in the game folder, it read `True` for all three names [R, retail 1.000 client]. Starsiege Nova lists its "Detected Graphic Renderers" with it and picks the device to set (`if(isGfxDriver(simcanvas,OpenGL)) { $pref::GWC::SIM_FS_DEVICE = "OpenGL"; setFullscreenDevice( simCanvas, OpenGL ); } else if(isGfxDriver(simcanvas,Glide)) ...`, `Nova_start.cs`) [C]. **`setFullscreenDevice()` sets the device:** stock `console.cs` calls `setFullscreenDevice( simCanvas, Glide );` where it starts up the GUI, at every start that is not a command-line server [S]; the pref alone, set by a script at the main menu before a join, left the game drawing with the device it had (the `defaultPrefs.cs` row of `script-kinds.md`, section 4) [R, retail 1.000 client]. `isFullscreenMode(simCanvas)` read `TRUE` in play, the game shown in a window by the DxWnd wrapper [R, the same run] |
 | `loadObject(name, file)` then `addToSet(playGui, name)` | add a saved GUI piece to the play screen; remove with `deleteObject("playGui\\name")` |
 
+**Windows' own boxes and a bar of buttons** (client) [S, C; E, retail 1.000; not run]. The game's window must exist first
+(`setMainWindow(simCanvas);`), so a dedicated server has none.
+
+| Command | Use |
+|---|---|
+| `confirmBox("Title", "Question?");` | asks yes, no or cancel |
+| `editBox("Title", "Question:", "my::answer");` | the text typed goes into `$my::answer` (you give the name without its `$`); its present value is shown |
+| `openFile("my::file", "GUI (*.gui)", "*.gui");`, `saveFileAs(...)` | the same with the name of a file |
+| `newToolWindow(Bar, simCanvas);`, `addToolButton(Bar, Name, "x.bmp");`, `setButtonHelp(Bar, Name, "tip");`, `setToolCommand(Bar, Name, "script();");`, `setToolWinPos(Bar, %x, %y);`, `hideToolWin(Bar);` | a bar of buttons without a `.gui` file ({GotLag?}'s `GLToolbar.cs`, PlagueDog's `dtsviewer.cs`; stock `guitbsetup.cs`). The pictures come from an open volume, e.g. `newObject(guiToolbarVol, SimVolume, "guitoolbar.vol");` (`tb_edit.bmp` and others) |
+
+The script waits for a box. The button pressed is then in `$dlgResult`, brackets included: `"[ok]"`, `"[cancel]"`,
+`"[yes]"` or `"[no]"`: `if ($dlgResult == "[yes]")`. Starsiege Nova (PlagueDog) asks so after a crash whether to start
+with the mods [C].
+
 **The stock client on a Windows of today:**
 - **No mouse pointer, no keys:** since Windows Vista the way the game listens to its window is refused. The community's
   packs repair it from outside, with DxWnd or Memstar's `mem.dll` [C; E, 1.004]. Keep one of the two.
@@ -497,6 +511,10 @@ game, take that file out of the folder first.
 - functions of Nova's own script libraries: `Nova::...`, `repath::append()`, `_(%value, %default)`;
 - `addReplacementDirectory()`, `setVehicleDir()`, `client::sendKeyInput()` and `initXinputCursor()`, which Nova's
   scripts call and none defines: they are no commands of the stock game (`command-index.md`), so Nova adds them.
+- `$server::sendWeaponData`, `$server::sendMountData`, `$server::sendVehicleData`: set true, a server with Nova sends its
+  own weapons, components or vehicles to a joining client that has Nova too (`Nova_Databases.cs`, `Nova_NetLib.cs`; not
+  run). In the published file the loop for a weapon's `weaponShot` lines, `for(%ii=0;%ii>=32;%ii++)`, never runs. On the
+  stock game a new id goes into every player's files (`starsiege-data-scripts`).
 
 Do not use any of these unless the user says the add-on is installed on every machine that runs the
 script; say so when a script depends on it. When checking such a script, pass
@@ -550,6 +568,15 @@ other names above.
   multiplayer part is not loaded. `$CmdLineJoin = true;` before the call, as `+connect` does it, cured that [R, a newer
   build made from 1.004, client and server, under Wine]. On a 1.003r client the menu's own form,
   `joinServer($client::ConnectTo, "", "Join.gui");`, joined from a start-up script [R]. Not run on stock 1.004.
+- **Sending a joined player to another server** [C; not run]: the server calls `remoteEval()` on a client function that
+  runs `schedule("disconnect();", 0.1);` and `schedule("connect('IP:" @ %ip @ ":" @ %port @ "');", 0.2);`
+  (Starsiege Nova's `modloader::sendClientTo()`, PlagueDog). Only clients that have the script obey. Test
+  `$Client::InMapView` first, which Nova does not: `disconnect()` with the map view open crashes a client [R, 1.004]
+  (`commands.md`).
+- **Has the whole map arrived? `$Gui::AllStaticsGhosted`** on the client is false while the map's objects are being sent
+  and true when all are there (PlagueDog's comment) [C]; the name is the engine's own [E, 1.004]. Starsiege Nova looks
+  at it every 0.1 s in the wait room to enable a button, and clears away its downloaded vehicle files only while it is
+  still false (`Nova_NetLib.cs`) [C; not run].
 - **`$client::autoDrop` does not drop a player in** [R, retail 1.000 server, 1.003r client]. The game writes it as the
   first line of the client's `playerPrefs.cs` (`$client::autoDrop = "true";`). Set `true` (or `"true"`, `1`) or unset,
   before `joinServer`, a client that does not press JOIN GAME stays in the wait room, with no vehicle and no

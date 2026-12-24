@@ -63,6 +63,9 @@ Version 2.6 is the only one known as a file.
   dated 26 January 2003.
 - `GLpack.zip` also holds three other scripts by `{GotLag?}`: `GLClient.cs`, `GLToolbar.cs` and `ServerAdmin.cs`. None
   of them loads `GLUtil.cs`.
+- `GLToolbar.cs` is a bar of buttons for making GUI files. Its button "Save the current GUI" asks for a file name and
+  then writes to `~Autosave.gui` all the same. In `GLEdit::SaveGui()` the line would have to be
+  `GuiSaveContentCtrl(simCanvas, $GLEdit::File);`, as `GLEdit::SaveGroup()` has it (read in the code, not run).
 - The notes of 2.6 say that it added the dot operators, `ProcessCommand()`, `DynamicFormation()`, `ClientPing()` and
   `ServerPing()`.
 - Some functions carry a number of their own: `FindString()` 1.5, `ExportEx()` 1.1, `GrabChars()` 3.0, `letterCheck()`

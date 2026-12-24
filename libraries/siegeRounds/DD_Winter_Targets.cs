@@ -4,7 +4,7 @@
 // Every few minutes two buildings of one base are named. One team destroys them, the other holds them; then the other
 // way round. After six turns the team with more targets destroyed wins.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; its own welcome: 2026-12-24
 //
 // TO INSTALL (the server only; players need to download nothing)
 //   1. Copy multiplayer\CTF_Winter_Wasteland.mis, unchanged, to multiplayer\DD_Winter_Targets.mis.
@@ -46,6 +46,13 @@ function onMissionLoad()               // cs_lint: ok, as in the stock maps: it 
    setShapeVisibility(getObjectId("MissionGroup\\purpleBase\\purpleFlag"), false);
 
    setGameInfo("<F2>GAME TYPE:<F0>  Rotating targets\n\n<F2>MISSION:<F0>  DD_Winter_Targets\n\n" @ $sgr_tTargets @ " buildings of one base are named. One team has " @ timeDifference($sgr_tSeconds, 0) @ " to destroy them, the other holds them. Then the sides change.\n\nA building that is destroyed does not come back. After " @ $sgr_tRounds @ " turns the team that destroyed more targets wins.\n\nThe chat and the clock on your HUD tell you whether you attack or defend. When you aim at a building that counts, its name begins with TARGET. Other buildings give nothing.");
+}
+
+function player::onAdd(%this)
+{
+   // left over from DMstdLib.cs, with a welcome of this map's own
+   player::onAddLog(%this);
+   say(%this, 0, "<F1>Welcome to the rotating targets! Check the Game Info tab for rules and scoring information.");
 }
 
 function onMissionStart()

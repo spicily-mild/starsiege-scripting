@@ -1,0 +1,3 @@
+orders item 1.who: "missiongroup\AI\red" is a squad of ai_respawns, or stands in one, and respawnLib.cs gives a squad all its orders. Write where it goes into the key orders of that group
+orders item 2.who: "MissionGroup/AI/red/one" is a squad of ai_respawns, or stands in one, and respawnLib.cs gives a squad all its orders. Write where it goes into the key orders of that group
+orders item 4.who: "MissionGroup/AI" holds a squad of ai_respawns, and an order for a group goes to the groups inside it too. respawnLib.cs gives a squad all its orders: name the other vehicles or groups one by one

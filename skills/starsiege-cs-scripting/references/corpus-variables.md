@@ -1,6 +1,6 @@
 # `$Namespace::variables` in the scripts
 
-Counted from 4747 Starsiege scripts (stock 293, dynamix 782, installs 364, community 3308): **stock** are the scripts shipped with the game, **dynamix** the scripts of Dynamix's other discs (the betas, the German and French discs), **installs** scripts found in players' installs that are not stock, **community** the rest.
+Counted from 4812 Starsiege scripts (stock 293, dynamix 782, installs 364, community 3373): **stock** are the scripts shipped with the game, **dynamix** the scripts of Dynamix's other discs (the betas, the German and French discs), **installs** scripts found in players' installs that are not stock, **community** the rest.
 Every `$server::` name, and the 60 most used names of each other namespace (the rest counted in its last row): the
 scripts using it (stock / dynamix / installs / community), how often it is assigned, and one stock assignment. Plain `$name`
 globals are left out (too many, script-private).
@@ -9,24 +9,24 @@ globals are left out (too many, script-private).
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$server::TeamPlay` | stock 66, dynamix 105, installs 18, community 1465 | 1583 | `$server::TeamPlay = true;` |
-| `$server::AllowTeamRed` | stock 43, dynamix 49, installs 16, community 1325 | 1430 | `$server::AllowTeamRed = false;` |
-| `$server::AllowTeamYellow` | stock 43, dynamix 49, installs 16, community 1322 | 1427 | `$server::AllowTeamYellow = false;` |
-| `$server::AllowTeamPurple` | stock 43, dynamix 49, installs 16, community 1318 | 1427 | `$server::AllowTeamPurple = true;` |
-| `$server::AllowTeamBlue` | stock 43, dynamix 49, installs 16, community 1316 | 1426 | `$server::AllowTeamBlue = true;` |
-| `$server::AllowDeathmatch` | stock 26, dynamix 35, installs 15, community 1292 | 1369 | `$server::AllowDeathmatch = false;` |
-| `$server::AllowTeamPlay` | stock 26, dynamix 22, installs 15, community 1282 | 1346 | `$server::AllowTeamPlay = true;` |
-| `$server::disableTeamRed` | stock 11, dynamix 2, installs 14, community 1109 | 1137 | `$server::disableTeamRed = true;` |
-| `$server::disableTeamYellow` | stock 11, dynamix 2, installs 14, community 1109 | 1142 | `$server::disableTeamYellow = true;` |
-| `$server::disableTeamBlue` | stock 11, dynamix 2, installs 14, community 1107 | 1135 | `$server::disableTeamBlue = false;` |
-| `$server::disableTeamPurple` | stock 11, dynamix 2, installs 14, community 1105 | 1133 | `$server::disableTeamPurple = false;` |
+| `$server::TeamPlay` | stock 66, dynamix 105, installs 18, community 1466 | 1584 | `$server::TeamPlay = true;` |
+| `$server::AllowTeamRed` | stock 43, dynamix 49, installs 16, community 1326 | 1431 | `$server::AllowTeamRed = false;` |
+| `$server::AllowTeamYellow` | stock 43, dynamix 49, installs 16, community 1323 | 1428 | `$server::AllowTeamYellow = false;` |
+| `$server::AllowTeamPurple` | stock 43, dynamix 49, installs 16, community 1319 | 1428 | `$server::AllowTeamPurple = true;` |
+| `$server::AllowTeamBlue` | stock 43, dynamix 49, installs 16, community 1317 | 1427 | `$server::AllowTeamBlue = true;` |
+| `$server::AllowDeathmatch` | stock 26, dynamix 35, installs 15, community 1293 | 1370 | `$server::AllowDeathmatch = false;` |
+| `$server::AllowTeamPlay` | stock 26, dynamix 22, installs 15, community 1283 | 1347 | `$server::AllowTeamPlay = true;` |
+| `$server::disableTeamRed` | stock 11, dynamix 2, installs 14, community 1110 | 1138 | `$server::disableTeamRed = true;` |
+| `$server::disableTeamYellow` | stock 11, dynamix 2, installs 14, community 1110 | 1143 | `$server::disableTeamYellow = true;` |
+| `$server::disableTeamBlue` | stock 11, dynamix 2, installs 14, community 1108 | 1136 | `$server::disableTeamBlue = false;` |
+| `$server::disableTeamPurple` | stock 11, dynamix 2, installs 14, community 1106 | 1134 | `$server::disableTeamPurple = false;` |
 | `$server::TimeLimit` | stock 26, dynamix 42, installs 4, community 286 | 319 | `$server::TimeLimit =                               20;` |
-| `$server::HudMapViewOffsetX` | stock 20, dynamix 34, installs 4, community 291 | 346 | `$server::HudMapViewOffsetX = 0;` |
-| `$server::HudMapViewOffsetY` | stock 20, dynamix 34, installs 4, community 291 | 346 | `$server::HudMapViewOffsetY = 0;` |
+| `$server::HudMapViewOffsetX` | stock 20, dynamix 34, installs 4, community 296 | 351 | `$server::HudMapViewOffsetX = 0;` |
+| `$server::HudMapViewOffsetY` | stock 20, dynamix 34, installs 4, community 296 | 351 | `$server::HudMapViewOffsetY = 0;` |
 | `$server::MaxPlayers` | stock 25, dynamix 40, installs 3, community 245 | 290 | `$server::MaxPlayers =                              16;` |
-| `$server::Mission` | stock 28, dynamix 54, installs 9, community 183 | 375 | `$server::Mission = %mission;` |
+| `$server::Mission` | stock 28, dynamix 54, installs 9, community 190 | 375 | `$server::Mission = %mission;` |
 | `$server::MassLimit` | stock 25, dynamix 40, installs 2, community 186 | 543 | `$server::MassLimit =                                0;` |
-| `$server::Password` | stock 25, dynamix 43, installs 1, community 148 | 182 | `$server::Password =                                 "";` |
+| `$server::Password` | stock 25, dynamix 43, installs 1, community 149 | 182 | `$server::Password =                                 "";` |
 | `$server::AllowMixedTech` | stock 20, dynamix 10, installs 1, community 183 | 519 | `$server::AllowMixedTech =                            TRUE  ;` |
 | `$server::TeamDamage` | community 204 | 209 |  |
 | `$server::FragLimit` | stock 25, dynamix 40, installs 2, community 135 | 186 | `$server::FragLimit =                               0;` |
@@ -37,12 +37,12 @@ globals are left out (too many, script-private).
 | `$server::TeamCombatValueLimit` | stock 25, dynamix 40, installs 2, community 120 | 172 | `$server::TeamCombatValueLimit =                     0;` |
 | `$server::TechLevelLimit` | stock 25, dynamix 40, installs 2, community 120 | 172 | `$server::TechLevelLimit =                          0;` |
 | `$server::FactoryVehOnly` | stock 20, dynamix 10, installs 1, community 116 | 147 | `$server::FactoryVehOnly =                           FALSE  ;` |
-| `$server::UDPPortNumber` | stock 3, dynamix 24, installs 6, community 36 | 43 | `$server::UDPPortNumber = 29001;` |
-| `$server::Dedicated` | stock 1, dynamix 9, installs 1, community 26 | 37 | `$server::Dedicated = true;` |
-| `$server::PasswordSet` | stock 1, dynamix 9, installs 1, community 23 | 72 | `$server::PasswordSet = false;` |
-| `$server::MissionFileName` | stock 2, dynamix 8, installs 4, community 9 | 21 | `$server::MissionFileName = %mission @ ".mis";` |
+| `$server::UDPPortNumber` | stock 3, dynamix 24, installs 6, community 37 | 43 | `$server::UDPPortNumber = 29001;` |
+| `$server::Dedicated` | stock 1, dynamix 9, installs 1, community 27 | 38 | `$server::Dedicated = true;` |
+| `$server::PasswordSet` | stock 1, dynamix 9, installs 1, community 24 | 74 | `$server::PasswordSet = false;` |
+| `$server::MissionFileName` | stock 2, dynamix 8, installs 4, community 16 | 21 | `$server::MissionFileName = %mission @ ".mis";` |
 | `$server::SpawnLimit` | stock 1, dynamix 6, installs 2, community 6 | 0 |  |
-| `$server::enforceNova` | community 12 | 0 |  |
+| `$server::enforceNova` | community 13 | 0 |  |
 | `$server::AllowHercs` | dynamix 12 | 12 |  |
 | `$server::AllowTanks` | dynamix 12 | 12 |  |
 | `$server::AllowFlyers` | dynamix 12 | 12 |  |
@@ -114,31 +114,31 @@ globals are left out (too many, script-private).
 | `$ScoreBoard::TeamColumnFunction7` | community 1 | 1 |  |
 | `$Scoreboard::Team` | community 1 | 0 |  |
 
-## $pref::  (160 names)
+## $pref::  (162 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$pref::PacketRate` | stock 8, dynamix 37, installs 11, community 48 | 126 | `$pref::PacketRate = 10;` |
-| `$pref::Display::gammaValue` | stock 8, dynamix 37, installs 11, community 43 | 96 | `$pref::Display::gammaValue = 1.0;` |
+| `$pref::PacketRate` | stock 8, dynamix 37, installs 11, community 50 | 131 | `$pref::PacketRate = 10;` |
+| `$pref::Display::gammaValue` | stock 8, dynamix 37, installs 11, community 44 | 97 | `$pref::Display::gammaValue = 1.0;` |
 | `$pref::vehicleDetail` | stock 7, dynamix 28, installs 10, community 21 | 66 | `$pref::vehicleDetail = "0.45";` |
 | `$pref::softwareTranslucency` | stock 7, dynamix 28, installs 10, community 21 | 66 | `$pref::softwareTranslucency = "False";` |
 | `$pref::PromptToRecord` | stock 7, dynamix 28, installs 10, community 19 | 58 | `$pref::PromptToRecord = "False";` |
 | `$pref::chatCensor` | stock 7, dynamix 28, installs 10, community 17 | 62 | `$pref::chatCensor = "False";` |
 | `$pref::backturnReversed` | stock 7, dynamix 28, installs 10, community 14 | 59 | `$pref::backturnReversed = "False";` |
 | `$pref::RecordTimeOut` | stock 7, dynamix 28, installs 10, community 12 | 57 | `$pref::RecordTimeOut = "0";` |
-| `$pref::preLoad` | stock 7, dynamix 21, installs 9, community 17 | 54 | `$pref::preLoad = "True";` |
+| `$pref::preLoad` | stock 7, dynamix 21, installs 9, community 18 | 55 | `$pref::preLoad = "True";` |
 | `$pref::PlayRecCinematic` | stock 7, dynamix 28, installs 9, community 10 | 54 | `$pref::PlayRecCinematic = "True";` |
 | `$pref::waitForVSync` | stock 7, dynamix 21, installs 10, community 13 | 51 | `$pref::waitForVSync = "False";` |
-| `$pref::canvasCursorTrapped` | stock 1, dynamix 9, installs 2, community 35 | 42 | `$pref::canvasCursorTrapped=false;` |
-| `$pref::terrainDetail` | dynamix 21, community 22 | 36 |  |
-| `$pref::sceneryDetail` | stock 8, dynamix 10, installs 10, community 13 | 37 | `$pref::sceneryDetail = "0.45";` |
-| `$pref::fxDetail` | stock 8, dynamix 10, installs 10, community 13 | 49 | `$pref::fxDetail = "0.45";` |
+| `$pref::canvasCursorTrapped` | stock 1, dynamix 9, installs 2, community 37 | 43 | `$pref::canvasCursorTrapped=false;` |
+| `$pref::terrainDetail` | dynamix 21, community 24 | 37 |  |
+| `$pref::sceneryDetail` | stock 8, dynamix 10, installs 10, community 14 | 37 | `$pref::sceneryDetail = "0.45";` |
+| `$pref::fxDetail` | stock 8, dynamix 10, installs 10, community 14 | 52 | `$pref::fxDetail = "0.45";` |
+| `$pref::neverDrawShadows` | stock 7, installs 10, community 21 | 30 | `$pref::neverDrawShadows = "False";` |
 | `$pref::autoDetail` | stock 7, dynamix 7, installs 10, community 13 | 37 | `$pref::autoDetail = "0.1";` |
 | `$pref::CDAudioOn` | stock 7, dynamix 7, installs 10, community 13 | 37 | `$pref::CDAudioOn = "True";` |
 | `$pref::CDAudioVolume` | stock 7, dynamix 7, installs 10, community 13 | 37 | `$pref::CDAudioVolume = "0.5";` |
-| `$pref::neverDrawShadows` | stock 7, installs 10, community 20 | 30 | `$pref::neverDrawShadows = "False";` |
-| `$pref::GWC::SIM_FS_MODE` | community 31 | 25 |  |
-| `$pref::GWC::SIM_FS_DEVICE` | installs 1, community 30 | 27 |  |
+| `$pref::GWC::SIM_FS_MODE` | community 35 | 29 |  |
+| `$pref::GWC::SIM_FS_DEVICE` | installs 1, community 33 | 31 |  |
 | `$pref::playShellMusic` | stock 7, installs 10, community 13 | 30 | `$pref::playShellMusic = "True";` |
 | `$pref::buildingDetail` | dynamix 21, community 8 | 29 |  |
 | `$pref::buildingPerspective` | dynamix 21, community 8 | 29 |  |
@@ -156,29 +156,29 @@ globals are left out (too many, script-private).
 | `$pref::terrainVisibility` | dynamix 21, community 8 | 29 |  |
 | `$pref::vehicleCockpitDetail` | dynamix 21, community 8 | 29 |  |
 | `$pref::vehicleShadowDetail` | dynamix 21, community 8 | 29 |  |
+| `$pref::GWC::SIM_FS_HEIGHT` | installs 1, community 26 | 19 |  |
 | `$pref::requestTimeoutTime` | stock 1, dynamix 5, installs 3, community 18 | 27 | `$pref::requestTimeoutTime = 3000;` |
-| `$pref::GWC::SIM_FS_HEIGHT` | installs 1, community 24 | 17 |  |
+| `$pref::GWC::SIM_FS_WIDTH` | installs 1, community 25 | 19 |  |
+| `$pref::packetSize` | installs 1, community 25 | 57 |  |
 | `$pref::maxConcurrentPings` | stock 1, dynamix 5, installs 3, community 16 | 25 | `$pref::maxConcurrentPings = 20;` |
 | `$pref::pingTimeoutTime` | stock 1, dynamix 5, installs 3, community 16 | 25 | `$pref::pingTimeoutTime = 1500;` |
 | `$pref::pingRetryCount` | stock 1, dynamix 5, installs 3, community 16 | 25 | `$pref::pingRetryCount = 2;` |
 | `$pref::maxConcurrentRequests` | stock 1, dynamix 5, installs 3, community 16 | 25 | `$pref::maxConcurrentRequests = 10;` |
 | `$pref::requestRetryCount` | stock 1, dynamix 5, installs 3, community 16 | 25 | `$pref::requestRetryCount = 2;` |
-| `$pref::GWC::SIM_FS_WIDTH` | installs 1, community 23 | 17 |  |
-| `$pref::packetSize` | installs 1, community 23 | 51 |  |
+| `$pref::enforceModloader` | community 23 | 3 |  |
+| `$pref::customTerrainVisbility` | community 22 | 13 |  |
+| `$pref::shellScriptGL` | community 21 | 7 |  |
 | `$pref::renderLensFlare` | dynamix 21 | 21 |  |
-| `$pref::enforceModloader` | community 21 | 3 |  |
-| `$pref::customTerrainVisbility` | community 20 | 10 |  |
-| `$pref::shellScriptGL` | community 19 | 6 |  |
-| `$pref::showDroneVehicles` | community 17 | 6 |  |
-| `$pref::useHardware3Dsound` | stock 1, dynamix 6, installs 2, community 6 | 0 |  |
-| `$pref::spawnFadein` | community 14 | 22 |  |
-| `$pref::hudScale::retical` | community 14 | 1 |  |
-| `$pref::novaNotifyText` | community 14 | 1 |  |
-| `$pref::hiresShadows` | community 14 | 1 |  |
-| `$pref::cursorSensitivity` | community 14 | 1 |  |
-| `$pref::mapviewSmoothTerrain` | community 14 | 1 |  |
-| `$pref::useCDAudio` | dynamix 14 | 14 |  |
-| ... 100 more | | | |
+| `$pref::showDroneVehicles` | community 18 | 6 |  |
+| `$pref::spawnFadein` | community 16 | 27 |  |
+| `$pref::hudScale::retical` | community 16 | 1 |  |
+| `$pref::windowBorder` | community 15 | 8 |  |
+| `$pref::hudScale::chat` | community 15 | 1 |  |
+| `$pref::hudScale::text` | community 15 | 1 |  |
+| `$pref::hudScale::internals` | community 15 | 1 |  |
+| `$pref::hudScale::orders` | community 15 | 1 |  |
+| `$pref::hudScale::radar` | community 15 | 1 |  |
+| ... 102 more | | | |
 
 ## $MissionCycling::  (52 names)
 
@@ -307,22 +307,22 @@ globals are left out (too many, script-private).
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$client::Name` | installs 1, community 26 | 15 |  |
+| `$client::Name` | installs 1, community 27 | 17 |  |
 | `$client::ConnectTo` | installs 1, community 20 | 6 |  |
-| `$client::fov` | community 14 | 1 |  |
+| `$client::fov` | community 16 | 1 |  |
+| `$client::ping` | community 12 | 5 |  |
+| `$client::SquadName` | installs 1, community 11 | 16 |  |
 | `$client::Vehicle` | installs 1, community 11 | 6 |  |
-| `$client::ping` | community 11 | 5 |  |
-| `$client::SquadName` | installs 1, community 10 | 14 |  |
+| `$Client::InCommandMenu` | stock 1, dynamix 3, installs 1, community 5 | 3 |  |
+| `$Client::TrainingMissionStatus` | stock 2, dynamix 7, community 1 | 18 | `$Client::TrainingMissionStatus = "ONE_OR_MORE_FAILED";` |
 | `$client::pingStart` | community 10 | 10 |  |
-| `$Client::TrainingMissionStatus` | stock 2, dynamix 7 | 18 | `$Client::TrainingMissionStatus = "ONE_OR_MORE_FAILED";` |
 | `$Client::Camera` | stock 1, dynamix 3, installs 1, community 3 | 7 | `$Client::Camera           = "player";` |
+| `$client::tempPlayerName` | community 8 | 12 |  |
+| `$client::tempPlayerSquadName` | community 8 | 12 |  |
 | `$Client::InMapView` | stock 1, dynamix 3, installs 1, community 3 | 7 | `$Client::InMapView = false;` |
 | `$client::Password` | dynamix 1, community 7 | 4 |  |
 | `$client::DropPointName` | stock 1, dynamix 3, installs 1, community 2 | 3 |  |
 | `$Client::WeaponGroup1Mode` | stock 1, dynamix 3, installs 1, community 2 | 3 |  |
-| `$Client::InCommandMenu` | stock 1, dynamix 3, installs 1, community 2 | 3 |  |
-| `$client::tempPlayerName` | community 7 | 10 |  |
-| `$client::tempPlayerSquadName` | community 7 | 10 |  |
 | `$Client::WeaponGroup0Mode` | installs 1, community 5 | 6 |  |
 | `$client::InputConfig` | installs 1, community 4 | 5 |  |
 | `$client::Team` | installs 1, community 4 | 5 |  |
@@ -373,7 +373,7 @@ globals are left out (too many, script-private).
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$me::enableMissionEditor` | stock 2, dynamix 2, installs 1, community 29 | 29 | `$me::enableMissionEditor = true;` |
+| `$me::enableMissionEditor` | stock 2, dynamix 2, installs 1, community 30 | 30 | `$me::enableMissionEditor = true;` |
 | `$ME::Loaded` | stock 5, dynamix 5, installs 10, community 10 | 15 | `$ME::Loaded=false;` |
 | `$ME::camera` | stock 3, dynamix 3, installs 6, community 6 | 11 | `$ME::camera = "editCamera";` |
 | `$ME::terrainSeed` | stock 2, dynamix 2, installs 4, community 7 | 14 | `$ME::terrainSeed = randomInt(0,65535);` |
@@ -685,45 +685,30 @@ globals are left out (too many, script-private).
 | `$Net::maxPacketRate` | community 3 | 3 |  |
 | `$Net::maxPacketSize` | community 3 | 3 |  |
 
-## $Console::  (10 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$Console::Prompt` | stock 3, dynamix 14, installs 2, community 29 | 49 | `$Console::Prompt        = "% ";` |
-| `$Console::History` | stock 3, dynamix 14, installs 2, community 27 | 48 | `$Console::History       = 25;` |
-| `$Console::LastLineTimeout` | stock 1, dynamix 9, installs 1, community 23 | 72 | `$Console::LastLineTimeout = 3000;` |
-| `$Console::GFXFont` | stock 1, dynamix 9, installs 1, community 18 | 31 | `$Console::GFXFont = "console.pft";` |
-| `$Console::FontTag` | stock 1, dynamix 9, installs 1, community 15 | 27 | `$Console::FontTag = IDFNT_LUCIDA_9_1;` |
-| `$console::printlevel` | community 22 | 112 |  |
-| `$Console::CursorType` | stock 2, dynamix 5, installs 1, community 6 | 14 | `$Console::CursorType    = "VERTICAL";` |
-| `$Console::CursorLines` | stock 2, dynamix 5, installs 1, community 6 | 14 | `$Console::CursorLines   = 1;` |
-| `$Console::RepeatsPerSec` | stock 2, dynamix 5, installs 1, community 6 | 14 | `$Console::RepeatsPerSec = 5;` |
-| `$Console::LogMode` | community 1 | 2 |  |
-
 ## $Nova::  (29 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$Nova::totalWeapons` | community 18 | 5 |  |
-| `$Nova::totalComponents` | community 18 | 80 |  |
-| `$Nova::totalVehicles` | community 18 | 20 |  |
-| `$Nova::OpenGLDevice` | community 14 | 6 |  |
-| `$Nova::GlideDevice` | community 14 | 0 |  |
-| `$Nova::textureHashing` | community 13 | 14 |  |
-| `$Nova::textureCRC` | community 13 | 7 |  |
-| `$Nova::Version` | community 13 | 7 |  |
-| `$Nova::memCommit` | community 13 | 7 |  |
-| `$Nova::hudSelection` | community 7 | 84 |  |
-| `$Nova::textureName` | community 7 | 14 |  |
-| `$Nova::capturingTextureCRC` | community 7 | 21 |  |
-| `$Nova::textureHashFunction` | community 7 | 0 |  |
-| `$Nova::tempTextureCRC` | community 7 | 7 |  |
+| `$Nova::totalWeapons` | community 19 | 5 |  |
+| `$Nova::totalComponents` | community 19 | 80 |  |
+| `$Nova::totalVehicles` | community 19 | 20 |  |
+| `$Nova::OpenGLDevice` | community 16 | 7 |  |
+| `$Nova::GlideDevice` | community 16 | 0 |  |
+| `$Nova::textureHashing` | community 14 | 16 |  |
+| `$Nova::textureCRC` | community 14 | 8 |  |
+| `$Nova::Version` | community 14 | 8 |  |
+| `$Nova::memCommit` | community 14 | 8 |  |
+| `$Nova::cursorLocX` | community 8 | 0 |  |
+| `$Nova::cursorLocY` | community 8 | 0 |  |
+| `$Nova::hudSelection` | community 8 | 96 |  |
+| `$Nova::textureName` | community 8 | 16 |  |
+| `$Nova::capturingTextureCRC` | community 8 | 24 |  |
+| `$Nova::textureHashFunction` | community 8 | 0 |  |
+| `$Nova::tempTextureCRC` | community 8 | 8 |  |
+| `$Nova::SystemResolution` | community 7 | 7 |  |
+| `$Nova::opengl::info` | community 7 | 0 |  |
+| `$Nova::Opengl::ResolutionList` | community 7 | 7 |  |
 | `$Nova::bayesLoadedAlready` | community 7 | 0 |  |
-| `$Nova::SystemResolution` | community 6 | 6 |  |
-| `$Nova::cursorLocX` | community 6 | 0 |  |
-| `$Nova::cursorLocY` | community 6 | 0 |  |
-| `$Nova::opengl::info` | community 6 | 0 |  |
-| `$Nova::Opengl::ResolutionList` | community 6 | 6 |  |
 | `$Nova::CurrentVehicleDir` | community 6 | 30 |  |
 | `$Nova::foundTagControl` | community 6 | 12 |  |
 | `$Nova::buildingTurret` | community 5 | 25 |  |
@@ -734,14 +719,29 @@ globals are left out (too many, script-private).
 | `$Nova::HashTable` | community 2 | 1 |  |
 | `$Nova::SoftwareDevice` | community 1 | 0 |  |
 
+## $Console::  (10 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$Console::Prompt` | stock 3, dynamix 14, installs 2, community 30 | 50 | `$Console::Prompt        = "% ";` |
+| `$Console::History` | stock 3, dynamix 14, installs 2, community 28 | 49 | `$Console::History       = 25;` |
+| `$Console::LastLineTimeout` | stock 1, dynamix 9, installs 1, community 24 | 74 | `$Console::LastLineTimeout = 3000;` |
+| `$Console::GFXFont` | stock 1, dynamix 9, installs 1, community 18 | 31 | `$Console::GFXFont = "console.pft";` |
+| `$Console::FontTag` | stock 1, dynamix 9, installs 1, community 15 | 27 | `$Console::FontTag = IDFNT_LUCIDA_9_1;` |
+| `$console::printlevel` | community 23 | 115 |  |
+| `$Console::CursorType` | stock 2, dynamix 5, installs 1, community 6 | 14 | `$Console::CursorType    = "VERTICAL";` |
+| `$Console::CursorLines` | stock 2, dynamix 5, installs 1, community 6 | 14 | `$Console::CursorLines   = 1;` |
+| `$Console::RepeatsPerSec` | stock 2, dynamix 5, installs 1, community 6 | 14 | `$Console::RepeatsPerSec = 5;` |
+| `$Console::LogMode` | community 1 | 2 |  |
+
 ## $GFXMetrics::  (8 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$GFXMetrics::EmittedPolys` | stock 2, dynamix 9, installs 3, community 26 | 0 |  |
-| `$GFXMetrics::RenderedPolys` | stock 2, dynamix 9, installs 3, community 26 | 0 |  |
-| `$GFXMetrics::textureSpaceUsed` | stock 2, dynamix 9, installs 3, community 26 | 0 |  |
-| `$GFXMetrics::UsedSpans` | stock 1, dynamix 9, installs 1, community 25 | 0 |  |
+| `$GFXMetrics::EmittedPolys` | stock 2, dynamix 9, installs 3, community 27 | 0 |  |
+| `$GFXMetrics::RenderedPolys` | stock 2, dynamix 9, installs 3, community 27 | 0 |  |
+| `$GFXMetrics::textureSpaceUsed` | stock 2, dynamix 9, installs 3, community 27 | 0 |  |
+| `$GFXMetrics::UsedSpans` | stock 1, dynamix 9, installs 1, community 26 | 0 |  |
 | `$GFXMetrics::RecachedPolys` | community 1 | 0 |  |
 | `$GFXMetrics::numTexturesDownloaded` | community 1 | 0 |  |
 | `$GFXMetrics::numTexturesScavenged` | community 1 | 0 |  |
@@ -751,10 +751,10 @@ globals are left out (too many, script-private).
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$consoleWorld::defaultSearchPath` | stock 2, dynamix 10, installs 4, community 39 | 132 | `$consoleWorld::defaultSearchPath = $basePath;` |
-| `$consoleWorld::frameRate` | stock 2, dynamix 9, installs 3, community 39 | 14 |  |
-| `$ConsoleWorld::Eval` | stock 1, dynamix 9, installs 1, community 24 | 37 | `$ConsoleWorld::Eval = "echo($ConsoleWorld::FrameRate, \" P:\", $GFXMetrics::Em..` |
-| `$consoleWorld::appendedSearchPath` | community 8 | 0 |  |
+| `$consoleWorld::frameRate` | stock 2, dynamix 9, installs 3, community 42 | 16 |  |
+| `$consoleWorld::defaultSearchPath` | stock 2, dynamix 10, installs 4, community 40 | 143 | `$consoleWorld::defaultSearchPath = $basePath;` |
+| `$ConsoleWorld::Eval` | stock 1, dynamix 9, installs 1, community 25 | 38 | `$ConsoleWorld::Eval = "echo($ConsoleWorld::FrameRate, \" P:\", $GFXMetrics::Em..` |
+| `$consoleWorld::appendedSearchPath` | community 9 | 0 |  |
 | `$ConsoleWorld::msecsPerFrame` | community 1 | 0 |  |
 
 ## $censor::  (33 names)
@@ -795,33 +795,14 @@ globals are left out (too many, script-private).
 | `$censor::word31` | community 2 | 2 |  |
 | `$censor::word32` | community 2 | 2 |  |
 
-## $IRC::  (14 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$IRC::serverPort` | stock 1, dynamix 5, installs 3, community 8 | 17 | `$IRC::ServerPort     = 6667;` |
-| `$IRC::realname` | stock 1, dynamix 5, installs 3, community 8 | 17 | `$IRC::RealName       = "Starsiege Player";` |
-| `$IRC::autoReconnect` | stock 1, dynamix 5, installs 3, community 8 | 17 | `$IRC::AutoReconnect  = true;` |
-| `$IRC::server` | stock 1, dynamix 5, installs 3, community 6 | 15 | `$IRC::Server         = "";` |
-| `$IRC::nickname` | stock 1, dynamix 5, installs 2, community 7 | 15 | `$IRC::NickName       = "";` |
-| `$IRC::ShowJoinLeave` | stock 1, dynamix 4, installs 3, community 7 | 15 | `$IRC::ShowJoinLeave  = true;` |
-| `$IRC::MsgHistory` | installs 1, community 4 | 5 |  |
-| `$IRC::Server1` | installs 1, community 4 | 5 |  |
-| `$IRC::OnInSim` | installs 1, community 3 | 4 |  |
-| `$IRC::Port1` | installs 1, community 3 | 4 |  |
-| `$IRC::Server2` | community 3 | 3 |  |
-| `$IRC::presetChannels` | dynamix 2 | 2 |  |
-| `$IRC::channelKey` | community 1 | 1 |  |
-| `$IRC::Port2` | community 1 | 1 |  |
-
 ## $Opengl::  (42 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$Opengl::Active` | community 25 | 6 |  |
-| `$Opengl::scaler::RenderScale` | community 20 | 285 |  |
-| `$Opengl::scaler::Rendershift` | community 20 | 285 |  |
-| `$Opengl::UpscaleProfile` | community 12 | 0 |  |
+| `$Opengl::Active` | community 28 | 7 |  |
+| `$Opengl::scaler::RenderScale` | community 22 | 325 |  |
+| `$Opengl::scaler::Rendershift` | community 22 | 325 |  |
+| `$Opengl::UpscaleProfile` | community 13 | 0 |  |
 | `$Opengl::UpscaleProfile1024_768` | community 1 | 1 |  |
 | `$Opengl::UpscaleProfile1152_864` | community 1 | 1 |  |
 | `$Opengl::UpscaleProfile1152_870` | community 1 | 1 |  |
@@ -861,24 +842,131 @@ globals are left out (too many, script-private).
 | `$Opengl::UpscaleProfile800_600` | community 1 | 1 |  |
 | `$Opengl::UpscaleProfile832_624` | community 1 | 1 |  |
 
+## $IRC::  (14 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$IRC::serverPort` | stock 1, dynamix 5, installs 3, community 8 | 17 | `$IRC::ServerPort     = 6667;` |
+| `$IRC::realname` | stock 1, dynamix 5, installs 3, community 8 | 17 | `$IRC::RealName       = "Starsiege Player";` |
+| `$IRC::autoReconnect` | stock 1, dynamix 5, installs 3, community 8 | 17 | `$IRC::AutoReconnect  = true;` |
+| `$IRC::server` | stock 1, dynamix 5, installs 3, community 6 | 15 | `$IRC::Server         = "";` |
+| `$IRC::nickname` | stock 1, dynamix 5, installs 2, community 7 | 15 | `$IRC::NickName       = "";` |
+| `$IRC::ShowJoinLeave` | stock 1, dynamix 4, installs 3, community 7 | 15 | `$IRC::ShowJoinLeave  = true;` |
+| `$IRC::MsgHistory` | installs 1, community 4 | 5 |  |
+| `$IRC::Server1` | installs 1, community 4 | 5 |  |
+| `$IRC::OnInSim` | installs 1, community 3 | 4 |  |
+| `$IRC::Port1` | installs 1, community 3 | 4 |  |
+| `$IRC::Server2` | community 3 | 3 |  |
+| `$IRC::presetChannels` | dynamix 2 | 2 |  |
+| `$IRC::channelKey` | community 1 | 1 |  |
+| `$IRC::Port2` | community 1 | 1 |  |
+
 ## $GUI::  (14 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
 | `$Gui::ServerCreated` | stock 2, dynamix 6, installs 4, community 7 | 29 | `$Gui::ServerCreated = true;` |
 | `$Gui::OnErrScreen` | stock 1, dynamix 6, installs 2, community 6 | 3 |  |
-| `$GUI::noPalTrans` | community 12 | 18 |  |
+| `$GUI::noPalTrans` | community 13 | 19 |  |
 | `$Gui::PrepCinematics` | stock 1, dynamix 8 | 9 | `$Gui::PrepCinematics = True;` |
 | `$Gui::widescreen` | stock 1, dynamix 8 | 9 | `$Gui::widescreen = True;` |
 | `$Gui::OnGameExit` | dynamix 1, community 7 | 8 |  |
+| `$GUI::NoAutoCreate` | community 8 | 0 |  |
 | `$Gui::LoadingFromJoin` | community 7 | 6 |  |
-| `$GUI::NoAutoCreate` | community 7 | 0 |  |
-| `$Gui::InputConfigFromSim` | community 5 | 10 |  |
+| `$Gui::InputConfigFromSim` | community 6 | 12 |  |
 | `$Gui::AllStaticsGhosted` | community 5 | 0 |  |
 | `$Gui::MainMenuTab` | installs 1, community 3 | 8 |  |
 | `$Gui::WaitRoomCancelText` | dynamix 1, community 2 | 3 |  |
 | `$Gui::OnSimExit` | community 2 | 2 |  |
 | `$Gui::OnExitWaitRoom` | community 2 | 2 |  |
+
+## $modloader::  (17 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$modloader::mod` | community 26 | 0 |  |
+| `$modloader::load` | community 19 | 27 |  |
+| `$modloader::crashFail` | community 19 | 32 |  |
+| `$modloader::serverDataDirectory` | community 9 | 10 |  |
+| `$modloader::vehicleDirectory` | community 8 | 98 |  |
+| `$modloader::missingFiles` | community 8 | 0 |  |
+| `$modloader::pref::handshakeTimeout` | community 7 | 7 |  |
+| `$modloader::connectTo` | community 1 | 1 |  |
+| `$modloader::hardPointMode` | community 1 | 1 |  |
+| `$modloader::loadFromMain` | community 1 | 1 |  |
+| `$modloader::mod1_description` | community 1 | 1 |  |
+| `$modloader::mod1_enabled` | community 1 | 1 |  |
+| `$modloader::mod1_filename` | community 1 | 1 |  |
+| `$modloader::mod1_modName` | community 1 | 1 |  |
+| `$modloader::mod1_version` | community 1 | 1 |  |
+| `$modloader::pref::enforceModloader` | community 1 | 1 |  |
+| `$modloader::restartWithServerDatabase` | community 1 | 1 |  |
+
+## $SEAIHumanEngage::  (89 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanEngage::active` | community 3 | 4 |  |
+| `$SEAIHumanEngage::observedCount` | community 3 | 3 |  |
+| `$SEAIHumanEngage::observedId` | community 3 | 0 |  |
+| `$SEAIHumanEngage::assigned` | community 3 | 0 |  |
+| `$SEAIHumanEngage::frame` | community 3 | 5 |  |
+| `$SEAIHumanEngage::managedSet` | community 3 | 5 |  |
+| `$SEAIHumanEngage::pending` | community 2 | 8 |  |
+| `$SEAIHumanEngage::epoch` | community 2 | 2 |  |
+| `$SEAIHumanEngage::selectedKey` | community 2 | 0 |  |
+| `$SEAIHumanEngage::positionHolding` | community 1 | 0 |  |
+| `$SEAIHumanEngage::positionTarget` | community 1 | 0 |  |
+| `$SEAIHumanEngage::positionRefresh` | community 1 | 0 |  |
+| `$SEAIHumanEngage::disabled` | community 1 | 2 |  |
+| `$SEAIHumanEngage::linkFault` | community 1 | 5 |  |
+| `$SEAIHumanEngage::attemptSequence` | community 1 | 3 |  |
+| `$SEAIHumanEngage::attemptEcho` | community 1 | 3 |  |
+| `$SEAIHumanEngage::frameReject` | community 1 | 9 |  |
+| `$SEAIHumanEngage::previousRequest` | community 1 | 2 |  |
+| `$SEAIHumanEngage::previousSlot` | community 1 | 2 |  |
+| `$SEAIHumanEngage::sequence` | community 1 | 2 |  |
+| `$SEAIHumanEngage::lastFrame` | community 1 | 2 |  |
+| `$SEAIHumanEngage::count` | community 1 | 3 |  |
+| `$SEAIHumanEngage::earlyCount` | community 1 | 3 |  |
+| `$SEAIHumanEngage::pendingEarly` | community 1 | 2 |  |
+| `$SEAIHumanEngage::priority` | community 1 | 3 |  |
+| `$SEAIHumanEngage::priorityKey` | community 1 | 3 |  |
+| `$SEAIHumanEngage::prioritySeen` | community 1 | 3 |  |
+| `$SEAIHumanEngage::prioritySince` | community 1 | 2 |  |
+| `$SEAIHumanEngage::challenger` | community 1 | 6 |  |
+| `$SEAIHumanEngage::challengerSince` | community 1 | 2 |  |
+| `$SEAIHumanEngage::sessionDecision` | community 1 | 6 |  |
+| `$SEAIHumanEngage::defending` | community 1 | 3 |  |
+| `$SEAIHumanEngage::battle` | community 1 | 2 |  |
+| `$SEAIHumanEngage::quietSince` | community 1 | 6 |  |
+| `$SEAIHumanEngage::quietSeconds` | community 1 | 1 |  |
+| `$SEAIHumanEngage::lastIncoming` | community 1 | 2 |  |
+| `$SEAIHumanEngage::combatObserved` | community 1 | 3 |  |
+| `$SEAIHumanEngage::nextDiagnostic` | community 1 | 2 |  |
+| `$SEAIHumanEngage::received` | community 1 | 3 |  |
+| `$SEAIHumanEngage::objectRejected` | community 1 | 3 |  |
+| `$SEAIHumanEngage::targetRejected` | community 1 | 3 |  |
+| `$SEAIHumanEngage::waiting` | community 1 | 4 |  |
+| `$SEAIHumanEngage::challenge` | community 1 | 1 |  |
+| `$SEAIHumanEngage::cleanup` | community 1 | 1 |  |
+| `$SEAIHumanEngage::lastEligible` | community 1 | 0 |  |
+| `$SEAIHumanEngage::allowed` | community 1 | 0 |  |
+| `$SEAIHumanEngage::positionSet` | community 1 | 0 |  |
+| `$SEAIHumanEngage::attackedTick` | community 1 | 0 |  |
+| `$SEAIHumanEngage::consumedRequest` | community 1 | 1 |  |
+| `$SEAIHumanEngage::observedDirection` | community 1 | 0 |  |
+| `$SEAIHumanEngage::authorizedBattle` | community 1 | 0 |  |
+| `$SEAIHumanEngage::known` | community 1 | 0 |  |
+| `$SEAIHumanEngage::decisionBattle` | community 1 | 0 |  |
+| `$SEAIHumanEngage::decision` | community 1 | 0 |  |
+| `$SEAIHumanEngage::defense` | community 1 | 0 |  |
+| `$SEAIHumanEngage::qualified` | community 1 | 0 |  |
+| `$SEAIHumanEngage::since` | community 1 | 0 |  |
+| `$SEAIHumanEngage::seen` | community 1 | 0 |  |
+| `$SEAIHumanEngage::target` | community 1 | 0 |  |
+| `$SEAIHumanEngage::ids` | community 1 | 0 |  |
+| ... 29 more | | | |
 
 ## $Inet::  (11 names)
 
@@ -896,27 +984,137 @@ globals are left out (too many, script-private).
 | `$Inet::Master8` | community 3 | 3 |  |
 | `$Inet::Master` | community 3 | 0 |  |
 
-## $modloader::  (17 names)
+## $SEAIEngage::  (89 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$modloader::mod` | community 25 | 0 |  |
-| `$modloader::load` | community 17 | 24 |  |
-| `$modloader::crashFail` | community 17 | 28 |  |
-| `$modloader::vehicleDirectory` | community 8 | 98 |  |
-| `$modloader::serverDataDirectory` | community 8 | 9 |  |
-| `$modloader::pref::handshakeTimeout` | community 7 | 7 |  |
-| `$modloader::missingFiles` | community 7 | 0 |  |
-| `$modloader::connectTo` | community 1 | 1 |  |
-| `$modloader::hardPointMode` | community 1 | 1 |  |
-| `$modloader::loadFromMain` | community 1 | 1 |  |
-| `$modloader::mod1_description` | community 1 | 1 |  |
-| `$modloader::mod1_enabled` | community 1 | 1 |  |
-| `$modloader::mod1_filename` | community 1 | 1 |  |
-| `$modloader::mod1_modName` | community 1 | 1 |  |
-| `$modloader::mod1_version` | community 1 | 1 |  |
-| `$modloader::pref::enforceModloader` | community 1 | 1 |  |
-| `$modloader::restartWithServerDatabase` | community 1 | 1 |  |
+| `$SEAIEngage::active` | community 3 | 4 |  |
+| `$SEAIEngage::frame` | community 3 | 5 |  |
+| `$SEAIEngage::observedCount` | community 3 | 3 |  |
+| `$SEAIEngage::observedId` | community 3 | 0 |  |
+| `$SEAIEngage::assigned` | community 3 | 0 |  |
+| `$SEAIEngage::pending` | community 2 | 8 |  |
+| `$SEAIEngage::epoch` | community 2 | 2 |  |
+| `$SEAIEngage::selectedKey` | community 2 | 0 |  |
+| `$SEAIEngage::positionHolding` | community 1 | 0 |  |
+| `$SEAIEngage::positionTarget` | community 1 | 0 |  |
+| `$SEAIEngage::positionRefresh` | community 1 | 0 |  |
+| `$SEAIEngage::managedSet` | community 1 | 3 |  |
+| `$SEAIEngage::disabled` | community 1 | 2 |  |
+| `$SEAIEngage::linkFault` | community 1 | 5 |  |
+| `$SEAIEngage::attemptSequence` | community 1 | 3 |  |
+| `$SEAIEngage::attemptEcho` | community 1 | 3 |  |
+| `$SEAIEngage::frameReject` | community 1 | 9 |  |
+| `$SEAIEngage::previousRequest` | community 1 | 2 |  |
+| `$SEAIEngage::previousSlot` | community 1 | 2 |  |
+| `$SEAIEngage::sequence` | community 1 | 2 |  |
+| `$SEAIEngage::lastFrame` | community 1 | 2 |  |
+| `$SEAIEngage::count` | community 1 | 3 |  |
+| `$SEAIEngage::earlyCount` | community 1 | 3 |  |
+| `$SEAIEngage::pendingEarly` | community 1 | 2 |  |
+| `$SEAIEngage::priority` | community 1 | 3 |  |
+| `$SEAIEngage::priorityKey` | community 1 | 3 |  |
+| `$SEAIEngage::prioritySeen` | community 1 | 3 |  |
+| `$SEAIEngage::prioritySince` | community 1 | 2 |  |
+| `$SEAIEngage::challenger` | community 1 | 6 |  |
+| `$SEAIEngage::challengerSince` | community 1 | 2 |  |
+| `$SEAIEngage::sessionDecision` | community 1 | 6 |  |
+| `$SEAIEngage::defending` | community 1 | 3 |  |
+| `$SEAIEngage::battle` | community 1 | 2 |  |
+| `$SEAIEngage::quietSince` | community 1 | 6 |  |
+| `$SEAIEngage::quietSeconds` | community 1 | 1 |  |
+| `$SEAIEngage::lastIncoming` | community 1 | 2 |  |
+| `$SEAIEngage::combatObserved` | community 1 | 3 |  |
+| `$SEAIEngage::nextDiagnostic` | community 1 | 2 |  |
+| `$SEAIEngage::received` | community 1 | 3 |  |
+| `$SEAIEngage::objectRejected` | community 1 | 3 |  |
+| `$SEAIEngage::targetRejected` | community 1 | 3 |  |
+| `$SEAIEngage::waiting` | community 1 | 4 |  |
+| `$SEAIEngage::challenge` | community 1 | 1 |  |
+| `$SEAIEngage::cleanup` | community 1 | 1 |  |
+| `$SEAIEngage::lastEligible` | community 1 | 0 |  |
+| `$SEAIEngage::allowed` | community 1 | 0 |  |
+| `$SEAIEngage::positionSet` | community 1 | 0 |  |
+| `$SEAIEngage::attackedTick` | community 1 | 0 |  |
+| `$SEAIEngage::consumedRequest` | community 1 | 1 |  |
+| `$SEAIEngage::observedDirection` | community 1 | 0 |  |
+| `$SEAIEngage::authorizedBattle` | community 1 | 0 |  |
+| `$SEAIEngage::known` | community 1 | 0 |  |
+| `$SEAIEngage::decisionBattle` | community 1 | 0 |  |
+| `$SEAIEngage::decision` | community 1 | 0 |  |
+| `$SEAIEngage::defense` | community 1 | 0 |  |
+| `$SEAIEngage::qualified` | community 1 | 0 |  |
+| `$SEAIEngage::since` | community 1 | 0 |  |
+| `$SEAIEngage::seen` | community 1 | 0 |  |
+| `$SEAIEngage::target` | community 1 | 0 |  |
+| `$SEAIEngage::ids` | community 1 | 0 |  |
+| ... 29 more | | | |
+
+## $SEAI4Engage::  (89 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4Engage::active` | community 3 | 4 |  |
+| `$SEAI4Engage::frame` | community 3 | 5 |  |
+| `$SEAI4Engage::observedCount` | community 3 | 3 |  |
+| `$SEAI4Engage::assigned` | community 3 | 0 |  |
+| `$SEAI4Engage::observedId` | community 3 | 0 |  |
+| `$SEAI4Engage::pending` | community 2 | 8 |  |
+| `$SEAI4Engage::epoch` | community 2 | 2 |  |
+| `$SEAI4Engage::selectedKey` | community 2 | 0 |  |
+| `$SEAI4Engage::positionHolding` | community 1 | 0 |  |
+| `$SEAI4Engage::positionTarget` | community 1 | 0 |  |
+| `$SEAI4Engage::positionRefresh` | community 1 | 0 |  |
+| `$SEAI4Engage::managedSet` | community 1 | 3 |  |
+| `$SEAI4Engage::disabled` | community 1 | 2 |  |
+| `$SEAI4Engage::linkFault` | community 1 | 5 |  |
+| `$SEAI4Engage::attemptSequence` | community 1 | 3 |  |
+| `$SEAI4Engage::attemptEcho` | community 1 | 3 |  |
+| `$SEAI4Engage::frameReject` | community 1 | 9 |  |
+| `$SEAI4Engage::previousRequest` | community 1 | 2 |  |
+| `$SEAI4Engage::previousSlot` | community 1 | 2 |  |
+| `$SEAI4Engage::sequence` | community 1 | 2 |  |
+| `$SEAI4Engage::lastFrame` | community 1 | 2 |  |
+| `$SEAI4Engage::count` | community 1 | 3 |  |
+| `$SEAI4Engage::earlyCount` | community 1 | 3 |  |
+| `$SEAI4Engage::pendingEarly` | community 1 | 2 |  |
+| `$SEAI4Engage::priority` | community 1 | 3 |  |
+| `$SEAI4Engage::priorityKey` | community 1 | 3 |  |
+| `$SEAI4Engage::prioritySeen` | community 1 | 3 |  |
+| `$SEAI4Engage::prioritySince` | community 1 | 2 |  |
+| `$SEAI4Engage::challenger` | community 1 | 6 |  |
+| `$SEAI4Engage::challengerSince` | community 1 | 2 |  |
+| `$SEAI4Engage::sessionDecision` | community 1 | 6 |  |
+| `$SEAI4Engage::defending` | community 1 | 3 |  |
+| `$SEAI4Engage::battle` | community 1 | 2 |  |
+| `$SEAI4Engage::quietSince` | community 1 | 6 |  |
+| `$SEAI4Engage::quietSeconds` | community 1 | 1 |  |
+| `$SEAI4Engage::lastIncoming` | community 1 | 2 |  |
+| `$SEAI4Engage::combatObserved` | community 1 | 3 |  |
+| `$SEAI4Engage::nextDiagnostic` | community 1 | 2 |  |
+| `$SEAI4Engage::received` | community 1 | 3 |  |
+| `$SEAI4Engage::objectRejected` | community 1 | 3 |  |
+| `$SEAI4Engage::targetRejected` | community 1 | 3 |  |
+| `$SEAI4Engage::waiting` | community 1 | 4 |  |
+| `$SEAI4Engage::challenge` | community 1 | 1 |  |
+| `$SEAI4Engage::cleanup` | community 1 | 1 |  |
+| `$SEAI4Engage::lastEligible` | community 1 | 0 |  |
+| `$SEAI4Engage::allowed` | community 1 | 0 |  |
+| `$SEAI4Engage::positionSet` | community 1 | 0 |  |
+| `$SEAI4Engage::attackedTick` | community 1 | 0 |  |
+| `$SEAI4Engage::consumedRequest` | community 1 | 1 |  |
+| `$SEAI4Engage::observedDirection` | community 1 | 0 |  |
+| `$SEAI4Engage::authorizedBattle` | community 1 | 0 |  |
+| `$SEAI4Engage::known` | community 1 | 0 |  |
+| `$SEAI4Engage::decisionBattle` | community 1 | 0 |  |
+| `$SEAI4Engage::decision` | community 1 | 0 |  |
+| `$SEAI4Engage::defense` | community 1 | 0 |  |
+| `$SEAI4Engage::qualified` | community 1 | 0 |  |
+| `$SEAI4Engage::since` | community 1 | 0 |  |
+| `$SEAI4Engage::seen` | community 1 | 0 |  |
+| `$SEAI4Engage::target` | community 1 | 0 |  |
+| `$SEAI4Engage::ids` | community 1 | 0 |  |
+| ... 29 more | | | |
 
 ## $duel::  (30 names)
 
@@ -1009,10 +1207,10 @@ globals are left out (too many, script-private).
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$zzmodloader::builtFactoryList` | community 13 | 31 |  |
-| `$zzmodloader::haltIDVars` | community 13 | 28 |  |
+| `$zzmodloader::builtFactoryList` | community 14 | 32 |  |
+| `$zzmodloader::haltIDVars` | community 14 | 32 |  |
 | `$zzmodloader::vehicle` | community 12 | 0 |  |
-| `$zzmodloader::missingFiles` | community 7 | 7 |  |
+| `$zzmodloader::missingFiles` | community 8 | 8 |  |
 | `$zzmodloader::weaponID` | community 6 | 0 |  |
 | `$zzmodloader::turretID` | community 6 | 0 |  |
 | `$zzmodloader::componentID` | community 6 | 0 |  |
@@ -1025,9 +1223,9 @@ globals are left out (too many, script-private).
 |---|---|---|---|
 | `$Order::Recipient` | stock 2, dynamix 8, installs 2, community 5 | 0 |  |
 | `$Order::Target` | stock 2, dynamix 8, installs 2, community 4 | 0 |  |
-| `$Order::NavPosSet` | stock 1, dynamix 2, installs 2, community 4 | 0 |  |
-| `$Order::NavPosX` | stock 1, dynamix 2, installs 2, community 4 | 0 |  |
-| `$Order::NavPosY` | stock 1, dynamix 2, installs 2, community 4 | 0 |  |
+| `$Order::NavPosSet` | stock 1, dynamix 2, installs 2, community 7 | 0 |  |
+| `$Order::NavPosX` | stock 1, dynamix 2, installs 2, community 7 | 0 |  |
+| `$Order::NavPosY` | stock 1, dynamix 2, installs 2, community 7 | 0 |  |
 | `$Order::PosX` | dynamix 1 | 0 |  |
 | `$Order::PosY` | dynamix 1 | 0 |  |
 
@@ -1035,44 +1233,63 @@ globals are left out (too many, script-private).
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$engine::testButtonFillColor` | community 11 | 17 |  |
-| `$engine::testButtonBorderColor` | community 11 | 17 |  |
-| `$engine::testButtonSelectColor` | community 11 | 17 |  |
-| `$engine::testButtonFillOpacity` | community 11 | 17 |  |
+| `$engine::testButtonFillColor` | community 13 | 20 |  |
+| `$engine::testButtonBorderColor` | community 13 | 20 |  |
+| `$engine::testButtonSelectColor` | community 13 | 20 |  |
+| `$engine::testButtonFillOpacity` | community 13 | 20 |  |
+| `$engine::sliderTabColor` | community 7 | 14 |  |
 | `$engine::campaignFace` | community 6 | 0 |  |
 | `$engine::GuiBitmapCtrl::DefaultImage` | community 6 | 6 |  |
-| `$engine::sliderTabColor` | community 6 | 12 |  |
 
 ## $mod::  (5 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$mod::version` | community 13 | 6 |  |
-| `$mod::modName` | community 13 | 6 |  |
-| `$mod::description` | community 13 | 6 |  |
-| `$mod::author` | community 13 | 6 |  |
-| `$mod::buttonFunction` | community 7 | 0 |  |
+| `$mod::version` | community 14 | 6 |  |
+| `$mod::modName` | community 14 | 6 |  |
+| `$mod::description` | community 14 | 6 |  |
+| `$mod::author` | community 14 | 6 |  |
+| `$mod::buttonFunction` | community 8 | 0 |  |
 
-## $map::  (10 names)
+## $SEAIHuman::  (29 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$map::name` | community 16 | 15 |  |
-| `$map::data` | community 16 | 15 |  |
-| `$map::Envi` | community 16 | 15 |  |
-| `$map::alert` | community 1 | 0 |  |
-| `$map::players` | community 1 | 4 |  |
-| `$map::threshold` | community 1 | 1 |  |
-| `$map::set` | community 1 | 0 |  |
-| `$MAP::mapEmail` | community 1 | 1 |  |
-| `$MAP::mapURL` | community 1 | 1 |  |
-| `$Map::Count` | community 1 | 1 |  |
+| `$SEAIHuman::id` | community 7 | 0 |  |
+| `$SEAIHuman::clock` | community 6 | 2 |  |
+| `$SEAIHuman::safetyHold` | community 5 | 0 |  |
+| `$SEAIHuman::manualHold` | community 5 | 0 |  |
+| `$SEAIHuman::active` | community 4 | 5 |  |
+| `$SEAIHuman::generation` | community 3 | 4 |  |
+| `$SEAIHuman::weaponBlast` | community 2 | 0 |  |
+| `$SEAIHuman::stillTicks` | community 2 | 0 |  |
+| `$SEAIHuman::mode` | community 2 | 0 |  |
+| `$SEAIHuman::serial` | community 1 | 0 |  |
+| `$SEAIHuman::candidate` | community 1 | 0 |  |
+| `$SEAIHuman::assigned` | community 1 | 0 |  |
+| `$SEAIHuman::assignedDead` | community 1 | 0 |  |
+| `$SEAIHuman::cooldown` | community 1 | 0 |  |
+| `$SEAIHuman::retries` | community 1 | 0 |  |
+| `$SEAIHuman::havePosition` | community 1 | 0 |  |
+| `$SEAIHuman::suspended` | community 1 | 0 |  |
+| `$SEAIHuman::lastAction` | community 1 | 0 |  |
+| `$SEAIHuman::threat` | community 1 | 3 |  |
+| `$SEAIHuman::threatTick` | community 1 | 2 |  |
+| `$SEAIHuman::missileScope` | community 1 | 2 |  |
+| `$SEAIHuman::missileCleanup` | community 1 | 2 |  |
+| `$SEAIHuman::x` | community 1 | 0 |  |
+| `$SEAIHuman::y` | community 1 | 0 |  |
+| `$SEAIHuman::z` | community 1 | 0 |  |
+| `$SEAIHuman::unknownWeapons` | community 1 | 0 |  |
+| `$SEAIHuman::weaponRange` | community 1 | 0 |  |
+| `$SEAIHuman::knownWeapons` | community 1 | 0 |  |
+| `$SEAIHuman::weaponMinimum` | community 1 | 0 |  |
 
 ## $Mission::  (21 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$Mission::ChangeTime` | stock 1, dynamix 9, installs 1, community 23 | 36 | `$Mission::ChangeTime = 9;` |
+| `$Mission::ChangeTime` | stock 1, dynamix 9, installs 1, community 24 | 37 | `$Mission::ChangeTime = 9;` |
 | `$Mission::Campaign` | community 1 | 1 |  |
 | `$Mission::Name` | community 1 | 1 |  |
 | `$Mission::Planet` | community 1 | 1 |  |
@@ -1094,12 +1311,95 @@ globals are left out (too many, script-private).
 | `$Mission::Objective2::Timer` | community 1 | 2 |  |
 | `$mission::suppliesDestroyed` | stock 1 | 2 | `$mission::suppliesDestroyed = 0;` |
 
+## $map::  (10 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$map::name` | community 16 | 15 |  |
+| `$map::data` | community 16 | 15 |  |
+| `$map::Envi` | community 16 | 15 |  |
+| `$map::alert` | community 1 | 0 |  |
+| `$map::players` | community 1 | 4 |  |
+| `$map::threshold` | community 1 | 1 |  |
+| `$map::set` | community 1 | 0 |  |
+| `$MAP::mapEmail` | community 1 | 1 |  |
+| `$MAP::mapURL` | community 1 | 1 |  |
+| `$Map::Count` | community 1 | 1 |  |
+
+## $SEAI::  (29 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI::clock` | community 7 | 2 |  |
+| `$SEAI::id` | community 5 | 0 |  |
+| `$SEAI::active` | community 4 | 5 |  |
+| `$SEAI::generation` | community 3 | 4 |  |
+| `$SEAI::manualHold` | community 3 | 0 |  |
+| `$SEAI::safetyHold` | community 3 | 0 |  |
+| `$SEAI::mode` | community 2 | 0 |  |
+| `$SEAI::stillTicks` | community 2 | 0 |  |
+| `$SEAI::weaponBlast` | community 2 | 0 |  |
+| `$SEAI::serial` | community 1 | 0 |  |
+| `$SEAI::candidate` | community 1 | 0 |  |
+| `$SEAI::assigned` | community 1 | 0 |  |
+| `$SEAI::assignedDead` | community 1 | 0 |  |
+| `$SEAI::cooldown` | community 1 | 0 |  |
+| `$SEAI::retries` | community 1 | 0 |  |
+| `$SEAI::havePosition` | community 1 | 0 |  |
+| `$SEAI::suspended` | community 1 | 0 |  |
+| `$SEAI::lastAction` | community 1 | 0 |  |
+| `$SEAI::threat` | community 1 | 3 |  |
+| `$SEAI::threatTick` | community 1 | 2 |  |
+| `$SEAI::missileScope` | community 1 | 2 |  |
+| `$SEAI::missileCleanup` | community 1 | 2 |  |
+| `$SEAI::x` | community 1 | 0 |  |
+| `$SEAI::y` | community 1 | 0 |  |
+| `$SEAI::z` | community 1 | 0 |  |
+| `$SEAI::unknownWeapons` | community 1 | 0 |  |
+| `$SEAI::weaponRange` | community 1 | 0 |  |
+| `$SEAI::knownWeapons` | community 1 | 0 |  |
+| `$SEAI::weaponMinimum` | community 1 | 0 |  |
+
 ## $MED::  (2 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$MED::camera` | stock 1, dynamix 9, installs 1, community 23 | 36 | `$MED::camera = easyCamera;` |
+| `$MED::camera` | stock 1, dynamix 9, installs 1, community 24 | 37 | `$MED::camera = easyCamera;` |
 | `$MED::loadedObj` | stock 1, dynamix 8, installs 2, community 4 | 15 | `$MED::loadedObj = "";` |
+
+## $SEAI4::  (29 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4::clock` | community 6 | 2 |  |
+| `$SEAI4::id` | community 5 | 0 |  |
+| `$SEAI4::active` | community 4 | 5 |  |
+| `$SEAI4::generation` | community 3 | 4 |  |
+| `$SEAI4::manualHold` | community 3 | 0 |  |
+| `$SEAI4::safetyHold` | community 3 | 0 |  |
+| `$SEAI4::mode` | community 2 | 0 |  |
+| `$SEAI4::weaponBlast` | community 2 | 0 |  |
+| `$SEAI4::stillTicks` | community 2 | 0 |  |
+| `$SEAI4::serial` | community 1 | 0 |  |
+| `$SEAI4::candidate` | community 1 | 0 |  |
+| `$SEAI4::assigned` | community 1 | 0 |  |
+| `$SEAI4::assignedDead` | community 1 | 0 |  |
+| `$SEAI4::cooldown` | community 1 | 0 |  |
+| `$SEAI4::retries` | community 1 | 0 |  |
+| `$SEAI4::havePosition` | community 1 | 0 |  |
+| `$SEAI4::suspended` | community 1 | 0 |  |
+| `$SEAI4::lastAction` | community 1 | 0 |  |
+| `$SEAI4::threat` | community 1 | 3 |  |
+| `$SEAI4::threatTick` | community 1 | 2 |  |
+| `$SEAI4::missileScope` | community 1 | 2 |  |
+| `$SEAI4::missileCleanup` | community 1 | 2 |  |
+| `$SEAI4::x` | community 1 | 0 |  |
+| `$SEAI4::y` | community 1 | 0 |  |
+| `$SEAI4::z` | community 1 | 0 |  |
+| `$SEAI4::unknownWeapons` | community 1 | 0 |  |
+| `$SEAI4::weaponRange` | community 1 | 0 |  |
+| `$SEAI4::knownWeapons` | community 1 | 0 |  |
+| `$SEAI4::weaponMinimum` | community 1 | 0 |  |
 
 ## $NM::  (7 names)
 
@@ -1143,6 +1443,81 @@ globals are left out (too many, script-private).
 | `$TerrainExporter::CustomX` | community 3 | 0 |  |
 | `$TerrainExporter::CustomY` | community 3 | 0 |  |
 
+## $SEAIHumanConfig::  (20 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanConfig::Mode` | community 4 | 1 |  |
+| `$SEAIHumanConfig::FireLaneRadius` | community 3 | 1 |  |
+| `$SEAIHumanConfig::FireLaneHysteresis` | community 3 | 1 |  |
+| `$SEAIHumanConfig::SplashAvoidance` | community 3 | 1 |  |
+| `$SEAIHumanConfig::ShieldManagement` | community 3 | 1 |  |
+| `$SEAIHumanConfig::ShieldCapacitor` | community 2 | 1 |  |
+| `$SEAIHumanConfig::ShieldFocus` | community 2 | 1 |  |
+| `$SEAIHumanConfig::Enabled` | community 2 | 1 |  |
+| `$SEAIHumanConfig::SmoothMovement` | community 2 | 1 |  |
+| `$SEAIHumanConfig::FriendlyFireAvoidance` | community 2 | 1 |  |
+| `$SEAIHumanConfig::PostKillRegroup` | community 2 | 1 |  |
+| `$SEAIHumanConfig::FollowRecovery` | community 2 | 1 |  |
+| `$SEAIHumanConfig::ProtectPlayer` | community 2 | 1 |  |
+| `$SEAIHumanConfig::LoadoutRangeSupport` | community 2 | 1 |  |
+| `$SEAIHumanConfig::RegroupDistance` | community 2 | 1 |  |
+| `$SEAIHumanConfig::StuckSeconds` | community 2 | 1 |  |
+| `$SEAIHumanConfig::QuietSeconds` | community 2 | 1 |  |
+| `$SEAIHumanConfig::RecoveryCooldown` | community 2 | 1 |  |
+| `$SEAIHumanConfig::MaxRecoveryRetries` | community 2 | 1 |  |
+| `$SEAIHumanConfig::SupportDistance` | community 2 | 1 |  |
+
+## $SEAI4Config::  (20 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4Config::Mode` | community 4 | 1 |  |
+| `$SEAI4Config::ShieldManagement` | community 3 | 1 |  |
+| `$SEAI4Config::FireLaneRadius` | community 3 | 1 |  |
+| `$SEAI4Config::FireLaneHysteresis` | community 3 | 1 |  |
+| `$SEAI4Config::SplashAvoidance` | community 3 | 1 |  |
+| `$SEAI4Config::ShieldCapacitor` | community 2 | 1 |  |
+| `$SEAI4Config::ShieldFocus` | community 2 | 1 |  |
+| `$SEAI4Config::Enabled` | community 2 | 1 |  |
+| `$SEAI4Config::SmoothMovement` | community 2 | 1 |  |
+| `$SEAI4Config::FriendlyFireAvoidance` | community 2 | 1 |  |
+| `$SEAI4Config::PostKillRegroup` | community 2 | 1 |  |
+| `$SEAI4Config::FollowRecovery` | community 2 | 1 |  |
+| `$SEAI4Config::ProtectPlayer` | community 2 | 1 |  |
+| `$SEAI4Config::LoadoutRangeSupport` | community 2 | 1 |  |
+| `$SEAI4Config::RegroupDistance` | community 2 | 1 |  |
+| `$SEAI4Config::StuckSeconds` | community 2 | 1 |  |
+| `$SEAI4Config::QuietSeconds` | community 2 | 1 |  |
+| `$SEAI4Config::RecoveryCooldown` | community 2 | 1 |  |
+| `$SEAI4Config::MaxRecoveryRetries` | community 2 | 1 |  |
+| `$SEAI4Config::SupportDistance` | community 2 | 1 |  |
+
+## $SEAIConfig::  (20 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIConfig::Mode` | community 4 | 1 |  |
+| `$SEAIConfig::SplashAvoidance` | community 3 | 1 |  |
+| `$SEAIConfig::ShieldManagement` | community 3 | 1 |  |
+| `$SEAIConfig::FireLaneRadius` | community 3 | 1 |  |
+| `$SEAIConfig::FireLaneHysteresis` | community 3 | 1 |  |
+| `$SEAIConfig::Enabled` | community 2 | 1 |  |
+| `$SEAIConfig::SmoothMovement` | community 2 | 1 |  |
+| `$SEAIConfig::FriendlyFireAvoidance` | community 2 | 1 |  |
+| `$SEAIConfig::PostKillRegroup` | community 2 | 1 |  |
+| `$SEAIConfig::FollowRecovery` | community 2 | 1 |  |
+| `$SEAIConfig::ProtectPlayer` | community 2 | 1 |  |
+| `$SEAIConfig::LoadoutRangeSupport` | community 2 | 1 |  |
+| `$SEAIConfig::ShieldCapacitor` | community 2 | 1 |  |
+| `$SEAIConfig::ShieldFocus` | community 2 | 1 |  |
+| `$SEAIConfig::RegroupDistance` | community 2 | 1 |  |
+| `$SEAIConfig::StuckSeconds` | community 2 | 1 |  |
+| `$SEAIConfig::QuietSeconds` | community 2 | 1 |  |
+| `$SEAIConfig::RecoveryCooldown` | community 2 | 1 |  |
+| `$SEAIConfig::MaxRecoveryRetries` | community 2 | 1 |  |
+| `$SEAIConfig::SupportDistance` | community 2 | 1 |  |
+
 ## $inspector::  (11 names)
 
 | variable | scripts | assigned | example |
@@ -1183,6 +1558,97 @@ globals are left out (too many, script-private).
 | `$sphere::array::orbs` | community 1 | 0 |  |
 | `$sphere::int::count` | community 1 | 3 |  |
 | `$sphere::object` | community 1 | 0 |  |
+
+## $SEAIHumanBoot::  (14 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanBoot::pending` | community 3 | 17 |  |
+| `$SEAIHumanBoot::generation` | community 3 | 5 |  |
+| `$SEAIHumanBoot::allyCount` | community 3 | 4 |  |
+| `$SEAIHumanBoot::finished` | community 3 | 4 |  |
+| `$SEAIHumanBoot::player` | community 3 | 4 |  |
+| `$SEAIHumanBoot::code` | community 3 | 0 |  |
+| `$SEAIHumanBoot::playerReady` | community 2 | 4 |  |
+| `$SEAIHumanBoot::released` | community 2 | 4 |  |
+| `$SEAIHumanBoot::playerNum` | community 2 | 2 |  |
+| `$SEAIHumanBoot::mission` | community 2 | 2 |  |
+| `$SEAIHumanBoot::file` | community 2 | 2 |  |
+| `$SEAIHumanBoot::seen` | community 2 | 0 |  |
+| `$SEAIHumanBoot::actors` | community 2 | 0 |  |
+| `$SEAIHumanBoot::dead` | community 2 | 0 |  |
+
+## $SEAIHC::  (16 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHC::player` | community 8 | 1 |  |
+| `$SEAIHC::mate` | community 4 | 0 |  |
+| `$SEAIHC::cleanupGroup` | community 3 | 1 |  |
+| `$SEAIHC::active` | community 2 | 4 |  |
+| `$SEAIHC::generation` | community 2 | 3 |  |
+| `$SEAIHC::mission` | community 2 | 1 |  |
+| `$SEAIHC::squadGroup` | community 2 | 1 |  |
+| `$SEAIHC::logFile` | community 1 | 1 |  |
+| `$SEAIHC::deadGeneration` | community 1 | 0 |  |
+| `$SEAIHC::missionFile` | community 1 | 1 |  |
+| `$SEAIHC::missionGroup` | community 1 | 1 |  |
+| `$SEAIHC::count` | community 1 | 0 |  |
+| `$SEAIHC::lastTarget` | community 1 | 0 |  |
+| `$SEAIHC::samples` | community 1 | 2 |  |
+| `$SEAIHC::sequence` | community 1 | 2 |  |
+| `$SEAIHC::spacingMode` | community 1 | 0 |  |
+
+## $SEAIHA4::  (16 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHA4::player` | community 7 | 1 |  |
+| `$SEAIHA4::cleanupGroup` | community 3 | 1 |  |
+| `$SEAIHA4::mate` | community 3 | 0 |  |
+| `$SEAIHA4::active` | community 2 | 4 |  |
+| `$SEAIHA4::generation` | community 2 | 3 |  |
+| `$SEAIHA4::mission` | community 2 | 1 |  |
+| `$SEAIHA4::squadGroup` | community 2 | 1 |  |
+| `$SEAIHA4::logFile` | community 1 | 1 |  |
+| `$SEAIHA4::deadGeneration` | community 1 | 0 |  |
+| `$SEAIHA4::missionFile` | community 1 | 1 |  |
+| `$SEAIHA4::missionGroup` | community 1 | 1 |  |
+| `$SEAIHA4::count` | community 1 | 0 |  |
+| `$SEAIHA4::lastTarget` | community 1 | 0 |  |
+| `$SEAIHA4::samples` | community 1 | 2 |  |
+| `$SEAIHA4::sequence` | community 1 | 2 |  |
+| `$SEAIHA4::spacingMode` | community 1 | 0 |  |
+
+## $SEAIHA3::  (16 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHA3::player` | community 6 | 1 |  |
+| `$SEAIHA3::mate` | community 3 | 0 |  |
+| `$SEAIHA3::cleanupGroup` | community 3 | 1 |  |
+| `$SEAIHA3::active` | community 2 | 4 |  |
+| `$SEAIHA3::generation` | community 2 | 3 |  |
+| `$SEAIHA3::mission` | community 2 | 1 |  |
+| `$SEAIHA3::squadGroup` | community 2 | 1 |  |
+| `$SEAIHA3::logFile` | community 1 | 1 |  |
+| `$SEAIHA3::deadGeneration` | community 1 | 0 |  |
+| `$SEAIHA3::missionFile` | community 1 | 1 |  |
+| `$SEAIHA3::missionGroup` | community 1 | 1 |  |
+| `$SEAIHA3::count` | community 1 | 0 |  |
+| `$SEAIHA3::lastTarget` | community 1 | 0 |  |
+| `$SEAIHA3::samples` | community 1 | 2 |  |
+| `$SEAIHA3::sequence` | community 1 | 2 |  |
+| `$SEAIHA3::spacingMode` | community 1 | 0 |  |
+
+## $vehicle::  (4 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$vehicle::reticleXPosition` | community 7 | 0 |  |
+| `$vehicle::reticleYPosition` | community 7 | 0 |  |
+| `$vehicle::reticleOnTarget` | community 7 | 7 |  |
+| `$vehicle::reticleMissilesLocked` | community 7 | 7 |  |
 
 ## $SimGame::  (1 names)
 
@@ -1257,15 +1723,6 @@ globals are left out (too many, script-private).
 | `$HercNS::avg` | stock 1, installs 1, community 3 | 0 |  |
 | `$HercNS::count` | stock 1, installs 1, community 3 | 0 |  |
 
-## $vehicle::  (4 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$vehicle::reticleXPosition` | community 6 | 0 |  |
-| `$vehicle::reticleYPosition` | community 6 | 0 |  |
-| `$vehicle::reticleOnTarget` | community 6 | 6 |  |
-| `$vehicle::reticleMissilesLocked` | community 6 | 6 |  |
-
 ## $qcx::  (12 names)
 
 | variable | scripts | assigned | example |
@@ -1301,6 +1758,83 @@ globals are left out (too many, script-private).
 | `$CDMenu::CounterName` | community 1 | 0 |  |
 | `$CDMenu::ButtonNumber` | community 1 | 0 |  |
 
+## $SEAIHumanLane::  (18 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanLane::active` | community 3 | 0 |  |
+| `$SEAIHumanLane::activeSlot` | community 2 | 3 |  |
+| `$SEAIHumanLane::nextMove` | community 2 | 2 |  |
+| `$SEAIHumanLane::target` | community 1 | 0 |  |
+| `$SEAIHumanLane::blockedSince` | community 1 | 0 |  |
+| `$SEAIHumanLane::clearSince` | community 1 | 0 |  |
+| `$SEAIHumanLane::retryAt` | community 1 | 0 |  |
+| `$SEAIHumanLane::attempts` | community 1 | 0 |  |
+| `$SEAIHumanLane::candidateZ` | community 1 | 1 |  |
+| `$SEAIHumanLane::destX` | community 1 | 0 |  |
+| `$SEAIHumanLane::destY` | community 1 | 0 |  |
+| `$SEAIHumanLane::activeId` | community 1 | 0 |  |
+| `$SEAIHumanLane::targetKey` | community 1 | 0 |  |
+| `$SEAIHumanLane::startX` | community 1 | 0 |  |
+| `$SEAIHumanLane::startY` | community 1 | 0 |  |
+| `$SEAIHumanLane::started` | community 1 | 0 |  |
+| `$SEAIHumanLane::progressDistance` | community 1 | 0 |  |
+| `$SEAIHumanLane::progressTick` | community 1 | 0 |  |
+
+## $SEAI4Shield::  (22 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4Shield::capacitorId` | community 1 | 0 |  |
+| `$SEAI4Shield::capacitorSample` | community 1 | 0 |  |
+| `$SEAI4Shield::capacitorUsedSample` | community 1 | 0 |  |
+| `$SEAI4Shield::capacitorSeen` | community 1 | 0 |  |
+| `$SEAI4Shield::capacitorTick` | community 1 | 0 |  |
+| `$SEAI4Shield::capacitorPending` | community 1 | 0 |  |
+| `$SEAI4Shield::owned` | community 1 | 0 |  |
+| `$SEAI4Shield::pending` | community 1 | 0 |  |
+| `$SEAI4Shield::disabled` | community 1 | 0 |  |
+| `$SEAI4Shield::failures` | community 1 | 0 |  |
+| `$SEAI4Shield::target` | community 1 | 0 |  |
+| `$SEAI4Shield::balanceUntil` | community 1 | 0 |  |
+| `$SEAI4Shield::overflowUntil` | community 1 | 0 |  |
+| `$SEAI4Shield::lastWanted` | community 1 | 0 |  |
+| `$SEAI4Shield::lastVerified` | community 1 | 0 |  |
+| `$SEAI4Shield::attacker` | community 1 | 0 |  |
+| `$SEAI4Shield::hitTick` | community 1 | 0 |  |
+| `$SEAI4Shield::capacitorCharge` | community 1 | 0 |  |
+| `$SEAI4Shield::capacitorReady` | community 1 | 0 |  |
+| `$SEAI4Shield::hitX` | community 1 | 0 |  |
+| `$SEAI4Shield::hitY` | community 1 | 0 |  |
+| `$SEAI4Shield::expected` | community 1 | 0 |  |
+
+## $SEAIHumanShield::  (22 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanShield::capacitorId` | community 1 | 0 |  |
+| `$SEAIHumanShield::capacitorSample` | community 1 | 0 |  |
+| `$SEAIHumanShield::capacitorUsedSample` | community 1 | 0 |  |
+| `$SEAIHumanShield::capacitorSeen` | community 1 | 0 |  |
+| `$SEAIHumanShield::capacitorTick` | community 1 | 0 |  |
+| `$SEAIHumanShield::capacitorPending` | community 1 | 0 |  |
+| `$SEAIHumanShield::owned` | community 1 | 0 |  |
+| `$SEAIHumanShield::pending` | community 1 | 0 |  |
+| `$SEAIHumanShield::disabled` | community 1 | 0 |  |
+| `$SEAIHumanShield::failures` | community 1 | 0 |  |
+| `$SEAIHumanShield::target` | community 1 | 0 |  |
+| `$SEAIHumanShield::balanceUntil` | community 1 | 0 |  |
+| `$SEAIHumanShield::overflowUntil` | community 1 | 0 |  |
+| `$SEAIHumanShield::lastWanted` | community 1 | 0 |  |
+| `$SEAIHumanShield::lastVerified` | community 1 | 0 |  |
+| `$SEAIHumanShield::attacker` | community 1 | 0 |  |
+| `$SEAIHumanShield::hitTick` | community 1 | 0 |  |
+| `$SEAIHumanShield::capacitorCharge` | community 1 | 0 |  |
+| `$SEAIHumanShield::capacitorReady` | community 1 | 0 |  |
+| `$SEAIHumanShield::hitX` | community 1 | 0 |  |
+| `$SEAIHumanShield::hitY` | community 1 | 0 |  |
+| `$SEAIHumanShield::expected` | community 1 | 0 |  |
+
 ## $zzclient::  (7 names)
 
 | variable | scripts | assigned | example |
@@ -1312,6 +1846,79 @@ globals are left out (too many, script-private).
 | `$zzclient::downloadedMods` | community 1 | 3 |  |
 | `$zzclient::downloadedTerrain` | community 1 | 4 |  |
 | `$zzclient::requiredNoDownloads` | community 1 | 4 |  |
+
+## $SEAI4Lane::  (18 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4Lane::active` | community 3 | 0 |  |
+| `$SEAI4Lane::activeSlot` | community 2 | 3 |  |
+| `$SEAI4Lane::nextMove` | community 2 | 2 |  |
+| `$SEAI4Lane::target` | community 1 | 0 |  |
+| `$SEAI4Lane::blockedSince` | community 1 | 0 |  |
+| `$SEAI4Lane::clearSince` | community 1 | 0 |  |
+| `$SEAI4Lane::retryAt` | community 1 | 0 |  |
+| `$SEAI4Lane::attempts` | community 1 | 0 |  |
+| `$SEAI4Lane::candidateZ` | community 1 | 1 |  |
+| `$SEAI4Lane::destX` | community 1 | 0 |  |
+| `$SEAI4Lane::destY` | community 1 | 0 |  |
+| `$SEAI4Lane::activeId` | community 1 | 0 |  |
+| `$SEAI4Lane::targetKey` | community 1 | 0 |  |
+| `$SEAI4Lane::startX` | community 1 | 0 |  |
+| `$SEAI4Lane::startY` | community 1 | 0 |  |
+| `$SEAI4Lane::started` | community 1 | 0 |  |
+| `$SEAI4Lane::progressDistance` | community 1 | 0 |  |
+| `$SEAI4Lane::progressTick` | community 1 | 0 |  |
+
+## $SEAILane::  (18 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAILane::active` | community 3 | 0 |  |
+| `$SEAILane::activeSlot` | community 2 | 3 |  |
+| `$SEAILane::nextMove` | community 2 | 2 |  |
+| `$SEAILane::target` | community 1 | 0 |  |
+| `$SEAILane::blockedSince` | community 1 | 0 |  |
+| `$SEAILane::clearSince` | community 1 | 0 |  |
+| `$SEAILane::retryAt` | community 1 | 0 |  |
+| `$SEAILane::attempts` | community 1 | 0 |  |
+| `$SEAILane::candidateZ` | community 1 | 1 |  |
+| `$SEAILane::destX` | community 1 | 0 |  |
+| `$SEAILane::destY` | community 1 | 0 |  |
+| `$SEAILane::activeId` | community 1 | 0 |  |
+| `$SEAILane::targetKey` | community 1 | 0 |  |
+| `$SEAILane::startX` | community 1 | 0 |  |
+| `$SEAILane::startY` | community 1 | 0 |  |
+| `$SEAILane::started` | community 1 | 0 |  |
+| `$SEAILane::progressDistance` | community 1 | 0 |  |
+| `$SEAILane::progressTick` | community 1 | 0 |  |
+
+## $SEAIShield::  (22 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIShield::capacitorId` | community 1 | 0 |  |
+| `$SEAIShield::capacitorSample` | community 1 | 0 |  |
+| `$SEAIShield::capacitorUsedSample` | community 1 | 0 |  |
+| `$SEAIShield::capacitorSeen` | community 1 | 0 |  |
+| `$SEAIShield::capacitorTick` | community 1 | 0 |  |
+| `$SEAIShield::capacitorPending` | community 1 | 0 |  |
+| `$SEAIShield::owned` | community 1 | 0 |  |
+| `$SEAIShield::pending` | community 1 | 0 |  |
+| `$SEAIShield::disabled` | community 1 | 0 |  |
+| `$SEAIShield::failures` | community 1 | 0 |  |
+| `$SEAIShield::target` | community 1 | 0 |  |
+| `$SEAIShield::balanceUntil` | community 1 | 0 |  |
+| `$SEAIShield::overflowUntil` | community 1 | 0 |  |
+| `$SEAIShield::lastWanted` | community 1 | 0 |  |
+| `$SEAIShield::lastVerified` | community 1 | 0 |  |
+| `$SEAIShield::attacker` | community 1 | 0 |  |
+| `$SEAIShield::hitTick` | community 1 | 0 |  |
+| `$SEAIShield::capacitorCharge` | community 1 | 0 |  |
+| `$SEAIShield::capacitorReady` | community 1 | 0 |  |
+| `$SEAIShield::hitX` | community 1 | 0 |  |
+| `$SEAIShield::hitY` | community 1 | 0 |  |
+| `$SEAIShield::expected` | community 1 | 0 |  |
 
 ## $SimTerrain::  (1 names)
 
@@ -1336,6 +1943,20 @@ globals are left out (too many, script-private).
 | `$GSE::loadedVehicleInfo` | community 1 | 1 |  |
 | `$GSE::loaded` | community 1 | 1 |  |
 
+## $SEAIThreat::  (9 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIThreat::cached` | community 2 | 0 |  |
+| `$SEAIThreat::refresh` | community 2 | 0 |  |
+| `$SEAIThreat::chassis` | community 2 | 0 |  |
+| `$SEAIThreat::chassisKnown` | community 2 | 0 |  |
+| `$SEAIThreat::weapons` | community 2 | 0 |  |
+| `$SEAIThreat::weaponsKnown` | community 2 | 0 |  |
+| `$SEAIThreat::components` | community 2 | 0 |  |
+| `$SEAIThreat::componentsKnown` | community 2 | 0 |  |
+| `$SEAIThreat::value` | community 2 | 0 |  |
+
 ## $BOP::  (4 names)
 
 | variable | scripts | assigned | example |
@@ -1359,6 +1980,13 @@ globals are left out (too many, script-private).
 | `$CONF::scanShowNetAddr` | community 2 | 2 |  |
 | `$CONF::file` | community 1 | 1 |  |
 
+## $scriptGL::  (2 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$ScriptGL::Latency` | community 9 | 9 |  |
+| `$scriptGL::hudColor` | community 7 | 0 |  |
+
 ## $QS::  (12 names)
 
 | variable | scripts | assigned | example |
@@ -1381,6 +2009,13 @@ globals are left out (too many, script-private).
 | variable | scripts | assigned | example |
 |---|---|---|---|
 | `$ESBasePlugin::postProduction` | stock 1, dynamix 8, installs 2, community 5 | 32 | `$ESBasePlugin::postProduction = true;` |
+
+## $hudTitleWin::  (2 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$hudTitleWin::opacity` | community 8 | 8 |  |
+| `$hudTitleWin::colorIndex` | community 8 | 8 |  |
 
 ## $TargetInfo::  (8 names)
 
@@ -1416,12 +2051,28 @@ globals are left out (too many, script-private).
 | `$line::GroupName` | community 1 | 1 |  |
 | `$line::spacing` | community 1 | 0 |  |
 
-## $scriptGL::  (2 names)
+## $SimGui::  (2 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$ScriptGL::Latency` | community 9 | 9 |  |
-| `$scriptGL::hudColor` | community 6 | 0 |  |
+| `$SimGui::firstPreRender` | stock 1, dynamix 2, installs 2, community 9 | 14 | `$SimGui::firstPreRender = true;` |
+| `$SimGui::TBRoot` | installs 1 | 0 |  |
+
+## $SEAISurvival::  (11 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAISurvival::protecting` | community 3 | 0 |  |
+| `$SEAISurvival::movement` | community 2 | 0 |  |
+| `$SEAISurvival::nextMove` | community 2 | 0 |  |
+| `$SEAISurvival::id` | community 1 | 0 |  |
+| `$SEAISurvival::sample` | community 1 | 0 |  |
+| `$SEAISurvival::seen` | community 1 | 0 |  |
+| `$SEAISurvival::low` | community 1 | 0 |  |
+| `$SEAISurvival::healthy` | community 1 | 0 |  |
+| `$SEAISurvival::structure` | community 1 | 0 |  |
+| `$SEAISurvival::core` | community 1 | 0 |  |
+| `$SEAISurvival::until` | community 1 | 0 |  |
 
 ## $wilzuun::  (8 names)
 
@@ -1436,12 +2087,51 @@ globals are left out (too many, script-private).
 | `$wilzuun::GameType` | community 2 | 1 |  |
 | `$wilzuun::dov` | community 1 | 0 |  |
 
-## $SimGui::  (2 names)
+## $SEAI4Survival::  (11 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$SimGui::firstPreRender` | stock 1, dynamix 2, installs 2, community 8 | 13 | `$SimGui::firstPreRender = true;` |
-| `$SimGui::TBRoot` | installs 1 | 0 |  |
+| `$SEAI4Survival::protecting` | community 3 | 0 |  |
+| `$SEAI4Survival::movement` | community 2 | 0 |  |
+| `$SEAI4Survival::nextMove` | community 2 | 0 |  |
+| `$SEAI4Survival::id` | community 1 | 0 |  |
+| `$SEAI4Survival::sample` | community 1 | 0 |  |
+| `$SEAI4Survival::seen` | community 1 | 0 |  |
+| `$SEAI4Survival::low` | community 1 | 0 |  |
+| `$SEAI4Survival::healthy` | community 1 | 0 |  |
+| `$SEAI4Survival::structure` | community 1 | 0 |  |
+| `$SEAI4Survival::core` | community 1 | 0 |  |
+| `$SEAI4Survival::until` | community 1 | 0 |  |
+
+## $SEAIHumanSurvival::  (11 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanSurvival::protecting` | community 3 | 0 |  |
+| `$SEAIHumanSurvival::movement` | community 2 | 0 |  |
+| `$SEAIHumanSurvival::nextMove` | community 2 | 0 |  |
+| `$SEAIHumanSurvival::id` | community 1 | 0 |  |
+| `$SEAIHumanSurvival::sample` | community 1 | 0 |  |
+| `$SEAIHumanSurvival::seen` | community 1 | 0 |  |
+| `$SEAIHumanSurvival::low` | community 1 | 0 |  |
+| `$SEAIHumanSurvival::healthy` | community 1 | 0 |  |
+| `$SEAIHumanSurvival::structure` | community 1 | 0 |  |
+| `$SEAIHumanSurvival::core` | community 1 | 0 |  |
+| `$SEAIHumanSurvival::until` | community 1 | 0 |  |
+
+## $GuiEdit::  (2 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$GuiEdit::GridSnapX` | community 7 | 7 |  |
+| `$GuiEdit::GridSnapY` | community 7 | 7 |  |
+
+## $canvas::  (2 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$canvas::Xaxis` | community 7 | 7 |  |
+| `$canvas::Yaxis` | community 7 | 7 |  |
 
 ## $GSED::  (2 names)
 
@@ -1450,19 +2140,31 @@ globals are left out (too many, script-private).
 | `$GSED::component` | community 11 | 0 |  |
 | `$GSED::weapon` | community 3 | 0 |  |
 
-## $hudTitleWin::  (2 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$hudTitleWin::opacity` | community 7 | 7 |  |
-| `$hudTitleWin::colorIndex` | community 7 | 7 |  |
-
 ## $ml::  (2 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$ml::m` | community 7 | 28 |  |
+| `$ml::m` | community 8 | 32 |  |
 | `$ml::BuildVehicle` | community 6 | 12 |  |
+
+## $SEAIProbe::  (14 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIProbe::active` | community 1 | 3 |  |
+| `$SEAIProbe::generation` | community 1 | 2 |  |
+| `$SEAIProbe::logFile` | community 1 | 1 |  |
+| `$SEAIProbe::samples` | community 1 | 2 |  |
+| `$SEAIProbe::mission` | community 1 | 1 |  |
+| `$SEAIProbe::missionFile` | community 1 | 1 |  |
+| `$SEAIProbe::missionGroup` | community 1 | 1 |  |
+| `$SEAIProbe::cleanupGroup` | community 1 | 1 |  |
+| `$SEAIProbe::squadGroup` | community 1 | 1 |  |
+| `$SEAIProbe::player` | community 1 | 1 |  |
+| `$SEAIProbe::mate1` | community 1 | 1 |  |
+| `$SEAIProbe::mate2` | community 1 | 1 |  |
+| `$SEAIProbe::dead` | community 1 | 0 |  |
+| `$SEAIProbe::events` | community 1 | 3 |  |
 
 ## $dyn::  (12 names)
 
@@ -1499,20 +2201,6 @@ globals are left out (too many, script-private).
 | `$RI::DlgStackSize` | community 1 | 3 |  |
 | `$RI::DlgID` | community 1 | 0 |  |
 
-## $GuiEdit::  (2 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$GuiEdit::GridSnapX` | community 6 | 6 |  |
-| `$GuiEdit::GridSnapY` | community 6 | 6 |  |
-
-## $canvas::  (2 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$canvas::Xaxis` | community 6 | 6 |  |
-| `$canvas::Yaxis` | community 6 | 6 |  |
-
 ## $dps::  (6 names)
 
 | variable | scripts | assigned | example |
@@ -1523,6 +2211,45 @@ globals are left out (too many, script-private).
 | `$dps::jitter` | community 2 | 2 |  |
 | `$dps::enabled` | community 2 | 2 |  |
 | `$dps::quad` | community 2 | 0 |  |
+
+## $SEAIEngageUI::  (8 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIEngageUI::active` | community 2 | 3 |  |
+| `$SEAIEngageUI::yesLabel` | community 2 | 4 |  |
+| `$SEAIEngageUI::noLabel` | community 2 | 4 |  |
+| `$SEAIEngageUI::token` | community 2 | 3 |  |
+| `$SEAIEngageUI::statusVisible` | community 1 | 1 |  |
+| `$SEAIEngageUI::statusLabel` | community 1 | 0 |  |
+| `$SEAIEngageUI::linkWarning` | community 1 | 2 |  |
+| `$SEAIEngageUI::lastToken` | community 1 | 1 |  |
+
+## $SEAI4EngageUI::  (8 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4EngageUI::active` | community 2 | 3 |  |
+| `$SEAI4EngageUI::yesLabel` | community 2 | 4 |  |
+| `$SEAI4EngageUI::noLabel` | community 2 | 4 |  |
+| `$SEAI4EngageUI::token` | community 2 | 3 |  |
+| `$SEAI4EngageUI::statusVisible` | community 1 | 1 |  |
+| `$SEAI4EngageUI::statusLabel` | community 1 | 0 |  |
+| `$SEAI4EngageUI::linkWarning` | community 1 | 2 |  |
+| `$SEAI4EngageUI::lastToken` | community 1 | 1 |  |
+
+## $SEAIHumanEngageUI::  (8 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanEngageUI::active` | community 2 | 3 |  |
+| `$SEAIHumanEngageUI::yesLabel` | community 2 | 4 |  |
+| `$SEAIHumanEngageUI::noLabel` | community 2 | 4 |  |
+| `$SEAIHumanEngageUI::token` | community 2 | 3 |  |
+| `$SEAIHumanEngageUI::statusVisible` | community 1 | 1 |  |
+| `$SEAIHumanEngageUI::statusLabel` | community 1 | 0 |  |
+| `$SEAIHumanEngageUI::linkWarning` | community 1 | 2 |  |
+| `$SEAIHumanEngageUI::lastToken` | community 1 | 1 |  |
 
 ## $NoCD::  (4 names)
 
@@ -1574,6 +2301,14 @@ globals are left out (too many, script-private).
 | `$cube::unit` | community 1 | 1 |  |
 | `$cube::volume` | community 1 | 1 |  |
 
+## $Dlg::  (3 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$Dlg::PriorityMesg` | community 6 | 6 |  |
+| `$Dlg::Exit` | community 2 | 2 |  |
+| `$dlg::result` | community 2 | 1 |  |
+
 ## $LOG::  (10 names)
 
 | variable | scripts | assigned | example |
@@ -1616,13 +2351,19 @@ globals are left out (too many, script-private).
 | `$GSEL::LogBackColor` | community 1 | 3 |  |
 | `$GSEL::defaultBG` | community 1 | 1 |  |
 
-## $Dlg::  (3 names)
+## $SEAI4Threat::  (9 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$Dlg::PriorityMesg` | community 6 | 6 |  |
-| `$Dlg::Exit` | community 2 | 2 |  |
-| `$dlg::result` | community 1 | 1 |  |
+| `$SEAI4Threat::chassis` | community 1 | 0 |  |
+| `$SEAI4Threat::chassisKnown` | community 1 | 0 |  |
+| `$SEAI4Threat::weapons` | community 1 | 0 |  |
+| `$SEAI4Threat::weaponsKnown` | community 1 | 0 |  |
+| `$SEAI4Threat::components` | community 1 | 0 |  |
+| `$SEAI4Threat::componentsKnown` | community 1 | 0 |  |
+| `$SEAI4Threat::cached` | community 1 | 0 |  |
+| `$SEAI4Threat::refresh` | community 1 | 0 |  |
+| `$SEAI4Threat::value` | community 1 | 0 |  |
 
 ## $Banned::  (9 names)
 
@@ -1638,11 +2379,61 @@ globals are left out (too many, script-private).
 | `$Banned::name5` | community 1 | 1 |  |
 | `$Banned::name6` | community 1 | 1 |  |
 
+## $SEAIHumanThreat::  (9 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanThreat::chassis` | community 1 | 0 |  |
+| `$SEAIHumanThreat::chassisKnown` | community 1 | 0 |  |
+| `$SEAIHumanThreat::weapons` | community 1 | 0 |  |
+| `$SEAIHumanThreat::weaponsKnown` | community 1 | 0 |  |
+| `$SEAIHumanThreat::components` | community 1 | 0 |  |
+| `$SEAIHumanThreat::componentsKnown` | community 1 | 0 |  |
+| `$SEAIHumanThreat::cached` | community 1 | 0 |  |
+| `$SEAIHumanThreat::refresh` | community 1 | 0 |  |
+| `$SEAIHumanThreat::value` | community 1 | 0 |  |
+
 ## $download::  (1 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
 | `$download::totalSize` | community 8 | 8 |  |
+
+## $MEtextList::  (1 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$MEtextList::hlColorIndex` | community 8 | 16 |  |
+
+## $repath::  (1 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$repath::dir` | community 8 | 0 |  |
+
+## $SEAI4Range::  (3 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4Range::maximum` | community 3 | 0 |  |
+| `$SEAI4Range::minimum` | community 3 | 0 |  |
+| `$SEAI4Range::blast` | community 2 | 0 |  |
+
+## $SEAIRange::  (3 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIRange::maximum` | community 3 | 0 |  |
+| `$SEAIRange::minimum` | community 3 | 0 |  |
+| `$SEAIRange::blast` | community 2 | 0 |  |
+
+## $SEAIHumanRange::  (3 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIHumanRange::maximum` | community 3 | 0 |  |
+| `$SEAIHumanRange::minimum` | community 3 | 0 |  |
+| `$SEAIHumanRange::blast` | community 2 | 0 |  |
 
 ## $SimRouter::  (8 names)
 
@@ -1656,6 +2447,18 @@ globals are left out (too many, script-private).
 | `$SimRouter::recvLastSize` | community 1 | 0 |  |
 | `$SimRouter::recvTotalSize` | community 1 | 0 |  |
 | `$SimRouter::recvErrors` | community 1 | 0 |  |
+
+## $String::  (1 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$String::Explode` | community 7 | 0 |  |
+
+## $_pref::  (1 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$_pref::spawnFadein` | community 7 | 14 |  |
 
 ## $SSVote::  (7 names)
 
@@ -1681,17 +2484,11 @@ globals are left out (too many, script-private).
 | `$MLIST::EName` | community 1 | 0 |  |
 | `$MLIST::EText` | community 1 | 0 |  |
 
-## $MEtextList::  (1 names)
+## $novaUI::  (1 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$MEtextList::hlColorIndex` | community 7 | 14 |  |
-
-## $repath::  (1 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$repath::dir` | community 7 | 0 |  |
+| `$novaUI::slideSpeed` | community 7 | 7 |  |
 
 ## $AI::  (3 names)
 
@@ -1713,17 +2510,14 @@ globals are left out (too many, script-private).
 | `$SFXMetrics::nBuffers` | community 1 | 0 |  |
 | `$SFXMetrics::channels` | community 1 | 0 |  |
 
-## $String::  (1 names)
+## $SEAI4Boot::  (4 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$String::Explode` | community 6 | 0 |  |
-
-## $_pref::  (1 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$_pref::spawnFadein` | community 6 | 12 |  |
+| `$SEAI4Boot::pending` | community 2 | 7 |  |
+| `$SEAI4Boot::generation` | community 2 | 4 |  |
+| `$SEAI4Boot::mission` | community 1 | 1 |  |
+| `$SEAI4Boot::file` | community 1 | 1 |  |
 
 ## $mute::  (1 names)
 
@@ -1731,11 +2525,12 @@ globals are left out (too many, script-private).
 |---|---|---|---|
 | `$mute::pushConsole::process` | community 6 | 18 |  |
 
-## $novaUI::  (1 names)
+## $SEAISensorMailbox::  (2 names)
 
 | variable | scripts | assigned | example |
 |---|---|---|---|
-| `$novaUI::slideSpeed` | community 6 | 6 |  |
+| `$SEAISensorMailbox::request` | community 3 | 6 |  |
+| `$SEAISensorMailbox::slot` | community 3 | 9 |  |
 
 ## $Redbook::  (1 names)
 
@@ -1772,6 +2567,13 @@ globals are left out (too many, script-private).
 | `$admin::levelpermissions` | community 1 | 2 |  |
 | `$admin::levelname` | community 1 | 0 |  |
 | `$admin::levelpermissionlist` | community 1 | 0 |  |
+
+## $Guishapeview::  (2 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$Guishapeview::shape` | community 2 | 7 |  |
+| `$GuiShapeView::DrawBBox` | community 2 | 2 |  |
 
 ## $SCAN::  (2 names)
 
@@ -1873,13 +2675,6 @@ globals are left out (too many, script-private).
 | `$TerrainExporet::CustomX` | community 1 | 0 |  |
 | `$TerrainExporet::CustomY` | community 1 | 0 |  |
 
-## $Guishapeview::  (2 names)
-
-| variable | scripts | assigned | example |
-|---|---|---|---|
-| `$Guishapeview::shape` | community 1 | 3 |  |
-| `$GuiShapeView::DrawBBox` | community 1 | 1 |  |
-
 ## $PERSIST::  (1 names)
 
 | variable | scripts | assigned | example |
@@ -1947,6 +2742,12 @@ globals are left out (too many, script-private).
 |---|---|---|---|
 | `$ssm::music` | community 1 | 0 |  |
 
+## $SEAIRepairHA4::  (1 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAIRepairHA4::used` | community 1 | 1 |  |
+
 ## $Stack::  (1 names)
 
 | variable | scripts | assigned | example |
@@ -1982,4 +2783,10 @@ globals are left out (too many, script-private).
 | variable | scripts | assigned | example |
 |---|---|---|---|
 | `$AIWar::Period` | community 1 | 1 |  |
+
+## $SEAI4Rewards::  (1 names)
+
+| variable | scripts | assigned | example |
+|---|---|---|---|
+| `$SEAI4Rewards::granted` | community 1 | 2 |  |
 

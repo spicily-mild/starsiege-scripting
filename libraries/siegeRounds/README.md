@@ -33,20 +33,27 @@ with the attackers, and none comes back once it is destroyed.
 
    Copy only the `.mis`. Never copy or change a `.ted.vol` file.
 2. Put the library and the map's `.cs` into the same folder.
-3. **A game you host yourself:** start the game, choose the map on the Create Game screen, team play, and no time limit
-   (or a long one, see below).
-4. **A dedicated server:** its server file needs these lines, because the game reads them only there. For the siege map:
+3. **A game you host yourself:** start the game, choose the map on the Create Game screen, team play, no time limit
+   (or a long one, see below), and no frag limit (0, or the field left empty): a frag
+   limit ends the map after a number of kills.
+4. **A dedicated server** (one started on its own). The server files lie in the game's main folder, where `Starsiege.exe`
+   is. Make a copy of `Server_TDM.cs` there and name it `Server_Siege.cs`. Open the copy in Notepad and change these lines
+   where they stand. Do not write them a second time: a later line wins. For the siege map:
 
    ```
+   $server::FragLimit = 0;
+   $server::TimeLimit = 0;
    $server::TeamPlay = true;
-   $server::AllowTeamYellow = true;
    $server::AllowTeamRed = true;
+   $server::AllowTeamYellow = true;
    $server::AllowTeamBlue = false;
    $server::AllowTeamPurple = false;
-   $server::TimeLimit = 0;
    $MissionCycling::Stage0 = "SIEGE_Martian_Halves";
    $server::Mission = $MissionCycling::Stage0;
    ```
+
+   Delete the other lines that begin with `$MissionCycling::Stage`. The line with `$server::Mission` is there already; it must
+   stay below the `Stage` lines. Then start the server in the game's main folder with `Starsiege.exe -s Server_Siege.cs`.
 
    For the targets map set Blue and Purple to `true`, Yellow and Red to `false`, and name `DD_Winter_Targets`.
    - Write the siege map into the list **once**. The script plays it twice by itself.
@@ -54,8 +61,11 @@ with the attackers, and none comes back once it is destroyed.
      15 for the siege.
    - Without team play nothing starts: a line in the chat says so.
 
-**To undo it:** delete the files you added (the two `.cs` files and the copied `.mis`) and take the map out of the
-mission list. No file of the game was changed.
+**Before you host another map from the game's menu,** restart the game. These maps shut out two teams, and the stock `DM_`
+maps do not open them again on the Create Game screen (read in the scripts, not tried in the game).
+
+**To undo it:** delete the files you added (the two `.cs` files, the copied `.mis` and `Server_Siege.cs`), or take
+the map out of the server file you put it in. No file of the game was changed.
 
 ## Settings
 
@@ -88,6 +98,7 @@ replaced by the usual number when the first player drops in; the server's consol
 - The clock starts when the first attacker drops in.
 - The first team destroyed all six: its time is the clock of the second half. Otherwise the second team has the full
   time and wins as soon as it has destroyed more, or as many in less time.
+  The chat shows whole seconds; the script compares the exact times.
 - In the example each generator feeds one turret, as in the stock map. The attackers start in the valley, about 1200 to
   1700 metres from the base, not at the far base.
 - If the host or a time limit changes the map in the middle, or everybody leaves, there is no

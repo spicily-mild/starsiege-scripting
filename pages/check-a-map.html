@@ -9,7 +9,7 @@ main{padding:14px 22px;max-width:1400px}h1{color:#fc6;font-weight:normal;font-si
 table{border-collapse:collapse}td,th{padding:3px 9px;border-bottom:1px solid #262626;text-align:left;vertical-align:top}th{color:#fc6}
 td.n{text-align:right}pre{background:#111317;border:1px solid #2a2a2a;padding:10px;overflow:auto;white-space:pre-wrap;font:12px/1.45 Consolas,monospace}
 .grid{display:flex;flex-wrap:wrap;gap:10px}.card{background:#15181d;border:1px solid #2a2a2a;padding:6px;width:150px;font-size:11px;word-break:break-all}
-.card img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;background:#000;display:block}
+.card.skin{width:200px;font-size:12px;word-break:normal;overflow-wrap:anywhere}.card.skin img{width:100%;height:150px}.card.skin details{font-size:11px;word-break:break-all}.card img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;background:#000;display:block}
 .muted{color:#888}.tag{background:#262b33;padding:0 5px;border-radius:3px;margin-right:4px}
 ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px solid #2a2a2a}ul.tree li{margin:1px 0}ul.tree summary{cursor:pointer}table.md{margin:8px 0}table.md td,table.md th{border:1px solid #262626}.doc{max-width:1100px}.doc pre{overflow:auto}.toc{margin:8px 0}.guide td:nth-child(1){min-width:15em}.guide td:nth-child(3){white-space:nowrap}blockquote{margin:8px 0;padding:2px 14px;border-left:3px solid #444;color:#bbb}hr{border:0;border-top:1px solid #333}.fl{padding-left:18px;border-left:1px dotted #333}.hex{font-family:monospace;font-size:11px;word-break:break-all;max-width:60em}input.filter{background:#1a1d22;color:#eee;border:1px solid #444;padding:4px;width:22em}footer{color:#777;font-size:11px;padding:16px 22px}.dd.wide>div{columns:2;column-gap:0;width:max-content}.dd.wide .mg{break-inside:avoid;padding-bottom:4px}.dd.wide .mg b{display:block;padding:3px 12px 0;color:#888;font-size:12px}
 @media (min-width:1280px){.dd.wide>div{columns:3}}
@@ -18,6 +18,23 @@ main{padding:12px 14px}table{display:block;max-width:100%;overflow-x:auto}
 main,main p,main li,main h1,main h2,main h3{overflow-wrap:anywhere}main td,main th{overflow-wrap:normal}main td:has(>code){overflow-wrap:anywhere;min-width:9em}
 main img,main canvas,main video,main select,main input{max-width:100%}
 .dd{position:static}.dd>div{left:8px;right:8px;min-width:0}}
+pre.read{font:inherit;white-space:normal;background:none;border:0;padding:0;margin:0;max-width:60em;overflow:visible;overflow-wrap:break-word}pre.read.lines{white-space:pre-wrap}
+pre.read p{margin:0 0 .8em}pre.read code.block{display:block;white-space:pre-wrap;background:#111317;border:1px solid #2a2a2a;padding:10px;margin:0 0 .8em;font:12px/1.45 Consolas,monospace}pre.read h3{margin:1em 0 .4em;color:#e9b75a;font-weight:normal;font-size:16px}pre.read ul{margin:.2em 0 .8em;padding-left:22px}pre.read table{margin:.4em 0 1em}
+.nav,.nav summary{color:#888;font-size:12px}.nav summary{cursor:pointer}.thread{max-width:62em}.post{background:#15181d;border:1px solid #2a2a2a;margin:0 0 12px;padding:0 14px 6px}
+.post .by{margin:0 -14px 10px;padding:6px 14px;background:#1b1f26;border-bottom:1px solid #2a2a2a}.post .by b{color:#fc6}.post .when{float:right;color:#888;font-size:12px}.post .sig{border-top:1px dotted #444;margin-top:10px;padding-top:8px;color:#999;font-size:12px}
+:root{color-scheme:dark;accent-color:#e8b64c;scrollbar-color:#3a414b #14171c}
+:where(button,select,input[type=submit],input[type=button]),::file-selector-button{background:#1f242c;color:#e6e6e6;border:1px solid #3a414b;border-radius:4px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+:where(button,input[type=submit],input[type=button]):hover,input[type=file]:hover::file-selector-button{background:#2a313c;border-color:#e8b64c;color:#fff}
+:where(button):active{background:#14171c}:where(button.on,button[aria-pressed=true]){background:#3a2f14;border-color:#e8b64c;color:#ffd984}
+:where(button,select,input):disabled{opacity:.45;cursor:default;border-color:#3a414b}
+:where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=submit],[type=button]),textarea){background:#0f1216;color:#e6e6e6;border:1px solid #3a414b;border-radius:4px;padding:5px 9px;font:inherit;font-size:13px}
+:where(select[size],select[multiple]){background:#0f1216;padding:3px;cursor:default}
+:where(button,select,input,textarea,summary):focus-visible{outline:2px solid #e8b64c;outline-offset:1px}
+input[type=file]{color:#9aa3ad;font-size:13px}::file-selector-button{margin-right:10px}::placeholder{color:#7b838d}
+.l3{display:inline-block;position:relative;aspect-ratio:4/3;max-width:100%;background:#202028;border:1px solid #2a3038;overflow:hidden;cursor:grab;touch-action:pan-y;vertical-align:top}.l3:active{cursor:grabbing}.l3:focus{outline:2px solid #e8b64c}.l3 canvas{position:absolute;left:0;top:0;width:100%;height:100%}.l3.none{cursor:default}.l3.none canvas{display:none}.l3 small{position:absolute;inset:0;display:grid;place-items:center;color:#8a94a0}
+a.btn{display:inline-block;background:#1f242c;color:#e6e6e6;border:1px solid #3a414b;border-radius:4px;padding:5px 12px;font-size:13px;text-decoration:none;margin:2px 4px 2px 0}a.btn:hover{background:#2a313c;border-color:#e8b64c;color:#fff}a.btn.main{background:#3a2f14;border-color:#e8b64c;color:#ffd984}
+summary{color:#fc6;cursor:pointer;width:fit-content;padding:3px 10px 3px 6px;border-radius:4px;background:#1b1f26}summary::marker{color:#fc6;font-size:1.25em}summary:hover{background:#2a313c;color:#ffe0a0}
+details[open]>summary{background:#2a2416;margin-bottom:6px}summary a{color:#8cf}ul.tree summary,.nav summary{color:#fc6;padding:0 6px 0 2px;background:none}ul.tree details[open]>summary{background:none;margin:0}
 </style></head><body><header><b>Starsiege archive</b><span class=muted>Check a map, as one file: it works without the site and without the internet.</span></header><main><script>(function(){var P=null,H=document.head,A=H.appendChild;
 function b64(u){var s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}
 function part(k){if(!P)P=JSON.parse(document.getElementById('offpack').textContent);return P[k];}
@@ -116,7 +133,7 @@ body{background:#0d0f12;color:#d6d6d6;font:14px/1.55 Verdana,Arial,sans-serif;ma
 <h2 id="og-what-it-cannot-do">What it cannot do</h2>
 <ul><li>It does not see whether a map is good, or whether things stand under the ground.</li><li>It does not run the script. A name that is put together while the game runs is left out of the check.</li><li>It names the line where a script stops. For everything else in a script, use &quot;Check a script&quot;.</li><li>It cannot look into other volumes (<code>.vol</code>), and it does not check single-player campaigns as such.</li><li>Pictures, sounds and vehicle files are packed only when a script names them. If a map brings more, its readme says so.</li></ul>
 <h2 id="og-for-people-who-like-the-command-line">For people who like the command line</h2>
-<p><code>map_check.py</code> of the Starsiege scripting tools does the same check: <code>python -I map_check.py FOLDER</code>. With <code>--rotation</code> it prints the lines for the server file.</p></div></details><script>/* cs_lint.js: the checker of Starsiege console scripts (.cs) for the browser. A port of cs_lint.py 1.7 of the Starsiege scripting tools
+<p><code>map_check.py</code> of the Starsiege scripting tools does the same check: <code>python -I map_check.py FOLDER</code>. With <code>--rotation</code> it prints the lines for the server file.</p></div></details><script>/* cs_lint.js: the checker of Starsiege console scripts (.cs) for the browser. A port of cs_lint.py 1.9 of the Starsiege scripting tools
    (free to use and share; not to be sold), with the parts of its cs_read.py (what the game loads before a map, and which definition of a
    function is in effect) and mis_tree.py (the object paths of a mission) that the rules need. The rules, their order and the text of every
    finding are the Python tool's: the gate compares the two over thousands of scripts. Plain JavaScript, no library, nothing is sent anywhere.
@@ -332,7 +349,7 @@ var CALLBACK_DID = {
     ["player::onremove", "when a player leaves, the pad his vehicle was on forgets that vehicle. That matters only on pads with a rest time ($padWaitTime, $zenWaitTime); the pad itself comes back when that time is over, with or without this function, and " +
       "ZenHeal, ZenAmmo and ZenAll pads have no rest time"],
     ["vehicle::ondestroyed", "in team play, a player who kills a team mate is warned and loses his vehicle, and is kicked the next time: antiTeamKill(%destroyer)"],
-    ["vehicle::onattacked", "with $enableTeamHittingPenalty = true (it is off unless a script sets it), a player who hits his own team mates again and again is warned. Without that setting nothing is lost"]]),
+    ["vehicle::onattacked", "with $enableTeamHittingPenalty = true (it is off unless a script sets it), a player who hits his own team mates again and again is told so and punished: his vehicle is shut down and drained. Without that setting nothing is lost"]]),
   "dmstdlib.cs": new Map([
     ["player::onadd", "a player who joins gets the welcome line of the game type, and a line about him goes into the mission log (only when $missionLogFile is set)"],
     ["vehicle::onadd", "in a game without teams every player's vehicle is put on the red team: setTeam(%this, *IDSTR_TEAM_RED)"]]),
@@ -876,6 +893,13 @@ function textCall(toks) {                         // [function name, [arguments]
   }
   return null;
 }
+// the calls to a command (lower case) in schedule() or eval() text that is put together with @, which s.calls does not hold: [line, the arguments as textCall() gives them]
+function builtCalls(s, name) {
+  var out = [];
+  callsTo(s.typed_calls, "schedule", "eval").forEach(function (c) { var a = (c.argtoks || [])[0], got = a && a.length > 1 ? textCall(a) : null; if (got && low(got[0]) === name) out.push([c.line, got[1]]); });
+  return out;
+}
+function wholeOf(arg) { return arg.length === 1 && typeof arg[0] === "string" && rx(raw`\s*-?\d+\s*`).full(arg[0]) ? argNumber({argtoks: [[["str", arg[0]]]]}, 0) : null; }      // typed as a whole number: that number, else null
 function selfSchedules(f, toks) {
   var out = [];
   callsIn(toks, "schedule").forEach(function (q) { var got = q[1].length ? textCall(q[1][0]) : null; if (got && low(got[0]) === low(f.name)) out.push([q[0], got[1]]); });
@@ -926,6 +950,26 @@ function execFiles(disk, path) {
     disk.exec_files.set(path, out);
   }
   return disk.exec_files.get(path);
+}
+// the same files in the order the Python tool strings them together: each file, then what it execs, then the next one
+function execOrder(disk, path) {
+  path = norm(path);
+  return disk.once("exec_order", path, function () {
+    var seen = new Set([path]), out = [];
+    (function follow(at) {
+      var d = dirname(at);
+      rx(raw`\bexec\s*\(\s*"([^"]+\.cs)"\s*\)`, "i").all(disk.read(at)).forEach(function (m) {
+        var q = join(d, m[1]), hit;
+        if (!disk.isfile(q)) { hit = (disk.list(dirname(q)) || []).filter(function (f) { return low(f) === low(m[1]); }); if (hit.length) q = join(dirname(q), hit[0]); }
+        q = norm(q); if (disk.isfile(q) && !seen.has(q)) { seen.add(q); out.push(q); follow(q); }
+      });
+    })(path);
+    return out;
+  });
+}
+function* loadedOrder(disk, path) {               // each script of the folder that execs this one, and all it execs: a file two of them load comes twice
+  var d = dirname(norm(path)), base = low(basename(path));
+  for (var f of disk.list(d) || []) { var q = norm(join(d, f)); if (/\.cs$/i.test(f) && q !== norm(path) && disk.isfile(q) && disk.loads(q, base)) { yield q; yield* execOrder(disk, q); } }
 }
 function loadedFiles(disk, path) {
   var d = dirname(norm(path)), base = low(basename(path)), out = new Set();
@@ -1025,6 +1069,55 @@ rule("bare-local", "W", "a bare word in a comparison or sum where the function h
     }
   }
 });
+rule("bare-index", "W", "$a[count] where $a[%count] was meant: a bare word as the index, beside a %local of that name", "parse", function* (s) {
+  if (!rx(raw`\[\s*[A-Za-z_]\w*\s*\]`).search(s.masked)) return;      // such keys are used on purpose too ($Stack[%var, count]): only a word that is the whole index, and that the file never sets
+  function base(toks, i) {                        // the array in front of the [ at i: %n, $list, .kills
+    if (i > 0 && toks[i - 1][0] === "var") return low(toks[i - 1][1]);
+    return i > 1 && toks[i - 1][0] === "id" && is(toks[i - 2], "op", ".") ? "." + low(toks[i - 1][1]) : null;
+  }
+  function entries(toks) {                        // [place of the [, array, the one token between the brackets]
+    var out = [], i, b;
+    for (i = 1; i < toks.length - 2; i++) if (is(toks[i], "op", "[") && is(toks[i + 2], "op", "]") && (b = base(toks, i))) out.push([i, b, toks[i + 1]]);
+    return out;
+  }
+  var given = new Set();
+  entries(s.toks).forEach(function (e) { var t = s.toks[e[0] + 3]; if (e[2][0] === "id" && t && t[0] === "op" && SETS.has(t[1])) given.add(e[1] + "\0" + low(e[2][1])); });
+  for (var ft of functionTokens(s)) {
+    var toks = ft[1], mine = entries(toks), params = ft[0].params.map(low), all = null;
+    for (var e of mine) {
+      var i = e[0], b = e[1], t = e[2], l = low(t[1]), local = "%" + l, values, counts, shown_;
+      if (t[0] !== "id" || given.has(b + "\0" + l)) continue;
+      all = all || valuesGiven(toks); values = all.get(local);
+      if (values === undefined && params.indexOf(local) < 0) continue;
+      counts = !!values && values.some(function (v) { return v === null || v.some(function (x) { return x[0] === "var" && low(x[1]) === local; }); });      // %count++, %count = %count + 1
+      if (!counts && !mine.some(function (o) { return o[1] === b && o[2][0] === "var" && low(o[2][1]) === local; })) continue;
+      shown_ = b[0] !== "." ? toks[i - 1][1] : "." + toks[i - 1][1];
+      yield [t[2], shown_ + "[" + t[1] + "]: '" + t[1] + "' is a bare word, which the game reads as the text \"" + t[1] + "\" [E]: this is the one entry named \"" + t[1] + "\", which the file never sets, not the entry whose number is in %" + t[1] + ". Write " + shown_ + "[%" + t[1] + "]"];
+    }
+  }
+});
+rule("bare-dot", "W", "player.x where %player.x was meant: a bare word before a dot, beside a %local or parameter of that name", "parse", function* (s) {
+  if (!rx(raw`(?<![\w%$.:\]])[A-Za-z_]\w*\s*\.\s*[A-Za-z_]`).search(s.masked)) return;
+  for (var ft of functionTokens(s)) {
+    var toks = ft[1], local = new Set(ft[0].params.map(low)), told = new Set(), i, l, a, b;
+    valuesGiven(toks).forEach(function (_, v) { if (v.indexOf(".") < 0) local.add(v); });
+    for (i = 0; i < toks.length - 2; i++) {
+      l = low(toks[i][1]);
+      if (toks[i][0] !== "id" || !local.has("%" + l) || !is(toks[i + 1], "op", ".") || toks[i + 2][0] !== "id" || told.has(l) || i && is(toks[i - 1], "op", ".") || namesInFile(s).has(l)) continue;
+      told.add(l); a = toks[i][1]; b = toks[i + 2][1];
+      yield [toks[i][2], a + "." + b + ": '" + a + "' is a bare word, the name of an object, and not %" + a + ". With no object of that name it reads False, and the console shows 'Could not locate object: " + a + "' [R, 1.004 and 1.000]. Write %" + a + "." + b +
+        " if the variable was meant (right as it stands only when an object outside MissionGroup is called " + a + ")"];
+    }
+  }
+});
+function namesInFile(s) {                         // the names the file gives to objects and data blocks, lower case
+  return s.memo("names_in_file", function () {
+    var out = new Set(s.facts.datablocks.map(function (d) { return low(d.name); }));
+    [["newobject", 0], ["loadobject", 0], ["renameobject", 1], ["cloneobject", 1]].forEach(function (n) {
+      callsIn(s.toks, n[0]).forEach(function (q) { var a = q[1][n[1]]; if (a && a.length === 1 && (a[0][0] === "id" || a[0][0] === "str")) out.add(low(a[0][1])); }); });
+    return out;
+  });
+}
 rule("redefined", "W", "a function defined twice in one file: the later one replaces the earlier", "parse", function* (s) {
   var first = new Map();
   for (var f of s.functions) {
@@ -1249,6 +1342,36 @@ rule("arg-count", "W", "an engine command called with too few or too many argume
     r = k.arg_ranges.get(n);
     if (c.argc < r[0] || r[1] !== null && c.argc > r[1])
       yield [c.line, "'" + c.name + "' is called with " + c.argc + " argument(s); it takes " + (r[1] === r[0] ? "" + r[0] : r[1] === null ? r[0] + " or more" : r[0] + " to " + r[1]) + " (" + (BASIS[r[2]] || r[2]) + (r[3] && (r[2] === "usage" || r[2] === "improved") ? ": " + r[3] : r[4] ? "; the call: " + r[4] : "") + ")"];
+  }
+});
+// randomTransport() of multiplayerStdLib.cs: five values in 1.000 to 1.004, seven in the betas. A definition in the script, in a file it execs from its folder
+// or in one that loads it answers instead: its number of parameters counts
+var TRANSPORT = rx(raw`\bfunction\s+randomTransport\s*\(([^)]*)\)`, "i");
+rule("random-transport", "W", "randomTransport() with a number of arguments other than five: the vehicle can land in another place", "", function* (s) {
+  if (!rx(raw`\brandomTransport\s*\(`, "i").search(s.raw)) return;
+  var m = TRANSPORT.search(s.masked), disk = s.known.disk, form = "randomTransport(%vehicleId, %x1, %y1, %x2, %y2)", calls = [], num = rx(raw`-?\s*\d+(\.\d*)?`), p;
+  function there(q) { return disk.once("transport", q, function () { return TRANSPORT.search(disk.blank(q)); }); }
+  if (!m) for (p of execOrder(disk, s.path)) if ((m = there(p))) break;
+  if (!m) for (p of loadedOrder(disk, s.path)) if ((m = there(p))) break;
+  if (m && m[1].split(",").filter(function (x) { return strip(x); }).length !== 5) return;
+  callsTo(s.calls, "randomtransport").forEach(function (c) { if ("argc" in c && !c.method) calls.push([c.line, c.argc, c.argtoks]); });
+  builtCalls(s, "randomtransport").forEach(function (c) { calls.push([c[0], c[1].length, null]); });
+  function valueOf(x) { return Number(x[0].replace(/ /g, "")); }
+  for (var c of calls) {
+    var n = c[1], toks = c[2], full = !!toks && toks.length > 0 && toks.every(function (t) { return t.length; }), x, y, z;
+    if (n === 5) continue;
+    if (n >= 7)
+      yield [c[0], "randomTransport() is called with " + n + " arguments and takes five in 1.000 to 1.004: " + form + "; it finds the height itself [S]. The betas' took seven, with a height behind each corner [S]. Given those seven, the first height is taken for x2 and the " +
+        "second x for y2, so the vehicle lands in another place [S; read, not run]. Leave the two heights out: " + (n === 7 && full ? "randomTransport(" + [0, 1, 2, 4, 5].map(function (k) { return textOf(toks[k]); }).join(", ") + ")" : form)];
+    else if (n === 6) yield [c[0], "randomTransport() is called with 6 arguments and takes five: " + form + " [S]; the sixth is left out. Is one of them a height? It finds the height itself"];
+    else {
+      if (n === 4 && full) {                      // x, y and a third that is x again or below x: the vehicle ends at x, y
+        x = num.full(textOf(toks[1])); y = num.full(textOf(toks[2])); z = num.full(textOf(toks[3]));
+        if (y && y[0][0] !== "-" && (textOf(toks[1]) === textOf(toks[3]) || x && z && valueOf(z) <= valueOf(x))) continue;
+      }
+      yield [c[0], "randomTransport() is called with " + n + " argument(s) and takes five: " + form + " [S]. What is missing is empty, and the third value is x2, not a height, so the vehicle can land in another place [S; read, not run]. " +
+        "For one fixed place give it twice: randomTransport(%vehicleId, %x, %y, %x, %y), as stock DM_State_of_Confusion.cs does [S]"];
+    }
   }
 });
 rule("not-in-1000", "W", "with --exe 1000: a command that retail 1.000 does not have", "", function* (s) {
@@ -1518,6 +1641,94 @@ rule("text-too-long", "W", "a schedule() text of 768 characters or more, or an e
     else if (n !== "schedule" && size > 500)
       yield [c.line, c.name + "() prints a line of " + size + " characters or more: keep it under about 500 (a line of 1,500 ended a dedicated server [R, 1.004]). Print it in several lines"];
   }
+});
+rule("text-4096", "W", "one quoted text or one // comment line of 4,096 characters or more: the game ends when it reads the file", "parse", function* (s) {
+  var t = s.raw, n = t.length, last = s.facts.error ? s.facts.error[0] : null, i = 0, from, c, size, what, line;
+  if (!/[^\r\n]{4096}/.test(t)) return;
+  while (i < n) {
+    c = t[i]; from = i;
+    if (c === '"' || c === "'") {                 // to its quote, the line's end or the end; a backslash takes the next character with it
+      i++; while (i < n && t[i] !== c && t[i] !== "\n") i += t[i] === "\\" ? 2 : 1;
+      i = Math.min(i + 1, n);
+      size = strip(t.slice(from, i), "\r\n").length - 1 - (t[i - 1] === c ? 1 : 0); what = "this text";
+    } else if (c === "#" || c === "/" && t[i + 1] === "/") {
+      i = t.indexOf("\n", i); if (i < 0) i = n;
+      if (c === "#") continue;                    // was not tried
+      size = rstrip(t.slice(from, i), "\r\n").length; what = "this comment line";
+    } else { i++; continue; }
+    if (size < 4096) continue;
+    line = count(t, "\n", from) + 1;
+    if (last !== null && line > last) return;     // below the first syntax error the game reads nothing
+    yield [line, what + " has " + size + " characters: at 4,096 or more in one piece the game ends without a message when it reads the file [R, 1.004]. " +
+      (what !== "this text" ? "Break the comment into shorter lines" : "Put it together from shorter pieces with @, or say it in several lines")];
+  }
+});
+// commands whose first argument (addToSet and removeFromSet: the second too) names an object that the game then looks up
+var LOOKS_UP = setOf(("getObjectId deleteObject getObjectName renameObject getPosition setPosition getTeam setTeam order addToSet removeFromSet getNextObject getGroup isGroupDestroyed damageObject healObject " +
+  "reloadObject setPilotId reDrop playAnimSequence stopAnimSequence setAnimSequence setShapeVisibility storeObject cloneVehicle").split(" ").map(low));
+rule("object-name-long", "W", "an object name of 256 characters or more given to a command that looks the object up: it ends the game", "parse", function* (s) {
+  for (var c of s.calls) {
+    var l = low(c.name); if (!LOOKS_UP.has(l) || c.method) continue;
+    for (var toks of (c.argtoks || []).slice(0, l === "addtoset" || l === "removefromset" ? 2 : 1)) {
+      if (toks.some(function (t) { return is(t, "op", "("); })) continue;
+      var size = 0; toks.forEach(function (t) { if (t[0] === "str") size += unescape_(t[1]).length; });
+      if (size >= 256) yield [c.line, c.name + "() is given an object name of " + size + " characters or more: a name of 256 or more ends the game [R, 1.004]. Give the objects shorter names, or use the object's ID"];
+    }
+  }
+});
+rule("fov", "W", "fov(N) never changes the view, and it ends the game on a server or in the main menu", "", function* (s) {      // silent where a fov() of its own is at hand, and in a script for memstar (Nova), which brings one
+  if (s.known.functions.has("fov") || s.known.allow.has("fov") || rx(raw`\$client::fov\b`, "i").search(s.masked)) return;
+  var lines = callsTo(s.calls, "fov").filter(function (c) { return !c.method && c.argc === 1 && !onlyOnImproved(s, c); }).map(function (c) { return c.line; });
+  builtCalls(s, "fov").forEach(function (c) { if (c[1].length === 1) lines.push(c[0]); });
+  for (var l of lines) yield [l, "fov() never changes the view in 1.004. On a server, and on a player's computer in the main menu, it ends the game [R, 1.004]; with a vehicle in the squad it writes over memory that belongs to something else. Take the call out (for an add-on that " +
+    "brings its own fov(), as memstar does: --allow fov)"];
+});
+var SHOWN_CLASS = {herc: "Herc", tank: "Tank", flyer: "Flyer", drone: "Drone", staticshape: "StaticShape", staticinterior: "StaticInterior", simtrigger: "SimTrigger"};
+rule("turret-owner", "W", "setTurretOwner() on something that is no turret: it ends the server", "", function* (s) {      // a group is not judged: Gen. Raven's maps give it a group of turrets
+  if (s.known.functions.has("setturretowner") || !rx(raw`\bsetTurretOwner\s*\(`, "i").search(s.masked)) return;
+  for (var ft of functionTokens(s)) for (var q of callsIn(ft[1], "setturretowner")) {
+    var what = q[1].length ? whatIs(s, ft[0], ft[1], q[1][0]) : null;
+    if (what && ["turret", "group", "simgroup", "simset"].indexOf(what.cls) < 0)
+      yield [ft[1][q[0]][2], "setTurretOwner(" + textOf(q[1][0]) + ", ...): this is a " + (Object.prototype.hasOwnProperty.call(SHOWN_CLASS, what.cls) ? SHOWN_CLASS[what.cls] : what.cls) + " (" + what.how + "), no turret, and that ends the server [R, 1.004]. The turret comes first, " +
+        "its owner second: setTurretOwner(%turret, %vehicle);" + (what.cls === "herc" || what.cls === "tank" || what.cls === "flyer" ? " For a vehicle the command is setHercOwner()" : "")];
+  }
+});
+var MOST_SEQUENCES = 12;                          // the most movements one shape of the game has: the Hercs
+rule("anim-number", "W", "playAnimSequence() with a number that no shape of the game has: it ends the server", "", function* (s) {
+  if (s.known.functions.has("playanimsequence")) return;
+  var calls = callsTo(s.calls, "playanimsequence").filter(function (c) { return !c.method; }).map(function (c) { return [c.line, argNumber(c, 1)]; });
+  builtCalls(s, "playanimsequence").forEach(function (c) { if (c[1].length > 1) calls.push([c[0], wholeOf(c[1][1])]); });
+  for (var c of calls) {
+    var n = c[1]; if (!isInt(n) || n >= 0 && n < MOST_SEQUENCES) continue;
+    yield [c[0], "playAnimSequence(..., " + n + " ...): a number " + (n > 0 ? "the shape does not have ends the server [R, 1.004]. The numbers count from 0, and no shape of the game goes past " + (MOST_SEQUENCES - 1) + "; most of those that move have one movement, number 0. Only a shape of your own could have more" :
+      "below 0 ends the server [R, 1.004]. The numbers count from 0. To play a movement backwards give false as the third value: playAnimSequence(%shape, 0, false);")];
+  }
+});
+// getFancyDeathMessage() picks a text by three counts that deathmessages.cs sets; while they are unset or 0 it ends the server. The stock console.cs loads that file
+var DEATH_COUNT = raw`\$deathMessage::(?:generic|active|passive)Count\s*=(?!=)`;
+rule("death-messages", "W", "getFancyDeathMessage() with no death messages loaded: it ends the server", "", function* (s) {
+  var k = s.known, disk = k.disk, setTo = rx(DEATH_COUNT + raw`\s*"?\s*([^;"\s]*)`, "i"), zero = rx(DEATH_COUNT + raw`\s*"?0+"?\s*;`, "i"), more = rx(raw`\$deathMessage::(?:generic|active|passive)Count\s*(?:\+\+|\+=)`, "i"), atHand, zeros, m, calls, given, rd, own_;
+  if (low(s.code).indexOf("deathmessage") < 0 || k.functions.has("getfancydeathmessage")) return;
+  atHand = new Set((disk.list(dirname(norm(s.path))) || []).map(low));
+  function loadedBelow(at) {                      // an exec() further down that sets the counts, or may: its file is not at hand
+    return rx(raw`\bexec\s*\(\s*"?([^")]*)`, "i").all(s.code.slice(at)).some(function (m) {
+      var n = low(strip(m[1]).split(/[\\\/]/).pop()); if (!/\.cs$/.test(n)) n += ".cs";
+      return n === "deathmessages.cs" || !atHand.has(n) && !k.stock_files.has(n); });
+  }
+  zeros = zero.all(s.code);
+  if (!more.search(s.code) && !s.execd.some(function (p) { return !!more.search(disk.read(p)) || setTo.all(disk.blank(p)).some(function (m) { return strip(m[1], "0") !== ""; }); }) && setTo.all(s.code).length === zeros.length) {
+    for (m of zeros) if (!loadedBelow(m.index + m[0].length))
+      yield [lineAt(s.code, m.index), strip(rstrip(m[0], ";").replace(/[\t-\r\x1c-\x20\x85\xa0]+/g, " ")) + ": the next death message, getFancyDeathMessage(), ends the server while this count is 0 [R, 1.004]. To have no death messages leave that call out of vehicle::onDestroyed()"];
+    for (m of rx(raw`\bdeleteVariables\s*\(\s*"\$deathMessage(?:::)?\w*\*?"`, "i").all(s.code)) if (!loadedBelow(m.index + m[0].length))
+      yield [lineAt(s.code, m.index), "this deletes the counts of the death messages, and the next getFancyDeathMessage() ends the server while they are unset [R, 1.004]. Load them again below: exec(\"deathMessages.cs\");"];
+  }
+  calls = callsTo(s.calls, "getfancydeathmessage").filter(function (c) { return !c.method; });
+  given = k.libs.filter(function (d) { return disk.dirs.has(norm(d)) && d !== k.stock_lib; });
+  if (!calls.length || !given.some(function (d) { return disk.list(d).some(function (n) { return low(n) === "console.cs"; }); })) return;      // the stock start-up is taken for granted
+  own_ = Object.create(k); own_.libs = given.concat(k.stock_lib && disk.dirs.has(norm(k.stock_lib)) ? [k.stock_lib] : []);
+  try { rd = new Reading(own_, s.path); } catch (e) { return; }
+  if (rd.missing.length || rd.order.some(function (f) { return low(f.name) === "deathmessages.cs" || !!rx(raw`exec\s*\(\s*"?deathMessages|` + DEATH_COUNT, "i").search(f.clean); })) return;
+  yield [calls[0].line, "getFancyDeathMessage() ends the server while no death messages are loaded [R, 1.004], and the console.cs of this script's start-up loads none: add exec(\"deathMessages.cs\"); to it, as the stock console.cs has it [S]"];
 });
 rule("channel-full", "W", "more lines at once on one chat channel than can wait there: the oldest waiting one is lost", "parse", function* (s) {
   if (rx(raw`\bsay\s*\(`, "i").all(s.raw).length < 5) return;
@@ -1983,7 +2194,7 @@ File.prototype = {
 function Reading(k, main) {
   this.disk = k.disk; this.k = k; this.main = norm(main); this.folder = dirname(this.main);
   this.table = k.table; this.libfiles = new Map(k.libs.filter(function (d) { return k.disk.isfile(d) && /\.cs$/i.test(d); }).map(function (d) { return [low(basename(d)), norm(d)]; }));
-  this.defs = new Map(); this.parsed = new Map(); this.order = []; this.stack = []; this.at_start = true; this.files = new Map(); this.server_done = false;
+  this.defs = new Map(); this.parsed = new Map(); this.order = []; this.stack = []; this.at_start = true; this.files = new Map(); this.server_done = false; this.missing = [];
   // the folders of the libraries given, and library folders, as further places to look
   this.libdirs = k.libs.filter(function (d) { return !!k.disk.dirs.get(norm(d)); }).map(norm);
   this.libfiles.forEach(function (p) { if (this.libdirs.indexOf(dirname(p)) < 0) this.libdirs.push(dirname(p)); }, this);
@@ -2032,6 +2243,7 @@ Reading.prototype = {
       if (this.kind !== "map" && norm(path) === this.main) kind = "map";
       this.load(path, kind);
     } else if (this.table.has(key)) this.table.get(key).forEach(function (n) { me.add(n, b, null); });
+    else if (!STOCK_NAMES.has(key) && key !== "autoexec.cs" && key !== "serverlocation.cs") this.missing.push(b);      // not at hand: what it defines is unknown
   },
   load_server: function () { this.load(this.server, "map"); this.server_done = true; },
   runs: function (cond, isElse) {
@@ -2183,14 +2395,17 @@ rule("ctf-kills", "W", "a Capture the Flag map whose own vehicle::onDestroyed() 
   while (todo.length) {
     d = todo.pop(); body = bodyOf(d);
     if (low(blankComments(body)).indexOf("generickills") >= 0) return;
-    rx(raw`([A-Za-z_][\w:]*)\s*\(`).all(body).forEach(function (m) {      // the calls inside "text" for schedule() too
+    for (var m of rx(raw`([A-Za-z_][\w:]*)\s*\(`).all(body)) {      // the calls inside "text" for schedule() too
       var c = low(m[1]), more = rd.defs.get(c);
-      if (seen.has(c) || !more || typeof more[more.length - 1].file === "string") return;
-      seen.add(c); todo.push(more[more.length - 1]); });
+      if (!more && rd.missing.length && !knownName(s, c) && !NOT_CALLS.has(c)) return;      // it may count them
+      if (seen.has(c) || !more || typeof more[more.length - 1].file === "string") continue;
+      seen.add(c); todo.push(more[more.length - 1]);
+    }
   }
   yield [last.line, "this vehicle::onDestroyed takes the place of CTFstdLib.cs's, which counts the kills: %player.genericKills. This one does not, so the Kills column stays at 0 and kills add nothing to the score [S]. Copy that part of the library's function into this one: " +
     "if(getTeam(%destroyed) != getTeam(%destroyer)) and, for a player, %player.genericKills = %player.genericKills + 1;"];
 });
+function knownName(s, c) { return !s.known.commands.size || s.known.commands.has(c) || s.known.functions.has(c); }      // without a table of commands: every name
 function bodyOf(d) { return typeof d.file === "string" ? "" : d.file.body(d.name, d.line); }
 function whatItDid(library, name) {               // what a stock library's callback does, in words, or null; name in lower case
   library = low(library);
@@ -2206,10 +2421,49 @@ function commentAbove(d) {
   while (n >= 0 && got.length < 3 && strip(lines[n]).slice(0, 2) === "//") { got.unshift(strip(lstrip(strip(lines[n]), "/"))); n--; }
   return got.filter(Boolean).join("; ");
 }
+// what a command in a replaced callback does for the players, in words: for a library that CALLBACK_DID does not know
+var CALL_DID = new Map([
+  ["say", "it writes to the chat"], ["messagebox", "it shows a message box"], ["getfancydeathmessage", "it makes the death message"], ["setteam", "it puts a vehicle on a team"], ["kick", "it kicks a player"], ["ban", "it bans a player"],
+  ["antiteamkill", "it punishes a team kill"], ["damageobject", "it damages or destroys something"], ["healobject", "it repairs or damages a vehicle"], ["reloadobject", "it reloads a vehicle"], ["newobject", "it makes an object"],
+  ["clonevehicle", "it makes a copy of a vehicle"], ["deleteobject", "it removes an object"], ["order", "it gives an order to a computer-controlled vehicle"], ["setposition", "it moves something"], ["redrop", "it drops a vehicle in again"],
+  ["playsound", "it plays a sound"], ["setnavmarker", "it sets a nav marker"], ["sethudtimer", "it sets the clock on the screen"], ["missionendconditionmet", "it ends the mission"]]);
+function didByCalls(rd, d) {                      // what a definition does, told from the commands it calls, through the script functions in effect, and from the values it raises: at most five parts, or null
+  var seen = new Set(), todo = [d], said = [], x;
+  while (todo.length && seen.size < 60) {
+    x = todo.shift();
+    rd.calls_of_def(x).forEach(function (c) {
+      var ds = rd.defs.get(c = low(c)); if (seen.has(c)) return; seen.add(c);
+      if (CALL_DID.has(c)) said.push(CALL_DID.get(c)); else if (ds && typeof ds[ds.length - 1].file !== "string") todo.push(ds[ds.length - 1]);
+    });
+    rx(raw`%\w+(\.\w+)\s*(?:\+\+|\+=|=\s*%\w+\1\s*\+)`).all(blankComments(bodyOf(x))).forEach(function (m) { said.push("it counts " + m[1]); });
+  }
+  return Array.from(new Set(said)).slice(0, 5).join(", ") || null;
+}
+function valuesTyped(text, name) {                // every value a text (comments blanked) gives a $global, lower case, without quotes; "?" for one that is not a single word
+  return new Set(own(raw`(?<![\w:])` + esc(name) + raw`\s*=(?!=)\s*([^;]*);`, "i").all(text).map(function (m) { var v = strip(strip(m[1]), '"'); return rx(raw`[\w.]+`).full(v) ? low(v) : "?"; }));
+}
+// why nothing is lost on this map when its own callback replaces this one of the library's, or null. The settings are the map's own; where it leaves one open, a server's file may set it
+function lossThatShowsNot(s, library, name) {
+  var text = s.memo("settings_text", function () { return s.code + "\n" + execOrder(s.known.disk, s.path).map(function (p) { return "\n" + blankComments(crlf(s.known.disk.read(p))); }).join(""); });
+  function off(v) { return v.size > 0 && Array.from(v).every(function (x) { return x === "false" || x === "0"; }); }
+  var team = valuesTyped(text, "$server::TeamPlay"), may = valuesTyped(text, "$server::AllowTeamPlay"), noTeams = off(team) && (!may.size || off(may)), on;
+  if (library === "multiplayerstdlib.cs") {
+    if (name === "player::onremove") return "when a player leaves, it only clears a note about which pad his vehicle was on. A pad with a rest time comes back by itself when that time is over, so nobody in the game sees a difference";
+    if (/^zen(heal|ammo|all)::trigger::onleave$/.test(name) && !rx(raw`\bZen::work\s*\(`, "i").search(s.code)) return "it only clears a note that pads with a rest time need, and this kind of pad has none";
+    if (name === "vehicle::onattacked") {
+      on = valuesTyped(text, "$enableTeamHittingPenalty");
+      if (!on.size || off(on)) return "it does something only with $enableTeamHittingPenalty = true, which this map does not set and stock leaves off: then a player who hits his own team mates again and again is punished";
+    }
+    if ((name === "vehicle::onattacked" || name === "vehicle::ondestroyed") && noTeams) return "it does something only in team play, and this map sets $server::TeamPlay = false";
+  }
+  if (library === "dmstdlib.cs" && name === "vehicle::onadd") return "in a game without teams it puts a player's vehicle on the red team, and the game has put every player there already [E, 1.004] (Dynamix's comment in it: \"shouldn't have to do this, but oh well\"); in team play it does nothing";
+  return null;
+}
+// a map's callbacks that take the place of a library's and do nothing of what that one did: [line, null or the rule for a loss that is small, text]
 function replacedCallbacks(s) {
   return s.memo("replaced_callbacks", function () {
     if (!s.execs_mp) return [];
-    var rd = chainReading(s), main, given, ownd = new Map(), elsewhere = new Set(), out = [];
+    var rd = chainReading(s), main, given, ownd = new Map(), out = [];
     if (rd === null) return [];
     main = rd.parsed.get(rd.main); if (!main) return [];
     given = new Set(rd.libfiles.values());
@@ -2220,10 +2474,14 @@ function replacedCallbacks(s) {
       Array.from(names).forEach(function (c) { if (ownd.has(c) && !seen.has(c) && depth < 4) { seen.add(c); reached(ownd.get(c), depth + 1, seen).forEach(function (x) { names.add(x); }); } });
       return names;
     }
-    new Set(rd.order).forEach(function (f) { if (mine(f)) f.facts.calls.forEach(function (c) { elsewhere.add(low(c.name)); }); });
+    function elsewhere(prev) {                    // what the map's own files call anywhere (top level included), the replaced definition left out
+      var out = new Set();
+      new Set(rd.order).forEach(function (f) { if (mine(f)) f.facts.calls.forEach(function (c) { if (!(f === prev.file && low(c.fn || "") === low(prev.name))) out.add(low(c.name)); }); });
+      return out;
+    }
     rd.defs.forEach(function (ds, l) {
       if (!CALLBACKS.has(l) && !HANDLER.match(l)) return;
-      var cur = ds[ds.length - 1], before, prev, pfile, pcalls, got, where, notes, said, did, logOnly;
+      var cur = ds[ds.length - 1], before, prev, pfile, pcalls, got, where, notes, said, did, small, nothing, other;
       if (cur.file !== main) return;
       before = ds.slice(0, -1).filter(function (d) { return d.file !== main; });
       if (!before.length) return;
@@ -2233,26 +2491,31 @@ function replacedCallbacks(s) {
       if (!pcalls.length) return;
       got = reached(cur, 0, new Set());
       if (pcalls.some(function (c) { return got.has(low(c)); })) return;
-      pcalls = pcalls.filter(function (c) { return !elsewhere.has(low(c)); });
+      if (rd.missing.length && Array.from(got).some(function (c) { return !rd.defs.has(c) && !knownName(s, c); })) return;      // a function of a file that is not at hand: it may do all of it
+      other = elsewhere(prev); pcalls = pcalls.filter(function (c) { return !other.has(low(c)); });
       if (!pcalls.length) return;
       pfile = STOCK_FILE_NAMES[low(pfile)] || pfile;
       where = prev.line ? pfile + " line " + prev.line : pfile;
       notes = pcalls.filter(function (c) { return LOG_NOTE.has(low(c)); }).map(function (c) { return LOG_NOTE.get(low(c)); }); said = commentAbove(prev);
-      logOnly = pcalls.every(function (c) { return LOG_NOTE.has(low(c)); }); did = whatItDid(pfile, l);
-      if (did && !logOnly) {
-        out.push([cur.line, logOnly, cur.name + "() replaces the definition in " + where + " and calls none of what that one calls. What that one did no longer happens on this map: " + did + " [S]. To keep it, copy that definition (the last one on the chain) and append what this map adds; " +
+      small = pcalls.every(function (c) { return LOG_NOTE.has(low(c)); }) ? "mission-log" : null; nothing = small ? null : lossThatShowsNot(s, low(pfile), l);
+      if (nothing) { out.push([cur.line, "callback-harmless", cur.name + "() replaces the definition in " + where + " and calls none of what that one calls. Nothing is lost on this map: " + nothing + " [S]"]); return; }
+      did = whatItDid(pfile, l);
+      if (did) did += " [S]"; else if (!Object.prototype.hasOwnProperty.call(STOCK_FILE_NAMES, low(pfile))) did = didByCalls(rd, prev);
+      if (did && !small) {
+        out.push([cur.line, null, cur.name + "() replaces the definition in " + where + " and calls none of what that one calls. What that one did no longer happens on this map: " + did + (said && !/\[S\]$/.test(did) ? ". The library's comment over it: " + said : "") + ". To keep it, copy that definition (the last one on the chain) and append what this map adds; " +
           "--own-callback " + cur.name + " prints it ready to paste. If the map means to drop it, a comment over the function can say so"]);
         return;
       }
-      out.push([cur.line, logOnly, cur.name + "() replaces the definition in " + where + ", and calls none of what it calls: " + pcalls.map(function (c) { return c + "()"; }).join(", ") +
+      out.push([cur.line, small, cur.name + "() replaces the definition in " + where + ", and calls none of what it calls: " + pcalls.map(function (c) { return c + "()"; }).join(", ") +
         ". Those no longer run on this map. To keep them, copy that definition (the last one on the chain) and append what this map adds; if the map means to drop them, a comment over the function can say so" +
         (notes.length ? " [S: " + notes.join("; ") + "]" : "") + (said ? ". The library's comment over it: " + said : "")]);
     });
     return out;
   });
 }
-rule("callback-replaced", "W", "a map's callback that drops everything the library's definition did", "", function* (s) { for (var r of replacedCallbacks(s)) if (!r[1]) yield [r[0], r[2]]; });
-rule("mission-log", "W", "with --strict: a map's callback that leaves out only the library's mission-log call", "strict", function* (s) { for (var r of replacedCallbacks(s)) if (r[1]) yield [r[0], r[2]]; });
+rule("callback-replaced", "W", "a map's callback that drops everything the library's definition did", "", function* (s) { for (var r of replacedCallbacks(s)) if (r[1] === null) yield [r[0], r[2]]; });
+rule("mission-log", "W", "with --strict: a map's callback that leaves out only the library's mission-log call", "strict", function* (s) { for (var r of replacedCallbacks(s)) if (r[1] === "mission-log") yield [r[0], r[2]]; });
+rule("callback-harmless", "W", "with --strict: a map's callback that leaves out something of the library's that makes no difference on this map", "strict", function* (s) { for (var r of replacedCallbacks(s)) if (r[1] === "callback-harmless") yield [r[0], r[2]]; });
 rule("scoreboard-function", "W", "a scoreboard column that names a function nobody defines", "", function* (s) {
   var k = s.known, code = s.code_cr;
   if (!k.commands.size) return;
@@ -2320,6 +2583,67 @@ rule("position-same-tick", "W", "getPosition of a vehicle in the tick it was mad
       end = rest.indexOf(";", pl.index + pl[0].length);
       g = end >= 0 ? own(raw`\bgetPosition\s*\(\s*` + esc(m[1]) + raw`(?![\w.\[:])`, "i").search(rest.slice(end)) : null;
       if (g) { yield [lineAt(s.code, b[1] + at + end + g.index), "getPosition(" + m[1] + " ...) of a vehicle just made by newObject and placed with setPosition or warp read 0,0,0 [R, 1.003r] (after reDrop it read its place at once); read it a tick later, from scheduled text"]; break; }
+    }
+  }
+});
+// getNextObject(group, object) gives the FIRST object of the group when the one named is not in it, and deleteObject() takes the object out at once. A walk that
+// deletes everything it meets ends as it should, and so does one that does nothing with those it keeps: neither is reported
+var TWICE = setOf(["say", "healobject", "damageobject", "newobject", "loadobject", "clonevehicle", "schedule", "filewrite", "chat"]);      // calls that a second pass makes twice
+rule("delete-walk", "W", "a walk that deletes some of a group's objects and asks for the next with the deleted one: those it keeps are counted again", "parse", function* (s) {
+  if (!rx(raw`\bdeleteObject\s*\(`, "i").search(s.masked) || !rx(raw`\bgetNextObject\s*\(`, "i").search(s.masked)) return;
+  function range(a, b) { var out = []; for (; a < b; a++) out.push(a); return out; }
+  for (var ft of functionTokens(s)) {
+    let toks = ft[1], n = toks.length, asks = new Map(), at, loops = [], limits = [], dels = callsIn(toks, "deleteobject").filter(function (q) { var a = q[1]; return a.length === 1 && a[0].length === 1 && a[0][0][0] === "var"; }).map(function (q) { return [q[0], low(q[1][0][0][1])]; });
+    callsIn(toks, "getnextobject").forEach(function (q) { var a = q[1]; if (a.length === 2 && a[1].length === 1 && a[1][0][0] === "var") asks.set(q[0], low(a[1][0][1])); });
+    if (!dels.length || !asks.size) continue;
+    at = branches(toks);
+    toks.forEach(function (t, i) {
+      var head, end, depth, x;
+      if (!is(t, "kw", "while") && !is(t, "kw", "for")) return;
+      head = closeOf(toks, i + 1); if (head === null || head + 1 >= n) return;
+      if (is(toks[head + 1], "op", "{")) end = closeOf(toks, head + 1) || n - 1;
+      else for (depth = 0, end = head + 1; end < n - 1 && !(depth === 0 && is(toks[end], "op", ";")); end++) { x = toks[end]; depth += (is(x, "op", "(") || is(x, "op", "{") ? 1 : 0) - (is(x, "op", ")") || is(x, "op", "}") ? 1 : 0); }      // one statement with no braces
+      loops.push([i, head, end]);
+    });
+    let assigned = function (k) { return is(toks[k + 1], "op", "="); };
+    range(0, n - 1).forEach(function (i) {        // the ( ) of while and for, and of an if that leaves: a count used only there is a limit
+      if (!is(toks[i], "kw", "while") && !is(toks[i], "kw", "for") && !is(toks[i], "kw", "if")) return;
+      var b = closeOf(toks, i + 1) || i;
+      if (toks[i][1] !== "if" || toks.slice(b + 1, b + 3).some(function (t) { return is(t, "kw", "return") || is(t, "kw", "break"); })) limits.push([i, b]); });
+    let read = function (k) {                     // the count at k is used for more than a limit
+      var own_ = k; while (own_ < n && !is(toks[own_], "op", ";")) own_++;
+      return toks.some(function (t, j) { return t[0] === "var" && low(t[1]) === low(toks[k][1]) && !(k <= j && j < own_) && !assigned(j) && !limits.some(function (l) { return l[0] < j && j < l[1]; }); }); };
+    for (var q of dels) {
+      let d = q[0], name_ = q[1], loop = loops.filter(function (l) { return l[1] < d && d <= l[2]; }).pop(), start, head, end, gone, order, semi, again = null, done = null, k, j, name;      // the innermost loop
+      if (!loop) continue;
+      start = loop[0]; head = loop[1]; end = loop[2];
+      gone = dels.filter(function (x) { return x[1] === name_ && head < x[0] && x[0] <= end; }).map(function (x) { return at[x[0]]; });      // every place in the loop that deletes it
+      let allGone = function (p, left) {
+        return gone.some(function (g) { return g.length === p.length && prefixOf(p, g); }) || left > 0 && gone.some(function (g) { return g.length > p.length && prefixOf(p, g) && allGone(p.concat([g[p.length]]), left - 1) && allGone(p.concat([~g[p.length]]), left - 1); }); };
+      if (allGone(at[head], 8)) continue;         // everything met is deleted, in the if as in the else
+      let withDelete = function (k) { return range(at[head].length, at[k].length + 1).some(function (m) { return allGone(at[k].slice(0, m), 8); }); };
+      order = range(d + 4, end).filter(function (k) { return !at[d].some(function (p) { return at[k].indexOf(~p) >= 0; }); });      // what can follow the delete
+      if (toks[start][1] === "for") { semi = range(start, head).filter(function (k) { return is(toks[k], "op", ";"); }); if (semi.length === 2) order = order.concat(range(semi[1], head), range(semi[0], semi[1])); }
+      else order = order.concat(range(start, head));
+      for (k of order.concat(range(head, d))) {   // the first thing done to the variable after the delete
+        if (asks.get(k) === name_) { again = k; break; }
+        if (toks[k][0] === "kw" && (toks[k][1] === "return" || toks[k][1] === "break") && k > d && prefixOf(at[k], at[d])) break;
+        if (toks[k][0] === "var" && low(toks[k][1]) === name_ && assigned(k) && !range(k, Math.min(k + 4, n)).some(function (j) { return asks.get(j) === name_; })) break;
+      }
+      if (again === null) continue;
+      for (k = head + 1; k < end; k++) {          // what is done with those that are kept
+        if (withDelete(k)) continue;
+        if (toks[k][0] === "id" && TWICE.has(low(toks[k][1])) && is(toks[k + 1], "op", "(")) { done = toks[k][1] + "() runs again"; break; }
+        if (toks[k][0] !== "var" || low(toks[k][1]) === name_) continue;
+        j = k + 1; name = toks[k][1];
+        if (is(toks[j], "op", "[")) { j = (closeOf(toks, j) || j) + 1; name += "[...]"; }
+        if (is(toks[j], "op", ".") && toks[j + 1][0] === "id") { name += "." + toks[j + 1][1]; j += 2; }
+        if (toks[j][0] === "op" && toks[j][1] !== "=" && SETS.has(toks[j][1]) || is(toks[j], "op", "=") && (splitAt(toks.slice(j + 1, end), ";")[0] || []).some(function (x) { return x[0] === "var" && low(x[1]) === low(toks[k][1]); }) && name.indexOf("[") < 0 && name.indexOf(".") < 0)
+          if (name[0] === "$" || name.indexOf(".") >= 0 || read(k)) { done = name + " is counted again"; break; }
+      }
+      if (done === null) continue;
+      yield [toks[d][2], "deleteObject(" + toks[d + 2][1] + ") and then getNextObject(..., " + toks[d + 2][1] + ") at line " + toks[again][2] + ": the deleted object is out of the group at once, and getNextObject() then gives the group's first object again [E, 1.000 and 1.004; not run]. " +
+        "So the walk begins anew after every delete, and the objects it keeps are met once more: " + done + " for each. Put what is to be deleted into an array first and delete it after the walk"];
     }
   }
 });
@@ -2450,11 +2774,156 @@ rule("mission-path", "W", "a \"MissionGroup/...\" path that is not in the missio
     var q = normPath(unescape_(v[0]));
     if (q.indexOf("missiongroup") === 0 && !m[1].has(q) && !seen.has(q) && !/[\/\\]$/.test(rstrip(v[0]))) {
       seen.add(q);
-      if (Array.from(m[1]).some(function (k) { return k.indexOf(q) === 0; })) continue;
-      yield [v[1], "path \"" + unescape_(v[0]) + "\" is not in " + basename(m[0])];
+      if (Array.from(m[1]).some(function (k) { return k.indexOf(q) === 0; }) || madeByScript(s, q)) continue;
+      yield [v[1], "path \"" + unescape_(v[0]) + "\" is not in " + basename(m[0]) + (madePaths(s).length ? ", and the script makes no object of that path (newObject() and addToSet())" : "")];
     }
   }
 });
+// the paths below MissionGroup that the script makes itself, lower case, ANY for each part the text does not show: an object made with newObject(name, ...) or
+// loadObject(name, ...) and put into MissionGroup, a group in it or a group made the same way with addToSet(). The files the script execs from its own folder count
+// too, and those that load it, all as one text: a map hands its names to a library's function
+var ANY = "\0";
+function madePaths(s) {
+  return s.memo("made_paths", function () {
+    var disk = s.known.disk, files = execOrder(disk, s.path).concat(Array.from(loadedOrder(disk, s.path))), puts = rx(raw`\baddToSet\s*\(`, "i"), toks = [];
+    if (!puts.search(s.raw) && !files.some(function (p) { return !!puts.search(disk.read(p)); })) return [];
+    function take(l) { l.forEach(function (t) { if (t[0] !== "eof") toks.push(t); }); }
+    take(s.toks); files.forEach(function (p) { take(disk.once("toks", p, function () { return lex("\n" + disk.read(p)); })); });
+    return madeIn(toks);
+  });
+}
+function madeByScript(s, q) {                     // the path is one of madePaths(), lies below one, or is the beginning of one
+  return madePaths(s).some(function (p) { var part = p.split(ANY); return part[0].indexOf(q) === 0 || !!own(part.map(esc).join(".*") + "(/.*)?", "s").full(q); });
+}
+function madeIn(toks) {                           // madePaths() of one token list
+  var n = toks.length, funcs = [], byName = new Map(), values = new Map(), callsOf = new Map(), kept = new Map(), found = new Map(), spoken, makers = new Set(), puts, i, a, b, round, now, same;
+  for (i = 0; i < n - 2; i++) {                   // every function; what stands in none is the top
+    if (!is(toks[i], "kw", "function") || !is(toks[i + 2], "op", "(")) continue;
+    a = closeOf(toks, i + 2); b = a && a + 1 < n ? closeOf(toks, a + 1) : null;
+    if (b) funcs.push({name: low(toks[i + 1][1]), params: toks.slice(i + 3, a).filter(function (t) { return t[0] === "var"; }).map(function (t) { return low(t[1]); }), from: a + 1, to: b});
+  }
+  funcs.forEach(function (f) { byName.set(f.name, f); });
+  function scope(i) { for (var k = funcs.length - 1; k >= 0; k--) if (funcs[k].from <= i && i <= funcs[k].to) return funcs[k]; return null; }
+  function part(f) { return f ? toks.slice(f.from, f.to) : toks; }
+  spoken = toks.filter(function (t) { return t[0] === "str"; }).map(function (t) { return low(t[1]); }).join(" ");
+  function given(f) { var k = f ? f.from : -1; if (!values.has(k)) values.set(k, valuesGiven(part(f))); return values.get(k); }      // of a function, or of the whole text (null)
+  function inArray(name, f) {                     // what $name[...] = gives, whatever stands in the brackets; f: the function, for a %name
+    var key = name + "\0" + (f ? f.from : ""), p, k, end;
+    if (!values.has(key)) {
+      p = part(f); values.set(key, []);
+      for (k = 0; k < p.length - 1; k++) {
+        end = p[k][0] === "var" && low(p[k][1]) === name && is(p[k + 1], "op", "[") ? closeOf(p, k + 1) : null;
+        if (end && is(p[end + 1], "op", "=")) values.get(key).push(splitAt(p.slice(end + 2, end + 200), ";")[0] || null);
+      }
+    }
+    return values.get(key);
+  }
+  callsIn.apply(null, [toks].concat(Array.from(byName.keys()), ["newobject", "loadobject", "addtoset", "renameobject"])).forEach(function (q) { var l = low(toks[q[0]][1]); if (!callsOf.has(l)) callsOf.set(l, []); callsOf.get(l).push(q); });
+  function calls(name) { return callsOf.get(name) || []; }
+  function once(what, name, busy) {               // each expression of a scope is looked at once; busy: the answer while it is being looked at (a value made from itself)
+    return function (e, f, depth) {
+      var key = name + "\0" + (f ? f.from : "") + "\0" + e.map(function (x) { return x[0] + "\x01" + x[1]; }).join("\x02");
+      if (!kept.has(key)) { kept.set(key, busy); kept.set(key, what(e, f, depth || 0)); }
+      return kept.get(key);
+    };
+  }
+  function whole(e) { return closeOf(e, 1) === e.length - 1; }
+  function follow(e, f, depth) {                  // what a variable, a parameter or a call of an own function may stand for: [[tokens, scope]]; null in it: something not shown
+    var l, local, out, k, g, back, uses;
+    if (depth > 8) return [null];
+    function pair(v, f) { return v === null ? null : [v, f]; }
+    if (e.length === 1 && e[0][0] === "var" || e.length === 3 && e[0][0] === "var" && is(e[1], "op", ".")) {
+      l = e.map(function (t) { return low(t[1]); }).join(""); local = l[0] === "%" && e.length === 1;
+      out = (given(local ? f : null).get(l) || []).map(function (v) { return pair(v, f); });
+      if (local && f && f.params.indexOf(l) >= 0) {
+        k = f.params.indexOf(l); uses = calls(f.name).filter(function (q) { return !is(T(toks, q[0] - 1), "kw", "function"); });
+        uses.forEach(function (q) { out.push(q[1].length > k ? [q[1][k], scope(q[0])] : null); });
+        if (!uses.length || own(raw`(?<![\w:])` + esc(f.name) + raw`\s*\(`).search(spoken)) out.push(null);
+      }
+      return out.length ? out : [null];
+    }
+    if (e.length > 3 && e[0][0] === "var" && is(e[1], "op", "[") && whole(e)) { out = inArray(low(e[0][1]), e[0][1][0] === "%" ? f : null).map(function (v) { return pair(v, f); }); return out.length ? out : [null]; }
+    if (e.length > 2 && e[0][0] === "id" && byName.has(low(e[0][1])) && whole(e)) {
+      g = byName.get(low(e[0][1])); back = [];
+      for (k = g.from; k < g.to; k++) if (is(toks[k], "kw", "return")) back.push(splitAt(toks.slice(k + 1, g.to), ";")[0]);
+      back.forEach(function (v) { if (v === undefined) throw new Error("a return with nothing behind it"); });
+      return back.length ? back.map(function (v) { return v.length ? [v, g] : null; }) : [null];
+    }
+    return [];
+  }
+  function called(e) { var names = [].slice.call(arguments, 1); return e.length > 2 && e[0][0] === "id" && names.indexOf(low(e[0][1])) >= 0 && whole(e); }
+  function add(set, more) { more.forEach(function (x) { set.add(x); }); }
+  var text = once(function (e, f, depth) {        // the texts an expression can be, lower case with / and ANY
+    var parts = called(e, "strcat") ? splitAt(e.slice(2, -1), ",") : splitAt(e, "@", "$+"), out, next;
+    if (parts.length > 1) {
+      out = new Set([""]);
+      parts.forEach(function (p) {
+        var more = text(p, f, depth + 1); next = new Set();
+        out.forEach(function (a) { if (out.size * more.size <= 60) more.forEach(function (b) { next.add(a + b); }); else next.add(a + ANY); });
+        out = next;
+      });
+      return out;
+    }
+    if (e.length === 1 && (e[0][0] === "str" || e[0][0] === "id" || e[0][0] === "int")) return new Set([low(unescape_(e[0][1]).replace(/[\\\/]+/g, "/"))]);
+    out = new Set(); follow(e, f, depth).forEach(function (got) { if (got === null) out.add(ANY); else add(out, text(got[0], got[1], depth + 1)); });
+    return out.size ? out : new Set([ANY]);
+  }, "text", new Set([ANY]));
+  function lastPart(x) { return x.slice(x.lastIndexOf("/") + 1); }
+  // the names of the object an expression stands for, as far as the script made it itself; a vehicle or a building of a name not shown is left out
+  var names = once(function (e, f, depth) {
+    var a, out, x;
+    if (called(e, "newobject", "loadobject")) {
+      a = splitAt(e.slice(2, -1), ","); if (!a.length || !a[0].length) return new Set();
+      out = new Set(text(a[0], f)); x = a.length > 1 && a[1].length === 1 ? low(a[1][0][1]) : "";
+      if (x !== "simgroup" && x !== "simset") out.delete(ANY);
+      return out;
+    }
+    if (called(e, "getobjectid")) return e.length > 3 ? names(splitAt(e.slice(2, -1), ",")[0], f, depth + 1) : new Set();
+    if (e.length === 1 && (e[0][0] === "str" || e[0][0] === "id")) { x = lastPart(Array.from(text(e, f))[0]); return new Set(makers.has(x) ? [x] : []); }      // an object by its name, or by its path
+    out = new Set(); follow(e, f, depth).forEach(function (got) { if (got) add(out, names(got[0], got[1], depth + 1)); });
+    if (!out.size && splitAt(e, "@", "$+").length > 1) { out = new Set(text(e, f, depth)); out.delete(ANY); }
+    return out;
+  }, "names", new Set());
+  function where(name) { return found.get(name) || new Set(); }      // the paths of an object the script made, by its name, as far as found
+  var places = once(function (e, f, depth) {      // the paths of a group: its own text, or where the script put it
+    var out = new Set(), got;
+    if (called(e, "getobjectid", "getgroupid") && e.length > 3) return places(splitAt(e.slice(2, -1), ",")[0], f, depth + 1);
+    if (e.length === 1 && (e[0][0] === "str" || e[0][0] === "id") || splitAt(e, "@", "$+").length > 1 || called(e, "strcat")) {
+      text(e, f).forEach(function (x) {
+        x = strip(x, "/"); var cut = x.indexOf("/");
+        if (x.indexOf("missiongroup") === 0) out.add(x);
+        else if (x[0] === ANY) out.add("missiongroup/" + ANY);
+        else where(cut < 0 ? x : x.slice(0, cut)).forEach(function (p) { out.add(p + (cut < 0 ? "" : x.slice(cut))); });
+      });
+      return out;
+    }
+    if (called(e, "newobject", "loadobject")) { names(e, f, depth).forEach(function (x) { add(out, where(x)); }); return out; }
+    got = follow(e, f, depth); if (!got.length) return new Set(["missiongroup/" + ANY]);      // what another command gives: any group
+    got.forEach(function (g) { if (g === null) out.add("missiongroup/" + ANY); else add(out, places(g[0], g[1], depth + 1)); });
+    return out;
+  }, "places", new Set());
+  calls("newobject").concat(calls("loadobject")).forEach(function (q) { if (q[1].length && q[1][0].length) text(q[1][0], scope(q[0])).forEach(function (x) { makers.add(lastPart(x)); }); });
+  puts = calls("addtoset").filter(function (q) { return q[1].length > 1 && q[1][0].length; }).map(function (q) { var got = new Set(); q[1].slice(1).forEach(function (x) { if (x.length) add(got, names(x, scope(q[0]))); }); return [scope(q[0]), q[1][0], got]; });
+  calls("renameobject").forEach(function (q) {    // the new name counts beside the old one: the order of the lines is not looked at
+    var a = q[1], old; if (a.length < 2 || !a[0].length || !a[1].length) return;
+    old = names(a[0], scope(q[0]));
+    puts.forEach(function (p) { if (Array.from(old).some(function (x) { return p[2].has(x); })) add(p[2], text(a[1], scope(q[0]))); });
+  });
+  for (round = 0; round < 8; round++) {           // a group in a group in a group: each round finds one level more
+    Array.from(kept.keys()).forEach(function (k) { if (k.indexOf("places\0") === 0) kept.delete(k); });
+    now = new Map();
+    puts.forEach(function (p) {
+      var to = places(p[1], p[0]);
+      p[2].forEach(function (x) { if (!now.has(x)) now.set(x, new Set()); to.forEach(function (q) { if (q.split("/").filter(function (y) { return y === x; }).length < 2) now.get(x).add(q + "/" + x); }); });      // nexus/nexus is a map's; a group in itself ends here
+    });
+    now.forEach(function (ps, x) { if (ps.size > 60) now.set(x, new Set(["missiongroup/" + ANY])); });
+    same = now.size === found.size; now.forEach(function (ps, x) { var old = found.get(x); if (!old || old.size !== ps.size || Array.from(ps).some(function (p) { return !old.has(p); })) same = false; });
+    if (same) break;
+    now.forEach(function (ps, x) { found.set(x, ps); });
+  }
+  a = new Set(); found.forEach(function (ps) { add(a, ps); });
+  return Array.from(a);
+}
 rule("mis-unreadable", "W", "the mission file could not be read", "", function* (s) { var m = mission(s); if (m[2] !== null) yield [0, "could not read mission file " + m[0] + ": " + m[2]]; });
 rule("extra-args", "W", "with --strict: more arguments than the script function declares", "strict", function* (s) {
   var k = s.known;
@@ -2467,7 +2936,9 @@ rule("file-locals", "W", "with --strict: %locals used outside every function", "
 
 // ================================================================ running the rules
 // what is different on Starsiege Improved, for findings that are true of the stock game: said for that version only
-var IMPROVED_NOTES = {"pilot-id": "with $server::CampaignPilots set in the server file such an id gives the campaign's pilot of that number", "pilot-fields": "a field left out gets a fixed default, from build 36 on", "pilot-timer": "this leak is mended, from build 42 on"};
+var IMPROVED_NOTES = {"pilot-id": "with $server::CampaignPilots set in the server file such an id gives the campaign's pilot of that number", "pilot-fields": "a field left out gets a fixed default, from build 36 on", "pilot-timer": "this leak is mended, from build 42 on",
+  fov: "the call does nothing, from build 55 on", "text-4096": "this is mended, from build 55 on"};
+["turret-owner", "anim-number", "death-messages", "object-name-long"].forEach(function (r) { IMPROVED_NOTES[r] = "such a call prints a line or does nothing, from build 55 on"; });
 function onImproved(name, text) {                 // the text of a finding there, or null where the stock game's fault is no fault there
   if (name === "no-effect" && low(text).indexOf("nightvision") === 0) return null;
   return Object.prototype.hasOwnProperty.call(IMPROVED_NOTES, name) ? text + ". That is the stock game; on Starsiege Improved " + IMPROVED_NOTES[name] : text;
@@ -3119,6 +3590,7 @@ function is_list(v) { return Array.isArray(v); }
 function is_str(v) { return typeof v === 'string'; }
 function is_bool(v) { return typeof v === 'boolean'; }
 function is_whole(v) { return typeof v === 'number' && Number.isInteger(v); }
+function is_number(v) { return typeof v === 'number' && isFinite(v); }
 function num_text(v) { return typeof v === 'number' && Math.abs(v) >= 1e21 ? BigInt(v).toString() : String(v === 0 ? 0 : v); }
 function sorted_keys(o) { return Object.keys(o).sort(); }
 function get(spec, key, dflt) { return has(spec, key) ? spec[key] : dflt; }
@@ -3136,12 +3608,13 @@ function _each(o) { return is_obj(o) ? Object.keys(o) : o; }
 function _at(x, i) { return x[i < 0 ? x.length + i : i]; }      // a place counted from the end
 function _len(x) { return is_obj(x) ? Object.keys(x).length : x.length; }
 
-function Checker() { this.errors = []; this.warnings = []; }
+function Checker() { this.errors = []; this.warnings = []; this.notes = []; }
 Checker.prototype.err = function (key, text) { this.errors.push(key + ': ' + text); };
 Checker.prototype.warn = function (key, text) { this.warnings.push(key + ': ' + text); };
+Checker.prototype.note = function (key, text) { this.notes.push(key + ': ' + text); };
 function GenError(errors) { var e = new Error(errors.join('\n')); e.errors = errors; return e; }
 
-var VERSION = '1.5';
+var VERSION = '1.7';
 var TERMS = 'Free to use and share; not to be sold.';
 var KINDS = ['map_script', 'server_config'];
 var TEAMS = ['red', 'blue', 'yellow', 'purple'];
@@ -3150,7 +3623,9 @@ var CONFIG_TEAM_ORDER = ['red', 'yellow', 'blue', 'purple'];
 var BIG = 999999;
 var COMMON_KEYS = ['author', 'exe', 'kind', 'line_end'];
 var SERVER_KEYS = ['allow_mixed_tech', 'combat_value_limit', 'components', 'custom_maps_ok', 'drop_in_progress', 'factory_veh_only', 'frag_limit', 'hostname', 'items_form', 'log_file', 'mass_limit', 'max_players', 'missions', 'password', 'private', 'start_stage', 'team_combat_value_limit', 'team_damage', 'team_mass_limit', 'team_play', 'teams', 'tech_level_limit', 'time_limit', 'vehicles', 'weapons'];
-var MAP_KEYS = ['ai_respawns', 'allow_deathmatch', 'allow_team_play', 'ctf', 'disable_teams', 'game_type', 'mission_log', 'mission_name', 'music', 'pads', 'planet_sound', 'player_pods', 'teams', 'weather_sound'];
+var MAP_KEYS = ['ai_respawns', 'allow_deathmatch', 'allow_team_play', 'ctf', 'disable_teams', 'game_type', 'hud_map_offset_x', 'hud_map_offset_y', 'mission_log', 'mission_name', 'music', 'orders', 'pads', 'planet_sound', 'player_pods', 'teams', 'triggers', 'weather_sound'];
+var MAP_ORDER_KEYS = ['to', 'who'];
+var MAP_TRIGGER_KEYS = ['class', 'say'];
 var ITEM_KEYS = ['all', 'off', 'on'];
 var PAD_KEYS = ['ammo_rate', 'heal_rate', 'pad_wait_time', 'zen_wait_time'];
 var CTF_KEYS = ['carrier_value', 'death_points', 'flag_time', 'flag_value', 'kill_points', 'max_flag_count'];
@@ -3159,12 +3634,14 @@ var CTF_VARS = [['max_flag_count', '$maxFlagCount'], ['flag_value', '$flagValue'
 var CTF_MIN = {'max_flag_count': 1, 'flag_value': 0, 'carrier_value': 0, 'kill_points': 0, 'death_points': 0, 'flag_time': 1};
 var PAD_VARS = [['heal_rate', '$healRate'], ['ammo_rate', '$ammoRate'], ['pad_wait_time', '$padWaitTime'], ['zen_wait_time', '$zenWaitTime']];
 var RESPAWN_LIB = 'respawnLib.cs';
-var RESPAWN_KEYS = ['cybrid_ship', 'groups', 'human_ship', 'pod_height', 'pod_sound', 'ship_hover', 'ship_load', 'ship_longest', 'ship_lost', 'wait'];
-var RESPAWN_GROUP_KEYS = ['group', 'orders', 'place', 'way'];
+var RESPAWN_KEYS = ['cybrid_ship', 'groups', 'human_ship', 'pod_height', 'pod_sound', 'ship_hover', 'ship_jumper', 'ship_load', 'ship_longest', 'ship_lost', 'wait'];
+var RESPAWN_GROUP_KEYS = ['group', 'orders', 'place', 'squad', 'way'];
+var RESPAWN_REDROP = 'redrop';
 var RESPAWN_WAYS = ['normal', 'pod', 'ship'];
+var SQUAD_FORMS = ['Delta', 'SingleFile', 'Pickup'];
 var RESPAWN_LOST = ['for_good', 'next_ship'];
-var RESPAWN_VARS = [['wait', '$rwn_wait'], ['pod_height', '$rwn_podHeight'], ['pod_sound', '$rwn_podSound'], ['ship_load', '$rwn_shipLoad'], ['ship_longest', '$rwn_shipLongest'], ['ship_hover', '$rwn_shipHover'], ['ship_lost', '$rwn_shipLost'], ['human_ship', '$rwn_human'], ['cybrid_ship', '$rwn_cybrid']];
-var RESPAWN_SHIP_KEYS = ['ship_load', 'ship_longest', 'ship_hover', 'ship_lost', 'human_ship', 'cybrid_ship'];
+var RESPAWN_VARS = [['wait', '$rwn_wait'], ['pod_height', '$rwn_podHeight'], ['pod_sound', '$rwn_podSound'], ['ship_load', '$rwn_shipLoad'], ['ship_longest', '$rwn_shipLongest'], ['ship_hover', '$rwn_shipHover'], ['ship_lost', '$rwn_shipLost'], ['ship_jumper', '$rwn_shipJumper'], ['human_ship', '$rwn_human'], ['cybrid_ship', '$rwn_cybrid']];
+var RESPAWN_SHIP_KEYS = ['ship_load', 'ship_longest', 'ship_hover', 'ship_lost', 'ship_jumper', 'human_ship', 'cybrid_ship'];
 var RESPAWN_POD_KEYS = ['pod_height', 'pod_sound'];
 var RESPAWN_HEIGHT_MIN = 100;
 var RESPAWN_HEIGHT_MAX = 10000;
@@ -3738,18 +4215,40 @@ function music_unknown(c, key, i, t, facts) {
   c.warn(key, 'item ' + String(i + 1) + ', "' + t + '", is not a track name of the stock 1.004 cdAudioTracks.cs (' + facts.cd_tracks.join(', ') + "): it plays only on a server whose cdAudioTracks.cs registers it (the community release nightfall_v1.1's registers \"SS2\", \"SS5\", \"Impact\", \"Teaser\" and \"March\")");
 }
 
-// missionStdLib.cs has a function for each planet, but some of them play nothing: five are empty, and titanSounds() has its only sound commented out.
-function warn_silent(c, key, planet, facts) {
-  if (facts.planet_sounds[planet] === false) {
-    c.warn(key, '"' + planet + '" is silent: ' + planet + 'Sounds() of the stock missionStdLib.cs plays no sound. It does no harm');
+// missionStdLib.cs has a function for each planet, but some of them play nothing: five are empty, and titanSounds() has its only sound commented out. What to use instead is the checker's own text (its note "planet-sounds"), from facts.json, and after it how this kind's spec says that. weather_key: the kind's key for the sound of the weather, '' for none. heard: the script starts another sound, so nothing has to be suggested.
+function warn_silent(c, key, planet, facts, weather_key, heard) {
+  var text, sound;
+  if (facts.planet_sounds[planet] !== false) {
+    return;
   }
+  text = '"' + planet + '" is silent: ' + planet + 'Sounds() of the stock missionStdLib.cs plays no sound. It does no harm';
+  if (!_yes(heard)) {
+    sound = facts.silent_planets[planet][0];
+    text += '. ' + facts.silent_planets[planet][1] + '. ';
+    if (key === 'sounds') {
+      if (_in(sound, facts.planet_sounds)) {
+        text += 'Here that is "' + sound + '" in its place';
+      } else {
+        text += 'Here that is "' + sound + '" beside it in "sounds"';
+      }
+    } else if (_in(sound, facts.planet_sounds)) {
+      text += 'Here that is "planet_sound": "' + sound + '"';
+    } else if (weather_key === 'weather_sounds') {
+      text += 'Here that is "weather_sounds": ["' + sound + '"] beside it';
+    } else if (weather_key !== '') {
+      text += 'Here that is "' + weather_key + '": "' + sound + '" beside it';
+    } else {
+      text += 'This kind has no key for it: write that line into the finished script, below ' + planet + 'Sounds();';
+    }
+  }
+  c.warn(key, text);
 }
 
-function check_planet_sound(c, spec, facts) {
+function check_planet_sound(c, spec, facts, weather_key, heard) {
   var planet;
   planet = check_enum(c, spec, 'planet_sound', sorted_keys(facts.planet_sounds), null);
   if (planet !== null) {
-    warn_silent(c, 'planet_sound', planet, facts);
+    warn_silent(c, 'planet_sound', planet, facts, weather_key, heard);
   }
 }
 
@@ -3781,9 +4280,52 @@ function respawn_path(c, g, key, at) {
   return mission_check_path(c, at + '.' + key, g[key]);
 }
 
+// squad of a group: true for the library's own formation, or the name of one. dm_too: a host may start the map as a deathmatch.
+function respawn_check_squad(c, g, at, facts, gt, dm_too) {
+  var v, names, found, i, most;
+  if (!_in('squad', g)) {
+    return;
+  }
+  v = g.squad;
+  if (!is_bool(v)) {
+    if (!is_str(v) || mission_class_fault(v) !== null) {
+      c.err(at + '.squad', 'must be true, or the name of a formation: letters, digits and _ only, such as SingleFile');
+      return;
+    }
+    names = sorted_keys(facts.formations);
+    found = '';
+    i = 0;
+    while (i < _len(names)) {
+      if (lower_ascii(names[i]) === lower_ascii(v)) {
+        found = names[i];
+      }
+      i += 1;
+    }
+    if (found !== '' && !_same(found, v)) {
+      c.err(at + '.squad', '"' + v + '" must be written "' + found + "\", as the game's datFormation.cs has it");
+      return;
+    }
+    most = facts.own_libraries[RESPAWN_LIB].squad_most;
+    if (found === '') {
+      c.warn(at + '.squad', 'the game has no formation "' + v + '" (datFormation.cs). You must make it yourself: write a line with newFormation() into the script, above the line with rwn_squad()');
+    } else if (facts.formations[v] < most) {
+      c.warn(at + '.squad', 'the formation "' + v + '" has ' + num_text(facts.formations[v]) + ' places, the one of the leader among them: put no more vehicles into this group');
+    }
+  }
+  if (v !== false && gt === 'dm') {
+    c.warn(at + '.squad', "in a deathmatch every vehicle is everybody's enemy: the members of this squad will shoot at each other");
+  } else if (v !== false && _yes(dm_too)) {
+    c.warn(at + '.squad', 'when a host starts this map as a deathmatch (allow_deathmatch), the members of this squad will shoot at each other');
+  }
+}
+
+function respawn_has_squad(g) {
+  return _in('squad', g) && g.squad !== false;
+}
+
 // ai_respawns and player_pods of a map_script.
 function check_respawns(c, spec, facts, gt) {
-  var pp, lib, r, ways, groups, seen, places, i, g, at, v, way, place, orders, p, inside, j, ids, ships, ship, pods, load, k;
+  var pp, lib, r, ways, groups, seen, places, i, g, at, v, way, redrop, place, orders, p, inside, j, ids, ships, ship, pods, load, k;
   if (_in('player_pods', spec)) {
     pp = spec.player_pods;
     if (is_str(pp) && pp === 'inside') {
@@ -3838,8 +4380,17 @@ function check_respawns(c, spec, facts, gt) {
       } else {
         way = check_enum(c, g, 'way', RESPAWN_WAYS, null, at + '.');
       }
-      place = respawn_path(c, g, 'place', at);
+      redrop = is_str(get(g, 'place', null)) && lower_ascii(g.place) === RESPAWN_REDROP;
+      place = null;
+      if (_yes(redrop) && !_same(g.place, RESPAWN_REDROP)) {
+        c.err(at + '.place', '"' + g.place + '" must be written "' + RESPAWN_REDROP + '" (the case matters)');
+      } else if (_yes(redrop) && way === 'ship') {
+        c.err(at + '.place', '"' + RESPAWN_REDROP + '" is not for a ship: it needs a landing place of its own. Give the path of a marker with open ground for 100 m round it');
+      } else if (!_yes(redrop)) {
+        place = respawn_path(c, g, 'place', at);
+      }
       orders = respawn_path(c, g, 'orders', at);
+      respawn_check_squad(c, g, at, facts, gt, get(spec, 'allow_deathmatch', false) === true);
       if (place !== null && place !== '') {
         places.push([at + '.place', place]);
       }
@@ -3888,6 +4439,9 @@ function check_respawns(c, spec, facts, gt) {
   check_whole(c, r, 'ship_longest', null, 0, BIG, ' (seconds; 0: a ship waits until it is full)', 'ai_respawns.');
   check_whole(c, r, 'ship_hover', null, 1, BIG, ' (seconds)', 'ai_respawns.');
   check_enum(c, r, 'ship_lost', RESPAWN_LOST, null, 'ai_respawns.');
+  if (_in('ship_jumper', r) && !is_bool(r.ship_jumper)) {
+    c.err('ai_respawns.ship_jumper', 'must be true or false');
+  }
   ids = [];
   i = 0;
   while (i < _len(lib.ships)) {
@@ -3956,6 +4510,115 @@ function check_map_prefix(c, name, gt) {
     i += 1;
   }
   c.warn('mission_name', '"' + name + '" does not start with ' + own.join(' or ') + '. You may keep it: some community maps go without. The beginning of the name tells players and server owners what is played there: DM_ deathmatch, TDM_ team deathmatch, CTF_ capture the flag.' + other + ' If you change the name, change that of the .mis too');
+}
+
+// orders of a map_script: who goes where at the start.
+function check_map_orders(c, spec) {
+  var lst, squads, r, groups, i, seen, o, at, v, low, j;
+  if (!_in('orders', spec)) {
+    return;
+  }
+  lst = spec.orders;
+  if (!is_list(lst) || _len(lst) < 1) {
+    c.err('orders', 'must be a list of at least one object with the keys who and to');
+    return;
+  }
+  squads = [];
+  r = get(spec, 'ai_respawns', null);
+  groups = is_obj(r) ? get(r, 'groups', null) : null;
+  i = 0;
+  while (is_list(groups) && i < _len(groups)) {
+    if (is_obj(groups[i]) && is_str(get(groups[i], 'group', null)) && _yes(respawn_has_squad(groups[i]))) {
+      squads.push(respawn_same_path(groups[i].group));
+    }
+    i += 1;
+  }
+  seen = [];
+  i = 0;
+  while (i < _len(lst)) {
+    o = lst[i];
+    at = 'orders item ' + String(i + 1);
+    if (!is_obj(o)) {
+      c.err(at, 'must be an object with the keys who and to');
+      i += 1;
+      continue;
+    }
+    check_keys(c, o, MAP_ORDER_KEYS, at + '.');
+    if (!_in('who', o)) {
+      c.err(at + '.who', 'is required: the path of a computer vehicle, or of a group of them, in the .mis');
+    } else {
+      v = mission_check_path(c, at + '.who', o.who);
+      if (v !== null) {
+        low = respawn_same_path(v);
+        if (contains(seen, low)) {
+          c.err(at + '.who', '"' + v + '" has an order already: only the later one would count');
+        }
+        seen.push(low);
+        j = 0;
+        while (j < _len(squads)) {
+          if (_same(low, squads[j]) || low.indexOf(squads[j] + '/') === 0) {
+            c.err(at + '.who', '"' + v + '" is a squad of ai_respawns, or stands in one, and respawnLib.cs gives a squad all its orders. Write where it goes into the key orders of that group');
+          } else if (squads[j].indexOf(low + '/') === 0) {
+            c.err(at + '.who', '"' + v + '" holds a squad of ai_respawns, and an order for a group goes to the groups inside it too. respawnLib.cs gives a squad all its orders: name the other vehicles or groups one by one');
+          }
+          j += 1;
+        }
+      }
+    }
+    if (!_in('to', o)) {
+      c.err(at + '.to', 'is required: the path of what they guard, or of a group of markers they patrol, in the .mis');
+    } else {
+      mission_check_path(c, at + '.to', o.to);
+    }
+    i += 1;
+  }
+}
+
+// triggers of a map_script: what is said when a vehicle enters one.
+function check_map_triggers(c, spec, facts) {
+  var lst, seen, i, o, at, v, f;
+  if (!_in('triggers', spec)) {
+    return;
+  }
+  lst = spec.triggers;
+  if (!is_list(lst) || _len(lst) < 1) {
+    c.err('triggers', 'must be a list of at least one object with the keys class and say');
+    return;
+  }
+  seen = [];
+  i = 0;
+  while (i < _len(lst)) {
+    o = lst[i];
+    at = 'triggers item ' + String(i + 1);
+    if (!is_obj(o)) {
+      c.err(at, 'must be an object with the keys class and say');
+      i += 1;
+      continue;
+    }
+    check_keys(c, o, MAP_TRIGGER_KEYS, at + '.');
+    if (!_in('class', o)) {
+      c.err(at + '.class', 'is required: the Script Class of the trigger in the .mis');
+    } else {
+      v = o.class;
+      f = mission_class_fault(v);
+      if (f !== null) {
+        c.err(at + '.class', f);
+      } else if (contains(facts.library_triggers, lower_ascii(v))) {
+        c.err(at + '.class', '"' + v + '" is the Script Class of a pad or a flag of the game, and this function would take the place of the one the game has for it. Give your trigger a class of its own');
+      } else {
+        if (contains(seen, lower_ascii(v))) {
+          c.err(at + '.class', '"' + v + '" is the class of an earlier item: only the later function would count');
+        }
+        seen.push(lower_ascii(v));
+      }
+    }
+    if (!_in('say', o)) {
+      c.err(at + '.say', 'is required: what everybody reads when a vehicle enters');
+    } else if (!is_str(o.say) || !plain(o.say) || _yes(has_quote_or_backslash(o.say)) || campaign_blank(o.say)) {
+      c.err(at + '.say', 'must be plain text on one line, not empty and without " and \\' + bad_char(o.say, false));
+    }
+    i += 1;
+  }
 }
 
 function check_map(c, spec, facts, exe) {
@@ -4055,7 +4718,7 @@ function check_map(c, spec, facts, exe) {
       c.err('mission_log', "is written only with \"music\": without music the map writes no onMissionLoad(), and missionStdLib.cs's own, which writes the log, stays in effect");
     }
   }
-  check_planet_sound(c, spec, facts);
+  check_planet_sound(c, spec, facts, 'weather_sound', _in('weather_sound', spec));
   check_enum(c, spec, 'weather_sound', sorted_keys(facts.weather_sounds), null);
   if (_in('pads', spec)) {
     p = spec.pads;
@@ -4093,7 +4756,19 @@ function check_map(c, spec, facts, exe) {
       }
     }
   }
+  if (_in('hud_map_offset_x', spec) || _in('hud_map_offset_y', spec)) {
+    check_whole(c, spec, 'hud_map_offset_x', null, -BIG, BIG, ' (whole metres: round a fraction)');
+    check_whole(c, spec, 'hud_map_offset_y', null, -BIG, BIG, ' (whole metres: round a fraction)');
+  }
+  if (_in('hud_map_offset_x', spec) && !_in('hud_map_offset_y', spec)) {
+    c.err('hud_map_offset_y', 'is required with hud_map_offset_x (the maps set both)');
+  }
+  if (_in('hud_map_offset_y', spec) && !_in('hud_map_offset_x', spec)) {
+    c.err('hud_map_offset_x', 'is required with hud_map_offset_y (the maps set both)');
+  }
   check_respawns(c, spec, facts, gt);
+  check_map_orders(c, spec);
+  check_map_triggers(c, spec, facts);
 }
 
 // The spec's refusals and warnings: {"errors": [...], "warnings": [...]}. Pure.
@@ -4282,8 +4957,11 @@ function build_server(spec, facts, out) {
   }
 }
 
-// A setting's value as respawnLib.cs writes it: $rwn_wait = 60; $rwn_podSound = false; $rwn_shipLost = "for_good";
-function respawn_value(v) {
+// A setting's value as respawnLib.cs writes it: $rwn_wait = 60; $rwn_podSound = false; $rwn_shipLost = "for_good"; $rwn_shipJumper is a number there, how many get out: the key ship_jumper is on (1) or off (0).
+function respawn_value(k, v) {
+  if (k === 'ship_jumper' && is_bool(v)) {
+    return _yes(v) ? '1' : '0';
+  }
   if (is_bool(v)) {
     return tf_lower(v);
   }
@@ -4295,7 +4973,7 @@ function respawn_value(v) {
 
 // The head's part on respawnLib.cs: the library, and for each group what the .mis must hold.
 function respawn_head(spec, facts, out) {
-  var lib, r, groups, ship, i, g, place, orders, load;
+  var lib, r, groups, ship, redrop, squads, still, i, g, place, orders, most, load, jumper, lost;
   lib = facts.own_libraries[RESPAWN_LIB];
   out.push('//');
   own_library_head(facts, RESPAWN_LIB, out);
@@ -4303,6 +4981,9 @@ function respawn_head(spec, facts, out) {
     r = spec.ai_respawns;
     groups = r.groups;
     ship = false;
+    redrop = false;
+    squads = 0;
+    still = [];
     out.push('//');
     out.push('// COMPUTER VEHICLES THAT COME BACK, and what the .mis must hold (you make it in the mission editor):');
     i = 0;
@@ -4325,23 +5006,60 @@ function respawn_head(spec, facts, out) {
         } else {
           out.push('// ' + String(i + 1) + '. The vehicles in the group ' + g.group + ' come back without a pod or a ship.');
         }
-        if (place === '') {
+        if (_same(place, RESPAWN_REDROP)) {
+          redrop = true;
+          out.push('//    They arrive at the next free drop point, as players do: see DROP POINTS below.');
+        } else if (place === '') {
           out.push('//    Each arrives where it stood at the start.');
         } else {
           out.push('//    They arrive at ' + place + ':');
           out.push('//    a marker, or a group of markers (one is taken at random).');
         }
       }
-      if (orders === '') {
+      if (_yes(respawn_has_squad(g))) {
+        squads += 1;
+        most = lib.squad_most;
+        if (is_str(g.squad) && _in(g.squad, facts.formations) && facts.formations[g.squad] < most) {
+          most = facts.formations[g.squad];
+        }
+        out.push('//    They are a squad, ' + num_text(most) + ' vehicles at most: one leads, the others follow in formation.');
+        if (orders === '') {
+          out.push('//    The leader guards the place where he stood at the start.');
+        } else {
+          out.push('//    The leader guards ' + orders + ':');
+          out.push('//    an object, or a group of markers he patrols.');
+        }
+      } else if (orders === '') {
         out.push('//    Then each guards the place where it stood at the start.');
       } else {
         out.push('//    Then they guard ' + orders + ':');
         out.push('//    an object, or a group of markers they patrol.');
       }
+      if (!_yes(respawn_has_squad(g)) && !map_orders_group(spec, g.group)) {
+        still.push(String(i + 1));
+      }
       i += 1;
     }
+    if (_yes(redrop)) {
+      out.push('// DROP POINTS: this script cannot see whether the .mis has them. Look in the mission editor:');
+      if (spec.game_type !== 'dm' || get(spec, 'allow_team_play', true) === true) {
+        out.push('// with teams, MissionGroup/DropPointGroup1 is for Yellow, 2 for Blue, 3 for Red and 4 for Purple. A team without a');
+        out.push("// group gets any drop point of the map, the players' too.");
+      }
+      if (spec.game_type === 'dm' || get(spec, 'allow_deathmatch', false) === true) {
+        out.push('// In a deathmatch it is MissionGroup/DropPointGroup, the same as for the players.');
+      }
+      out.push('// Have as many drop points as vehicles that can come back at once: else some stand on top of each other.');
+    }
     out.push('// One side to a group. The vehicles stand in the group itself, not in a group inside it.');
-    out.push('// This script gives them no order at the start: only those that come back get one.');
+    if (_len(still) === _len(groups)) {
+      out.push('// This script gives them no order at the start: only those that come back get one.');
+    } else if (_len(still) > 0) {
+      out.push('// No order at the start, only for those that come back: group ' + still.join(', ') + '.');
+    }
+    if (squads > 0) {
+      out.push("// Give a squad no orders of your own, and put no player's vehicle into its group: the game would drive it for him.");
+    }
     out.push('// The game folder needs its folder Temp: the command that copies a vehicle writes a file there.');
     if (_yes(ship)) {
       load = num_text(get(r, 'ship_load', lib.settings['$rwn_shipLoad']));
@@ -4350,6 +5068,16 @@ function respawn_head(spec, facts, out) {
       } else {
         out.push('// A ship carries ' + load + ' at most: give a group that comes by ship at least as many vehicles.');
       }
+      jumper = respawn_value('ship_jumper', get(r, 'ship_jumper', lib.settings['$rwn_shipJumper'])) !== '0';
+      lost = get(r, 'ship_lost', lib.settings['$rwn_shipLost']);
+      if (_yes(jumper)) {
+        out.push('// ' + (load === '1' ? 'The one' : 'One of those') + ' aboard jumps out of a ship that is shot down high in the air. He lands and goes to his post.');
+      } else {
+        out.push('// Nobody gets out of a ship that is shot down.');
+      }
+      if (lost === 'for_good') {
+        out.push('// ' + (_yes(jumper) ? 'Who does not get out is' : 'Those aboard are') + ' lost until the map is loaded again, also when all players have left the server.');
+      }
       out.push('// If you add order() lines: do not hold a computer vehicle with HoldPosition on a map with ships. A ship that');
       out.push('// leaves is deleted. A held vehicle that aimed at it could end the server at its next order (read, not seen).');
     }
@@ -4357,6 +5085,45 @@ function respawn_head(spec, facts, out) {
   if (_in('player_pods', spec)) {
     out.push('//');
     out.push('// Where a player drops in, a fireball comes down from the sky too. It leaves nothing on the ground.');
+  }
+}
+
+// The key orders sends this group, a group round it or something in it somewhere at the start.
+function map_orders_group(spec, group) {
+  var lst, low, i, who;
+  lst = get(spec, 'orders', []);
+  low = respawn_same_path(group);
+  i = 0;
+  while (i < _len(lst)) {
+    who = respawn_same_path(lst[i].who);
+    if (_same(who, low) || low.indexOf(who + '/') === 0 || who.indexOf(low + '/') === 0) {
+      return true;
+    }
+    i += 1;
+  }
+  return false;
+}
+
+// The head's part on orders and triggers: what the .mis must hold.
+function map_needs_head(spec, out) {
+  var lst, i;
+  if (!_in('orders', spec) && !_in('triggers', spec)) {
+    return;
+  }
+  out.push('//');
+  out.push('// The .mis must hold what this script names:');
+  lst = get(spec, 'orders', []);
+  i = 0;
+  while (i < _len(lst)) {
+    out.push('// - the computer vehicle or the group ' + lst[i].who);
+    out.push('//   and what it guards or patrols, ' + lst[i].to);
+    i += 1;
+  }
+  lst = get(spec, 'triggers', []);
+  i = 0;
+  while (i < _len(lst)) {
+    out.push('// - a trigger with the Script Class ' + lst[i].class);
+    i += 1;
   }
 }
 
@@ -4428,6 +5195,7 @@ function build_map(spec, facts, out) {
   if (_yes(respawns)) {
     respawn_head(spec, facts, out);
   }
+  map_needs_head(spec, out);
   out.push('');
   out.push('$missionName = "' + name + '";');
   out.push('');
@@ -4455,8 +5223,8 @@ function build_map(spec, facts, out) {
       i = 0;
       while (i < _len(RESPAWN_VARS)) {
         k = RESPAWN_VARS[i][0];
-        if (_in(k, r) && !_same(respawn_value(r[k]), respawn_value(settings[RESPAWN_VARS[i][1]]))) {
-          changed.push(RESPAWN_VARS[i][1] + ' = ' + respawn_value(r[k]) + ';');
+        if (_in(k, r) && !_same(respawn_value(k, r[k]), respawn_value(k, settings[RESPAWN_VARS[i][1]]))) {
+          changed.push(RESPAWN_VARS[i][1] + ' = ' + respawn_value(k, r[k]) + ';');
         }
         i += 1;
       }
@@ -4470,6 +5238,12 @@ function build_map(spec, facts, out) {
         i += 1;
       }
     }
+  }
+  if (_in('hud_map_offset_x', spec)) {
+    out.push('');
+    out.push('// move the map');
+    out.push('$server::HudMapViewOffsetX = ' + num_text(spec.hud_map_offset_x) + ';');
+    out.push('$server::HudMapViewOffsetY = ' + num_text(spec.hud_map_offset_y) + ';');
   }
   out.push('');
   out.push('function setDefaultMissionOptions()');
@@ -4554,6 +5328,21 @@ function build_map(spec, facts, out) {
     while (i < _len(groups)) {
       g = groups[i];
       body.push('   rwn_add("' + cnh_script_path(g.group) + '", "' + g.way + '", "' + cnh_script_path(get(g, 'place', '')) + '", "' + cnh_script_path(get(g, 'orders', '')) + '");');
+      if (_yes(respawn_has_squad(g))) {
+        body.push('   rwn_squad("' + cnh_script_path(g.group) + '", "' + (is_str(g.squad) ? g.squad : '') + '");');
+      }
+      i += 1;
+    }
+  }
+  if (_in('orders', spec)) {
+    if (_len(body) > 0) {
+      body.push('');
+    }
+    body.push('   // where the computer vehicles go');
+    i = 0;
+    while (i < _len(spec.orders)) {
+      o = spec.orders[i];
+      body.push('   order(getObjectId("' + cnh_script_path(o.who) + '"), Guard, "' + cnh_script_path(o.to) + '");');
       i += 1;
     }
   }
@@ -4584,6 +5373,19 @@ function build_map(spec, facts, out) {
       out.push('function ' + pads[i][1] + '::trigger::onContact(%this, %object)');
       out.push('{');
       out.push('   Zen::work(%this, %object, ' + pads[i][3] + ', $padWaitTime, true);');
+      out.push('}');
+      i += 1;
+    }
+  }
+  if (_in('triggers', spec)) {
+    i = 0;
+    while (i < _len(spec.triggers)) {
+      o = spec.triggers[i];
+      out.push('');
+      out.push('// a vehicle enters a trigger of the Script Class ' + o.class + ': everybody reads this');
+      out.push('function ' + o.class + '::trigger::onEnter(%this, %object)');
+      out.push('{');
+      out.push('   say(0, 0, "' + o.say + '");');
       out.push('}');
       i += 1;
     }
@@ -4765,7 +5567,7 @@ function check_overrun_map(c, spec, facts, exe) {
       }
     }
   }
-  check_planet_sound(c, spec, facts);
+  check_planet_sound(c, spec, facts, 'weather_sound', _in('weather_sound', spec));
   check_enum(c, spec, 'weather_sound', sorted_keys(facts.weather_sounds), null);
 }
 
@@ -5049,7 +5851,7 @@ function check_overrun_convoy_map(c, spec, facts, exe) {
       }
     }
   }
-  check_planet_sound(c, spec, facts);
+  check_planet_sound(c, spec, facts, '', false);
 }
 
 function build_overrun_convoy_map(spec, facts, out) {
@@ -5179,7 +5981,7 @@ function check_mercs_sandd_map(c, spec, facts, exe) {
       c.warn('min_distance', 'equals max_distance: MI_SandD_StdLib.cs (Mercs::moveMarker) then needs a point at exactly that distance from the first player, which its random draws almost never give: the server can hang');
     }
   }
-  check_planet_sound(c, spec, facts);
+  check_planet_sound(c, spec, facts, '', false);
 }
 
 function build_mercs_sandd_map(spec, facts, out) {
@@ -5499,15 +6301,12 @@ function cnh_has_text(s) {
   return false;
 }
 
-// music, planet_sound and weather_sounds of a game mode's map.
-function mode_check_sounds(c, spec, facts, exe) {
+// music, planet_sound and weather_sounds of a game mode's map. weather_key and heard: as in warn_silent().
+function mode_check_sounds(c, spec, facts, exe, weather_key, heard) {
   var sub, c2, i, ws, names, seen, w;
   sub = {'game_type': 'tdm', 'mission_name': 'TDM_Parts'};
   if (_in('music', spec)) {
     sub.music = spec.music;
-  }
-  if (_in('planet_sound', spec)) {
-    sub.planet_sound = spec.planet_sound;
   }
   c2 = new Checker();
   check_map(c2, sub, facts, exe);
@@ -5521,6 +6320,7 @@ function mode_check_sounds(c, spec, facts, exe) {
     c.warnings.push(c2.warnings[i]);
     i += 1;
   }
+  check_planet_sound(c, spec, facts, weather_key, heard);
   if (_in('weather_sounds', spec)) {
     ws = spec.weather_sounds;
     names = sorted_keys(facts.weather_sounds);
@@ -5592,7 +6392,7 @@ function check_cnh(c, spec, facts, exe) {
   }
   check_teams(c, spec, 'teams', CNH_TEAMS, 2, ' (Capture and Hold is played by teams)');
   check_bool(c, spec, 'allow_deathmatch', true);
-  mode_check_sounds(c, spec, facts, exe);
+  mode_check_sounds(c, spec, facts, exe, 'weather_sounds', _in('weather_sounds', spec));
   if (!_in('bases', spec)) {
     c.err('bases', 'is required: one base for each trigger of script class Capture in the mission');
     return;
@@ -5854,7 +6654,7 @@ function na_check_point(c, spec, key) {
 }
 
 function check_nasherc(c, spec, facts, exe) {
-  var names, i, series, fname, want, track, mc, dm, s, allnames, w, seen, planets, weathers, t, m, found, j;
+  var names, i, series, fname, want, track, mc, dm, s, allnames, w, seen, planets, weathers, t, weather, j, m, found;
   names = [];
   i = 0;
   while (i < _len(NA_SERIES)) {
@@ -5915,7 +6715,15 @@ function check_nasherc(c, spec, facts, exe) {
             c.err('sounds', '"' + t + '" is named twice');
           } else if (_in(t, facts.planet_sounds)) {
             planets += 1;
-            warn_silent(c, 'sounds', t, facts);
+            weather = false;
+            j = 0;
+            while (j < _len(s)) {
+              if (is_str(s[j]) && contains(w, s[j])) {
+                weather = true;
+              }
+              j += 1;
+            }
+            warn_silent(c, 'sounds', t, facts, '', weather);
           } else {
             weathers += 1;
           }
@@ -6147,7 +6955,7 @@ function check_hunter_map(c, spec, facts, exe) {
   if (!_in('planet_sound', spec)) {
     c.err('planet_sound', 'is required: each Hunter map calls one in onMissionLoad(): ' + sorted_keys(facts.planet_sounds).join(', '));
   } else {
-    check_planet_sound(c, spec, facts);
+    check_planet_sound(c, spec, facts, '', false);
   }
   if (!_in('music', spec)) {
     c.err('music', 'is required: each Hunter map names its tracks in onMissionLoad()');
@@ -6997,8 +7805,11 @@ KIND_KEYS.campaign_timeline = TIMELINE_KEYS;
 KIND_CHECK.campaign_timeline = check_campaign_timeline;
 KIND_BUILD.campaign_timeline = build_campaign_timeline;
 KIND_LIBRARIES.campaign_timeline = [];
-var MISSION_KEYS = ['border', 'drop_points', 'end_cinematic_rec', 'end_cinematic_smk', 'end_date', 'location', 'long_brief', 'lost_text', 'media', 'music', 'name', 'next_mission', 'objectives', 'operation', 'planet', 'rewards', 'short_brief', 'sound_vol', 'straight_on', 'success_wav', 'title', 'won_text'];
-var MISSION_OBJECTIVE_KEYS = ['long', 'picture', 'primary', 'short', 'start'];
+var MISSION_KEYS = ['border', 'drop_points', 'end_cinematic_rec', 'end_cinematic_smk', 'end_date', 'first_nav', 'location', 'long_brief', 'lost_text', 'media', 'mis_made', 'music', 'name', 'next_mission', 'objectives', 'operation', 'own_code', 'patrols', 'planet', 'rewards', 'short_brief', 'sound_vol', 'straight_on', 'success_wav', 'title', 'won_text'];
+var MISSION_DESTROY_KEYS = ['class', 'group'];
+var MISSION_PATROL_KEYS = ['group', 'path'];
+var MISSION_NAV_MAX = 200;
+var MISSION_OBJECTIVE_KEYS = ['destroy', 'long', 'picture', 'primary', 'short', 'start'];
 var MISSION_DROP_KEYS = ['desc', 'name'];
 var MISSION_BORDER_KEYS = ['center', 'lost_at', 'voice', 'warn_at'];
 var MISSION_REWARD_KEYS = ['components', 'pilots', 'tech_level', 'vehicles', 'weapons'];
@@ -7144,8 +7955,110 @@ function mission_check_id(c, spec, key, facts) {
   return v;
 }
 
+// Why v cannot be the Script Class of vehicles whose handler this tool writes (function <class>::vehicle::onDestroyed), or None.
+function mission_class_fault(v) {
+  if (!is_str(v) || _len(v) < 1 || _len(v) > CAMPAIGN_NAME_MAX || !name_chars_ok(v, '')) {
+    return 'must be a Script Class: letters, digits and _ only, 1 to ' + num_text(CAMPAIGN_NAME_MAX) + " characters (this tool's own limit), such as Raiders";
+  }
+  if ('0' <= v[0] && v[0] <= '9' || v.indexOf('ID') === 0 || contains(CIN_WORDS, lower_ascii(v))) {
+    return '"' + v + '" begins the name of a function in the script, and the game cannot read such a name: it must not start with a digit or with ID, and it must not be a word of the script language';
+  }
+  return null;
+}
+
+// The key destroy of an objective. groups, classes: those of the objectives before it, in lower case; this one's are added.
+function mission_check_destroy(c, spec, o, at, groups, classes) {
+  var d, v, low, f;
+  d = o.destroy;
+  if (!is_obj(d)) {
+    c.err(at + '.destroy', 'must be an object with the keys ' + MISSION_DESTROY_KEYS.join(', '));
+    return;
+  }
+  check_keys(c, d, MISSION_DESTROY_KEYS, at + '.destroy.');
+  if (!_in('group', d)) {
+    c.err(at + '.destroy.group', 'is required: the path of the group of vehicles in the .mis');
+  } else {
+    v = mission_check_path(c, at + '.destroy.group', d.group);
+    if (v !== null) {
+      low = respawn_same_path(v);
+      if (contains(groups, low)) {
+        c.err(at + '.destroy.group', '"' + v + '" is the group of an earlier objective: the script would hold two functions of one name, and the second would replace the first');
+      }
+      groups.push(low);
+    }
+  }
+  if (!_in('class', d)) {
+    c.err(at + '.destroy.class', 'is required: the Script Class that each vehicle of the group has in the .mis');
+  } else {
+    f = mission_class_fault(d.class);
+    if (f !== null) {
+      c.err(at + '.destroy.class', f);
+    } else if (contains(classes, lower_ascii(d.class))) {
+      c.err(at + '.destroy.class', '"' + d.class + '" is the class of an earlier objective: the script would hold two functions of one name, and the second would replace the first');
+    } else {
+      classes.push(lower_ascii(d.class));
+    }
+  }
+  if (get(o, 'start', 'active') === 'ignore') {
+    if (get(spec, 'own_code', null) === false) {
+      c.err(at + '.start', 'must not be "ignore" with destroy: only an active objective is completed, and there is no code of your own that makes this one active');
+    } else {
+      c.warn(at + '.start', '"ignore" with destroy: when the group is destroyed before your own code makes this objective active, nothing completes it');
+    }
+  }
+}
+
+// first_nav, patrols, own_code, mis_made: what the script does besides, and where the author's code stands.
+function mission_check_orders(c, spec) {
+  var v, lst, seen, i, o, at;
+  if (_in('first_nav', spec)) {
+    v = mission_check_path(c, 'first_nav', spec.first_nav);
+    if (v !== null && _len(v) > MISSION_NAV_MAX) {
+      c.err('first_nav', 'must be ' + num_text(MISSION_NAV_MAX) + " characters at most (this tool's own limit)");
+    }
+  }
+  if (_in('patrols', spec)) {
+    lst = spec.patrols;
+    if (!is_list(lst) || _len(lst) < 1) {
+      c.err('patrols', 'must be a list of at least one object with the keys ' + MISSION_PATROL_KEYS.join(', '));
+      lst = [];
+    }
+    seen = [];
+    i = 0;
+    while (i < _len(lst)) {
+      o = lst[i];
+      at = 'patrols item ' + String(i + 1);
+      if (!is_obj(o)) {
+        c.err(at, 'must be an object with the keys ' + MISSION_PATROL_KEYS.join(', '));
+        i += 1;
+        continue;
+      }
+      check_keys(c, o, MISSION_PATROL_KEYS, at + '.');
+      if (!_in('group', o)) {
+        c.err(at + '.group', 'is required: the path of the group of vehicles in the .mis');
+      } else {
+        v = mission_check_path(c, at + '.group', o.group);
+        if (v !== null) {
+          if (contains(seen, respawn_same_path(v))) {
+            c.err(at + '.group', '"' + v + '" is sent along a path already: it can follow one only');
+          }
+          seen.push(respawn_same_path(v));
+        }
+      }
+      if (!_in('path', o)) {
+        c.err(at + '.path', 'is required: the path of a marker, or of a group of markers, in the .mis');
+      } else {
+        mission_check_path(c, at + '.path', o.path);
+      }
+      i += 1;
+    }
+  }
+  check_bool(c, spec, 'own_code', null);
+  check_bool(c, spec, 'mis_made', false);
+}
+
 function mission_check_objectives(c, spec) {
-  var lst, primaries, active, picture, i, o, at, pr, st, pic;
+  var lst, primaries, active, picture, groups, classes, i, o, at, pr, st, pic;
   if (!_in('objectives', spec)) {
     c.err('objectives', 'is required: a list of 1 to 9 objectives');
     return;
@@ -7158,6 +8071,8 @@ function mission_check_objectives(c, spec) {
   primaries = 0;
   active = 0;
   picture = null;
+  groups = [];
+  classes = [];
   i = 0;
   while (i < _len(lst)) {
     o = lst[i];
@@ -7187,6 +8102,9 @@ function mission_check_objectives(c, spec) {
     pic = mission_check_file(c, o, 'picture', ['.bmp'], at + '.', ' (Post-Prometheus: "aa6_obj1.bmp"), or "" for none');
     if (pic !== null && _len(pic) > 0 && picture === null) {
       picture = i;
+    }
+    if (_in('destroy', o)) {
+      mission_check_destroy(c, spec, o, at, groups, classes);
     }
     i += 1;
   }
@@ -7438,6 +8356,7 @@ function check_campaign_mission(c, spec, facts, exe) {
   }
   mission_check_border(c, spec);
   mission_check_rewards(c, spec, facts);
+  mission_check_orders(c, spec);
 }
 
 // One field of a brief block in Post-Prometheus's layout: three spaces, the name filled up to 21 characters, '= '.
@@ -7462,18 +8381,95 @@ function mission_place(planet) {
   return planet === 'stash' ? '-1' : planet;
 }
 
-function build_campaign_mission(spec, facts, out) {
-  var name, drops, n_obj, line, rich, i, o, quoted, b, voice, center, r, lists, k, lst, n, line2;
+// What the script's head says of its content.
+function mission_head(spec, out) {
+  var name, own, does, rest, ends, i, o, lst;
   name = spec.name;
-  drops = get(spec, 'drop_points', []);
-  n_obj = _len(spec.objectives);
-  line = '//------------------------------------------------------------------------------';
+  own = get(spec, 'own_code', null);
+  does = [];
+  rest = [];
+  ends = false;
+  i = 0;
+  while (i < _len(spec.objectives)) {
+    o = spec.objectives[i];
+    if (_in('destroy', o)) {
+      does.push('objective ' + String(i + 1) + ' is completed when every vehicle in ' + o.destroy.group + ' is destroyed (their Script Class: ' + o.destroy.class + ')');
+      if (_yes(get(o, 'primary', true))) {
+        ends = true;
+      }
+    } else {
+      rest.push(String(i + 1));
+    }
+    i += 1;
+  }
+  if (_yes(ends)) {
+    does.push('the mission is won when the last primary objective is completed in this way');
+  }
+  lst = get(spec, 'patrols', []);
+  i = 0;
+  while (i < _len(lst)) {
+    does.push('the vehicles in ' + lst[i].group + ' go along ' + lst[i].path);
+    i += 1;
+  }
+  if (_in('first_nav', spec)) {
+    does.push('the player is shown the way to ' + spec.first_nav);
+  }
   out.push('//');
   out.push('// A mission of a campaign. Save it as ' + name + ".cs in the campaign's own folder, beside " + name + '.mis.');
   out.push('//');
-  out.push('// THIS IS NO FINISHED MISSION. It holds the briefing, the objectives and the fixed functions. Nothing in it');
-  out.push('// makes an enemy, gives an order or notices a victory. That is your own code: its place is marked at the');
-  out.push('// end of this file. When the player has won, your code calls  win();');
+  if (_len(does) === 0 && own === null) {
+    out.push('// THIS IS NO FINISHED MISSION. It holds the briefing, the objectives and the fixed functions. Nothing in it');
+    out.push('// makes an enemy, gives an order or notices a victory. That is your own code: its place is marked at the');
+    out.push('// end of this file. When the player has won, your code calls  win();');
+  } else {
+    out.push('// NOT YET RUN IN THE GAME. It holds the briefing, the objectives and the fixed functions.' + (_len(does) > 0 ? ' And this:' : ''));
+    i = 0;
+    while (i < _len(does)) {
+      out.push('//   ' + does[i]);
+      i += 1;
+    }
+    if (_len(rest) > 0) {
+      out.push('// Nothing in this file completes objective ' + rest.join(', ') + '.');
+    }
+    if (own === null) {
+      out.push('// The place for your own code is marked at the end of this file. When the player has won, your code calls  win();');
+    } else {
+      out.push('//');
+      out.push('// DO NOT WRITE INTO THIS FILE: the tool writes it anew each time.');
+      if (_yes(own)) {
+        out.push('// Your own code goes into ' + name + '_code.cs, in the same folder. This file loads it with its last line, and');
+        out.push('// onSPClientInit() calls your function init() when the mission is ready. When the player has won, your code');
+        out.push('// calls  win();');
+      } else {
+        out.push('// For code of your own, write "own_code": true for this mission. The code then goes into ' + name + '_code.cs.');
+      }
+    }
+  }
+}
+
+// A line of script as the text of schedule(): each \ and each " with a \ before it.
+function mission_scheduled(text) {
+  var out, i;
+  out = '';
+  i = 0;
+  while (i < _len(text)) {
+    if (text[i] === '\\' || text[i] === '"') {
+      out += '\\';
+    }
+    out = _plus(out, text[i]);
+    i += 1;
+  }
+  return '"' + out + '"';
+}
+
+function build_campaign_mission(spec, facts, out) {
+  var name, own, drops, n_obj, line, rich, i, o, quoted, b, voice, center, lst, status, r, lists, k, n, line2;
+  name = spec.name;
+  own = get(spec, 'own_code', null);
+  drops = get(spec, 'drop_points', []);
+  n_obj = _len(spec.objectives);
+  line = '//------------------------------------------------------------------------------';
+  mission_head(spec, out);
   if (_in('border', spec)) {
     out.push('// The mission is lost when the player goes too far away: leftArea().');
   }
@@ -7586,6 +8582,18 @@ function build_campaign_mission(spec, facts, out) {
     out.push('   checkBoundary(leave, $playerId, ' + center + ', ' + num_text(b.warn_at) + ', leavingArea);');
     out.push('   checkBoundary(leave, $playerId, ' + center + ', ' + num_text(b.lost_at) + ', leftArea);');
   }
+  if (_in('first_nav', spec)) {
+    out.push('   schedule(' + mission_scheduled('setNavMarker(' + campaign_quoted(spec.first_nav) + ', true, -1);') + ', 2.0);');
+  }
+  lst = get(spec, 'patrols', []);
+  i = 0;
+  while (i < _len(lst)) {
+    out.push('   order(' + campaign_quoted(lst[i].group) + ', Guard, ' + campaign_quoted(lst[i].path) + ');');
+    i += 1;
+  }
+  if (own === true) {
+    out.push('   init();');
+  }
   out.push('}');
   if (_in('border', spec)) {
     out.push('');
@@ -7607,6 +8615,33 @@ function build_campaign_mission(spec, facts, out) {
     out.push('      forceToDebrief(*IDSTR_MISSION_FAILED);');
     out.push('   }');
     out.push('}');
+  }
+  i = 0;
+  while (i < n_obj) {
+    o = spec.objectives[i];
+    if (_in('destroy', o)) {
+      status = 'missionObjective' + String(i + 1) + '.status';
+      out.push('');
+      out.push('function ' + o.destroy.class + '::vehicle::onDestroyed(%this, %who)');
+      out.push('{');
+      out.push('   if(isGroupDestroyed(' + campaign_quoted(o.destroy.group) + ') && ' + status + ' == *IDSTR_OBJ_ACTIVE)');
+      out.push('   {');
+      out.push('      ' + status + ' = *IDSTR_OBJ_COMPLETED;');
+      if (_yes(get(o, 'primary', true))) {
+        out.push('      if(missionObjStatus() == ALL_COMPLETED)');
+        if (_in('rewards', spec)) {
+          out.push('      {');
+          out.push('         doInventory();');
+          out.push('         schedule("forceToDebrief();", 3.0);');
+          out.push('      }');
+        } else {
+          out.push('         schedule("forceToDebrief();", 3.0);');
+        }
+      }
+      out.push('   }');
+      out.push('}');
+    }
+    i += 1;
   }
   if (_in('rewards', spec)) {
     r = spec.rewards;
@@ -7641,7 +8676,9 @@ function build_campaign_mission(spec, facts, out) {
     out.push('}');
   }
   out.push('');
-  if (_in('rewards', spec)) {
+  if (own === false) {
+    out.push('// Nothing in this file calls this. Typed into the console of the game, it ends the mission as won.');
+  } else if (_in('rewards', spec)) {
     out.push('// Your own code calls this when the player has won. Call it once: each call gives the rewards again.');
   } else {
     out.push('// Your own code calls this when the player has won. Call it once.');
@@ -7658,7 +8695,15 @@ function build_campaign_mission(spec, facts, out) {
   }
   out.push('   schedule("forceToDebrief();", 3.0);');
   out.push('}');
+  if (own === false) {
+    return;
+  }
   out.push('');
+  if (own === true) {
+    out.push('// Your own code. It is read last: a function in it replaces one of the same name above.');
+    out.push('exec("' + name + '_code.cs");');
+    return;
+  }
   out.push(line);
   out.push('// YOUR OWN CODE STARTS HERE');
   out.push('//');
@@ -7872,7 +8917,7 @@ function folder_check_campaign(c, spec, facts, exe) {
 
 // Checks the list of missions. start: the campaign's start date, or None. Returns the end date of each mission, None for a missing or refused one.
 function folder_check_missions(c, spec, start, facts, exe) {
-  var dates, lst, cp, race, inv, fills, names, before, before_is, i, m, at, whole, sub, part, nm, low, j, d, pl;
+  var dates, lst, cp, race, inv, fills, names, codes, before, before_is, i, m, at, whole, sub, part, nm, low, j, d, pl;
   dates = [];
   if (!_in('missions', spec)) {
     c.err('missions', 'is required: a list of at least one mission, in the order they are played');
@@ -7894,6 +8939,7 @@ function folder_check_missions(c, spec, start, facts, exe) {
     fills = facts.inventory_planets[lower_ascii(inv)];
   }
   names = [];
+  codes = [];
   before = start;
   before_is = 'campaign.start_date';
   i = 0;
@@ -7933,6 +8979,9 @@ function folder_check_missions(c, spec, start, facts, exe) {
       }
     }
     names.push(low);
+    if (get(m, 'own_code', null) === true && low !== null) {
+      codes.push([low + '_code', i]);
+    }
     d = get(part, 'end_date', null);
     if (!is_whole(d) || d < 0 || d > CAMPAIGN_DATE_MAX) {
       d = null;
@@ -7952,6 +9001,17 @@ function folder_check_missions(c, spec, start, facts, exe) {
     pl = get(m, 'planet', null);
     if (fills !== null && contains(MISSION_PLANETS, pl) && pl !== 'europa' && !contains(fills, pl) && get(cp, 'use_planet_inv', true) !== false) {
       c.warn(at + '.planet', 'the stock inventory file of this campaign puts nothing into the stores of ' + pl + ', only into those of ' + fills.join(', ') + ': name an inventory file of your own, or write "use_planet_inv": false');
+    }
+    i += 1;
+  }
+  i = 0;
+  while (i < _len(codes)) {
+    j = 0;
+    while (j < _len(names)) {
+      if (_same(names[j], codes[i][0])) {
+        c.err('missions[' + String(j + 1) + '].name', 'is the name of the file with your own code for missions[' + String(codes[i][1] + 1) + ']: the script of this mission would be written over it');
+      }
+      j += 1;
     }
     i += 1;
   }
@@ -8173,7 +9233,7 @@ function folder_named_files(spec, facts) {
 
 // The objects of the .mis that a mission's script names.
 function folder_paths(m) {
-  var out, drops, i;
+  var out, drops, i, more, lst;
   out = [];
   drops = get(m, 'drop_points', []);
   i = 0;
@@ -8181,15 +9241,40 @@ function folder_paths(m) {
     out.push(drops[i].name);
     i += 1;
   }
-  if (_in('border', m) && !contains(out, m.border.center)) {
-    out.push(m.border.center);
+  more = [];
+  if (_in('border', m)) {
+    more.push(m.border.center);
+  }
+  if (_in('first_nav', m)) {
+    more.push(m.first_nav);
+  }
+  i = 0;
+  while (i < _len(m.objectives)) {
+    if (_in('destroy', m.objectives[i])) {
+      more.push(m.objectives[i].destroy.group);
+    }
+    i += 1;
+  }
+  lst = get(m, 'patrols', []);
+  i = 0;
+  while (i < _len(lst)) {
+    more.push(lst[i].group);
+    more.push(lst[i].path);
+    i += 1;
+  }
+  i = 0;
+  while (i < _len(more)) {
+    if (!contains(out, more[i])) {
+      out.push(more[i]);
+    }
+    i += 1;
   }
   return out;
 }
 
 // readme.txt, for a beginner: what is there, what is still to be made, how to start. No script has this text.
 function folder_readme(spec, facts) {
-  var folder, missions, news, events, place, line, out, i, paths, j, n, first, files, own;
+  var folder, missions, news, events, place, line, out, made, codes, marked, whole, i, n, paths, j, d;
   folder = spec.folder;
   missions = spec.missions;
   news = _in('news', spec);
@@ -8207,9 +9292,34 @@ function folder_readme(spec, facts) {
   out.push('Made with cs_gen.py ' + VERSION + ' (Starsiege scripting tools). Not tested in the game.');
   out.push(TERMS);
   out.push('');
-  out.push('THIS CAMPAIGN IS NOT FINISHED. The scripts hold the briefings, the objectives');
-  out.push('and the order of the missions. The maps, the enemies and the moment of victory');
-  out.push('are yours to make.');
+  made = [];
+  codes = [];
+  marked = false;
+  whole = false;
+  i = 0;
+  while (i < _len(missions)) {
+    if (_yes(get(missions[i], 'mis_made', false))) {
+      made.push(missions[i].name);
+    }
+    if (!_in('own_code', missions[i])) {
+      marked = true;
+    } else {
+      whole = true;
+      if (_yes(missions[i].own_code)) {
+        codes.push(i);
+      }
+    }
+    i += 1;
+  }
+  if (_len(made) === 0 && !_yes(whole)) {
+    out.push('THIS CAMPAIGN IS NOT FINISHED. The scripts hold the briefings, the objectives');
+    out.push('and the order of the missions. The maps, the enemies and the moment of victory');
+    out.push('are yours to make.');
+  } else {
+    out.push('NOBODY HAS PLAYED THIS CAMPAIGN YET. The scripts hold the briefings, the objectives');
+    out.push('and the order of the missions, and the head of each says what else it does.');
+    out.push('What is still to be done stands below.');
+  }
   out.push('');
   out.push("This folder belongs in the game's folder, as " + place);
   out.push('');
@@ -8233,27 +9343,97 @@ function folder_readme(spec, facts) {
   out.push('');
   out.push('WHAT YOU STILL HAVE TO MAKE');
   out.push('');
-  out.push("1. A map for each mission. Make it in the game's mission editor and save it in");
-  out.push('   this folder, with its terrain file (.ted.vol):');
+  n = 1;
+  if (_len(made) > 0) {
+    out.push('1. The maps that are made from your project file. This tool does not make them:');
+    out.push('   mission_to_spec.py with mis_tool.py does, or the web page that opened the project.');
+    out.push('   Put them into this folder, if they are not here yet:');
+    i = 0;
+    while (i < _len(made)) {
+      out.push('     ' + made[i] + '.mis');
+      i += 1;
+    }
+    out.push('   A mission on ground of your own needs its terrain file (.ted.vol) here too.');
+    n = 2;
+  }
+  if (_len(made) === _len(missions)) {
+    folder_readme_code(out, n, missions, marked, whole, codes);
+    folder_readme_end(spec, facts, out, n + 1);
+    return out;
+  }
+  if (_len(made) > 0) {
+    out.push('');
+    out.push("2. A map for each of these missions. Make it in the game's mission editor and save");
+    out.push('   it in this folder, with its terrain file (.ted.vol):');
+  } else {
+    out.push("1. A map for each mission. Make it in the game's mission editor and save it in");
+    out.push('   this folder, with its terrain file (.ted.vol):');
+  }
   i = 0;
   while (i < _len(missions)) {
-    folder_row(out, '     ', missions[i].name + '.mis', 'planet: ' + missions[i].planet);
-    paths = folder_paths(missions[i]);
-    j = 0;
-    while (j < _len(paths)) {
-      out.push('       its script needs the object ' + paths[j]);
-      j += 1;
+    if (!contains(made, missions[i].name)) {
+      folder_row(out, '     ', missions[i].name + '.mis', 'planet: ' + missions[i].planet);
+      paths = folder_paths(missions[i]);
+      j = 0;
+      while (j < _len(paths)) {
+        out.push('       its script needs the object ' + paths[j]);
+        j += 1;
+      }
+      j = 0;
+      while (j < _len(missions[i].objectives)) {
+        if (_in('destroy', missions[i].objectives[j])) {
+          d = missions[i].objectives[j].destroy;
+          out.push('       each vehicle in ' + d.group + ' needs the Script Class ' + d.class);
+        }
+        j += 1;
+      }
     }
     i += 1;
   }
   out.push('   Put into each map: a drop point (the place where the player starts), at least one');
   out.push('   nav marker, and every enemy and friend. Leave out the vehicles of the player and');
   out.push('   his squad: the game makes them when he drops in.');
+  folder_readme_code(out, n + 1, missions, marked, whole, codes);
+  folder_readme_end(spec, facts, out, n + 2);
+  return out;
+}
+
+// readme.txt, on the author's own code. marked, whole: some mission has the marked place, or none. codes: those with a file for it.
+function folder_readme_code(out, n, missions, marked, whole, codes) {
+  var i;
   out.push('');
-  out.push("2. Your own code for each mission. Open the mission's .cs file and write below the");
-  out.push('   line YOUR OWN CODE STARTS HERE. Without it no enemy moves, and nobody can win.');
-  out.push('   When the player has won, your code calls  win();  once.');
-  n = 3;
+  if (!_yes(whole)) {
+    out.push(num_text(n) + ". Your own code for each mission. Open the mission's .cs file and write below the");
+    out.push('   line YOUR OWN CODE STARTS HERE. Without it no enemy moves, and nobody can win.');
+    out.push('   When the player has won, your code calls  win();  once.');
+    return;
+  }
+  if (_len(codes) > 0) {
+    out.push(num_text(n) + '. Your own code. These missions load a file that you write, in this folder. It needs a');
+    out.push('   function init(), which starts it. When the player has won, it calls  win();  once.');
+    i = 0;
+    while (i < _len(codes)) {
+      folder_row(out, '     ', missions[codes[i]].name + '_code.cs', 'mission ' + String(codes[i] + 1) + ': ' + missions[codes[i]].title);
+      i += 1;
+    }
+  } else {
+    out.push(num_text(n) + '. Your own code, if you want some: write "own_code": true for the mission.');
+  }
+  if (_yes(marked)) {
+    out.push('   A script with the line YOUR OWN CODE STARTS HERE has its place for code there. Do');
+    out.push('   not write into the others: the tool writes them anew each time.');
+  } else {
+    out.push('   Do not write into the scripts of the missions: the tool writes them anew each time.');
+  }
+}
+
+// readme.txt, from the news on. n: the number of the next thing to do.
+function folder_readme_end(spec, facts, out, n) {
+  var folder, news, events, place, first, files, own, i;
+  folder = spec.folder;
+  news = _in('news', spec);
+  events = _in('events', spec);
+  place = 'campaign\\' + folder + '\\';
   if (_yes(news) || _yes(events)) {
     first = _yes(news) ? 'scanX' : 'encyclopedia';
     out.push('');
@@ -8322,7 +9502,6 @@ function folder_readme(spec, facts) {
   out.push('To end a mission as won without playing it: at the main menu, click the small white');
   out.push('mark under the version number (it turns the console on). In the mission press ~, type');
   out.push('win();  and press Enter. This was not tried in the game.');
-  return out;
 }
 
 // The files of a campaign_folder spec, in order: a list of [path, text], or GenError with the refusals. A path is relative to the game's folder, with / between the names. Pure: no file, no OS.
@@ -9047,7 +10226,7 @@ function mos_check_start(c, spec, facts, m, stock) {
 }
 
 function check_mode_on_stock_map(c, spec, facts, exe) {
-  var mode, i, k, stock, m, sub;
+  var mode, i, k, stock, m, sub, missing;
   mode = null;
   if (!_in('mode', spec)) {
     c.err('mode', 'is required: ' + MOS_MODES.join(', '));
@@ -9066,7 +10245,7 @@ function check_mode_on_stock_map(c, spec, facts, exe) {
   }
   stock = mos_check_map(c, spec, facts, mode);
   mos_check_name(c, spec, mode);
-  mode_check_sounds(c, spec, facts, exe);
+  mode_check_sounds(c, spec, facts, exe, '', stock !== null && _len(facts.stock_maps[stock].weather_sounds) > 0);
   if (mode === null || stock === null) {
     return;
   }
@@ -9091,8 +10270,16 @@ function check_mode_on_stock_map(c, spec, facts, exe) {
     check_overrun_map(c, sub, facts, exe);
     mos_check_start(c, spec, facts, m, stock);
   }
-  if (_len(m.own_handlers) > 0) {
-    c.warn('stock_map', 'the script that came with ' + stock + ' also has functions for: ' + m.own_handlers.join(', ') + '. They are not in the new script, so what they did is missing there');
+  missing = [];
+  i = 0;
+  while (i < _len(m.own_handlers)) {
+    if (!contains(m.own_without_effect, m.own_handlers[i])) {
+      missing.push(m.own_handlers[i]);
+    }
+    i += 1;
+  }
+  if (_len(missing) > 0) {
+    c.warn('stock_map', 'the script that came with ' + stock + ' also has functions for: ' + missing.join(', ') + '. They are not in the new script, so what they did is missing there');
   }
   if (lower_ascii(stock).indexOf('ctf_') === 0) {
     c.warn('stock_map', stock + ' is a capture the flag map. Its flags stand there, but nobody can take them');
@@ -10773,6 +11960,1538 @@ function build(spec, facts) {
   return out.join(eol) + eol;
 }
 
+var PROJECT_FORMAT = 'ss-project 1';
+var PROJECT_TYPES = ['campaign', 'map'];
+var PROJECT_WORLDS = ['Desert', 'Europa', 'Ice', 'Mars', 'Mercury', 'Moon', 'Pluto', 'Temperate', 'Titan', 'Venus'];
+var PROJECT_TEAMS = ['none', 'yellow', 'blue', 'red', 'purple'];
+var PROJECT_LABELS = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel', 'india', 'juliet', 'kilo', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'caanon', 'north', 'omega', 'heal', 'reload', 'yellow', 'blue', 'red', 'purple', 'transport', 'king', 'heretics', 'zenall', 'convoy', 'redgoal', 'bluegoal'];
+var PROJECT_KEYS = [['author', 's'], ['campaign', 'o'], ['events', 'l'], ['exe', 's'], ['folder', 's'], ['format', 's'], ['line_end', 's'], ['missions', 'l'], ['news', 'l'], ['type', 's']];
+var PROJECT_MISSION_KEYS = [['groups', 'l'], ['name', 's'], ['objects', 'l'], ['own_code', 'b'], ['own_mis', 'b'], ['planet', 's'], ['script', 'o'], ['terrain', 'o']];
+var PROJECT_TERRAIN_KEYS = [['map', 's'], ['own', 's'], ['world', 's']];
+var PROJECT_GROUP_KEYS = [['class', 's'], ['id', 's'], ['name', 's'], ['patrol', 's']];
+var PROJECT_OBJECT_KEYS = [['above', 'n'], ['group', 's'], ['heading', 'n'], ['hidden', 'b'], ['id', 's'], ['indestructible', 'b'], ['kind', 's'], ['label', 's'], ['name', 's'], ['pilot', 'n'], ['points', 'p'], ['team', 's'], ['vehicle', 'n'], ['x', 'n'], ['y', 'n']];
+var PROJECT_TYPE_WORDS = {'s': 'a text', 'n': 'a number', 'b': 'true or false', 'o': 'an object', 'l': 'a list', 'p': 'a list of places [x, y]'};
+var PROJECT_OBJECTS = [['drop', 'a drop point', true, true, ['x', 'y'], ['heading', 'name', 'team']], ['turret', 'a turret', true, true, ['x', 'y', 'team'], ['indestructible', 'name']], ['vehicle', 'a vehicle', true, false, ['x', 'y', 'vehicle', 'team'], ['above', 'group', 'heading', 'name', 'pilot']], ['path', 'a path', true, false, ['points'], ['above', 'name']], ['nav', 'a nav marker', true, false, ['x', 'y', 'label'], ['hidden', 'name']], ['flag', 'a flag', false, true, ['x', 'y', 'team'], []], ['heal', 'a heal pad', false, true, ['x', 'y', 'team'], []], ['ammo', 'an ammo pad', false, true, ['x', 'y', 'team'], []], ['zen', 'a zen pad', false, true, ['x', 'y', 'team'], []]];
+var PROJECT_RESERVED = ['volumes', 'world', 'environment', 'turrets', 'triggers', 'powergenerators', 'bluebase', 'purplebase', 'droppointgroup'];
+var PROJECT_WORLD_GROUPS = ['missiongroup/volumes', 'missiongroup/world', 'missiongroup/environment'];
+var PROJECT_DERIVED = [['author', 'stands at the top of the project'], ['exe', 'stands at the top of the project'], ['line_end', 'stands at the top of the project'], ['name', 'stands beside "script", in the mission'], ['mission_name', 'is the name of the mission, beside "script"'], ['planet', 'stands beside "script", in the mission'], ['next_mission', 'follows from the order of the missions'], ['own_code', 'stands beside "script", in the mission'], ['mis_made', 'follows from own_mis'], ['patrols', 'follows from the key patrol of the groups']];
+var PROJECT_MAP_ONLY = ['orders', 'triggers'];
+var PROJECT_MAP_KINDS = {'cinematic': 'name', 'cnh_map': 'mission_name', 'hunter_map': 'mission_name', 'map_script': 'mission_name', 'mercs_sandd_map': 'map_name', 'mode_on_stock_map': 'mission_name', 'nasherc_map': 'file_name', 'overrun_convoy_map': '', 'overrun_map': '', 'paintball_map': 'mission_name', 'swarm_map': ''};
+var PROJECT_FAR = 12288;
+var PROJECT_MAP_NAME_MAX = 40;
+var PROJECT_FLYER_LOW = 3;
+var PROJECT_STAND_IN = 'MissionGroup/unknown';
+var PROJECT_LIST = 'ss-built.txt';
+function project_fits(v, t) {
+  var i;
+  if (t === 's') {
+    return is_str(v);
+  }
+  if (t === 'n') {
+    return is_number(v);
+  }
+  if (t === 'b') {
+    return is_bool(v);
+  }
+  if (t === 'o') {
+    return is_obj(v);
+  }
+  if (!is_list(v)) {
+    return false;
+  }
+  i = 0;
+  while (t === 'p' && i < _len(v)) {
+    if (!is_list(v[i]) || _len(v[i]) !== 2 || !is_number(v[i][0]) || !is_number(v[i][1])) {
+      return false;
+    }
+    i += 1;
+  }
+  return true;
+}
+
+// A key that is not listed, or a value of the wrong type: the file may come from a newer tool, or it is damaged.
+function project_open_keys(c, o, keys, at) {
+  var have, i, t, j;
+  have = sorted_keys(o);
+  i = 0;
+  while (i < _len(have)) {
+    t = null;
+    j = 0;
+    while (j < _len(keys)) {
+      if (_same(keys[j][0], have[i])) {
+        t = keys[j][1];
+      }
+      j += 1;
+    }
+    if (t === null) {
+      c.err(at + (plain(have[i]) ? have[i] : '(a key)'), 'is not a key of this format: it is misspelt, or the file comes from a newer tool');
+    } else if (!_yes(project_fits(o[have[i]], t))) {
+      c.err(_plus(at, have[i]), 'must be ' + PROJECT_TYPE_WORDS[t]);
+    }
+    i += 1;
+  }
+}
+
+function project_open_word(c, o, key, words, at) {
+  if (_in(key, o) && is_str(o[key]) && !contains(words, o[key])) {
+    c.err(_plus(at, key), 'is none of the words of this format: ' + words.join(', '));
+  }
+}
+
+// The items of a list of objects, each with its keys. Returns those that are objects, with their places.
+function project_open_list(c, o, key, keys, at) {
+  var out, lst, i, here;
+  out = [];
+  lst = get(o, key, []);
+  i = 0;
+  while (is_list(lst) && i < _len(lst)) {
+    here = _plus(at, key) + '[' + num_text(i) + ']';
+    if (!is_obj(lst[i])) {
+      c.err(here, 'must be an object');
+    } else {
+      project_open_keys(c, lst[i], keys, here + '.');
+      out.push([lst[i], here + '.']);
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// What stops the opening of a project file, as a list of messages: another format, an unknown key or word, a value of the wrong type. A project that is not finished opens.
+function project_open(p) {
+  var c, words, i, missions, m, at, objects, j;
+  c = new Checker();
+  if (!is_obj(p)) {
+    c.err('project', 'must be a JSON object');
+    return c.errors;
+  }
+  if (!_same(get(p, 'format', null), PROJECT_FORMAT)) {
+    c.err('format', 'must be "' + PROJECT_FORMAT + '": the file is no project file, or it comes from a newer tool');
+    return c.errors;
+  }
+  project_open_keys(c, p, PROJECT_KEYS, '');
+  if (!_in('type', p)) {
+    c.err('type', 'is required: ' + PROJECT_TYPES.join(' or '));
+  }
+  project_open_word(c, p, 'type', PROJECT_TYPES, '');
+  words = [];
+  i = 0;
+  while (i < _len(PROJECT_OBJECTS)) {
+    words.push(PROJECT_OBJECTS[i][0]);
+    i += 1;
+  }
+  missions = project_open_list(c, p, 'missions', PROJECT_MISSION_KEYS, '');
+  i = 0;
+  while (i < _len(missions)) {
+    m = missions[i][0];
+    at = missions[i][1];
+    if (is_obj(get(m, 'terrain', null))) {
+      project_open_keys(c, m.terrain, PROJECT_TERRAIN_KEYS, at + 'terrain.');
+      project_open_word(c, m.terrain, 'world', PROJECT_WORLDS, at + 'terrain.');
+    }
+    project_open_list(c, m, 'groups', PROJECT_GROUP_KEYS, at);
+    objects = project_open_list(c, m, 'objects', PROJECT_OBJECT_KEYS, at);
+    j = 0;
+    while (j < _len(objects)) {
+      project_open_word(c, objects[j][0], 'kind', words, objects[j][1]);
+      project_open_word(c, objects[j][0], 'team', PROJECT_TEAMS, objects[j][1]);
+      project_open_word(c, objects[j][0], 'label', PROJECT_LABELS, objects[j][1]);
+      j += 1;
+    }
+    i += 1;
+  }
+  return c.errors;
+}
+
+// The name of an object: its own, or its id.
+function project_name(o) {
+  return get(o, 'name', get(o, 'id', ''));
+}
+
+// What an "@id" means in a mission: ['group', it] or [its kind, it], or None.
+function project_find(m, v) {
+  var lists, k, i;
+  lists = [get(m, 'groups', []), get(m, 'objects', [])];
+  k = 0;
+  while (k < 2) {
+    i = 0;
+    while (i < _len(lists[k])) {
+      if (_in('id', lists[k][i]) && v === ('@' + lists[k][i].id)) {
+        return [k === 0 ? 'group' : get(lists[k][i], 'kind', ''), lists[k][i]];
+      }
+      i += 1;
+    }
+    k += 1;
+  }
+  return null;
+}
+
+function project_group_path(g) {
+  return 'MissionGroup/' + get(g, 'name', '');
+}
+
+// The path of an object in the .mis, or '' when it has no name of its own there (a flag, a pad).
+function project_object_path(p, m, o) {
+  var kind, i, f;
+  kind = get(o, 'kind', '');
+  if (kind === 'turret') {
+    return 'MissionGroup/Turrets/' + project_name(o);
+  }
+  if (kind === 'drop' && p.type === 'map') {
+    i = 0;
+    while (!_same(PROJECT_TEAMS[i], get(o, 'team', 'none'))) {
+      i += 1;
+    }
+    return 'MissionGroup/DropPointGroup' + (i === 0 ? '' : num_text(i)) + '/' + project_name(o);
+  }
+  if (kind === 'vehicle' && _in('group', o)) {
+    f = project_find(m, o.group);
+    if (f !== null && f[0] === 'group') {
+      return project_group_path(f[1]) + '/' + project_name(o);
+    }
+  }
+  if (kind === 'drop' || kind === 'vehicle' || kind === 'nav' || kind === 'path') {
+    return 'MissionGroup/' + project_name(o);
+  }
+  return '';
+}
+
+// Every path of the .mis that the project makes, but for the ground, the sky and what the builder names itself; lower case.
+function project_paths(p, m) {
+  var out, lst, i, v, j;
+  out = [];
+  lst = get(m, 'groups', []);
+  i = 0;
+  while (i < _len(lst)) {
+    out.push(lower_ascii(project_group_path(lst[i])));
+    i += 1;
+  }
+  lst = get(m, 'objects', []);
+  i = 0;
+  while (i < _len(lst)) {
+    v = lower_ascii(project_object_path(p, m, lst[i]));
+    if (v !== '') {
+      out.push(v);
+    }
+    j = 0;
+    while (get(lst[i], 'kind', '') === 'path' && j < _len(get(lst[i], 'points', []))) {
+      out.push(v + '/marker' + String(j + 1));
+      j += 1;
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// True when the .mis of this mission will have the path v.
+function project_has_path(p, m, v) {
+  var low, i;
+  low = respawn_same_path(v);
+  if (contains(project_paths(p, m), low)) {
+    return true;
+  }
+  i = 0;
+  while (i < _len(PROJECT_WORLD_GROUPS)) {
+    if (_same(low, PROJECT_WORLD_GROUPS[i]) || low.indexOf(PROJECT_WORLD_GROUPS[i] + '/') === 0) {
+      return true;
+    }
+    i += 1;
+  }
+  return false;
+}
+
+// The group is one that an objective destroys.
+function project_destroys(m, g) {
+  var s, lst, i;
+  s = get(m, 'script', {});
+  lst = get(s, 'objectives', []);
+  i = 0;
+  while (is_list(lst) && i < _len(lst)) {
+    if (is_obj(lst[i]) && _in('id', g) && get(lst[i], 'destroy', null) === ('@' + g.id)) {
+      return true;
+    }
+    i += 1;
+  }
+  return false;
+}
+
+// The Script Class of the vehicles of a group: its own; its name, when an objective destroys it; else ''.
+function project_class(m, g) {
+  if (_in('class', g)) {
+    return g.class;
+  }
+  return project_destroys(m, g) ? get(g, 'name', '') : '';
+}
+
+// The planet of a mission's ground in small letters, or None.
+function project_planet(m, facts) {
+  var t, g;
+  t = get(m, 'terrain', {});
+  if (_in('map', t)) {
+    g = project_ground(facts, t.map);
+    return g === null ? null : facts.grounds[g].planet;
+  }
+  if (_in('world', t)) {
+    return lower_ascii(t.world);
+  }
+  return null;
+}
+
+// The stock mission of that name as its file writes it, or None.
+function project_ground(facts, name) {
+  var names, i;
+  names = sorted_keys(facts.grounds);
+  i = 0;
+  while (i < _len(names)) {
+    if (lower_ascii(names[i]) === lower_ascii(name)) {
+      return names[i];
+    }
+    i += 1;
+  }
+  return null;
+}
+
+// The colours that have a drop point, in the order of the stock map scripts.
+function project_teams(m) {
+  var out, objects, i, j;
+  out = [];
+  objects = get(m, 'objects', []);
+  i = 0;
+  while (i < _len(TEAMS)) {
+    j = 0;
+    while (j < _len(objects)) {
+      if (get(objects[j], 'kind', '') === 'drop' && _same(get(objects[j], 'team', 'none'), TEAMS[i]) && !contains(out, TEAMS[i])) {
+        out.push(TEAMS[i]);
+      }
+      j += 1;
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// The path a script's value stands for: "@id" is that object's, a typed path is itself. A value that is refused gives a stand-in.
+function project_place_of(p, m, v) {
+  var f;
+  if (is_str(v) && v.indexOf('@') === 0) {
+    f = project_find(m, v);
+    if (f !== null) {
+      return f[0] === 'group' ? project_group_path(f[1]) : project_object_path(p, m, f[1]);
+    }
+    return PROJECT_STAND_IN;
+  }
+  if (is_str(v) && !_yes(get(m, 'own_mis', false)) && !project_has_path(p, m, v)) {
+    return PROJECT_STAND_IN;
+  }
+  return v;
+}
+
+// A copy of the object o with the path in the place of its key's "@id".
+function project_put_place(p, m, o, key) {
+  var out, k;
+  if (!is_obj(o) || !_in(key, o)) {
+    return o;
+  }
+  out = {};
+  for (k of _each(o)) {
+    out[k] = o[k];
+  }
+  out[key] = project_place_of(p, m, o[key]);
+  return out;
+}
+
+// The keys of a mission's script that are its own. all_keys: false leaves out those of PROJECT_MAP_ONLY, which are refused before.
+function project_script(m, all_keys) {
+  var s, out, keys, i, derived, j;
+  s = get(m, 'script', {});
+  out = {};
+  keys = sorted_keys(s);
+  i = 0;
+  while (i < _len(keys)) {
+    derived = !_yes(all_keys) && contains(PROJECT_MAP_ONLY, keys[i]);
+    j = 0;
+    while (j < _len(PROJECT_DERIVED)) {
+      if (_same(PROJECT_DERIVED[j][0], keys[i])) {
+        derived = true;
+      }
+      j += 1;
+    }
+    if (!_yes(derived)) {
+      out[keys[i]] = s[keys[i]];
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// The item of campaign_folder's list for one mission of the project.
+function project_campaign_mission(p, m, facts) {
+  var out, s, k, lst, i, o, new_, f, patrols, groups;
+  out = {};
+  s = project_script(m, true);
+  for (k of _each(s)) {
+    if (k !== 'kind') {
+      out[k] = s[k];
+    }
+  }
+  if (_in('name', m)) {
+    out.name = m.name;
+  }
+  if (_in('planet', m)) {
+    out.planet = m.planet;
+  } else if (project_planet(m, facts) !== null) {
+    out.planet = project_planet(m, facts);
+  }
+  out.own_code = get(m, 'own_code', false);
+  if (!_yes(get(m, 'own_mis', false))) {
+    out.mis_made = true;
+  }
+  if (is_list(get(out, 'objectives', null))) {
+    lst = [];
+    i = 0;
+    while (i < _len(out.objectives)) {
+      o = out.objectives[i];
+      if (is_obj(o) && _in('destroy', o)) {
+        new_ = {};
+        for (k of _each(o)) {
+          if (k !== 'destroy') {
+            new_[k] = o[k];
+          }
+        }
+        f = project_find(m, o.destroy);
+        if (f !== null && f[0] === 'group' && mission_class_fault(project_class(m, f[1])) === null) {
+          new_.destroy = {'class': project_class(m, f[1]), 'group': project_group_path(f[1])};
+        }
+        o = new_;
+      }
+      lst.push(o);
+      i += 1;
+    }
+    out.objectives = lst;
+  }
+  if (_in('border', out)) {
+    out.border = project_put_place(p, m, out.border, 'center');
+  }
+  if (is_list(get(out, 'drop_points', null))) {
+    lst = [];
+    i = 0;
+    while (i < _len(out.drop_points)) {
+      lst.push(project_put_place(p, m, out.drop_points[i], 'name'));
+      i += 1;
+    }
+    out.drop_points = lst;
+  }
+  out = project_put_place(p, m, out, 'first_nav');
+  patrols = [];
+  groups = get(m, 'groups', []);
+  i = 0;
+  while (i < _len(groups)) {
+    if (_in('patrol', groups[i])) {
+      f = project_find(m, groups[i].patrol);
+      if (f !== null && f[0] === 'path') {
+        patrols.push({'group': project_group_path(groups[i]), 'path': project_object_path(p, m, f[1])});
+      }
+    }
+    i += 1;
+  }
+  if (_len(patrols) > 0) {
+    out.patrols = patrols;
+  }
+  return out;
+}
+
+// The spec for check(), build() or build_files() that a project means: campaign_folder, or for a map map_script (with own_mis the kind its script names). p must have passed project_open().
+function project_spec(p, facts) {
+  var common, out, i, m, gt, keys;
+  common = ['author', 'exe', 'line_end'];
+  if (p.type === 'campaign') {
+    out = {'kind': 'campaign_folder'};
+    common = _plus(common, ['campaign', 'events', 'folder', 'news']);
+    if (_in('missions', p)) {
+      out.missions = [];
+      i = 0;
+      while (i < _len(p.missions)) {
+        out.missions.push(project_campaign_mission(p, p.missions[i], facts));
+        i += 1;
+      }
+    }
+  } else {
+    m = p.missions[0];
+    out = project_script(m, get(get(m, 'script', {}), 'kind', 'map_script') === 'map_script');
+    if (!_in('kind', out)) {
+      out.kind = 'map_script';
+    }
+    if (out.kind === 'map_script') {
+      if (_in('name', m)) {
+        out.mission_name = m.name;
+      }
+      gt = get(out, 'game_type', null);
+      if (!_in('teams', out) && (gt === 'tdm' || gt === 'ctf') && !_yes(get(m, 'own_mis', false))) {
+        out.teams = project_teams(m);
+      }
+    } else {
+      keys = ['mission_name', 'name'];
+      i = 0;
+      while (i < _len(keys)) {
+        if (_in(keys[i], get(m, 'script', {}))) {
+          out[keys[i]] = m.script[keys[i]];
+        }
+        i += 1;
+      }
+    }
+  }
+  i = 0;
+  while (i < _len(common)) {
+    if (_in(common[i], p)) {
+      out[common[i]] = p[common[i]];
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// missions[1] of campaign_folder's messages is missions[0] of the project, and its keys but name and planet stand in "script".
+function project_shift(s) {
+  var out, i, j;
+  out = '';
+  i = 0;
+  while (i < _len(s)) {
+    if (s.indexOf('missions[', i) === i) {
+      j = i + 9;
+      while (j < _len(s) && '0' <= s[j] && s[j] <= '9') {
+        j += 1;
+      }
+      if (j === (i + 9) || s.slice(j, j + 1) !== ']') {
+        out += 'missions[';
+        i += 9;
+        continue;
+      }
+      out += 'missions[' + String(Math.trunc(s.slice(i + 9, j)) - 1) + ']';
+      i = j + 1;
+      if (i < _len(s) && s[i] === '.' && s.indexOf('.name', i) !== i && s.indexOf('.planet', i) !== i) {
+        out += '.script';
+      }
+    } else {
+      out = _plus(out, s[i]);
+      i += 1;
+    }
+  }
+  return out;
+}
+
+// ': item 2 is not ...' and '... first in item 2: ...' count from 1: that item becomes the place, counted from 0. Returns [place, text].
+function project_told_item(place, text) {
+  var leads, k, i, j, n, here, rest;
+  leads = [': item ', ', first in item ', ', first wrong in item '];
+  k = 0;
+  while (k < _len(leads)) {
+    i = text.indexOf(leads[k]);
+    j = i + _len(leads[k]);
+    n = j;
+    while (i >= 0 && n < _len(text) && '0' <= text[n] && text[n] <= '9') {
+      n += 1;
+    }
+    if (i >= 0 && n > j && (k > 0 || i === 0)) {
+      here = place + '[' + String(Math.trunc(text.slice(j, n)) - 1) + ']';
+      if (k > 0) {
+        return [here, _plus(text.slice(0, i), text.slice(n))];
+      }
+      rest = text.slice(n);
+      if (rest.indexOf(', "') === 0) {
+        rest = rest.slice(1).replace('", is ', '" is ');
+      }
+      return [here, ':' + rest];
+    }
+    k += 1;
+  }
+  return [place, text];
+}
+
+// A message of the script's own check, with its place as it is in the project: "missions[1].objectives item 2.short" is missions[0].script.objectives[1].short.
+function project_told(p, message) {
+  var n, place, text, out, i, j, told;
+  n = message.indexOf(': ');
+  place = message.slice(0, n);
+  text = message.slice(n);
+  if (p.type === 'campaign') {
+    place = project_shift(place);
+    text = project_shift(text);
+  } else if (place === 'mission_name' && !_in('kind', get(p.missions[0], 'script', {}))) {
+    place = 'missions[0].name';
+  } else if (place !== 'author' && place !== 'exe' && place !== 'line_end') {
+    place = 'missions[0].script.' + place;
+  }
+  out = '';
+  i = 0;
+  while (i < _len(place)) {
+    if (place.indexOf(' item ', i) === i) {
+      i += 6;
+      j = i;
+      while (j < _len(place) && '0' <= place[j] && place[j] <= '9') {
+        j += 1;
+      }
+      out += '[' + String(Math.trunc(place.slice(i, j)) - 1) + ']';
+      i = j;
+    } else {
+      out = _plus(out, place[i]);
+      i += 1;
+    }
+  }
+  if (out.indexOf('.destroy.') >= 0) {
+    out = out.slice(0, out.indexOf('.destroy.') + 8);
+  }
+  told = project_told_item(out, text);
+  return _plus(told[0], told[1]);
+}
+
+// The messages of the script's own check. planets: the missions whose ground is refused, so nothing about their planet counts.
+function project_take(c, sub, p, planets) {
+  var pairs, k, i, m, place, twice, j;
+  pairs = [[sub.errors, c.errors], [sub.warnings, c.warnings]];
+  k = 0;
+  while (k < 2) {
+    i = 0;
+    while (i < _len(pairs[k][0])) {
+      m = project_told(p, pairs[k][0][i]);
+      place = m.slice(0, m.indexOf(': '));
+      twice = false;
+      if (_yes(ends_with_ci(place, '.destroy'))) {
+        j = 0;
+        while (j < _len(pairs[k][1])) {
+          if (pairs[k][1][j].indexOf(place + ': ') === 0) {
+            twice = true;
+          }
+          j += 1;
+        }
+      }
+      if (!_yes(twice) && !contains(planets, place) && place.indexOf('.script.patrols[') < 0) {
+        pairs[k][1].push(m);
+      }
+      i += 1;
+    }
+    k += 1;
+  }
+}
+
+function project_id_fault(v) {
+  return _len(v) < 1 || _len(v) > CAMPAIGN_NAME_MAX || !name_chars_ok(v, '');
+}
+
+// An "@id" that must be one of sorts. words: those in a sentence. Returns what it means, or None when refused.
+function project_ref(c, m, v, at, sorts, words) {
+  var f;
+  if (!is_str(v) || v.indexOf('@') !== 0) {
+    c.err(at, 'must be "@" and the id of ' + words);
+    return null;
+  }
+  f = project_find(m, v);
+  if (f === null) {
+    c.err(at, (plain(v) ? ('"' + v + '": nothing in this mission has this id') : 'nothing in this mission has this id') + '. It must be "@" and the id of ' + words);
+    return null;
+  }
+  if (!contains(sorts, f[0])) {
+    c.err(at, '"' + v + '" is not ' + words);
+    return null;
+  }
+  return f;
+}
+
+// Returns True when the mission's planet is known.
+function project_check_ground(c, p, m, at, facts) {
+  var t, v;
+  if (!_in('terrain', m)) {
+    c.err(at + 'terrain', 'is required: {"map": a mission of the game} for its ground, or {"own": your .ted.vol, "world": its planet}');
+    return false;
+  }
+  t = m.terrain;
+  if (_in('map', t)) {
+    if (_in('own', t) || _in('world', t)) {
+      c.err(at + 'terrain', 'must have "map" alone, or "own" and "world"');
+      return false;
+    }
+    if (project_ground(facts, t.map) === null) {
+      c.err(at + 'terrain.map', 'must be one of the 24 multiplayer maps or the 35 campaign missions of the game, such as DM_Avalanche or HA0');
+      return false;
+    }
+    return true;
+  }
+  if (!_in('own', t) || !_in('world', t)) {
+    c.err(at + 'terrain', 'must have "map", or "own" and "world"');
+    return false;
+  }
+  v = t.own;
+  if (campaign_blank(v) || !plain(v) || _yes(has_quote_or_backslash(v)) || v.indexOf('/') >= 0 || no_file_name(v) || _yes(ends_with_ci(v, '.vol'))) {
+    c.err(at + 'terrain.own', 'must be the name of your terrain file without .ted.vol and without a folder: MyLand for MyLand.ted.vol');
+  }
+  return true;
+}
+
+// A name in the .mis. Returns False when it is refused.
+function project_check_name(c, o, at, key, required) {
+  if (!_in(key, o)) {
+    if (_yes(required)) {
+      c.err(_plus(at, key), 'is required');
+      return false;
+    }
+    return true;
+  }
+  if (_yes(project_id_fault(o[key]))) {
+    c.err(_plus(at, key), 'must be letters, digits and _ only, 1 to ' + num_text(CAMPAIGN_NAME_MAX) + ' characters');
+    return false;
+  }
+  return true;
+}
+
+function project_check_reserved(c, name, at) {
+  var low;
+  low = lower_ascii(name);
+  if (contains(PROJECT_RESERVED, low) || (_len(low) === 15 && low.indexOf('droppointgroup') === 0 && '0' <= low[14] && low[14] <= '9')) {
+    c.err(at, '"' + name + '" is a name that the .mis has already, for a group of its own. Take another one');
+  }
+}
+
+function project_check_id(c, o, at, ids) {
+  if (project_check_name(c, o, at, 'id', true)) {
+    if (contains(ids, o.id)) {
+      c.err(at + 'id', '"' + o.id + '" is the id of something else in this mission');
+    }
+    ids.push(o.id);
+  }
+}
+
+function project_check_path_once(c, path, at, paths) {
+  if (path === '') {
+    return;
+  }
+  if (contains(paths, lower_ascii(path))) {
+    c.err(at, 'two things would be ' + path + ' in the .mis: a script reaches only the first. Give one of them another name');
+  }
+  paths.push(lower_ascii(path));
+}
+
+function project_check_groups(c, p, m, at, facts, ids, paths) {
+  var groups, i, g, here, f;
+  groups = get(m, 'groups', []);
+  if (p.type === 'map' && _in('groups', m)) {
+    c.err(at + 'groups', 'is for a campaign: a map holds no groups of vehicles');
+    return;
+  }
+  i = 0;
+  while (i < _len(groups)) {
+    g = groups[i];
+    here = at + 'groups[' + num_text(i) + '].';
+    project_check_id(c, g, here, ids);
+    if (project_check_name(c, g, here, 'name', true)) {
+      project_check_reserved(c, g.name, here + 'name');
+      project_check_path_once(c, project_group_path(g), here + 'name', paths);
+      if (!_in('class', g) && project_destroys(m, g) && mission_class_fault(g.name) !== null) {
+        c.err(here + 'class', 'is required here: an objective destroys this group, and its name cannot be the Script Class, since the game cannot read a function name that starts so');
+      }
+    }
+    if (_in('class', g)) {
+      f = mission_class_fault(g.class);
+      if (f !== null) {
+        c.err(here + 'class', f);
+      }
+    }
+    if (_in('patrol', g)) {
+      f = project_ref(c, m, g.patrol, here + 'patrol', ['path'], 'a path');
+      if (f !== null && !_in('above', f[1]) && project_count(m, 'vehicle', g, facts.flyers) > 0) {
+        c.warn(here + 'patrol', 'a flyer is in this group, and the path has no "above": it is sent along the ground');
+      }
+    }
+    i += 1;
+  }
+}
+
+// How many objects of a kind. group: only the vehicles of this group; vehicles: only those with one of these ids (None: any).
+function project_count(m, kind, group, vehicles) {
+  var n, objects, i, o;
+  n = 0;
+  objects = get(m, 'objects', []);
+  i = 0;
+  while (i < _len(objects)) {
+    o = objects[i];
+    if (_same(get(o, 'kind', ''), kind) && (group === null || (_in('id', group) && get(o, 'group', '') === ('@' + group.id))) && (vehicles === null || contains(vehicles, get(o, 'vehicle', null)))) {
+      n += 1;
+    }
+    i += 1;
+  }
+  return n;
+}
+
+function project_check_spot(c, x, y, at) {
+  if (x > PROJECT_FAR || x < -PROJECT_FAR || y > PROJECT_FAR || y < -PROJECT_FAR) {
+    c.err(at, 'lies outside the ground, which ends ' + num_text(PROJECT_FAR) + ' m from the middle');
+  }
+}
+
+// One object, but for its id. Returns False when its path cannot be told.
+function project_check_object(c, p, m, o, here, facts) {
+  var row, i, kind, campaign, named, have, k;
+  row = null;
+  i = 0;
+  while (i < _len(PROJECT_OBJECTS)) {
+    if (_same(PROJECT_OBJECTS[i][0], get(o, 'kind', null))) {
+      row = PROJECT_OBJECTS[i];
+    }
+    i += 1;
+  }
+  if (row === null) {
+    c.err(here + 'kind', 'is required');
+    return false;
+  }
+  kind = row[0];
+  campaign = p.type === 'campaign';
+  if (!(_yes(row[_yes(campaign) ? 2 : 3]))) {
+    c.err(here + 'kind', row[1] + (_yes(campaign) ? ' belongs on a multiplayer map only' : ' belongs in a campaign only'));
+    return false;
+  }
+  named = project_check_name(c, o, here, 'name', false);
+  have = sorted_keys(o);
+  i = 0;
+  while (i < _len(have)) {
+    k = have[i];
+    if (k === 'name' && !contains(row[5], k)) {
+      c.err(_plus(here, k), 'must not be given: ' + row[1] + ' gets the name that the scripts of the game look for');
+    } else if (k !== 'id' && k !== 'kind' && !contains(row[4], k) && !contains(row[5], k)) {
+      c.err(_plus(here, k), 'does not belong to ' + row[1]);
+    } else if (k === 'team' && kind === 'drop' && _yes(campaign)) {
+      c.err(_plus(here, k), "is for the drop points of a map: in a campaign the player's team stands under \"campaign\"");
+    }
+    i += 1;
+  }
+  i = 0;
+  while (i < _len(row[4])) {
+    if (!_in(row[4][i], o)) {
+      c.err(_plus(here, row[4][i]), 'is required for ' + row[1]);
+    }
+    i += 1;
+  }
+  if (_in('x', o) && _in('y', o)) {
+    project_check_spot(c, o.x, o.y, here + 'x');
+  }
+  if (kind === 'path' && _in('points', o)) {
+    if (_len(o.points) < 1) {
+      c.err(here + 'points', 'must have at least one place');
+    }
+    i = 0;
+    while (i < _len(o.points)) {
+      project_check_spot(c, o.points[i][0], o.points[i][1], here + 'points[' + num_text(i) + ']');
+      i += 1;
+    }
+  }
+  if ((kind === 'vehicle' || kind === 'path') && _in('above', o) && o.above < 0) {
+    c.err(here + 'above', 'must not be below 0: it would stand in the ground');
+  }
+  if (kind === 'vehicle') {
+    if (_in('vehicle', o) && !contains(facts.data.vehicle, o.vehicle)) {
+      c.err(here + 'vehicle', 'is not the number of a vehicle of the game');
+    } else if (_in('vehicle', o) && contains(facts.flyers, o.vehicle)) {
+      if (!_in('above', o)) {
+        c.err(here + 'above', 'is required for a flyer: how many metres over the ground it starts');
+      } else if (0 <= o.above && o.above < PROJECT_FLYER_LOW) {
+        c.warn(here + 'above', 'is less than ' + num_text(PROJECT_FLYER_LOW) + ' m: this flyer stands in the ground, or as good as');
+      }
+    }
+    if (_in('pilot', o) && !(o.pilot === 0 || (is_whole(o.pilot) && 16 <= o.pilot && o.pilot <= 24))) {
+      c.err(here + 'pilot', "must be 0, or 16 to 24: Dynamix's own pilots, which every game has");
+    }
+    if (_in('group', o)) {
+      project_ref(c, m, o.group, here + 'group', ['group'], 'a group of this mission');
+    }
+  }
+  if (kind === 'flag') {
+    if (_in('team', o) && o.team !== 'blue' && o.team !== 'purple') {
+      c.err(here + 'team', 'must be blue or purple, the two teams of capture the flag');
+    }
+    if (get(get(m, 'script', {}), 'game_type', null) !== 'ctf') {
+      c.err(here + 'kind', 'a flag belongs on a map with "game_type": "ctf" only');
+    }
+  }
+  if ((kind === 'heal' || kind === 'ammo' || kind === 'zen') && get(o, 'team', '') === 'none') {
+    c.err(here + 'team', 'must be a colour: a pad belongs to a team');
+  }
+  return (_yes(named) ? (_in('name', o) || (_in('id', o) && !_yes(project_id_fault(o.id)))) : named);
+}
+
+function project_check_objects(c, p, m, at, facts, ids, paths) {
+  var objects, flags, i, o, here;
+  objects = get(m, 'objects', []);
+  flags = [];
+  i = 0;
+  while (i < _len(objects)) {
+    o = objects[i];
+    here = at + 'objects[' + num_text(i) + '].';
+    project_check_id(c, o, here, ids);
+    if (_yes(project_check_object(c, p, m, o, here, facts))) {
+      if (p.type === 'campaign' && o.kind !== 'turret' && !_in('group', o)) {
+        project_check_reserved(c, project_name(o), here + (_in('name', o) ? 'name' : 'id'));
+      }
+      project_check_path_once(c, project_object_path(p, m, o), here + (_in('name', o) ? 'name' : 'id'), paths);
+    }
+    if (get(o, 'kind', '') === 'flag' && _in('team', o)) {
+      if (contains(flags, o.team)) {
+        c.err(here + 'team', 'has a flag already: one for each team');
+      }
+      flags.push(o.team);
+    }
+    i += 1;
+  }
+}
+
+// A path typed into a script. known: the paths of the .mis the author brings, in lower case, or None when nobody looked.
+function project_check_typed(c, p, m, at, v, known) {
+  if (!is_str(v) || v === '') {
+    return;
+  }
+  if (v.indexOf('@') === 0) {
+    if (_yes(get(m, 'own_mis', false))) {
+      c.err(at, 'must be the path in your .mis, such as MissionGroup/NavPoints/NavAlpha: with own_mis the project has no objects');
+    }
+    return;
+  }
+  if (_yes(get(m, 'own_mis', false))) {
+    if (known !== null && !contains(known, respawn_same_path(v))) {
+      c.err(at, 'your .mis has no object of this path' + (plain(v) ? (': ' + v) : ''));
+    }
+  } else if (!project_has_path(p, m, v)) {
+    c.err(at, 'the .mis will not have this path' + (plain(v) ? (': ' + v) : '') + '. Write "@" and the id of an object of this mission');
+  }
+}
+
+// Every path in a script of another kind, for the .mis the author brings. known: as in project_check_typed().
+function project_check_values(c, v, at, known) {
+  var i, keys;
+  if (is_str(v)) {
+    if (respawn_same_path(v).indexOf('missiongroup/') === 0 && !contains(known, respawn_same_path(v))) {
+      c.err(at, 'your .mis has no object of this path' + (plain(v) ? (': ' + v) : ''));
+    }
+  } else if (is_list(v)) {
+    i = 0;
+    while (i < _len(v)) {
+      project_check_values(c, v[i], at + '[' + num_text(i) + ']', known);
+      i += 1;
+    }
+  } else if (is_obj(v)) {
+    keys = sorted_keys(v);
+    i = 0;
+    while (i < _len(keys)) {
+      if (plain(keys[i])) {
+        project_check_values(c, v[keys[i]], at + '.' + keys[i], known);
+      }
+      i += 1;
+    }
+  }
+}
+
+// The places of a script where an object is meant.
+function project_check_script_places(c, p, m, at, known) {
+  var s, own, kind, r, lst, i, keys, j, v, here, f, b;
+  s = get(m, 'script', {});
+  own = get(m, 'own_mis', false);
+  if (p.type === 'map') {
+    kind = get(s, 'kind', 'map_script');
+    if (_yes(own) && known !== null && (kind === 'cnh_map' || kind === 'cinematic')) {
+      project_check_values(c, s, at + 'script', known);
+      return;
+    }
+    r = get(s, 'ai_respawns', null);
+    if (r !== null && !_yes(own)) {
+      c.err(at + 'script.ai_respawns', 'names groups of vehicles, and the .mis will have none: a map made from a project holds drop points, turrets, flags and pads only. Bring your own .mis (own_mis), or take this out');
+    }
+    if (!_yes(own)) {
+      if (kind === 'map_script' && _in('orders', s)) {
+        c.err(at + 'script.orders', 'sends computer vehicles, and the .mis will have none: a map made from a project holds drop points, turrets, flags and pads only. Bring your own .mis (own_mis), or take this out');
+      }
+      if (kind === 'map_script' && _in('triggers', s)) {
+        c.err(at + 'script.triggers', 'needs a trigger of your own, and the .mis will have only those of its pads and flags. Bring your own .mis (own_mis), or take this out');
+      }
+      return;
+    }
+    lst = get(s, 'orders', null);
+    i = 0;
+    while (kind === 'map_script' && is_list(lst) && i < _len(lst)) {
+      if (is_obj(lst[i])) {
+        project_check_typed(c, p, m, at + 'script.orders[' + num_text(i) + '].who', get(lst[i], 'who', null), known);
+        project_check_typed(c, p, m, at + 'script.orders[' + num_text(i) + '].to', get(lst[i], 'to', null), known);
+      }
+      i += 1;
+    }
+    lst = is_obj(r) ? get(r, 'groups', null) : null;
+    i = 0;
+    while (is_list(lst) && i < _len(lst)) {
+      keys = ['group', 'place', 'orders'];
+      j = 0;
+      v = is_obj(lst[i]) ? get(lst[i], 'place', null) : null;
+      if (is_str(v) && lower_ascii(v) === RESPAWN_REDROP) {
+        keys = ['group', 'orders'];
+      }
+      while (is_obj(lst[i]) && j < _len(keys)) {
+        project_check_typed(c, p, m, at + 'script.ai_respawns.groups[' + num_text(i) + '].' + keys[j], get(lst[i], keys[j], null), known);
+        j += 1;
+      }
+      i += 1;
+    }
+    return;
+  }
+  lst = get(s, 'objectives', null);
+  i = 0;
+  while (is_list(lst) && i < _len(lst)) {
+    here = at + 'script.objectives[' + num_text(i) + ']';
+    if (is_obj(lst[i]) && _in('destroy', lst[i])) {
+      if (_yes(own)) {
+        c.err(here + '.destroy', 'must not be given with own_mis: this tool does not know the groups of your .mis');
+      } else {
+        f = project_ref(c, m, lst[i].destroy, here + '.destroy', ['group'], 'a group of this mission');
+        if (f !== null && project_count(m, 'vehicle', f[1], null) === 0) {
+          c.err(here + '.destroy', 'no vehicle of this mission is in the group "' + get(f[1], 'name', '') + '": the objective could never be completed');
+        }
+      }
+    } else if (is_obj(lst[i]) && get(lst[i], 'primary', true) === true && !_yes(get(m, 'own_code', false))) {
+      c.warn(here, 'nothing completes this primary objective, so the mission cannot be won: give it "destroy", or write code of your own for it (own_code)');
+    }
+    i += 1;
+  }
+  b = get(s, 'border', null);
+  if (is_obj(b) && _in('center', b)) {
+    if (!_yes(own) && is_str(b.center) && b.center.indexOf('@') === 0) {
+      project_ref(c, m, b.center, at + 'script.border.center', ['drop', 'nav', 'turret', 'vehicle'], 'an object of this mission that has a place: a nav marker is best');
+    } else {
+      project_check_typed(c, p, m, at + 'script.border.center', b.center, known);
+    }
+  }
+  lst = get(s, 'drop_points', null);
+  i = 0;
+  while (is_list(lst) && i < _len(lst)) {
+    here = at + 'script.drop_points[' + num_text(i) + '].name';
+    v = is_obj(lst[i]) ? get(lst[i], 'name', null) : null;
+    if (!_yes(own) && is_str(v) && v.indexOf('@') === 0) {
+      project_ref(c, m, v, here, ['drop'], 'a drop point of this mission');
+    } else {
+      project_check_typed(c, p, m, here, v, known);
+    }
+    i += 1;
+  }
+  if (_in('first_nav', s)) {
+    v = s.first_nav;
+    if (!_yes(own) && is_str(v) && v.indexOf('@') === 0) {
+      f = project_ref(c, m, v, at + 'script.first_nav', ['nav'], 'a nav marker of this mission');
+      if (f !== null && _yes(get(f[1], 'hidden', false))) {
+        c.err(at + 'script.first_nav', 'is a marker with "hidden": true: the first one the player is shown the way to must be seen');
+      }
+    } else {
+      project_check_typed(c, p, m, at + 'script.first_nav', v, known);
+    }
+  }
+}
+
+// The keys of a script that do not belong there.
+function project_check_script_keys(c, p, m, at) {
+  var s, kind, keys, i, k, why, j, text, v, known;
+  if (!_in('script', m)) {
+    c.err(at + 'script', 'is required: what the script of this mission says');
+    return;
+  }
+  s = m.script;
+  kind = get(s, 'kind', 'map_script');
+  keys = sorted_keys(s);
+  i = 0;
+  while (i < _len(keys)) {
+    k = keys[i];
+    why = null;
+    j = 0;
+    while (j < _len(PROJECT_DERIVED)) {
+      if (_same(PROJECT_DERIVED[j][0], k)) {
+        why = PROJECT_DERIVED[j][1];
+      }
+      j += 1;
+    }
+    if (p.type === 'map' && is_str(kind) && _in(kind, PROJECT_MAP_KINDS) && kind !== 'map_script' && (k === 'mission_name' || k === 'name')) {
+      why = null;
+    }
+    if (why !== null) {
+      text = 'must not be given: it ' + why;
+      v = s[k];
+      if (k === 'next_mission' && is_str(v) && plain(v) && v !== '') {
+        known = false;
+        j = 0;
+        while (j < _len(p.missions)) {
+          if (lower_ascii(get(p.missions[j], 'name', '')) === lower_ascii(v)) {
+            known = true;
+          }
+          j += 1;
+        }
+        if (!_yes(known)) {
+          text += '. And no mission of the project is called "' + v + '"';
+        }
+      }
+      c.err(at + 'script.' + k, text);
+    } else if (p.type === 'map' && kind !== 'map_script' && contains(PROJECT_MAP_ONLY, k)) {
+      c.err(at + 'script.' + k, 'is a key of map_script only: in this kind of script the functions it needs belong to the library of the mode. Take the key out, and write the lines into the finished script yourself');
+    }
+    i += 1;
+  }
+  if (_in('kind', s) && p.type === 'campaign') {
+    c.err(at + 'script.kind', 'must not be given: every mission of a campaign is a campaign_mission');
+  } else if (_in('kind', s)) {
+    if (!is_str(kind) || !_in(kind, PROJECT_MAP_KINDS)) {
+      c.err(at + 'script.kind', 'must be a kind of script for a map: ' + sorted_keys(PROJECT_MAP_KINDS).join(', '));
+    } else if (kind !== 'map_script' && !_yes(get(m, 'own_mis', false))) {
+      c.err(at + 'script.kind', 'needs "own_mis": true: from a project come the maps of map_script only');
+    } else if (PROJECT_MAP_KINDS[kind] !== '' && kind !== 'map_script' && !_same(get(s, PROJECT_MAP_KINDS[kind], null), get(m, 'name', null))) {
+      c.err(at + 'script.' + PROJECT_MAP_KINDS[kind], 'must be the name of the map, as beside "script": the game finds the script by it');
+    }
+  }
+}
+
+// What a multiplayer map must have for its game.
+function project_check_map(c, p, m, at) {
+  var s, gt, own, found, i, teams, n, objects, need, j;
+  s = get(m, 'script', {});
+  gt = get(s, 'game_type', null);
+  if (get(s, 'kind', 'map_script') !== 'map_script') {
+    return;
+  }
+  if (_in('name', m)) {
+    own = is_str(gt) ? get(MAP_PREFIXES, gt, []) : [];
+    found = _len(own) === 0;
+    i = 0;
+    while (i < _len(own)) {
+      if (lower_ascii(m.name).indexOf(lower_ascii(own[i])) === 0) {
+        found = true;
+      }
+      i += 1;
+    }
+    if (!_yes(found) || _len(m.name) > PROJECT_MAP_NAME_MAX) {
+      c.err(at + 'name', 'must start with ' + (_len(own) > 0 ? own.join(' or ') : 'DM_, TDM_ or CTF_') + ', as the maps of this game do, and have ' + num_text(PROJECT_MAP_NAME_MAX) + ' characters at most');
+    }
+  }
+  if (_yes(get(m, 'own_mis', false))) {
+    if ((gt === 'tdm' || gt === 'ctf') && !_in('teams', s)) {
+      c.err(at + 'script.teams', 'is required with own_mis: the teams that have drop points in your .mis. Without it all four would be open');
+    }
+    return;
+  }
+  teams = project_teams(m);
+  if (gt === 'dm') {
+    n = 0;
+    objects = get(m, 'objects', []);
+    i = 0;
+    while (i < _len(objects)) {
+      if (get(objects[i], 'kind', '') === 'drop' && get(objects[i], 'team', 'none') === 'none') {
+        n += 1;
+      }
+      i += 1;
+    }
+    if (n === 0) {
+      c.err(at + 'objects', 'has no drop point with team "none": in a deathmatch no player could start');
+    }
+  }
+  if (gt === 'tdm' && _len(teams) < 2) {
+    c.err(at + 'objects', 'has drop points for fewer than two teams: a team deathmatch needs two');
+  }
+  if (gt === 'ctf') {
+    need = ['blue', 'purple'];
+    i = 0;
+    while (i < 2) {
+      if (!contains(teams, need[i])) {
+        c.err(at + 'objects', 'has no drop point for team ' + need[i] + ': capture the flag needs one');
+      }
+      n = 0;
+      j = 0;
+      while (j < _len(get(m, 'objects', []))) {
+        if (get(m.objects[j], 'kind', '') === 'flag' && _same(get(m.objects[j], 'team', ''), need[i])) {
+          n += 1;
+        }
+        j += 1;
+      }
+      if (n === 0) {
+        c.err(at + 'objects', 'has no flag for team ' + need[i] + ': capture the flag needs one');
+      }
+      i += 1;
+    }
+  }
+  if (is_list(get(s, 'teams', null))) {
+    i = 0;
+    while (i < _len(s.teams)) {
+      if (contains(TEAMS, s.teams[i]) && !contains(teams, s.teams[i])) {
+        c.err(at + 'script.teams', 'names ' + s.teams[i] + ', which has no drop point on this map: its players could not start');
+      }
+      i += 1;
+    }
+  }
+}
+
+// What a mission of a campaign must have.
+function project_check_campaign_mission(c, p, m, at, facts) {
+  var real, navs, hidden, objects, i;
+  if (_yes(get(m, 'own_mis', false))) {
+    if (!_in('planet', m)) {
+      c.err(at + 'planet', 'is required with own_mis: one of ' + MISSION_PLANETS.join(', '));
+    }
+    return;
+  }
+  real = project_planet(m, facts);
+  if (_in('planet', m) && real !== null && contains(MISSION_PLANETS, m.planet) && !_same(m.planet, real)) {
+    c.warn(at + 'planet', 'is not the planet of the ground, which is ' + real + ': the briefing and the sounds would not fit what the player sees');
+  }
+  if (project_count(m, 'drop', null, null) === 0) {
+    c.err(at + 'objects', 'has no drop point: the player could not start. Every mission of the game has one');
+  }
+  navs = 0;
+  hidden = 0;
+  objects = get(m, 'objects', []);
+  i = 0;
+  while (i < _len(objects)) {
+    if (get(objects[i], 'kind', '') === 'nav') {
+      navs += 1;
+      if (_yes(get(objects[i], 'hidden', false))) {
+        hidden += 1;
+      }
+    }
+    i += 1;
+  }
+  if (navs === 0) {
+    c.note(at + 'objects', 'has no nav marker. Every campaign mission of the game has one, and whether a mission runs without is not known');
+  } else if (!_in('first_nav', get(m, 'script', {}))) {
+    c.warn(at + 'script.first_nav', 'is not given: the player sees the label of no marker until he presses N');
+  }
+  if (navs > 1 && hidden === 0) {
+    c.note(at + 'objects', 'has more than one nav marker and hides none: the player sees all of them from the start');
+  }
+}
+
+// The names of the functions a script defines at the beginning of a line.
+function project_functions(text) {
+  var out, line, i, j, name;
+  out = [];
+  line = '';
+  i = 0;
+  while (i <= _len(text)) {
+    if (i === _len(text) || text[i] === '\n' || text[i] === '\r') {
+      j = 0;
+      while (j < _len(line) && (line[j] === ' ' || line[j] === '\t')) {
+        j += 1;
+      }
+      if (lower_ascii(line.slice(j, j + 8)) === 'function' && (line.slice(j + 8, j + 9) === ' ' || line.slice(j + 8, j + 9) === '\t')) {
+        name = '';
+        j += 9;
+        while (j < _len(line) && line[j] !== '(' && line[j] !== '{' && line[j] !== '/') {
+          if (line[j] !== ' ' && line[j] !== '\t') {
+            name = _plus(name, line[j]);
+          }
+          j += 1;
+        }
+        out.push(name);
+      }
+      line = '';
+    } else {
+      line = _plus(line, text[i]);
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// The author's own code. text: that of his file, or None when it is not there. made: the script this tool writes, or ''.
+function project_check_code(c, m, at, text, made) {
+  var file, theirs, ours, i, f, low, more, n, found, groups, j, objects;
+  file = get(m, 'name', '') + '_code.cs';
+  if (text === null) {
+    c.warn(at + 'own_code', 'the file ' + file + ' is not there yet: the game would print an error and go on without it. Write it, with a function init() in it');
+    return;
+  }
+  theirs = project_functions(text);
+  if (!contains_ci(theirs, 'init')) {
+    c.warn(at + 'own_code', file + ' has no function init(), which the script calls when the mission is ready');
+  }
+  ours = project_functions(made);
+  i = 0;
+  while (i < _len(theirs)) {
+    f = theirs[i];
+    low = lower_ascii(f);
+    if (plain(f) && contains_ci(ours, low)) {
+      more = '';
+      if (low === 'onspclientinit') {
+        more = '. Put what is to happen at the start into init()';
+      } else if (_yes(ends_with_ci(low, '::vehicle::ondestroyed'))) {
+        more = '. The objective is then not completed, unless yours does it';
+      }
+      c.warn(at + 'own_code', file + ' has a function ' + f + '() too, and it takes the place of the one this tool writes' + more);
+    }
+    n = low.indexOf('::vehicle::');
+    if (plain(f) && n > 0 && !_yes(get(m, 'own_mis', false))) {
+      found = false;
+      groups = get(m, 'groups', []);
+      j = 0;
+      while (j < _len(groups)) {
+        if (lower_ascii(project_class(m, groups[j])) === low.slice(0, n)) {
+          found = true;
+        }
+        j += 1;
+      }
+      objects = get(m, 'objects', []);
+      j = 0;
+      while (j < _len(objects)) {
+        if (get(objects[j], 'kind', '') === 'vehicle' && lower_ascii(project_name(objects[j])) === low.slice(0, n)) {
+          found = true;
+        }
+        j += 1;
+      }
+      if (!_yes(found)) {
+        c.warn(at + 'own_code', file + ' has a function ' + f + '(), but no group has the class ' + f.slice(0, n) + ' and no vehicle that name: the game will never call it');
+      }
+    }
+    i += 1;
+  }
+}
+
+// What is wrong in a project file: {"opening": [...], "errors": [...], "warnings": [...], "notes": [...]}, each a list of messages with the place of a key in front. "opening": the file cannot be read by this version, and nothing else was looked at. "errors" stop the building. at_hand: what the caller found in the folder it builds into, or None when it did not look: {"mis": {name: [every path in that .mis, lower case]}, "drops": {name: how many drop points it has}, "code": {name: the text of name_code.cs}}, the names in lower case; "drops" may be left out. Pure.
+function check_project(p, facts, at_hand = null) {
+  var c, opening, out, campaign, missions, keys, i, planets, borrowed, m, at, own, low, known, j, ids, paths, kind, spec, sub, made;
+  c = new Checker();
+  opening = project_open(p);
+  out = {'opening': opening, 'errors': c.errors, 'warnings': c.warnings, 'notes': c.notes};
+  if (_len(opening) > 0) {
+    return out;
+  }
+  campaign = p.type === 'campaign';
+  missions = get(p, 'missions', []);
+  if (!_yes(campaign)) {
+    keys = ['folder', 'campaign', 'news', 'events'];
+    i = 0;
+    while (i < _len(keys)) {
+      if (_in(keys[i], p)) {
+        c.err(keys[i], 'is for a campaign: a map has none');
+      }
+      i += 1;
+    }
+    if (_len(missions) !== 1) {
+      c.err('missions', 'must hold exactly one map');
+      return out;
+    }
+  }
+  planets = [];
+  borrowed = null;
+  i = 0;
+  while (i < _len(missions)) {
+    m = missions[i];
+    at = 'missions[' + num_text(i) + '].';
+    own = get(m, 'own_mis', false);
+    low = lower_ascii(get(m, 'name', ''));
+    known = null;
+    if (_yes(own) && at_hand !== null && _in(low, at_hand.mis)) {
+      known = at_hand.mis[low];
+    }
+    project_check_script_keys(c, p, m, at);
+    if (!_yes(campaign)) {
+      keys = ['own_code', 'planet'];
+      j = 0;
+      while (j < _len(keys)) {
+        if (_in(keys[j], m)) {
+          c.err(_plus(at, keys[j]), 'is for a mission of a campaign: a map has none');
+        }
+        j += 1;
+      }
+    }
+    if (_yes(own)) {
+      keys = ['terrain', 'groups', 'objects'];
+      j = 0;
+      while (j < _len(keys)) {
+        if (_in(keys[j], m)) {
+          c.err(_plus(at, keys[j]), 'must not be given with own_mis: what stands in your .mis counts');
+        }
+        j += 1;
+      }
+    } else {
+      if (!project_check_ground(c, p, m, at, facts) && !_in('planet', m)) {
+        planets.push(at + 'planet');
+      } else if (_yes(campaign) && borrowed === null && _in('map', get(m, 'terrain', {}))) {
+        borrowed = at + 'terrain';
+      }
+      ids = [];
+      paths = [];
+      project_check_groups(c, p, m, at, facts, ids, paths);
+      project_check_objects(c, p, m, at, facts, ids, paths);
+    }
+    project_check_script_places(c, p, m, at, known);
+    if (_yes(own) && known === null) {
+      c.note(at + 'own_mis', 'your .mis was not looked at. It needs ' + (_yes(campaign) ? 'a drop point, where the player starts' : 'the drop points of its game') + ', and every path the script names');
+    } else if (_yes(own) && get(get(at_hand, 'drops', {}), low, null) === 0) {
+      c.err(at + 'own_mis', 'your .mis has no drop point: no player could start');
+    }
+    if (_yes(campaign)) {
+      project_check_campaign_mission(c, p, m, at, facts);
+    } else {
+      project_check_map(c, p, m, at);
+    }
+    i += 1;
+  }
+  if (borrowed !== null) {
+    c.note(borrowed, 'the .mis names the ground of the game with its folder. Multiplayer maps do so, but no campaign mission that uses it so has been tried');
+  }
+  if (!_yes(campaign)) {
+    kind = get(get(missions[0], 'script', {}), 'kind', 'map_script');
+    if (!is_str(kind) || !_in(kind, PROJECT_MAP_KINDS)) {
+      return out;
+    }
+  }
+  spec = project_spec(p, facts);
+  sub = check(spec, facts);
+  if (!_yes(campaign)) {
+    sub.warnings = folder_without(sub.warnings, 'mission_name');
+    if (spec.kind === 'map_script' && _in('teams', spec) && !_in('teams', get(missions[0], 'script', {}))) {
+      sub.errors = folder_without(sub.errors, 'teams');
+    }
+  }
+  project_take(c, sub, p, planets);
+  i = 0;
+  while (_yes(campaign) && i < _len(missions)) {
+    m = missions[i];
+    at = 'missions[' + num_text(i) + '].';
+    if (_yes(get(m, 'own_code', false)) && at_hand === null) {
+      c.note(at + 'own_code', 'your file ' + get(m, 'name', '') + '_code.cs was not looked at. It must lie beside the script, with a function init() in it');
+    } else if (_yes(get(m, 'own_code', false))) {
+      made = '';
+      if (_len(c.errors) === 0) {
+        made = folder_build_part(spec, 'campaign_mission', folder_mission_spec(spec, i), facts);
+      }
+      project_check_code(c, m, at, get(at_hand.code, lower_ascii(get(m, 'name', '')), null), made);
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// The scripts of a project: a list of [path, text] as build_files() gives it, or GenError with the refusals. Pure.
+function project_files(p, facts) {
+  var res, spec;
+  res = check_project(p, facts);
+  if (_len(res.opening) > 0) {
+    throw GenError(res.opening);
+  }
+  if (_len(res.errors) > 0) {
+    throw GenError(res.errors);
+  }
+  spec = project_spec(p, facts);
+  if (p.type === 'campaign') {
+    return build_files(spec, facts);
+  }
+  return [['multiplayer/' + p.missions[0].name + '.cs', build(spec, facts)]];
+}
+
+// The folder of the project's files, relative to the game's folder.
+function project_folder(p) {
+  return p.type === 'campaign' ? ('campaign/' + p.folder) : 'multiplayer';
+}
+
+// The files the scripts need and this tool does not write: a list of [path, who makes it: "tool" or "you", a sentence].
+function project_still_to_make(p) {
+  var out, base, lands, i, m;
+  out = [];
+  base = project_folder(p) + '/';
+  lands = [];
+  i = 0;
+  while (i < _len(p.missions)) {
+    m = p.missions[i];
+    if (_yes(get(m, 'own_mis', false))) {
+      out.push([_plus(base, m.name) + '.mis', 'you', 'your own map file (own_mis)']);
+    } else {
+      out.push([_plus(base, m.name) + '.mis', 'tool', 'made from the same project file by mission_to_spec.py with mis_tool.py, not by this tool']);
+      if (_in('own', m.terrain) && !contains(lands, lower_ascii(m.terrain.own))) {
+        lands.push(lower_ascii(m.terrain.own));
+        out.push([_plus(base, m.terrain.own) + '.ted.vol', 'you', 'your own ground']);
+      }
+    }
+    if (_yes(get(m, 'own_code', false))) {
+      out.push([_plus(base, m.name) + '_code.cs', 'you', 'your own code, with a function init() in it']);
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// The lines of an ss-built.txt: [[file name, sha256], ...]. A line that is none of its own is passed over.
+function project_list_read(text) {
+  var out, line, i, ok, j;
+  out = [];
+  line = '';
+  i = 0;
+  while (i <= _len(text)) {
+    if (i === _len(text) || text[i] === '\n' || text[i] === '\r') {
+      ok = _len(line) > 66 && line.slice(64, 66) === '  ';
+      j = 0;
+      while (_yes(ok) && j < 64) {
+        ok = '0123456789abcdef'.indexOf(line[j]) >= 0;
+        j += 1;
+      }
+      if (_yes(ok)) {
+        out.push([line.slice(66), line.slice(0, 64)]);
+      }
+      line = '';
+    } else {
+      line = _plus(line, text[i]);
+    }
+    i += 1;
+  }
+  return out;
+}
+
+function project_list_get(rows, name) {
+  var i;
+  i = 0;
+  while (i < _len(rows)) {
+    if (lower_ascii(rows[i][0]) === lower_ascii(name)) {
+      return rows[i][1];
+    }
+    i += 1;
+  }
+  return null;
+}
+
+// What a build does with a folder. made: [[file name, sha256], ...] of the scripts just built; old: project_list_read() of the ss-built.txt that is there ([] for none); there: [[file name, sha256], ...] of the files of these names, and of old's, that are there. Returns {"write": names, "same": names, "changed": names, "left": names, "list": the text of the new ss-built.txt}. "changed": the file is there and is not what the last build wrote, so somebody has worked in it: nothing may then be written. "left": files of an earlier build that the project makes no more; they stay, and so do their lines.
+function project_plan(p, made, old, there) {
+  var out, lines, i, has, wanted, j;
+  out = {'write': [], 'same': [], 'changed': [], 'left': [], 'list': ''};
+  lines = ['# What cs_gen.py wrote here, with the sha256 of each file. It replaces only files that still have it. Do not change this list.'];
+  i = 0;
+  while (i < _len(made)) {
+    has = project_list_get(there, made[i][0]);
+    if (has === null) {
+      out.write.push(made[i][0]);
+    } else if (_same(has, made[i][1])) {
+      out.same.push(made[i][0]);
+    } else if (_same(has, project_list_get(old, made[i][0]))) {
+      out.write.push(made[i][0]);
+    } else {
+      out.changed.push(made[i][0]);
+    }
+    lines.push(made[i][1] + '  ' + made[i][0]);
+    i += 1;
+  }
+  i = 0;
+  while (i < _len(old)) {
+    if (project_list_get(made, old[i][0]) === null) {
+      lines.push(old[i][1] + '  ' + old[i][0]);
+      wanted = p.type === 'map';
+      j = 0;
+      while (j < _len(p.missions)) {
+        if (lower_ascii(old[i][0]) === (lower_ascii(p.missions[j].name) + '.mis')) {
+          wanted = true;
+        }
+        j += 1;
+      }
+      if (!_yes(wanted) && project_list_get(there, old[i][0]) !== null) {
+        out.left.push(old[i][0]);
+      }
+    }
+    i += 1;
+  }
+  out.list = lines.join('\n') + '\n';
+  return out;
+}
+
 // The keys of a spec of that kind, in the order of a form: those every kind has, then the kind's own.
 function keys_of(doc, kind) {
   var out, i, j;
@@ -10989,7 +13708,7 @@ function key_sample(doc, spec, rows, field, all_keys) {
     }
     return out;
   }
-  if (key_offered(rows, v)) {
+  if (_len(rows) === 0 || key_offered(rows, v)) {
     return v;
   }
   return rows[0].value;
@@ -11018,7 +13737,8 @@ function buildFiles(spec, facts) {
 function makesFiles(kind) { return kind === 'campaign_folder'; }
 
 root.CsGen = {VERSION: VERSION, TERMS: TERMS, TEAMS: TEAMS, KINDS: KINDS, LIBRARIES: KIND_LIBRARIES, check: check, build: build, buildFiles: buildFiles, makesFiles: makesFiles,
-              keys_of: keys_of, key_now: key_now, key_rows: key_rows, key_in_row: key_in_row, sample_spec: sample_spec, key_row: key_row};
+              check_project: check_project, project_files: project_files, project_spec: project_spec, project_still_to_make: project_still_to_make, project_list_read: project_list_read,
+              project_plan: project_plan, keys_of: keys_of, key_now: key_now, key_rows: key_rows, key_in_row: key_in_row, sample_spec: sample_spec, key_row: key_row};
 })(typeof window !== 'undefined' ? window : this);
 </script><script>/* The tables of checkmap.js and map_check.py, made by "map_check.py --make-data" (do not edit): scripts = the scripts of the game (n name,
    x what each loads, t its trigger functions), volumes = its volumes (d folder, s sha256 of a land), maps = its 24 multiplayer maps,
@@ -11890,4 +14610,4 @@ drop.addEventListener("drop", async function (e) {
   add(out);
 });
 })();
-</script><script>(function(){var Q='input[type=file]:not([webkitdirectory]):not(#extra)';function none(e){e.value='';}[].forEach.call(document.querySelectorAll('input[type=file]'),function(e){e.setAttribute('autocomplete','off');});document.addEventListener('click',function(e){if(e.target.matches&&e.target.matches(Q))none(e.target);},true);document.addEventListener('drop',function(e){var b=e.target.closest&&e.target.closest('.drop')||document;[].forEach.call(b.querySelectorAll(Q),none);},true);})();(function(){var D=null,Q='button,a[href],summary,[data-k],[data-a]';function kind(e){var p=e.closest('[id]');return e.tagName+'|'+(p?p.id:'')+'|'+e.className.toString().replace(/ ?\b(open|sel|on)\b/g,'')+'|'+JSON.stringify(e.dataset||{});}function words(e){return kind(e)+'|'+e.textContent.slice(0,200);}document.addEventListener('mousedown',function(e){D=null;if(e.button)return;var t=e.target.closest&&e.target.closest(Q);if(t)D={e:t,k:kind(t),w:words(t),x:e.clientX,y:e.clientY};},true);document.addEventListener('mouseup',function(e){var d=D;D=null;if(!d||d.e.isConnected||Math.abs(e.clientX-d.x)>6||Math.abs(e.clientY-d.y)>6)return;function only(f){var L=[].filter.call(document.querySelectorAll(d.e.tagName),f);return L.length===1?L[0]:null;}var n=only(function(x){return words(x)===d.w;}),u;if(!n){u=document.elementFromPoint(e.clientX,e.clientY);n=u&&u.closest(Q);if(n&&kind(n)!==d.k)n=null;}if(!n)n=only(function(x){return kind(x)===d.k;});if(n)setTimeout(function(){n.click();},0);},true);})();</script></main><footer>A tool of the Starsiege archive, saved as one file; made 2026-12-23. Other tools named here are pages of the same archive, and each can be saved like this one. Starsiege is a game by Dynamix (1999).</footer></body></html>
+</script><script>(function(){var Q='input[type=file]:not([webkitdirectory]):not(#extra)';function none(e){e.value='';}[].forEach.call(document.querySelectorAll('input[type=file]'),function(e){e.setAttribute('autocomplete','off');});document.addEventListener('click',function(e){if(e.target.matches&&e.target.matches(Q))none(e.target);},true);document.addEventListener('drop',function(e){var b=e.target.closest&&e.target.closest('.drop')||document;[].forEach.call(b.querySelectorAll(Q),none);},true);})();(function(){var D=null,Q='button,a[href],summary,[data-k],[data-a]';function kind(e){var p=e.closest('[id]');return e.tagName+'|'+(p?p.id:'')+'|'+e.className.toString().replace(/ ?\b(open|sel|on)\b/g,'')+'|'+JSON.stringify(e.dataset||{});}function words(e){return kind(e)+'|'+e.textContent.slice(0,200);}document.addEventListener('mousedown',function(e){D=null;if(e.button)return;var t=e.target.closest&&e.target.closest(Q);if(t)D={e:t,k:kind(t),w:words(t),x:e.clientX,y:e.clientY};},true);document.addEventListener('mouseup',function(e){var d=D;D=null;if(!d||d.e.isConnected||Math.abs(e.clientX-d.x)>6||Math.abs(e.clientY-d.y)>6)return;function only(f){var L=[].filter.call(document.querySelectorAll(d.e.tagName),f);return L.length===1?L[0]:null;}var n=only(function(x){return words(x)===d.w;}),u;if(!n){u=document.elementFromPoint(e.clientX,e.clientY);n=u&&u.closest(Q);if(n&&kind(n)!==d.k)n=null;}if(!n)n=only(function(x){return kind(x)===d.k;});if(n)setTimeout(function(){n.click();},0);},true);})();</script></main><footer>A tool of the Starsiege archive, saved as one file. Some of the other tools named here are not in the download this page came with. Starsiege is a game by Dynamix (1999).</footer></body></html>

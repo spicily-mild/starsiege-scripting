@@ -169,6 +169,7 @@ stock values and medians are of the 136 stock blocks.
 - **`activateDist` does not switch an AI on or off.** It counts only when the pilot weighs a target. An order is carried
   out whatever the distance [E, 1.004]: AI with `activateDist` 1 drove 350 m to their guard points [R, retail 1.000
   server].
+- **A difficulty that follows the players** (a row of blocks of rising skill): `starsiege-cs-scripting`, `patterns.md` 4.
 - **A multiplayer block keeps the values the script gives it.** The campaign's saved pilots change with experience
   [E, retail 1.000; not run]: rank points per drop and kill raise `skill` and `accuracy` and lower the `…Freq` values
   (the steps and floors: `references/cases.md`, section 1).
@@ -267,7 +268,8 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   (`HA3.cs`: `order( $olympian, Guard, "MissionGroup/NavPoints/NavBravo" );`) [S], or by its id (the `.cs` skill's
   order table). A group of markers is patrolled in a loop [C]: the closest marker first, then the next in the group,
   after the last back to the first [S, Mission Editor readme]. To stop or re-order the AI at the last marker, a script
-  tests `%where` in `vehicle::onArrived()`: `starsiege-cs-scripting`, `patterns.md` 14.
+  tests `%where` in `vehicle::onArrived()`: `starsiege-cs-scripting`, `patterns.md` 14, which also has a patrol that
+  takes a random way, one that bends towards the players, and one trigger as the whole route.
 - **`Guard` on a vehicle:** the stock campaign gives it on the player's vehicle (`HA1.cs`:
   `order($patrolA.leader, Guard, $playerNum.id);`) [S]. Believed, not run: the guard goes to it and follows it when it
   moves away. A nav marker is different: one moved by `setPosition()` is followed only after a new `Guard` order on
@@ -329,10 +331,16 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   random direction when it had none), at full speed, then the next 100 m, until the edge of the map. It looks for no
   cover and no repair pad. End it with another order, as stock `CE2.cs` does with a `Guard` 40 s later [S]. The retreat
   an AI chooses by itself (section 1, `aggressiveness`) runs the same way.
+- **`Retreat` with a group of markers names the way:** `order(%v, Retreat, "MissionGroup/Paths/Drone/Retreat");`, a group
+  of three markers in stock `training3.cs` [S]. The vehicle drives at full speed to the nearest marker, then from one to
+  the next, round and round [E, retail 1.000; not run].
 - **`Attack`** sends the AI against one target; it lasts until the pilot's own next choice favours another (section 5).
 - **An order given to a joined player's own vehicle drives it** while the order lasts, and `order(%v, Clear);` hands it
   back (`starsiege-cs-scripting`, section 8). The AI never targets or fires for a player's vehicle [E, 1.004; seen
-  once in a run].
+  once in a run]. A use of it: a key that makes the player's vehicle follow his selected target. A `remote` function on
+  the server takes `%x = getCurrentTargetID(%v);`, returns when that is 0 (nothing selected), then gives
+  `order(%v, guard, %x);` (`GSE_keyAdd.cs`, Mercurial and ShatteredStar). It has no `Clear`: give your copy a second key
+  that hands the vehicle back [C; not run].
 - **`order(%v, Attack, 0);` empties the AI's target at once; what follows is the AI's own choice** [R, retail 1.000
   server, 1.003r client]. A guard whose target is beyond its pilot's `activateDist` when the order is given goes back to
   its guard point and stays there; one whose target is inside `activateDist` by then takes it again within about 1 s and
@@ -416,10 +424,11 @@ under each. The measured values behind these rules: `references/cases.md`, secti
     `FlyThrough` on;
   - one with `FlyThrough` true: it passes a single marker once and flies straight on;
   - one ordered to three numbers (`Guard, x, y, z`, above; the checker warns).
-- **To fly a route and land at its end,** give a new order at the last marker, in `vehicle::onArrived()` [C]. SoMeOnE's
-  `dropship.cs` sends the ship along the group, then gives `Clear` and `Guard` on the last marker alone; the handler
-  then runs a second time for that marker, so his has a flag. Nightfall's `CTF_Balance_of_Power_Revision.cs` sends its
-  ship from marker to marker with `FlyThrough` true, and gives `FlyThrough` false with the last one.
+- **To fly a route and land at its end,** give a new order at the last marker, in `vehicle::onArrived()` [C].
+  dun_Starscaper's `dropship.cs` sends the ship along the group, then gives `Clear` and `Guard` on the last marker
+  alone; the handler then runs a second time for that marker, so his has a flag. Nightfall's
+  `CTF_Balance_of_Power_Revision.cs` sends its ship from marker to marker with `FlyThrough` true, and gives `FlyThrough`
+  false with the last one.
 - **`Height`**, **`FlyThrough`**: flyers only [E]. `Height` takes the lowest and the highest flying height
   (`order( $dropship, Height, 15, 55 );`, stock `HA2.cs`) [S]. A flyer given none hit a hill on its round after about
   three minutes [R, a rebuilt 1.004, not stock].
@@ -467,6 +476,15 @@ under each. The measured values behind these rules: `references/cases.md`, secti
   schedule("order("@%this@",guard,$path1);",16);
   ```
 
+  - **When to send it:** the same script keeps `%v.weaponcount = getWeaponCount(%v);` from when the AI is made, and counts
+    again at the end of each path and 4 s after each kill. Fewer means that a weapon has been shot off: the AI goes to
+    the nearest pad [C; not run].
+  - **A shorter stop, after each fight** (`WAR_City_on_the_Edge.cs`, no author named): `vehicle::onMessage()` returns for
+    a player's vehicle and orders an AI to a marker on the pad. `vehicle::onArrived()` there schedules `ShutDown`
+    true after 1 s and false after 5 s, and gives the guard path at once. The pad's trigger has a class of its own that
+    returns for players and fills up fast:
+    `Zen::work(%this, %object, 1000, 1000, 0, true);` [C; not run]. In your copy test `%message == "TargetDestroyed"`
+    first: his handler sends the AI off at any message.
   - The pad's plate is one more obstacle to the AI, so it may walk round it instead of onto it [E, 1.004]: try the pad.
   - Who is served, and how long: `starsiege-cs-scripting/references/script-kinds.md`, "The Zen, heal and ammo pads".
 - **`Rotation`** (a number or `true`) deals the formation slots of the group out again, as the leader's `Formation`
@@ -638,8 +656,14 @@ under each. The measured values behind these rules: `references/cases.md`, secti
 
   ```
   setHercOwner("MissionGroup/Metagens/Alpha", "MissionGroup/Convoy");      //keep the metas from killing the convoy
+  setHercOwner("MissionGroup/Metagens/Alpha", "MissionGroup/Imps/Flyers"); //keep the metas from killing the escape
   ```
 
+  - A second call for the same AI adds an owner, as the two lines show: one line for each vehicle or group it must
+    leave alone [S]. The lines name the vehicles there are when they run: `CE2.cs` writes both again for a squad mate
+    who turns traitor and joins the Metagens later [S]. Do the same for an AI that respawns.
+  - For a turret the command is `setTurretOwner(%turret, %vehicleId);` (`starsiege-cs-scripting`, `commands.md`,
+    section 4).
   - Either name may be a group. Orogogus's wingman script gives it for each wingman and its player,
     `setHercOwner(%herc, %vehicleId);` [C]. The C&D maps give a player's AI group as both,
     `setHercOwner(%player.group, %player.group);`, and then the group and the player's vehicle [C].
@@ -648,6 +672,23 @@ under each. The measured values behind these rules: `references/cases.md`, secti
 - **An AI made neutral attacks nothing** [E, retail 1.000]: `setTeam()` with anything but a team's starred tag
   (`*IDSTR_TEAM_RED`) or its full name (`"Red Team"`) makes a vehicle neutral (`starsiege-cs-scripting`, section 3);
   a new Herc is `Yellow Team` before any `setTeam()`.
+- **An AI that leaves everyone alone until it is shot:** keep it neutral, `setTeam(%ai, "Neutral");`, and at the first hit
+  give it a team other than the attacker's (`Imp Valley.cs`, mike the goad) [C]:
+
+  ```
+  function vehicle::onAttacked(%this, %attacker)
+  {
+     // ... the lines of the library's vehicle::onAttacked() stay here, above the additions
+     if (getTeam(%this) != false) return;         // it has a team: awake already, or a player's vehicle
+     if (getTeam(%attacker) == "Red Team") setTeam(%this, "Blue Team");
+     else setTeam(%this, "Red Team");
+  }
+  ```
+
+  The test makes it run once: `getTeam()` of a neutral vehicle returns `False` [R, 1.004, 1.003r and 1.000]. From then
+  on the AI is an enemy of every other team too, not only of the one who shot it (without team play, of everyone).
+  `formations.cs` (no author named) does the same for an AI that is shut down, and wakes it with
+  `order(%this, shutdown, false);` [C]. Not run: how soon the AI fires back.
 - **`vehicle::onSpot(%spotter, %target)` is the artillery spotter's event**, not "the AI has seen something": the three
   stock definitions are campaign artillery missions, where it hands the target to the guns (`artAttack(%target)` in
   `HA4.cs`, `setArtilleryTarget(%target)` in `ha6.cs` and `CA4.cs`) [S]. For "has it picked a target", use
@@ -726,6 +767,11 @@ The measured values and the server admins' reports behind this section: `referen
 - **`$Gui::DebugAI`** (a client variable, in no script of the corpus) only lets the HUD write a contact's name above
   its box at any distance, not just within 250 m [E, retail 1.000]; it shows nothing of an AI's thinking [R, retail
   1.000 and 1.003r clients].
+- **A map for trying orders without the console:** [OF] Pincushion's `AI_Test.cs` (2000). Scan one building to drop an AI,
+  others to choose its target (AI, player, turret, building, path) and to give it an order: `Attack`, `Guard`, `Clear`,
+  `Cloak`, `ShutDown`, `HoldFire`, `HoldPosition` or `Speed`. Scan an AI to make it the one that gets the orders. Every
+  order and every `vehicle::onMessage()` is printed to all [C; not run]. Its Retreat and ZigZag buildings do nothing:
+  `doOrder()` has no branch for them.
 - **Finding a load threshold:** add Hercs slowly, a few at a time, and let the test run at each step until something
   changes.
 - **One run proves little:** in two runs of the same mission on the stock game the same vehicle's way differed by up to

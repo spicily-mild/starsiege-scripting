@@ -1,0 +1,2 @@
+# What cs_gen.py wrote here, with the sha256 of each file. It replaces only files that still have it. Do not change this list.
+81f622d7419a0c4a1c5b1d2302368a55e0e23ee3675a83e86b1cfd83d6347704  DM_Off_Centre.cs

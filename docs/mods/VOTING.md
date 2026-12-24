@@ -550,7 +550,8 @@ Each press moves that player on by one, and `SSVote::echoVote(%player)` tells on
 
 ### A number that makes an old `schedule()` harmless
 
-You cannot take back one single `schedule()`. SSVote gives each vote a number and passes it along. From `SSVote.cs`:
+You cannot take back one single `schedule()` (a library can stand in for it: [`EVENTSTDLIB.md`](EVENTSTDLIB.md)). SSVote gives each vote a
+number and passes it along. From `SSVote.cs`:
 
 ```
   %temp = $SSVote::VoteStamp;

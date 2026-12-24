@@ -3,7 +3,7 @@
 // An example map for lessonLib.cs. A lesson for one player: how bases are taken and held in Capture and Hold, and what
 // the pads do, in eight steps, about ten minutes.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; its own welcome: 2026-12-24
 //
 // TO INSTALL (the server only; players need to download nothing)
 //   1. Copy multiplayer\DM_City_on_the_Edge.mis, unchanged, to multiplayer\TDM_Lesson_Bases.mis.
@@ -44,6 +44,13 @@ function onMissionLoad()               // cs_lint: ok, as in the stock maps: it 
 {
    cdAudioCycle("Purge", "Terror", "Watching");
    setGameInfo("<F2>GAME TYPE:<F0>  A lesson for one player: taking and holding bases\n\n<F2>MISSION:<F0>  TDM_Lesson_Bases\n\nYou are Blue. The messages tell you step by step what to do.\n\nTHE GAME, Capture and Hold: a team takes a base by standing on its pad, shut down, for 5 seconds. For every minute it holds the base it gets 10 points. This lesson only shows how; it gives no points for bases.\n\nKEYS of the game's own key map: T nearest enemy, I scan, N next nav point, Enter on the number pad reactor on and off.");
+}
+
+function player::onAdd(%this)
+{
+   // left over from DMstdLib.cs, with a welcome of this map's own
+   player::onAddLog(%this);
+   say(%this, 0, "<F1>Welcome to the lesson about bases! Check the Game Info tab for rules and keys.");
 }
 
 function onMissionStart()

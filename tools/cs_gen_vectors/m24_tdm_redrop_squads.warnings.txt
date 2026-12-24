@@ -1,0 +1,7 @@
+ai_respawns.groups item 1.squad: when a host starts this map as a deathmatch (allow_deathmatch), the members of this squad will shoot at each other
+ai_respawns.groups item 2.squad: the formation "Pickup" has 7 places, the one of the leader among them: put no more vehicles into this group
+ai_respawns.groups item 2.squad: when a host starts this map as a deathmatch (allow_deathmatch), the members of this squad will shoot at each other
+ai_respawns.groups item 3.squad: the game has no formation "myWedge" (datFormation.cs). You must make it yourself: write a line with newFormation() into the script, above the line with rwn_squad()
+ai_respawns.groups item 3.squad: when a host starts this map as a deathmatch (allow_deathmatch), the members of this squad will shoot at each other
+ai_respawns.groups: a group that comes back by ship should have as many vehicles as a ship carries, or more (ship_load; 4 when you leave it out). A smaller group comes back only when all of it is destroyed, or after the time ship_longest
+allow_deathmatch: when a host starts this map as a deathmatch, respawnLib.cs uses pods in place of the ships

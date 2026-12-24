@@ -2,7 +2,7 @@ My Campaign
 ===========
 
 A campaign for Starsiege. Author: cs_gen vectors
-Made with cs_gen.py 1.6 (Starsiege scripting tools). Not tested in the game.
+Made with cs_gen.py 1.7 (Starsiege scripting tools). Not tested in the game.
 Free to use and share; not to be sold.
 
 NOBODY HAS PLAYED THIS CAMPAIGN YET. The scripts hold the briefings, the objectives

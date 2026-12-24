@@ -1,9 +1,11 @@
 # Basics card: read before writing a line of Starsiege script
 
-A line with no tag is settled knowledge of the game, from players and scripters who know it well. Tags: [S] the stock
-scripts, [C] community scripts, [R, exe] seen in a game run on that exe, [E] read in the exe. The runs behind each
-rule are in the release's reference, [`docs/STARSIEGE_SCRIPTING.md`](STARSIEGE_SCRIPTING.md) (not part of the skill). A running server, the
-mission lifecycle and the clock: [`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md).
+A line with no tag is known from experienced scripters. Tags: [S] the scripts and documents that came with the game;
+[C] community scripts and documents, credited by handle; [R, 1.004] a run of that version of the game (each tag names
+its version: 1.000, 1.003r or 1.004; 1.003r is the community's version of 2021); [E] reading the game's program.
+This is the weakest: doubt it first. The runs behind each
+rule are in the release's reference, [`docs/STARSIEGE_SCRIPTING.md`](STARSIEGE_SCRIPTING.md). A running server, the
+mission lifecycle and the clock: [`SERVERS_AND_LIFECYCLE.md`](SERVERS_AND_LIFECYCLE.md).
 
 ## The words: the M.I.B. Scripting Tutorial's (Com. Sentinal [M.I.B.])
 
@@ -28,12 +30,12 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
 
 ## How to work
 
-1. **Find a script that already does it first** (the skill's [`corpus-usage.md`](../skills/starsiege-cs-scripting/references/corpus-usage.md), the M.I.B. documents) and cite
+1. **Find a script that already does it first** ([`corpus-usage.md`](../skills/starsiege-cs-scripting/references/corpus-usage.md), in the `.cs` skill's `references/`, the M.I.B. documents) and cite
    it. If none does, label your code a proposal, in no script of the corpus.
-2. **Call only names that exist:** an engine command (`cs_command_reference.csv`, in the skill's `scripts/`), a
+2. **Call only names that exist:** an engine command (`cs_command_reference.csv`, in `tools/`), a
    function of a library the script `exec`s, or one of the script's own. Any other name does not exist.
 3. **One new thing per run**, then read the result.
-4. **After every run:** `log_errors.py <console.log>` (in the skill's `scripts/`). Never call a run good while it
+4. **After every run:** `log_errors.py <console.log>` (in `tools/`). Never call a run good while it
    prints errors.
 5. **Run `cs_lint.py`** on every file before it goes into the game.
 6. **The exe is not the authority:** settled knowledge, the stock scripts and the community scripts decide.
@@ -95,7 +97,7 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
 
 - **One recipe, in this order** [C, the M.I.B. tutorial, chapters 6 and 8; the corpus's 907 script-made Hercs]:
   make the vehicle, `setTeam`, `setPilotId`, `addToSet` into MissionGroup or a group in it, put it on the ground,
-  then `order` it a second later: orders given in the same instant are often lost [C] (SKILL.md, section 8;
+  then `order` it a second later: orders given in the same instant are often lost [C] (the `.cs` skill's [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 8;
   [`commands.md`](../skills/starsiege-cs-scripting/references/commands.md)). **On the ground: `reDrop(%v)` or `setPosition`, by the game type.** On a standard multiplayer
   map (DM, TDM, CTF), respawns included, use `reDrop(%v)`: it puts the vehicle on the next drop point in turn (in team
   play its team's group; it looks random in play) ([`commands.md`](../skills/starsiege-cs-scripting/references/commands.md), `redrop`). Use
@@ -126,11 +128,11 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
 - **Give the pilot your own id, 28 or more.** Ids 1-15 read only the campaign roster, which multiplayer leaves empty:
   a map's `Pilot` block for one is never used, and on 1.004 the vehicle gets no pilot (retail 1.000 ends the server)
   [E, 1.004; R, 1.004 and 1.000]. A vehicle given no `setPilotId()` still moves and shoots [R, 1.003r]: it flies
-  pilot 0, Dynamix's default [E, retail 1.000 and 1.004]. What AI do with their pilots and orders: the skill
-  [`starsiege-ai-pilots`](AI_PILOTS.md).
+  pilot 0, Dynamix's default [E, retail 1.000 and 1.004]. What AI do with their pilots and orders: the guide
+  [`AI_PILOTS.md`](AI_PILOTS.md).
 - **A new vehicle starts at 0,0,0**, under the ground, and falls for ever there: place it above the ground. 5 m up
   is enough; from 20 m up a Herc took one `vehicle::onAttacked` with itself as attacker [R, 1.003r]. Its position
-  reads 0,0,0 until a tick after it is placed ([`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 5).
+  reads 0,0,0 until a tick after it is placed ([`SERVERS_AND_LIFECYCLE.md`](SERVERS_AND_LIFECYCLE.md), section 5).
 - **No command sets a live vehicle's loadout;** the corpus makes a custom one from a file [C]:
   `%v = loadObject(name, "x.veh");`, then `addToSet("MissionGroup", %v);` (Com. Sentinal; {HM} Sabre's Desolation; Gen. Raven's
   C&D), then team, pilot and place. A stock `.fvh` (`"Olympian.fvh"` or `"vehicles\\Olympian.fvh"`) or a `.veh`
@@ -162,7 +164,8 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
 - **Any function will do**, an engine command or the script's own (`"randomInt"` would): `getKills` is only the name
   the stock libraries write into a column. A map names a function of its own:
   `$ScoreBoard::PlayerColumnFunction5 = "getCredits";` with `function getCredits(%player) { return %player.credits; }`
-  (Gen. Raven's C&D maps) [C]. What each game type puts in its columns: [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md), section 9. Not run: what a
+  (Gen. Raven's C&D maps) [C]. A map that tidies up in `onMissionEnd()` does not delete the functions its columns name
+  ([`commands.md`](../skills/starsiege-cs-scripting/references/commands.md), section 5). What each game type puts in its columns: [`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md), section 9. Not run: what a
   cell shows when no function has its column's name.
 - **When the board asks:** at a player's join, then about once a second while a player has the board open; not
   otherwise, and not at `serverInitScoreBoard()` or `serverResetScores()` [R, 1.004 and 1.000]. A value changed on the
@@ -195,7 +198,7 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   called by stock `loadMission()`, zeroes the counts at each load [S; R, 1.000]. Stock CTF counts its own kills in
   script (`getPlayerGenericKills`, `CTFstdLib.cs`) [S]. A map that counts differently defines its own `getKills()`,
   which stays in effect for every later map on that server ([`patterns.md`](../skills/starsiege-cs-scripting/references/patterns.md) 9, "How a map counts kills its own way";
-  [`fixing-scripts.md`](FIXING_SCRIPTS.md) 2).
+  [`FIXING_SCRIPTS.md`](FIXING_SCRIPTS.md) 2).
 - **The stock Score column is `getPlayerScore()`:** kills times `$killPoints` less deaths times `$deathPoints`, set
   to 3 and 2 at `DMstdLib.cs`'s top level [S]. A deathmatch map changes them in its `onMissionStart()` (community
   `Cybrid_Hall_Ways.cs`: `$killPoints = 5;`); set before its `exec("DMstdLib.cs");` they are replaced [S, C;
@@ -209,7 +212,7 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
 - DM is `$server::TeamPlay` false. The server reads it once, when it is created (Create Game's choice, or a dedicated
   server's own file); then every new player is Red and all vehicles are hostile to all. A map that sets
   `$server::TeamPlay` later changes only the stock scripts' branches (rules text, scoreboard), not the engine's team
-  mode [E, retail 1.000 and 1.004] (SKILL.md, section 2.2).
+  mode [E, retail 1.000 and 1.004] (the `.cs` skill's [`SKILL.md`](../skills/starsiege-cs-scripting/SKILL.md), section 2.2).
 
 ## Servers
 
@@ -222,13 +225,13 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
   the next load, and so is its wreck [R, 1.004, 1.003r and 1.000], so it needs no delete in `onMissionEnd()`. A
   loop in `onMissionEnd()` that deletes MissionCleanup's members (Hunter's, `HunterStdLib.cs`) [C] catches only
   vehicles in MissionCleanup: 1.004 puts every new vehicle there by itself, retail 1.000 none [R, 1.004, 1.003r and
-  1.000] ([`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 3).
+  1.000] ([`SERVERS_AND_LIFECYCLE.md`](SERVERS_AND_LIFECYCLE.md), section 3).
 - A `schedule` made in `onMissionLoad()` of a later mission on a dedicated server runs early by the server's uptime:
-  start long timers from a player's join [R, 1.004, 1.003r and 1.000] ([`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 4).
+  start long timers from a player's join [R, 1.004, 1.003r and 1.000] ([`SERVERS_AND_LIFECYCLE.md`](SERVERS_AND_LIFECYCLE.md), section 4).
 - Some commands work on one side only (`setTeam`, `redrop`, `dropPod`: server; `drop`: client).
 - A server not meant for the public list sets `$Server::HostPublicGame = false;` and `$ServerHeartBeat = false;` in
   its server file. Both default to true; the heartbeat's failed master-server lookups stall a stock 1.004 server
   about 30 s every 2 minutes, freezing joined clients [E, 1.004; R, 1.004].
 - Ghost objects build up on a long-running server and AI react more slowly. Servers commonly changed the mission
   about hourly (a script ends one with `missionEndConditionMet();` [S]) and restarted daily. What a mission change
-  leaves behind can be counted from script ([`servers-and-lifecycle.md`](SERVERS_AND_LIFECYCLE.md), section 3).
+  leaves behind can be counted from script ([`SERVERS_AND_LIFECYCLE.md`](SERVERS_AND_LIFECYCLE.md), section 3).

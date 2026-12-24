@@ -1,0 +1,17 @@
+{
+ "author": "cs_gen vectors",
+ "game_type": "ctf",
+ "kind": "map_script",
+ "line_end": "crlf",
+ "mission_name": "CTF_Watched",
+ "orders": [
+  {
+   "to": "MissionGroup/BlueBase/blueFlag",
+   "who": "MissionGroup/BlueBase/guard"
+  }
+ ],
+ "teams": [
+  "blue",
+  "purple"
+ ]
+}

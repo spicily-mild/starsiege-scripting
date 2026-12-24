@@ -4,7 +4,7 @@
 // attack. When a base is hit, that side's squads that are less than halfway to the enemy's base go back, fight there, and
 // set out again when it is quiet. Those further on carry on, and at least one squad in three always stays on the attack.
 // Not yet played in the game; read, checked and tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; this head, step 4: 2026-12-24
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing). README.md has it step by step.
 //   1. Put this file beside the map and write  exec("recallLib.cs");  after the exec of the stock libraries.
@@ -14,7 +14,8 @@
 //         rcl_side(*IDSTR_TEAM_RED, "MissionGroup/RedBase/n1");
 //         rcl_squad("MissionGroup/redOne", "MissionGroup/yellowPath");     the squad's group, where it attacks: one
 //      marker, or a group of markers it patrols. "" = the middle of the enemy's base. Do not order the squads yourself.
-//   4. In onMissionEnd():  rcl_stop();
+//   4. In onMissionEnd():  rcl_stop();  If your map has none, write it with  logStandardMissionEnd();  as its first line:
+//      yours replaces the stock one, which does that.
 //   5. One line more in your copy of the stock library's
 //         structure::onAttacked(%this, %attacker)        rcl_baseHit(%this, %attacker);
 //         turret::onAttacked(%this, %attacker)           rcl_baseHit(%this, %attacker);

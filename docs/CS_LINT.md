@@ -1,6 +1,6 @@
 # cs_lint.py: a checker for Starsiege `.cs` scripts
 
-Version 1.8. Free to use and share; not to be sold. Compiled by mkhcybrids.
+Version 1.9. Free to use and share; not to be sold. Compiled by mkhcybrids.
 
 Starsiege (Dynamix, 1999) loads a script without checking it. A missing `;` near the top of a map script makes the
 game print one line on the console and drop **the rest of the file**. A misspelt command prints `NAME: Unknown
@@ -146,9 +146,10 @@ all the same. Its own page, shown by the editor, has the commands and settings.
   are meant. Read each one.
 - **N** is a note: nothing is wrong, but there is something to know. It does not count as a finding in the last line.
 - **[rule]** is the rule's name, for `--disable` and for telling someone which finding you mean.
-- The marks inside a text say what the statement rests on: **[S]** the scripts shipped with the game, **[C]** community
-  scripts that ran on real servers, **[R, 1.000]** seen in a game run on that exe (`1.003r` is the 2021 community exe),
-  **[E]** read in the game's executable, which explains but is the weakest of the four.
+- The marks inside a text say how the statement is known. No mark: experienced scripters. **[S]**: the scripts and
+  documents that came with the game. **[C]**: community scripts and documents, credited by handle. **[R, 1.004]**: a
+  run of that version of the game (`1.003r` is the 2021 community exe). **[E]**: reading the game's program. This is
+  the weakest: doubt it first.
 
 The exit status is 1 when a file has a syntax error, otherwise 0 (warnings and notes do not change it), and 2 for a wrong
 command line.
@@ -266,6 +267,48 @@ checker is silent, and `--strict` tells why (`callback-harmless`). An example is
 clears a note about a repair pad. Another is `vehicle::onAdd()` of `DMstdLib.cs`: it puts a player on the red team in a game without teams,
 where the game has put him already. When your callback calls a function from a file that the checker cannot find, it says nothing, because that function may do the work.
 
+**"path "MissionGroup/..." is not in mymap.mis".** The name is misspelt, or the mission has no such object. The checker also knows
+what your script makes itself, so this is no finding:
+
+    %squad = newObject("squad" @ %team, SimGroup);     // a group, made here
+    addToSet("MissionGroup", %squad);                  // and put into MissionGroup
+    order("MissionGroup/squad1", HoldFire, true);      // found: the part after "squad" is known only when the game runs
+
+It follows the names through `@`, variables, arrays, `renameObject()` and your own functions, and looks into the files that your script loads from its own folder.
+What the text does not show is not judged. Neither is what lies below a group that the script makes, nor the order of the lines.
+
+**A word without its `%` or `$`.** The game takes `count` as the text "count" and `player` as the name of an object, with no
+word about it where the script is loaded. Two rules look for the slip:
+
+| typed | read by the game as | meant |
+|---|---|---|
+| `%n[count]` | the one entry named "count" | `%n[%count]` |
+| `player.kills` | a variable of an object called player | `%player.kills` |
+
+Such words can also be right. `$worldTypes[%wi, palette, %si]` in the stock `newMission.cs` has a key named palette, and
+`missionObjective1.status` belongs to a data block of that name. So `bare-index` speaks only when the word is the whole index, the function
+counts with the `%variable` or uses it for the same array, and the script never sets that named entry. `bare-dot` speaks only when the
+function has a `%variable` of that name and the script makes no object of that name.
+
+**Deleting while you walk a group.** After `deleteObject(%v);` the object is out of its group. `getNextObject(%group, %v)` then does not give
+the next one: it gives the first object of the group again [E, 1.000 and 1.004; not run]. When everything is deleted that does no harm, and
+the checker is silent. When the loop keeps some of the objects, it meets those again after every delete, and a count comes out too high:
+
+    while (%v != 0)
+    {
+       if (isGroupDestroyed(%v)) deleteObject(%v);
+       else %alive++;                                  // too high: delete-walk
+       %v = getNextObject(%group, %v);
+    }
+
+A count that only stops the loop (`if (%i > 200) return;`) is no finding. Put the objects to be deleted into an array
+(`%old[%n] = %v; %n++;`) and delete them after the loop.
+
+**`randomTransport()` with seven values.** It comes from a script written for a beta. The beta's function had a height behind each corner; the
+one in 1.000 to 1.004 takes `randomTransport(%vehicleId, %x1, %y1, %x2, %y2)` and finds the height itself [S]. Take the two heights out.
+With four values the third is no height either: it is `%x2`. The checker is silent where the vehicle still ends at the first corner. When
+your script, or a file it loads from its own folder, has a `randomTransport()` of its own, that one counts.
+
 **A server file.** `client-only` looks at maps and at a dedicated server's own file. That file is known by its name
 (`Server_...`) or by what is in it (`$server::HostName`, a mission cycle), so it may have any name.
 
@@ -375,6 +418,10 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 
 ## Versions
 
+- **1.9** Four new rules: `bare-index` (`%n[count]` for `%n[%count]`), `bare-dot` (`player.kills` for `%player.kills`), `delete-walk` (a
+  walk through a group that deletes some objects and counts the others) and `random-transport` (the seven values of the betas). `mission-path`
+  knows the groups and objects a script makes itself with `newObject()` and `addToSet()`: over about 1,700 maps with their mission files it
+  gives 832 findings instead of 1,813, and none that is new.
 - **1.8** Six new rules for what ends the stock game 1.004: `fov`, `turret-owner`, `anim-number`, `death-messages`, `text-4096` and
   `object-name-long`. `callback-replaced` is silent where the replaced function makes no difference on the map (the new rule
   `callback-harmless` tells it with `--strict`) and where the new one calls a function of a file that is not at hand. It
@@ -445,6 +492,8 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `global-param` | W | a $global as a function parameter |
 | `unset-local` | W | a %local that is read but never set in its function (it is empty) |
 | `bare-local` | W | a bare word in a comparison or sum where the function has a %local of that name (the % left out) |
+| `bare-index` | W | $a[count] where $a[%count] was meant: a bare word as the index, beside a %local of that name |
+| `bare-dot` | W | player.x where %player.x was meant: a bare word before a dot, beside a %local or parameter of that name |
 | `redefined` | W | a function defined twice in one file: the later one replaces the earlier |
 | `shadows-command` | W | a script function with the name of an engine command replaces the command |
 | `unknown-call` | W | a call to a name that is no engine command and no function of the files given |
@@ -452,6 +501,7 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `class-not-call` | W | 'echo hello;' declares an object, it calls nothing |
 | `library-not-loaded` | W | a call to a stock library function whose library this map does not exec |
 | `arg-count` | W | an engine command called with too few or too many arguments |
+| `random-transport` | W | randomTransport() with a number of arguments other than five: the vehicle can land in another place |
 | `not-in-1000` | W | with --exe 1000: a command that retail 1.000 does not have |
 | `unknown-tag` | W | an IDxxx tag that no string table defines |
 | `unknown-event` | W | a callback name the engine never calls (vehicle::onKilled) |
@@ -512,6 +562,7 @@ trusting it: a rule that fires on many working scripts is a wrong rule.
 | `vehicles-kept` | W | a multiplayer script that makes vehicles and never removes them |
 | `vehicle-unplaced` | W | a vehicle made by newObject that the file never places (it starts at 0,0,0) |
 | `position-same-tick` | W | getPosition of a vehicle in the tick it was made and placed reads 0,0,0 |
+| `delete-walk` | W | a walk that deletes some of a group's objects and asks for the next with the deleted one: those it keeps are counted again |
 | `exec-written-file` | W | exec of a file the script itself writes, with no appendSearchPath() |
 | `team-hit-penalty` | W | $teamHittingPenalty is never read ($enableTeamHittingPenalty is) |
 | `createserver` | W | createServer() makes no server in 1.004 |

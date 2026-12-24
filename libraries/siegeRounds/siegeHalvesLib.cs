@@ -3,7 +3,7 @@
 // A siege in two halves: one team attacks a base against the clock. Then the same map is loaded once more, the base
 // belongs to the other team, and the second attackers must do better than the first.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; exact time: 2026-12-24
 //
 // WHO WINS: the team that destroyed more of the named buildings; with the same number the one that was quicker. The
 // second half ends as soon as that is decided. If the first team destroyed all of them, its time is the clock of the
@@ -214,7 +214,7 @@ function sgr_hDestroyed(%this)
    if ($sgr_hOver)
       return;
    $sgr_hDown++;
-   $sgr_hLast = floor(getSimTime() - $sgr_hBegan);
+   $sgr_hLast = getSimTime() - $sgr_hBegan;          // not rounded: it decides between two equal attacks
    if ($sgr_hLast < 1)
       $sgr_hLast = 1;
    say(0, 0, "<F5>Down: " @ $sgr_hName[%this.sgr_hSlot] @ ", number " @ $sgr_hDown @ " of " @ $sgr_hTotal @ ", after " @ sgr_hText($sgr_hLast) @ ".");
@@ -545,7 +545,7 @@ function sgr_hLeave(%serial)
 // "6 minutes, 20 seconds": multiplayerStdLib.cs's
 function sgr_hText(%seconds)
 {
-   return timeDifference(%seconds, 0);
+   return timeDifference(floor(%seconds), 0);
 }
 
 // A dedicated server looks for the map it plays in its mission list and takes the next entry. The first two entries

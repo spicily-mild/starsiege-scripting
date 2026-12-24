@@ -4,7 +4,7 @@
 // that must not be noticed, civilians who must not be shot at, radio talks written as a list, and a debriefing that
 // names what happened. One player only: this is not for multiplayer maps.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; step 5: 2026-12-24
 //
 // WHAT CAN BE REMEMBERED. A lost mission offers only RETRY and ABORT CAMPAIGN, so nobody goes on from a loss. What
 // changes the next mission is a goal that is NOT primary: the mission is won with it or without it.
@@ -30,8 +30,8 @@
 //         function structure::onAttacked(%this, %who)  { cpx_attacked(%this, %who); }
 //         function structure::onDestroyed(%this, %who) { cpx_buildingDestroyed(%this, %who); }
 //         function turret::onAttacked(%this, %who)     { cpx_attacked(%this, %who); }
-//      The first two belong in every mission. The third is for cpx_unseen() only, the last three are for cpx_unseen()
-//      and cpx_protect() only.
+//      vehicle::onDestroyed() belongs in every mission. vehicle::onTargeted() is for cpx_unseen() only, the other four
+//      are for cpx_unseen() and cpx_protect() only.
 //      A vehicle or building whose script class has a function of its own for the event (HA1.cs's
 //      convoy::vehicle::onDestroyed) does not reach the general one: write the line there too.
 //   6. End the mission with  cpx_win("ha2");  (the next mission's file name; "" keeps the one of your briefing block)

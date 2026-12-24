@@ -3,7 +3,7 @@
 // Team play for two teams. In every round each team has a leader and a decoy. Both glow in the colour of their team,
 // so the other side sees two glowing vehicles and does not know which one counts. The leader's fall ends the round.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; 2026-12-24: big teams, empty field
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing)
 //   1. Put this file beside the map and write  exec("leaderLib.cs");  after the exec of the stock libraries
@@ -25,7 +25,8 @@
 // THE RULES
 //   * The two are drawn by chance from the vehicles of the team that are in the field. Each of the two is told by chat
 //     what he is, and his team mates are told both names. The enemy is told nothing.
-//   * At the start of a round every player's vehicle goes back to its base, repaired and reloaded.
+//   * At the start of a round every player's vehicle goes back to its base, repaired and reloaded. With more than
+//     $ldr_spots on a side, only so many go back; the others are repaired where they stand.
 //   * The leader's vehicle is destroyed: the other team wins the round, whoever did it. Going to the vehicle lab
 //     destroys the vehicle too.
 //   * The decoy's vehicle is destroyed: everybody is told that it was the decoy. There is no new decoy in that round.
@@ -62,6 +63,8 @@ $ldr_call++;                    // changes with every load and every new step: w
 // ---- settings: change them AFTER the exec ----
 $ldr_time = 300;                // seconds for one round, then it ends without a winner; at least 30
 $ldr_pause = 15;                // seconds between two rounds: time to choose a vehicle and drop in; at least 5
+$ldr_spots = 7;                 // drop points of one team in the map: 7 in nearly every stock map. With more players on a side
+                                // than this, the rest are repaired where they stand: two on one point would stand on each other
 $ldr_win = 5;                   // rounds a team needs to win; then the next map comes. 0: it goes on until the time limit
 
 // ---- numbers of the library itself ----
@@ -297,6 +300,18 @@ function ldr_draw(%side, %not)
    return $ldr_pick[%i];
 }
 
+// Is a player of any side in the field?
+function ldr_anybody()
+{
+   %count = playerManager::getPlayerCount();
+   for (%i = 0; %i < %count; %i++)
+   {
+      if (ldr_alive(playerManager::playerNumToVehicleId(playerManager::getPlayerNum(%i))))
+         return true;
+   }
+   return false;
+}
+
 // How many players a side has, in the field or not.
 function ldr_joined(%side)
 {
@@ -349,7 +364,7 @@ function ldr_alone(%game)
 // Both teams have somebody: the next round is coming.
 function ldr_both()
 {
-   if (playerManager::getPlayerCount() == 0)
+   if (!ldr_anybody())
       return false;                                  // the computer's vehicles do not play by themselves
    if (ldr_list(1) == 0 || ldr_list(2) == 0)
       return false;
@@ -372,9 +387,9 @@ function ldr_begin(%call)
       return;
    %one = ldr_list(1);
    %two = ldr_list(2);
-   if (%one == 0 || %two == 0)
+   if (%one == 0 || %two == 0 || !ldr_anybody())
    {
-      say(0, 0, "<F2>One team has nobody in the field. The next round waits for it.");
+      say(0, 0, "<F2>Nobody is in the field for one of the teams. The next round waits.");
       ldr_empty();
       return;
    }
@@ -414,7 +429,7 @@ function ldr_fresh()
       %n = ldr_list(%side);
       for (%i = 1; %i <= %n; %i++)
       {
-         if (playerManager::vehicleIdToPlayerNum($ldr_pick[%i]) != 0)
+         if (playerManager::vehicleIdToPlayerNum($ldr_pick[%i]) != 0 && %i <= $ldr_spots)
             reDrop($ldr_pick[%i]);                   // in team play: the team's own drop points
          ldr_heal($ldr_pick[%i], 7);
       }

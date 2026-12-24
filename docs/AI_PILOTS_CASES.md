@@ -143,7 +143,8 @@ The stock campaign gives a new order rather than leave the end of a fight to the
 - A timer that re-orders while a distance holds: `CA1.cs`, `boundCheck()` every 15 s: within 2000 m of the base,
   `HoldPosition` true, false 10 s later, and `Guard` on the base's power.
 - `Retreat` followed 40 s later by a scheduled `Guard` on the road's end: `CE2.cs`, `Convoy::vehicle::onAttacked`, the
-  only `Retreat` in the campaigns.
+  only `Retreat` in the campaigns. (The training mission `training3.cs` has one too, with a group of markers: the AI
+  rules, section 4.)
 - The script choosing the target by distance and ordering `Attack` itself: `HE1.cs`, `updateOrder()`, the player within
   400 m.
 - `Attack` with `HoldPosition` true after it: `HB1.cs`, the patrols; `hc3.cs`; the squad menu's `onAttackMyTarget()`

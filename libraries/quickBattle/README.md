@@ -12,7 +12,7 @@ percent) and *EarthSiege 2* (never in the same place twice). Nothing was copied 
 
 ## What the players see
 
-- A clock on the screen counts down to the next wave.
+- A clock on the screen counts down to the next wave. Who joins in the middle of a pause sees it from the next pause on.
 - When it comes: "Wave 3 of 8: 4 enemies, difficulty 38%".
 - When its last vehicle falls: "Wave 3 is beaten. Your vehicle is repaired and rearmed."
 - At the end: "The battle is over. Waves beaten: 8 of 8. Minutes: 21. Vehicles lost: 5. Difficulty at the end: 50%".
@@ -26,10 +26,12 @@ percent) and *EarthSiege 2* (never in the same place twice). Nothing was copied 
 - **Computer pilots:** the enemies are computer vehicles. Up to four more can fight on your side.
 - **Any vehicle that the server allows.** Players download nothing.
 - **Joining late or leaving is no problem.** Each wave counts anew who has a vehicle. Who is destroyed drops in again at
-  once and loses no points; the vehicle counts as lost in the result.
+  once and loses no points; the vehicle counts as lost in the result. So does one that a player gives up in the
+  vehicle lab or by leaving.
 - **Nobody can hold up the battle.** A wave that is not beaten after five minutes destroys itself, for no points. While
   nobody at all has a vehicle, no new wave comes. When everybody has left the server, whoever comes next begins a new
-  battle at wave 1.
+  battle at wave 1. A dedicated server loads the map anew for that, or the next map of its list, so that the time limit
+  begins again too.
 - **Do not shoot your helpers.** The stock rule for team mates holds for them too: who destroys one loses his own vehicle
   and gets a warning, and is kicked the second time.
 
@@ -50,8 +52,10 @@ percent) and *EarthSiege 2* (never in the same place twice). Nothing was copied 
    the list of maps. Leave it on team play, with the blue team,
    set the time limit to 90 minutes and leave the frag limit empty: the game counts destroyed computer vehicles as
    kills, so a limit would end the battle early.
-5. **For a dedicated server** (one that is started on its own, for others to join): make a copy of `Server_TDM.cs`, name
-   it `Server_QuickBattle.cs`, and set these lines in it:
+5. **For a dedicated server** (one that is started on its own, for others to join): the server files lie in the game's
+   main folder, where `Starsiege.exe` is. Make a copy of `Server_TDM_ALL.cs` and name it `Server_QuickBattle.cs`. (Not
+   `Server_TDM.cs`: that one forbids the players the heavy vehicles and the better weapons.) Open the copy in Notepad
+   and change these lines where they stand. Do not write them a second time, because a later line wins:
 
    ```
    $server::TeamPlay = true;
@@ -62,12 +66,11 @@ percent) and *EarthSiege 2* (never in the same place twice). Nothing was copied 
    $server::TimeLimit = 90;
    $server::FragLimit = 0;
    $MissionCycling::Stage0 = "TDM_QuickBattle";
-   $MissionCycling::Stage1 = "";
-   $server::Mission = $MissionCycling::Stage0;
    ```
 
-   The time limit is in minutes: with the 20 that stand in `Server_TDM.cs` a long battle would be cut off. Take out the
-   lines of the other maps. Start the server with `Starsiege.exe -s Server_QuickBattle.cs`.
+   Delete the other lines that begin with `$MissionCycling::Stage`. Start the server with
+   `Starsiege.exe -s Server_QuickBattle.cs`. The time limit is in minutes: with the 20 of the stock file a long battle
+   would be cut off.
 
    The game reads the team lines only there. Without team play there is no battle, and a line in the chat says so.
    Allow no other team: a player in the enemies' colour is left alone by them and gets no points.
@@ -121,7 +124,8 @@ other places where the map has enough of them.
 ## On another stock map
 
 Copy another stock `.mis` under a new name, copy `TDM_QuickBattle.cs` under the same new name, and change `$missionName`
-in it. In `onMissionStart()` take the sounds of that map's own script, and your colour:
+in it. In `onMissionStart()` put everything that stands between the braces of that function in the map's own script in the
+place of our lines: not the sounds alone, or some pads do nothing. Then write this as the last line, with your colour:
 
 ```
 qbt_start(*IDSTR_TEAM_PURPLE, *IDSTR_TEAM_YELLOW);     // you, the enemies
@@ -129,7 +133,7 @@ qbt_start(*IDSTR_TEAM_PURPLE, *IDSTR_TEAM_YELLOW);     // you, the enemies
 
 Change the colours in `setDefaultMissionOptions()` and in the server file too. Delete the two lines with
 `HudMapViewOffset`, or take the ones of that map's script. If that script has more functions, for doors or pads, copy
-them as well.
+them as well, but none that your file has already.
 
 - **Good to begin with:** `DM_Moonstrike`, `DM_Cold_Titan_Night`, `DM_Sacrifice_to_Bast`. They have many places within
   1500 metres and few steep slopes on the way (looked up in the map files). `DM_Heavens_Peak` has the places too, but

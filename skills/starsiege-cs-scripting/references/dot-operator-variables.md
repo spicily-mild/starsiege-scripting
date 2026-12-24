@@ -15,16 +15,22 @@ own; `%p.kills[%other]` indexes one [C].
   `%vehicleId.name` for that vehicle [C].
 - `%player.kills` and `%vehicleId.kills` are two different variables, because a player ID is not a vehicle ID [C].
   A player's dot-operator variables, its `dataStore()` keys and its vehicle's are separate stores [R, 1.004 and 1.000].
+- **The entries of an array on a player ID cannot be listed, so keep a numbered list of the keys beside it:** Dull's
+  `StatStdLib.cs` counts `%killer.killsVs[%edName]++;` by the opponent's name, and keeps the names in `%player.opp[1]`,
+  `%player.opp[2]` ... with their number in `%player.opps`. At the mission's end it walks that list to tell each player
+  his figures, then to empty every entry. Use one kind of key everywhere: his scan handler reads by the player number,
+  which is another variable, so it always says 0 [C, read].
 - No rule is set for the names after the dot; prefixing the ones a library hangs on a player ID or vehicle ID is a
   proposal (`SKILL.md` 1.2).
 
 ## How long it lasts
 
-- **A player's last while the player is on the server, across a mission change too** [C; R, retail 1.000 server,
-  1.003r client]: its dot-operator variables and `dataStore()` keys are there in the next mission's `onMissionLoad()`,
-  and `player::onAdd` does not run again. A player who leaves and joins again gets the same number with nothing stored
-  under it from before [R, 1.003r, alone on the server]. So a map that counts per
-  map sets its own back in `onMissionLoad()` (`patterns.md` 9).
+- **A player's last while the player is on the server, across a mission change too** (in multiplayer; in a campaign
+  a dot-operator variable on the player ID is empty in the next mission, `script-kinds.md` [R, retail 1.000])
+  [C; R, retail 1.000 server, 1.003r client]: its dot-operator variables and `dataStore()` keys are there in the next
+  mission's `onMissionLoad()`, and `player::onAdd` does not run again. A player who leaves and joins again gets the
+  same number with nothing stored under it from before [R, 1.003r, alone on the server]. So a map that counts per map
+  sets its own back in `onMissionLoad()` (`patterns.md` 9).
 - **A vehicle's last until the vehicle is deleted; a wreck keeps them** [R, 1.004, 1.003r and 1.000]. So
   `vehicle::onDestroyed()` reads the destroyed vehicle's: Com. Sentinal's NASHERC race maps (60 files) set
   `%vehicleId.name = getHUDName(%vehicleId);` in `vehicle::onAdd()` and print `%destroyed.name` there, Gen. Raven's C&D maps read `%destroyed.owner` and

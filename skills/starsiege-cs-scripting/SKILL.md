@@ -124,6 +124,7 @@ file gives it one line and points.
 | The keys each stock key map binds, and the keys none binds (generated) | `references/stock-key-maps.md` |
 | A running server: the mission lifecycle, what survives a mission change, the clock, running and restarting one; what differs between builds | `references/servers-and-lifecycle.md` |
 | How to build something: worked patterns, missing features, limits and crash causes | `references/patterns.md` |
+| Things that move: doors, lifts, vehicles thrown or carried, a shot that follows, a ball, an object a player carries | `references/moving-things.md` |
 | Repairing a broken script; an order to learn in; a beginner's first map, step by step | `references/fixing-scripts.md`; `references/learning-path.md`; `references/getting-started.md` |
 | What a script types for an AI: the rules | this file, section 8; the full `Pilot` block and its cases: `references/script-kinds.md`, section 8 |
 | What the AI then does with its fields and orders; how many AI a server holds | the skill `starsiege-ai-pilots` |
@@ -188,6 +189,8 @@ call(args);                                     // an expression statement must 
   `DM_getKills()`, not `DM::getKills()`.
 - Always `return` a value explicitly. A function without `return` hands back whatever its last expression left behind,
   which some community libraries rely on by accident [C].
+- `return;` at the top level of a file, inside an `if`, skips the rest of that file [C, not run]
+  (`references/language-details.md`).
 
 **Data blocks** (pilots, briefings) and **tag definitions**:
 
@@ -243,8 +246,8 @@ Precedence, loosest first: assignment; `||`; `&&`; `|`; `^`; `&`; `== !=`; `< <=
   `== true` nor `== false` [R, 1.003r and 1.000]: test `if (%x)` or `!%x`. An unset value is also `== 0`, so stock's
   `if (%vehicle != 0)` skips an empty `%vehicle` as `if (%vehicle)` does [R, 1.000, 1.003r and 1.004].
 - `==`, `!=`, `<` … compare **as numbers** when both sides look like numbers (`"05" == "5"`, `"5" < "10"` true);
-  otherwise as text, **case-sensitively** (`"guard" == "Guard"` false) [R, 1.004]. Not known: whether `"0" == ""` is
-  true; the `if (%x != "")` test of stock is the form to copy; where the text itself may be `0` (a word a player
+  otherwise as text, **case-sensitively** (`"guard" == "Guard"` false) [R, 1.004]. `"0" == ""` is
+  false, as text [E, 1.004; not run]; the `if (%x != "")` test of stock is the form to copy; where the text itself may be `0` (a word a player
   chose), test `if (strlen(%x) != 0)`: an empty text has length 0 [R, 1.004 and 1.000; C, Starsiege Nova].
 - **With a number on one side, text reads as its leading number, else 0** (`%name == 0` is true for any non-numeric
   name); to force a text comparison append the same character to both sides, `%a @ " " == %b @ " "` [C; R, 1.004,
@@ -255,7 +258,7 @@ Precedence, loosest first: assignment; `||`; `&&`; `|`; `^`; `&`; `== !=`; `< <=
   `False` too (`setPilotId`, `order`): not a failure, do not test it [E; R, 1.003r and 1.000]. Dividing by zero gives
   `+INF` [R, 1.004].
 - **A computed number is kept as text of 6 significant digits** (`12288.123456 + 0` is `12288.1`); 1.004 and 1.003r
-  cut the sixth digit off (`0.1 + 0.2` is `0.299999`), retail 1.000 rounds it (`0.3`). Quoted text keeps every digit
+  cut it off after the sixth digit (`0.1 + 0.2` is `0.299999`), retail 1.000 rounds it (`0.3`). Quoted text keeps every digit
   until arithmetic touches it [R, all three]. The cases: `references/language-details.md`, "Number text".
 - An unset variable is the empty string [R, 1.003r and 1.000]. Missing call arguments are unset; extra ones are
   ignored [E].
@@ -278,8 +281,9 @@ function the console prints `dot_op_var2: Unknown command.` (`references/dot-ope
 
 - Inside a function, `%x` belongs to that call and is gone when it returns [E].
 - **At file scope `%x` works**: with no function running it is kept in the global table, shared by all top-level code
-  of every file, and invisible inside functions. If the file is `exec()`ed from inside a function, its top-level `%`
-  variables are that function's locals instead, so prefer `$globals` for anything that matters [E].
+  of every file, and invisible inside functions [E]. If the file is `exec()`ed from inside a function, its top-level
+  `%` variables are that function's locals instead [E; C]: of use for a file of data (Orogogus's Mercenaries, Inc.
+  reads its mission templates so, and they are gone at the function's end); what must last goes into `$globals`.
 - `eval(text)` runs at once in the caller's frame and can read and set the caller's `%locals` [E].
 - `schedule(text, seconds)` and menu-order code run **later, with no function running**: the caller's `%locals` are
   empty there [R, 1.003r]. Paste their values into the text (section 6).
@@ -396,8 +400,10 @@ key maps) and the stock helper functions are in `references/script-kinds.md`.
   load, so a script names the object by its full path [S, Mission Editor readme]. Drop points:
   `references/script-kinds.md`, section 9.
 - **Walk a group**: `%o = getNextObject(%group, 0);` then `%o = getNextObject(%group, %o);` until it returns 0 [S].
-  Deleting a child inside the walk skips children: delete after the walk, or read `getNextObject(%group, 0)` again
-  after each delete [R, retail 1.000]. Bound a walk with a count, since one can fail to end and hang the server [R,
+  **Do not delete inside the walk:** delete after it, or, to delete every child, ask `getNextObject(%group, 0)` again
+  after each delete. `getNextObject(%group, %o)` with `%o` just deleted begins again at the first child, so the ones
+  you keep are met again [E, 1.004 and retail 1.000; not run]; with the next child read before the delete, a run
+  reached 59 of 60 [R, retail 1.000]. Bound a walk with a count, since one can fail to end and hang the server [R,
   1.004] (`references/commands.md`, `getNextObject`).
 - **The server is id 2048; players are 2049 and up** (the host of a non-dedicated game is 2049) [R, 1.004];
   `getObjectId(0)` is 2048 and `isObject(0)` is `True` [R, 1.003r and 1.000]. AI vehicles belong to the server.
@@ -449,7 +455,8 @@ for (%i = 0; %i < %count; %i++)
 - **Handlers are fixed when the vehicle is made,** from its name in `newObject` and its class: define a name's
   handlers at the top of a file, before the vehicles are made [R, 1.004, 1.000 and 1.003r]. The checker warns.
 - **A class comes only from the `.mis`**; script copies (`cloneVehicle()`, `storeObject()`/`loadObject()`) keep it. A
-  group's name is not a class [S; R, the same three].
+  group's name is not a class [S; R, the same three]. So a clone of a player's vehicle has none: use the plain
+  `vehicle::` handlers for it.
 - **A `.mis` trigger is for a small area** (a doorway, a gate, a heal pad); a base or other wide area is checked with
   `getDistance()` from an object the base already has (its HQ building), not with a large trigger (`references/patterns.md`, section 2).
 - **A trigger made by `newObject(name, SimTrigger)`** gets only the plain `trigger::` handlers, and is small [R, 1.004
@@ -472,8 +479,8 @@ What each callback is told, case by case: `references/handlers.md`.
 | `vehicle::onAdd(%veh)` | vehicle ID | a vehicle (player or AI) enters the world: each drop-in, the first and every one after a death [C]; for a script-made vehicle inside `newObject` / `loadObject`, before the call returns [R, 1.004, 1.003r and 1.000] |
 | `vehicle::onDestroyed(%destroyed, %destroyer)` | ids | `%destroyer` is whoever last damaged the vehicle, or the vehicle itself when nobody did: test `%destroyer == %destroyed` before crediting a kill [S; R, 1.000 server]. After a `damageArea()` blast it is -1 [C; E, 1.004] (`references/handlers.md`). `getTeam(%destroyed)` still gives the wreck's team (stock `CTFstdLib.cs`) [S] |
 | `vehicle::onAttacked(%attacked, %attacker)` | ids | each hit is one call, before its damage lands; the destroying hit too, then `vehicle::onDestroyed()` in the same tick [R, 1.003r and retail 1.000]. A collision calls it too, as it does damage, so a team mate's bump counts as an attack; no argument tells it from weapons fire [E, 1.004] (`references/handlers.md`). A heal here keeps a vehicle alive (`references/patterns.md`, section 13) |
-| `vehicle::onScan(%scanned, %scanner, %string)` | ids | scan completes |
-| `vehicle::onTargeted(%targeted, %targeter)` | ids | an AI pilot takes a vehicle as its target, even when it does not attack [R, 1.003r]; an `Attack` order does not always call it (`starsiege-ai-pilots`, section 4). An order given inside it is in stock (`training4.cs`, once, under a guard) [S]; not run |
+| `vehicle::onScan(%scanned, %scanner, %string)` | ids | scan completes. The library's own handler is one line, `say(%scanner, 0, %string);`: keep it in yours [S]. An AI ordered, or a vehicle repaired, by a scan: `references/patterns.md`, sections 11 and 13 |
+| `vehicle::onTargeted(%targeted, %targeter)` | ids | an AI pilot, even one that does not attack [R, 1.003r], or a player [R, retail 1.000] takes a vehicle as target; `%targeter` is an AI when `playerManager::vehicleIdToPlayerNum(%targeter)` is 0: test it before a `say()` (`references/handlers.md`). An `Attack` order does not always call it. An order given inside it is in stock (`training4.cs`, once, under a guard) [S]; not run |
 | `vehicle::onSpot(%spotter, %target)` | ids | the artillery spotter's event (component 860, LTADS): the three stock definitions hand `%target` to the campaign's guns; `%target` is empty when the target is lost: test it first [S] (`references/handlers.md`); not a general "AI saw something" |
 | `vehicle::onArrived(%veh, %where)` | ids | a vehicle, a player's too, reaches a guard point or path marker, once per arrival [S]. `%where` is not always the point reached (after `Guard` to x, y, z it is no object): test the vehicle (`references/handlers.md`). A patrolled path has no end event (`references/patterns.md`, section 14) |
 | `vehicle::onNewLeader(%veh)` | id | group leader changed; also inside `order(v, MakeLeader, true)` [R, 1.003r and 1.000] |
@@ -482,14 +489,15 @@ What each callback is told, case by case: `references/handlers.md`.
 | `vehicle::onNewTarget(%veh, %target)` | ids | a computer Herc or tank has chosen another target by itself; `%target` is 0 when nothing is left. Not for a player, a flyer, a drone or a target your script ordered [E, 1.004] (`references/handlers.md`) |
 | `vehicle::onAction(%action, %value)` | text, text | campaign and training only: the player's cloak or active radar was switched; it gets no vehicle ID [E, 1.004]. Stock `squadActions.cs` hands it on to the squad [S] (`references/handlers.md`) |
 | `vehicle::onMessage(%veh, %message, %_1, … %_9)` | id, text, ids | `%message` is `TargetDestroyed` (to every vehicle whose target was destroyed, a player's too; none for a destroyed structure) or one of the artillery's: `ArtilleryHit`, `ArtilleryMissed`, `ArtilleryFired`, `ArtilleryInRange`, `ArtilleryOutOfRange`, `ArtilleryOutOfAmmo`. `%_1` is the target the message is about [S, C] |
-| `structure::onAttacked(%this, %attacker)`, `onDestroyed(%this, %destroyer)`, `onScan(%scanned, %scanner, %string)`, `onAdd`, `onDisabled`, `onEnabled` | ids | static shapes; `onAdd` fires while the `.mis` loads, before `onMissionLoad` [R, 1.003r]. Stock hears a generator destroyed in play by its class handler (`WAR_Martian_Standoff.cs`'s `redGen1::structure::onDestroyed`) [S]. `damageObject()` on a structure nothing had attacked calls neither `onAttacked` nor `onDestroyed` [R, retail 1.000]; once a structure has been attacked, `onAttacked` runs for every damage event on it [E, 1.004] (`references/handlers.md`) |
+| `structure::onAttacked(%this, %attacker)`, `onDestroyed(%this, %destroyer)`, `onScan(%scanned, %scanner, %string)`, `onAdd`, `onDisabled`, `onEnabled` | ids | static shapes, and buildings made of a `.dis` file, without `onScan` [C; E, retail 1.000]; `onAdd` fires while the `.mis` loads, before `onMissionLoad` [R, 1.003r]. Stock hears a generator destroyed in play by its class handler (`WAR_Martian_Standoff.cs`'s `redGen1::structure::onDestroyed`) [S]. `damageObject()` on a structure nothing had attacked calls neither `onAttacked` nor `onDestroyed` [R, retail 1.000]; once a structure has been attacked, `onAttacked` runs for every damage event on it [E, 1.004] (`references/handlers.md`) |
 | `turret::onAttacked`, `onDestroyed`, `onAdd`, `onDisabled`, `onEnabled` | ids | |
 | `trigger::onEnter(%trigger, %obj)`, `onContact`, `onLeave`, also `onAdd`, `onEnabled`, `onDisabled` | ids | `%obj` is the object inside, for a vehicle its vehicle ID [S]; `onContact` repeats while the object stays inside [C] |
 | `<path>::camera::waypointN(%this)` | — | a camera path reaches waypoint N, counted from 1; 1 runs as the path starts (`references/script-kinds.md` 2, "Cinematics") |
 | `remote<Name>(%sender, args…)` | sender id | another machine called `remoteEval(target, Name, args…)` (section 7) [R, 1.003r and 1.000] |
 
 There are no other `vehicle::` / `structure::` / `turret::` / `trigger::` events; a handler with any other name
-(`vehicle::onKilled`, `vehicle::onDestoyed`) is never called [E]. GUI and client-side hooks (`<Control>::onAction`,
+(`vehicle::onKilled`, `vehicle::onDestoyed`) is never called [E], nor is one with another word for the kind
+(`gate::building::onDestroyed`: a building is a `structure`). GUI and client-side hooks (`<Control>::onAction`,
 `InitQuickChat`) are in `references/client-server.md`.
 
 ## 5. Core commands
@@ -539,7 +547,7 @@ Every command by purpose, with every note: `references/commands.md`, sections 1-
 - **`schedule` returns the time it will fire, or `False`; there is no cancel by id** [E]. Stock `CTFstdLib.cs` cancels
   with a field (`%v.timer = schedule(...)`, tested in the scheduled function) [S]. A third argument ties the text to
   an object: deleted before the time, the text never runs [E; R, 1.003r and 1.000]; no corpus script passes one. Both:
-  `references/commands.md`, section 5.
+  `references/commands.md`, section 5. A library that can cancel one call: `references/patterns.md`, section 3.
 - **On a dedicated server a `schedule` made in `onMissionLoad()` of a later mission runs early** by the server's
   uptime: the clock restarts at 0 at the load and then catches up [R, 1.003r and 1.000; E]. Start a long timer from
   something after the load, such as a player's join (`references/servers-and-lifecycle.md`, section 4).
@@ -605,7 +613,7 @@ earlier pilot [E, retail 1.000 and 1.004; not run]; which vehicles have no pilot
 `starsiege-ai-pilots`, section 3. A full block, its bare name, two
 blocks on one id, a block across a mission change: `references/script-kinds.md`, section 8.
 
-**`order(obj, keyword [, value…])`:** `obj` may be a vehicle, a turret, a group (every member gets it; `Formation`:
+**`order(obj, keyword [, value…])`:** `obj` may be a vehicle, a turret, a group (every member gets it, those of the groups inside it too [E, 1.004; not run]; `Formation`:
 `references/patterns.md` 15) or a path string. Keywords are not case-sensitive; an unknown one prints
 `parseOrder: unknown order: <the first argument>` (a bare name: `unable to locate primary object`) [R, 1.003r and
 1.000]. `order` returns `False` for every order: nothing to test [R, 1.003r and 1.000].
@@ -620,10 +628,11 @@ each: `starsiege-ai-pilots`, section 4.
 
 | Keyword | Value |
 |---|---|
-| `Clear`, `Retreat` | none |
+| `Clear` | none |
+| `Retreat` | none, or a group of markers to drive along: `order(%v, Retreat, "MissionGroup/Paths/Drone/Retreat");` (stock `training3.cs`) [S]; what the AI does with each: `starsiege-ai-pilots`, section 4 |
 | `Attack` | target id, or `Pick(...)`; `0` empties the AI's target at once; what it then does (a guard goes home or retakes, an AI with no order retakes): `starsiege-ai-pilots`, section 4 [R, 1.000] |
 | `Guard` | object, path/group string, or `x, y, z` (`order(%v, guard, %x, %y, %z);`; a Herc ignores the z, a flyer takes its height from it; scripts pass `getTerrainHeight(%x, %y)` [C]). A nav marker the script has just made reads `0 0` in that tick, and a Guard order to it then sends the AI to the map's origin: order it 1 s later (the checker warns) [R, 1.003r]. A flyer sent to `x, y, z` circles there and never lands: give it one marker (the checker warns) [R, 1.000, a Terran Dropship] |
-| `Formation` | formation name, from `newFormation(name, x,y,z, …)`; stock has `Delta`, `SingleFile`, `Pickup`, `Att0`…`Att8` [S]. A name that was never defined gives some other formation, by chance and with no message [E, 1.004; not run]; with no name, the squad's "Join On Me" order (stock `HA3.cs`: `order( "PlayerSquad/SquadMate1", Formation );`) [S] |
+| `Formation` | formation name, from `newFormation(name, x,y,z, …)`; stock has `Delta`, `SingleFile`, `Pickup`, `Att0`…`Att8` [S]. With a name that was never defined the order does nothing, and no message says so [E, 1.004; not run]; with no name, the squad's "Join On Me" order (stock `HA3.cs`: `order( "PlayerSquad/SquadMate1", Formation );`) [S] |
 | `Speed` | `low`, `medium`, `high`; anything else means `low` |
 | `MakeLeader`, `HoldFire`, `HoldPosition`, `Cloak`, `ShutDown`, `ZigZag`, `UseActiveRadar`, `Acknowledge` | bool |
 | `Rotation` | a number or `true`: accepted [R, 1.003r and 1.000]; it gives the leader's group its formation slots anew [E, 1.004]; in no script of the corpus |
@@ -663,7 +672,8 @@ writes the console to `console.log` [R, 1.004]; read it back with `scripts/log_e
 4. No function is named like an engine command or starts with `ID`, unless overriding on purpose.
 5. Every called name is an engine command, a stock library function the script `exec`s, or its own function.
 6. Every `%local` that is read is a parameter or was set in the same function (a typo here is silent: the variable is
-   just empty). No `%locals` named inside `schedule()` text: concatenate them.
+   just empty); `$globals` and array keys are spelt alike wherever they are set and read, each with its `$`. No
+   `%locals` named inside `schedule()` text: concatenate them.
 7. Conditions use `==`, not `=`. String comparisons match case exactly.
 8. Team checks use `*IDSTR_TEAM_…` with `getTeam`/`setTeam` and the bare tag with `say`.
 9. Player IDs and vehicle IDs are converted before use; AI vehicles (player ID 0) and players without a vehicle

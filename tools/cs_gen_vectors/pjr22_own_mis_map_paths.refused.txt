@@ -1,4 +1,4 @@
 missions[0].script.ai_respawns.groups[1].group: must be the path in your .mis, such as MissionGroup/NavPoints/NavAlpha: with own_mis the project has no objects
 missions[0].script.ai_respawns.groups[2].group: your .mis has no object of this path: MissionGroup/AI/blue
-missions[0].script.ai_respawns.groups[0]: must be an object with the keys group, orders, place, way
+missions[0].script.ai_respawns.groups[0]: must be an object with the keys group, orders, place, squad, way
 missions[0].script.ai_respawns.groups[1].group: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)

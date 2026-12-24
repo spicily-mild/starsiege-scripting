@@ -15,7 +15,7 @@ next base never ends. It was not tried in the game. Such maps are:
 
 `horsemenNavs.cs` is one small extra file for those other maps. It gives them the bases that Rock's game looks for.
 
-**Untested: read and checked, not yet run in the game.** Try it on a server of your own first.
+**Not yet played in the game; tried in a simulation of the script.** Try it on a server of your own first.
 
 **Words used on this page**
 
@@ -46,7 +46,8 @@ Players download nothing.
    ```
 
    Type it by hand: quotes copied from some programs are not the ones the game takes.
-4. In the same file, add the new maps to the list, below Rock's five. Leave no number out:
+4. In the same file, find the line `$MissionCycling::Stage5 = "";` below Rock's five maps and delete it: it ends the list.
+   Write these lines in its place (the first one is there already), and leave no number out:
 
    ```
    $MissionCycling::Stage4		= "DM_The_Guardian";
@@ -56,15 +57,17 @@ Players download nothing.
    $MissionCycling::Stage8		= "";
    ```
 
-   For a first try, put the new map at `Stage0`: the server starts with that one.
+   For a first try, change the map at `Stage0` to the new one: the server starts with that one. Afterwards put
+   `DM_Terran_conquest` back there. With one map twice in the list, some of the others may never come.
 5. Start the server and join it.
 
-To take it out again, delete the line from step 3 and the maps from step 4. Without the file those maps would hang.
+To take it out again, put back the copy of `Rocks4HServer.cs` that you made in step 2. Do not only delete lines: without the
+file the new maps would hang the server, and some come back from the stock list that Rock's file loads first.
 
 ## Did it work?
 
-On the first map the lines come when the first player joins. After a map change they come when the first vehicle drops
-in. For `DM_Impact` they should be these:
+The lines come when somebody joins. If everybody was on the server already when the map changed, they come when the first
+vehicle drops in. For `DM_Impact` they should be these:
 
 ```
 horsemenNavs: YellowBase at -736 768
@@ -79,10 +82,11 @@ horsemenNavs: 5 nav points round 482.5 209
 |---|---|
 | `4 bases found, 0 made` | the map has its own bases; nothing was changed |
 | `RocksHorsemen.cs is not loaded` | the new line stands above Rock's, or his file is missing |
-| `the bases stand in a ring` | the map has no two drop points far enough apart. The Horsemen drive about 480 m from the middle. That may be outside a small arena: choose places yourself |
+| `the bases stand in a ring` | the script found no two drop points far enough apart. The Horsemen drive about 480 m from the middle. That may be outside a small arena: choose places yourself |
 | `0 bases found, 0 made` | a name in your list is misspelt: the names are `YellowBase`, `RedBase`, `BlueBase`, `PurpleBase` |
 | `fewer than two bases` | the same, or you gave one place only. The Horsemen drive in a ring round the middle instead |
-| `of 0 drop points` | the map's drop points have no names that a script can find: choose places yourself |
+| `of 0 drop points` or `of 1 drop points` | the map may have more, but the script cannot tell them from other things. The Horsemen then circle one place: choose places yourself |
+| `GetTeam: Object ... is not a vehicle or staticshape` | nothing is wrong: the script tells drop points without a name from other things that way |
 | nothing at all, also after a vehicle has dropped in | Rock's own hooks do not run: the line in `DMstdLib.cs` is missing, or the map replaces his callbacks. Rock's notes explain how to mend such a map |
 
 ## Which places it takes
@@ -90,7 +94,9 @@ horsemenNavs: 5 nav points round 482.5 209
 - **Bases that the map has already** always stay.
 - **The map is in the list in `horsemenNavs.cs`:** the places written there. The three maps above are in it.
 - **Any other map with two or more bases of its own:** nothing is added.
-- **The rest:** up to four of the map's drop points, far apart and none in the middle.
+- **The rest:** up to four of the map's drop points, far apart and none in the middle. On maps made by players drop points
+  often have no name. Then a building without a name can be taken for one: if a base stands in an odd place, choose the
+  places yourself.
 
 ### Choosing the places yourself
 

@@ -1,0 +1,3 @@
+hud_map_offset_x: is required with hud_map_offset_y (the maps set both)
+orders: must be a list of at least one object with the keys who and to
+triggers: must be a list of at least one object with the keys class and say

@@ -116,6 +116,11 @@ Field-by-field tables for every command are in `references/fields.md`; read the 
 order matters. `autoexec.cs` (the user's start-up file) runs `defaultPrefs.cs`, the saved `$pref::` values, when it is
 there [S]; the whole start-up order: `starsiege-cs-scripting`, `script-kinds.md` section 7.
 
+**A mod can hold several complete data sets behind one switch:** its loose `datLoad.cs` sets a `$global`
+(`$YEAR = 2797;`) and execs one loader. The loader opens the mod's volumes once, then execs the load-order file of the
+chosen set, which runs the whole order above with the mod's files in place of some stock ones (ShatteredStar's
+`SSLoad.cs`, `SSLoad2797.cs`, `SSLoad4101.cs`) [C]. Server and clients need the same set.
+
 `datVehicle.cs` defines helpers and then registers every vehicle: `buildHerc(id, techBase, "datHerc_xx.cs")`,
 `buildTank(id, techBase, file)`, `buildFlyer(id, file)`, `buildDrone(id, file)` (the stock ids with each vehicle's
 name and class: `starsiege-cs-scripting`, `script-kinds.md` section 6). `techBase` is `"H"` for every human vehicle,
@@ -148,7 +153,10 @@ vehicle data file. `newObject` with that id then makes the Herc, for a new id (4
   one goes into every client's files. What an existing vehicle or component does, the server may change, and its clients
   get the change. A client may not add anything of its own: a server disallows that, as cheating. **When you replace a
   type by another, give every player the same files:** the join looks only at how many types there are, and a player with
-  the old files would see the server's list of allowed types fall on the wrong ones [E, 1.004; not run].
+  the old files would see the server's list of allowed types fall on the wrong ones [E, 1.004; not run]. A total
+  conversion can keep the counts by reusing the stock ids: ShatteredStar's set 4101 defines exactly stock 1.004's 82
+  vehicle ids and 53 weapon ids, with other vehicles and weapons behind them; his set 2797 leaves out weapons 10 and 11,
+  so its weapon count differs [C, the ids counted; no join run].
 - **A new id defined on both sides before the join works**: the client joined and drew the new Herc [R, retail 1.000
   server, 1.003r client]. There the server defined it at the top of the map's `.cs` (run at the map's load, before
   anyone joined) and the client ran the same two lines before `joinServer`. Defined on the server only, after a client
@@ -287,6 +295,10 @@ What the code does with these [E]:
   one containee should total 1. The stock comment `total internals = …` with `# 0.12`-style notes shows how external
   `max_dmg` values were set.
 - **`defaultWeapons` / `defaultMountables`** give one id per hard point / mount point, in id order.
+  A data file is a script, so it can roll a loadout: Orogogus's `MI_datHerc_cy_goad.cs` (Mercenaries, Inc. 0.0.6) picks
+  each weapon and part by `randomInt()` against a table of odds and ends with `defaultWeapons(%weapon1, %weapon2);`. The
+  roll happens when the file runs, there once per server session, so every vehicle of that id is alike until then [C;
+  not run].
 - **`hercAI`** names four Bayesian-network files: fire, target part, maneuver, retreat. **Leave the fourth name out and
   the vehicle's AI never retreats by itself** [E, 1.004; not run]: of the stock Hercs and tanks only the Prometheus is
   so (`datHerc_cy_prom.cs`, the name behind a `#`) [S]. Stock flyers pass an empty name, `flyerAI ( "" );` [S], and no
@@ -345,13 +357,18 @@ weaponAmmo(projectileId, maxAmmo, startAmmo, roundsPerVolley);     // ammunition
   the trigger, so a delay belongs on the second and third line [both E, retail 1.000 and 1.004; not run]. By this
   reading the Shadow Army Mod's weapons 158 (`IDWEA_HRNT`) and 159 (`IDWEA_LILP`), 5 lines each with `roundsPerVolley` 5
   [C], fire three projectiles and spend five rounds, and the 15 and 30 s on the first line of the Dark Lord mod's
-  weapons 1, 3 and 245 (`datWeaponDLord.cs`) [C] do nothing.
+  weapons 1, 3 and 245 (`datWeaponDLord.cs`) [C] do nothing, though its author meant them to: the depot text of 245
+  promises "Suicide Weapon, 30 Second Delay." (`Darklord.Strings.cs`) [C].
 - **The offset columns** are X, Y and Z in Dynamix's column comment. X is 0 on every stock line, Y 1 to 3.3 on the
   weapons 101–150 and 11 to 18 on the big guns (1, 9, 12, 20, 21), Z 0 to 1.5 [S], so Y reads as the distance along the
   barrel and Z as the height (a reading). Community mods also give missile weapons two or three lines, mostly with
   `roundsPerVolley` equal to their number, and set tubes side by side with X: the Dark Lord mod's launcher 120 has
   `weaponShot(0.00, 2.00, 1.00);` `weaponShot(0.50, 1.00, 1.00, 0.33);` `weaponShot(-0.50, 1.00, 1.00, 0.66);` and
   `weaponAmmo(32, 60, 60, 3);` [C; not run].
+  **The offsets may be hundreds of metres: the shot then starts there, not at the barrel.** The same mod makes its
+  airstrikes so: the first line of weapon 133 is `weaponShot(20.00, 500.00, 500.0);`, about 500 m ahead and 500 m up, and
+  weapon 3, "Rains Bolts from the Sky.", has the offsets 20, -50, 1000 [C; not run]. The offset turns
+  with the weapon's mount, so the place moves with the aim [E, retail 1.000; not run].
 - **More than three shots in a row:** the reload counts from the trigger, for an ammunition weapon too, and a firing
   takes all of `roundsPerVolley` at that moment; with fewer rounds left it still fires every line [E, retail 1.000; not
   run]. So three lines at 0, 0.2 and 0.4 s, a `reloadTime` of 0.6, `roundsPerVolley` 3 and the trigger held should give
@@ -363,8 +380,12 @@ weaponAmmo(projectileId, maxAmmo, startAmmo, roundsPerVolley);     // ammunition
 - **An energy weapon's shot does the projectile's `Damage` × charge / `chargeLimit`, and spends the whole charge.**
   Once its reload time has passed it may fire from a charge of 0.25 units on (units, not a share of the limit), so a
   lower `chargeRate` makes weaker shots, not only slower ones. Charge is drawn from the vehicle's reactor pool [E,
-  retail 1.000 and 1.004; not run]. The stock header says charge rate is half the charge limit over the reload time
-  [S].
+  retail 1.000 and 1.004; not run].
+- **For a new weapon copy a neighbouring weapon's numbers, not the notes in the file:** the stock numbers do not follow
+  them. `// charge rate is 1/2 charge limit over reload time`: `chargeRate` × `reloadTime` / `chargeLimit` is 0.67 to
+  1.00 for the energy weapons a player fits (101–113, 142, 150), and 0.5 only for weapons 6 and 8. `// reload time is
+  half lock time`: it is 0.67 to 0.80 of it for the missile packs (124–133, 147), and half only for 2, 7, 10 and 11 [S,
+  1.004, counted].
 - **Weapon ids:** most stock weapons are 101–150; ids 1–4, 6–15, 20 and 21 are special or turret weapons (5 is
   commented out in the stock file): 1 Nike siege gun, 2 artillery missile launcher, 4 Electrohull, 10 laser-guided
   bomb, 11 Hades, 20/21 artillery guns. Electrohull exists twice: as weapon 4, an internal energy weapon fired
@@ -379,7 +400,8 @@ weaponAmmo(projectileId, maxAmmo, startAmmo, roundsPerVolley);     // ammunition
   section 6].
 - **Weapon 146, the "FOG" (Finger of God), is commented out in stock `datWeapon.cs`.** Dynamix's note there says that
   its beam "will originate from the sky" [S], but nothing in the game does that: with the lines switched on it is an
-  ordinary beam from the vehicle, with no weapon to be seen on it [E, 1.004; not run].
+  ordinary beam from the vehicle, with no weapon to be seen on it [E, 1.004; not run]. The Dark Lord mod's version of it,
+  weapon 1, uses the offsets instead: 0, -1000, 2000 (The offset columns, above) [C; not run].
 - **Both stock Banshees, 9 (`datFlyer_tr_bans.cs`) and 110 (`datFlyer_kn_bans.cs`), have no default computer** [S]: two
   `M` wing hard points, 0 with `hardPointSpecial( 10 )` and 1 with `hardPointSpecial( 11 )`;
   `defaultWeapons( 127, 127 )` (Sparrow Missile Pack 10 on both); `defaultMountables( 100, 200, 0, 926 )` (9: engine,
@@ -409,6 +431,10 @@ only); `NewBeam` with range and beam length. All carry `Damage`, the blast radiu
 `Effect_v_Armor`, then shapes (bitmaps for `NewBeam`) and impact ids. `references/fields.md` has each kind's columns.
 
 - **A `NewBeam` damages only the one object it hits:** its blast radius column is not used [E, 1.004; not run].
+- **A weapon that repairs its target has a negative `Damage` in its projectile line.** The two in the script collection
+  are `NewBeam`s with `Passthru_Shield` 1.00, so that the shield does not stop them: the Dark Lord mod's Heal Probe (-30,
+  range 40 m, "Heals target in small increments.") and the Cure Laser, projectile 51 (-500 in the Shadow Army Mod) [C;
+  not run]. Leave the weapon's own `Damage` in `newWeapon` positive: that is what the weapon itself withstands (above).
 - **Every `newMissile` tracks** ("missiles are tracking", `datProjectile.cs`) [S]. Its `Track Type` letter says by
   what [S]: `H` thermal (Pit Viper 24, Shrike 28), `R` radar (Sparrow 25, Swarm 26, Minion 27, the artillery missile
   41, Aphid 47); the depot texts say it in words ("Missile tracking type: Thermal", `Sim.Strings.cs`). An ECM jammer
@@ -527,7 +553,8 @@ mass:
 
   The others follow the same pattern: `IDMNT_CMP_HUM2`/`3`, `IDMNT_CMP_CYB1`-`3`, bitmaps `hu_computerM_`,
   `hu_computerL_`, `cy_computerS_` ..., description `IDCSPEC_CMP_...`; combat value 25, 100, 150 (human), 75, 150, 200
-  (cybrid); damage 400, 450, 500. A new computer is such a block with an unused id in 800–925 and tags of its own
+  (cybrid); mass 1.0, 1.5, 2.0 (human), 0.5, 1.0, 1.5 (cybrid); damage 400, 450, 500; mount size `S` for all six, so any
+  of them fits the smallest computer mount. A new computer is such a block with an unused id in 800–925 and tags of its own
   (above).
 
 ### Effects traced in the code
@@ -546,6 +573,8 @@ mass:
   about 5 s, not 2.5 [E, 1.004; not run]. It is less when the reactor is short of energy. By the same sum the stock
   rocket booster would last 130 / (15 - 5), 13 s: a calculation, the code was read for the turbine only. The depot
   texts fit: "a short high speed burst" (turbine), "for extended duration" (rocket) (`Sim.Strings.cs`) [S].
+  A negative `boostRatio` is one mod's way to a brake: `newBooster( 880, RocketBooster, -1.5, 15, 15, 5 );`, named
+  Retrorockets (`4101IntMounts.cs`, ShatteredStar, Mercurial, Stormtrooper and others) [C; not run].
 - `newReactor`'s `Meltdown` is read as a whole number: stock's 386.25 counts as 386 [E, 1.004]. Not known: what it does
   in play.
 
@@ -553,7 +582,8 @@ mass:
 
 1. `datProjectile.cs`: add a projectile under its kind with an unused id from 1 to 63 (copy a similar line). The id
    goes to the clients in 6 bits [E, 1.004; not run]; stock's highest is 60 [S], and no mod of the script collection
-   goes past 63 [C].
+   goes past 63 [C]. Starsiege Nova's own cap is 127 (`//Projectile ID cap is 127`, PlagueDog, `Nova_NetLib.cs`) [C]; for
+   the stock game stay at 63.
 2. `datWeapon.cs`: add a block with an id above every existing one, never below 100 (such a weapon fits no ordinary
    hard point: A vehicle file, Hard points); point `weaponEnergy` or `weaponAmmo` at the new projectile id.
 3. Tags: `IDWEA_x` (short name), `IDWDESC_x` (long name) and `IDSPEC_WEA_x` (the depot text). Two ways [C]:
@@ -569,7 +599,10 @@ mass:
    together (your strings file included), so cross-file ids and tags are checked.
 
 **When you take a weapon mod out, take its vehicle files out of `Vehicles\` too:** a file that names a weapon your data
-files do not define crashes the game that loads it [E, 1.004; not run].
+files do not define crashes the game that loads it [E, 1.004; not run]. Two mods' notes warn of it too, for components
+as well ("SS crashes when a vehicle is selected that has components not defined to the current version you are playing",
+Ocean's Mod; Krystal Mod) [C]. So tell your players to delete such vehicles when they remove the mod, and, as Ocean's Mod
+asks, to put the mod's name into the name of each.
 
 The community guide's own worked example forgets to repoint `weaponEnergy` at its new projectile; check that link every
 time.
@@ -679,7 +712,11 @@ corpus define ids no stock file has). The steps:
 - `defaultVehicles.cs`, `registerObjects.cs`: the vehicle list and the mission editor's object menu
   (`ME::RegisterObject(category, text, ME::CreateObject, name, Class, args...);`; `ME::RegisterObject(category,
   $separator);` draws a line between entries) [S, 1.004]. `winMissionEditor.cs` still has the older form,
-  `MissionRegObject(...)` [S].
+  `MissionRegObject(...)` [S]. **To add your own shapes or vehicles to the menu,** add such lines to a copy of
+  `registerObjects.cs` and put it loose in the game folder:
+  `ME::RegisterObject( "Special Vehicles", "Rebel Bike", ME::CreateObject, Tank, Tank, 138 );` (Buzzbum's map mod; 138 is
+  a vehicle id) [C]. A category name that is not there yet becomes a new category. Give each entry of a category its own
+  text: of two with the same text both run the later one [S, `editor.cs`, read; not run].
 
 ## Checklist for an edit
 

@@ -1,0 +1,42 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "TDM_Edited",
+   "own_mis": true,
+   "script": {
+    "ai_respawns": {
+     "groups": [
+      {
+       "group": "MissionGroup/AI/blue",
+       "place": "redrop",
+       "squad": true,
+       "way": "pod"
+      }
+     ]
+    },
+    "game_type": "tdm",
+    "hud_map_offset_x": 120,
+    "hud_map_offset_y": -340,
+    "orders": [
+     {
+      "to": "MissionGroup/AI/path",
+      "who": "MissionGroup/AI/red"
+     }
+    ],
+    "teams": [
+     "red",
+     "blue"
+    ],
+    "triggers": [
+     {
+      "class": "myGate",
+      "say": "Somebody is here."
+     }
+    ]
+   }
+  }
+ ],
+ "type": "map"
+}

@@ -2,7 +2,7 @@
 //
 // An example map for respawnLib.cs. GAME TYPE: the players together against three groups of Cybrids.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-22; the one who gets out of the ship: 2026-12-23
+// starsiege-scripting, 2026-12-22; the one who gets out of the ship: 2026-12-23; the squad: 2026-12-24
 //
 // TO INSTALL (the server only; a stock 1.004 client joins without a download)
 //   1. Copy multiplayer\DM_Cold_Titan_Night.mis, unchanged, to multiplayer\TDM_Respawns.mis.
@@ -12,13 +12,16 @@
 //
 // WHAT HAPPENS: everybody is Yellow and starts in the yellow base. Round it stand three groups of Cybrids, two of
 // three and one of four. Each group comes back in its own way:
-//   south (506 m)            half a minute after a death they simply stand there again, each at its post
+//   south (506 m)            half a minute after a death they simply stand there again. These three are a squad: one
+//                            leads, the others stay in formation behind it, and one that is back joins them again
 //   north-west (626 m)       half a minute after a death, in drop pods, at one of three markers
 //   north-east (927 m)       in a dropship. It sets out when all four are dead (or three minutes after the first death,
 //                            with those that are) and should have unloaded about a minute later, south-west of their
 //                            posts. Shoot it down before that, and the Cybrids aboard never come,
 //                            but for one: it jumps out if the ship is still high in the air
 // Where a player drops in, a fireball comes down too. It leaves nothing on the ground.
+// "redrop", the usual place on a map with drop points of the vehicles' own team, is shown in TDM_Squads.cs. Here every
+// group has a post of its own, away from Purple's drop points.
 // When the last player leaves the server, the map ends: the next one who comes finds all three groups again.
 
 $missionName = "TDM_Respawns";
@@ -50,7 +53,7 @@ function setDefaultMissionOptions()
 function onMissionLoad()               // cs_lint: ok, as in the stock maps: it leaves out missionStdLib.cs's log line
 {
    cdAudioCycle("SS3", "SS4", "Watching");
-   setGameInfo("<F2>GAME TYPE:<F0>  All players against the Cybrids\n\n<F2>MISSION:<F0>  TDM_Respawns\n\nThree groups of Cybrids stand round the yellow base. Destroyed ones come back:\n\nSOUTH, by the wreck of the big ship: after " @ $rwn_wait @ " seconds they stand there again.\nNORTH-WEST: after " @ $rwn_wait @ " seconds, in drop pods. Look up.\nNORTH-EAST: when all four are destroyed, a dropship sets out with them. It needs about a minute. Shoot it down before it has unloaded, and those Cybrids never come back. But hit it high up and one of them jumps out.");
+   setGameInfo("<F2>GAME TYPE:<F0>  All players against the Cybrids\n\n<F2>MISSION:<F0>  TDM_Respawns\n\nThree groups of Cybrids stand round the yellow base. Destroyed ones come back:\n\nSOUTH, by the wreck of the big ship: after " @ $rwn_wait @ " seconds they stand there again. They are a squad with a leader.\nNORTH-WEST: after " @ $rwn_wait @ " seconds, in drop pods. Look up.\nNORTH-EAST: when all four are destroyed, a dropship sets out with them. It needs about a minute. Shoot it down before it has unloaded, and those Cybrids never come back. But hit it high up and one of them jumps out.");
 }
 
 function onMissionStart()
@@ -58,10 +61,11 @@ function onMissionStart()
    titanSounds();
 
    // The places are drop points of the stock .mis, so a vehicle can stand there.
-   %walk = rwnmap_group("rwnmap_walk", -463, 814);
-   %pods = rwnmap_group("rwnmap_pods", -491, 1825);
-   %ship = rwnmap_group("rwnmap_ship", 600, 1688);
-   rwnmap_make(%ship, 21, 600, 1648);     // a fourth: with $rwn_shipLoad at 4 a ship carries the whole group
+   // false: the squad gets no Guard order of the map's own; true: each vehicle guards its place
+   %walk = rwnmap_group("rwnmap_walk", -463, 814, false);
+   %pods = rwnmap_group("rwnmap_pods", -491, 1825, true);
+   %ship = rwnmap_group("rwnmap_ship", 600, 1688, true);
+   rwnmap_make(%ship, 21, 600, 1648, true);     // a fourth: with $rwn_shipLoad at 4 a ship carries the whole group
 
    // three markers in a group: a pod comes down at one of them
    %spots = newObject("rwnmap_spots", SimGroup);
@@ -75,6 +79,8 @@ function onMissionStart()
    %landing = rwnmap_spot("MissionGroup", 472, 1556);
 
    rwn_add(%walk, "normal", "", "");
+   rwn_squad(%walk, "");               // the formation "Delta"; this group gets no order of the map's own: the
+                                       // squad's first orders come from rwn_squad()
    rwn_add(%pods, "pod", %spots, "");
    rwn_add(%ship, "ship", %landing, "");
 }
@@ -162,18 +168,18 @@ function vehicle::onDestroyed(%destroyed, %destroyer)
    rwn_onDestroyed(%destroyed);
 }
 
-// Three Cybrids 40 m apart: Goad, Shepherd, Seeker.
-function rwnmap_group(%name, %x, %y)
+// Three Cybrids 40 m apart: Goad, Shepherd, Seeker. %guard true: each gets a Guard order on its place a second later.
+function rwnmap_group(%name, %x, %y, %guard)
 {
    %g = newObject(%name, SimGroup);
    addToSet("MissionGroup", %g);
-   rwnmap_make(%g, 21, %x, %y);
-   rwnmap_make(%g, 22, %x + 40, %y);
-   rwnmap_make(%g, 20, %x - 40, %y);
+   rwnmap_make(%g, 21, %x, %y, %guard);
+   rwnmap_make(%g, 22, %x + 40, %y, %guard);
+   rwnmap_make(%g, 20, %x - 40, %y, %guard);
    return %g;
 }
 
-function rwnmap_make(%group, %type, %x, %y)
+function rwnmap_make(%group, %type, %x, %y, %guard)
 {
    %v = newObject("rwnmap_cybrid", Herc, %type);
    setTeam(%v, *IDSTR_TEAM_PURPLE);
@@ -181,7 +187,8 @@ function rwnmap_make(%group, %type, %x, %y)
                                        // no group sets out for the yellow base by itself
    addToSet(%group, %v);               // inside MissionGroup: the next mission load deletes it
    setPosition(%v, %x, %y, getTerrainHeight(%x, %y) + 5);
-   schedule("rwnmap_guard(" @ %v @ ", " @ %x @ ", " @ %y @ ", " @ $rwn_serial @ ");", 1);
+   if (%guard)
+      schedule("rwnmap_guard(" @ %v @ ", " @ %x @ ", " @ %y @ ", " @ $rwn_serial @ ");", 1);
 }
 
 function rwnmap_guard(%v, %x, %y, %serial)

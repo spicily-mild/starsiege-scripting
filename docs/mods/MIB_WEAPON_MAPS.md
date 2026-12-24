@@ -19,6 +19,12 @@ are not included:** "The files" says which downloads hold them.
 The names are those of the map pack's readme. The files are from 2000 and 2001; one Flag Tag script is from 2003. All
 of this was read in the files. **It was not checked in a running game.**
 
+### Not on this page
+
+Com. Sentinal's plasma cannon maps (`ES2_Plasma_Cannons.cs`, `STUN_Heavens_Peak.cs`) are not on this page. Their shot is
+a shape that a script moves towards its target every 0.1 seconds; the scripting skill's [`moving-things.md`](../../skills/starsiege-cs-scripting/references/moving-things.md), section 5,
+shows how.
+
 ## Before you start
 
 - Only the server installs anything, except for `FTAG_Volcano`: players need its terrain file.
@@ -73,7 +79,7 @@ Skip **Evidence and details** on a first read. New to the language? Start with [
 | `Server_Spyder_Mines.cs`, `Server_Repulsor_Mines.cs`, `Server_Energy_Fields.cs` | the same, for deathmatch | the game folder |
 | `Server_Spyder_Mines_CTF.cs`, `Server_Repulsor_Mine_CTF.cs`, `Server_Energy_Field_CTF.cs` | for the CTF forms | the game folder |
 | `Server_Spyder_Mines_TDM.cs` | SPYDER with two teams | the game folder |
-| `repath.cs` | lets maps use campaign terrain, says the readme | `multiplayer\` |
+| `repath.cs` | lets maps use campaign terrain, says the readme | the Starsiege folder (the readme says `multiplayer\`: see below) |
 
 `FTAG_Volcano` is the exception. It is in `MIB_Terrain_MapPack.zip`, with its own terrain file, `DM_Volcanoe.ted.vol`.
 
@@ -104,7 +110,8 @@ b0d5a1615a79d222aa7a917809284522fec4fcec515095f461c07ddc1f6edf58  FTAG_Volcano.c
 
 ## Installing and running
 
-1. Copy the maps you want, `.cs` and `.mis`, and `repath.cs` into `multiplayer\`.
+1. Copy the maps you want, `.cs` and `.mis`, into `multiplayer\`. Copy `repath.cs` into the Starsiege folder, beside
+   `Starsiege.exe`. Make a backup of one that is there already. It counts from the next start.
 2. Copy the mode's server file into the game folder.
 3. Open it and look at the name, the time limit and the list of maps.
 4. Start a dedicated server with that file. [`SERVERS_AND_LIFECYCLE.md`](../SERVERS_AND_LIFECYCLE.md) says how.
@@ -124,7 +131,10 @@ of them. It holds the players' names and their network (IP) addresses.
 <details>
 <summary>Evidence and details</summary>
 
-- Step 1 is the readme's for `repath.cs`: "in the multiplayer folder along with all the maps" [C].
+- **Where `repath.cs` goes:** the readme says "in the multiplayer folder along with all the maps". But stock
+  `console.cs` runs `repath` before `multiplayer` is on the search path, and the game looks for it first in the game
+  folder and `scripts\` [S, E; read, not run]. Slade's campaign packs put the same kind of file into the Starsiege
+  folder [C].
 - Every map of packs 5 and 6 names a stock terrain in its `.mis`, multiplayer or campaign. The rule on terrain files:
   [`SERVERS_AND_LIFECYCLE.md`](../SERVERS_AND_LIFECYCLE.md), "When a player cannot join".
 - `Server_Spyder_Mines_TDM.cs` runs the five DM maps with Red and Blue. The other modes have no TDM server file.
@@ -176,7 +186,8 @@ schedule("damagearea("@%scanned@",0,0,0,150,875);",%time);
 - The score is the stock deathmatch sum plus `.boomkill`. A stock kill is worth 3 too [S].
 - `structure::onScan()` has no team check: a player can hit their own team's buildings.
 - Some maps carry extras of the stock map they were made from: special pads, turrets, a teleport.
-  `ION_Particle_Accelerator` has triggers that push a vehicle for some seconds with blasts of no damage.
+  `ION_Particle_Accelerator` has triggers that push a vehicle for some seconds with blasts of no damage
+  ([`commands.md`](../../skills/starsiege-cs-scripting/references/commands.md), section 2, `damageArea`).
 
 </details>
 
@@ -472,6 +483,9 @@ In the CTF forms, above the `exec`:
 
 `FTAG_Volcano` has its settings at the top: `$volcano` (eruptions on or off), `$minEruptTime` and `$maxEruptTime` (120
 and 180 seconds between two), `$rocks` (6 in each), `$rockFireRate` (0.25 seconds between rocks) and `$sinkSpeed` (0.3).
+
+`$sinkSpeed` is how far a vehicle in the lava sinks at each contact, in metres. Each contact also does damage. A vehicle
+that leaves the lava is put back on the ground. One that leaves it inside the crater and below the rim is destroyed.
 
 ## How it hooks into the game
 

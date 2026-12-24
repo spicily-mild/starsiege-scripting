@@ -89,7 +89,9 @@ What it reports per file (E = error, W = warning, N = a note: no fault, and not 
   W  wrong number of arguments, for commands whose range is known (min_args/max_args columns of
      the commands CSV; basis 'traced' = read from the handler, 'usage' = the engine's usage text,
      'sweep' = the usage line retail 1.000 prints when the command is called with no arguments)
-  W  "MissionGroup/..." paths that do not exist in the mission file
+  W  "MissionGroup/..." paths that do not exist in the mission file and that the script does not make itself
+  W  a bare word where a %local of that name was meant: %n[count], player.kills; a walk through a group that deletes some
+     objects and asks for the next one with the deleted object; randomTransport() with the seven arguments of the betas
   W  what game runs showed (1.003r and 1.004): a multiplayer script that makes vehicles and never deletes
      MissionCleanup's members (they survive every mission change); a newObject vehicle the file never
      places (it starts under the map); getPosition of a just-made vehicle right after placing it; a function that
@@ -129,7 +131,7 @@ import sys, os, re, csv, json, argparse, difflib, glob
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)                                           # for mis_tree and cs_read
 
-VERSION = '1.8'
+VERSION = '1.9'
 
 # ======================================================================================================================
 # HOW THIS FILE IS LAID OUT
@@ -536,6 +538,64 @@ def bare_local(s):
                              % (word, op, word, word, word))
 
 
+@rule('bare-index', 'W', "$a[count] where $a[%count] was meant: a bare word as the index, beside a %local of that name", parse=True)
+def bare_index(s):
+    """A bare word in [ ] is a key like any other, and Dynamix and the community use such keys on purpose: $worldTypes[%wi, palette, %si]
+    beside a %palette (stock newMission.cs), $Stack[%var, count]. So only a word that is the whole index is looked at, in a function where
+    the %local of that name counts, or stands in the brackets of the same array; and not where the file gives that very entry a value
+    ($list[count] = 0; beside $list[%count] is a list that keeps its length)."""
+    if not re.search(r'\[\s*[A-Za-z_]\w*\s*\]', s.masked): return
+    def base(toks, i):                                                    # the array in front of the [ at i: %n, $list, .kills
+        if i > 0 and toks[i - 1][0] == 'var': return toks[i - 1][1].lower()
+        return '.' + toks[i - 1][1].lower() if i > 1 and toks[i - 1][0] == 'id' and toks[i - 2][:2] == ('op', '.') else None
+    def entries(toks):                                                    # (place of the [, array, the one token between the brackets)
+        return [(i, base(toks, i), toks[i + 1]) for i in range(1, len(toks) - 2)
+                if toks[i][:2] == ('op', '[') and toks[i + 2][:2] == ('op', ']') and base(toks, i)]
+    def changed(toks, i): return i < len(toks) and toks[i][0] == 'op' and toks[i][1] in ('=', '++', '--') + ASSIGN_OPS
+    given = {(b, t[1].lower()) for i, b, t in entries(s.toks) if t[0] == 'id' and changed(s.toks, i + 3)}
+    for f, toks in function_tokens(s):
+        mine = entries(toks)
+        for i, b, t in mine:
+            low = t[1].lower(); local = '%' + low
+            if t[0] != 'id' or (b, low) in given: continue
+            values = values_given(toks).get(local)
+            if values is None and local not in [p.lower() for p in f['params']]: continue
+            counts = values and any(v is None or any(x[1].lower() == local for x in v if x[0] == 'var') for v in values)      # %count++, %count = %count + 1
+            if not counts and not any(b == b2 and t2[0] == 'var' and t2[1].lower() == local for _, b2, t2 in mine): continue
+            shown = toks[i - 1][1] if b[0] != '.' else '.' + toks[i - 1][1]
+            yield t[2], ("%s[%s]: '%s' is a bare word, which the game reads as the text \"%s\" [E]: this is the one entry named \"%s\", which the file never "
+                         "sets, not the entry whose number is in %%%s. Write %s[%%%s]" % (shown, t[1], t[1], t[1], t[1], t[1], shown, t[1]))
+
+
+@rule('bare-dot', 'W', "player.x where %player.x was meant: a bare word before a dot, beside a %local or parameter of that name", parse=True)
+def bare_dot(s):
+    """A bare name before a dot is right for an object at the root of the tree: a data block (missionObjective1.status), or what the
+    file made under that name [R, 1.004 and 1.000]. Not judged: a name that the file gives to an object or a block."""
+    if not re.search(r'(?<![\w%$.:\]])[A-Za-z_]\w*\s*\.\s*[A-Za-z_]', s.masked): return
+    for f, toks in function_tokens(s):
+        local = {p.lower() for p in f['params']} | {v for v in values_given(toks) if '.' not in v}
+        told = set()
+        for i in range(len(toks) - 2):
+            low = toks[i][1].lower()
+            if (toks[i][0] != 'id' or '%' + low not in local or toks[i + 1][:2] != ('op', '.') or toks[i + 2][0] != 'id' or low in told
+                    or i and toks[i - 1][:2] == ('op', '.') or low in names_in_file(s)): continue
+            told.add(low)
+            yield toks[i][2], ("%s.%s: '%s' is a bare word, the name of an object, and not %%%s. With no object of that name it reads False, and the console shows "
+                               "'Could not locate object: %s' [R, 1.004 and 1.000]. Write %%%s.%s if the variable was meant (right as it stands only when an object "
+                               "outside MissionGroup is called %s)" % (toks[i][1], toks[i + 2][1], toks[i][1], toks[i][1], toks[i][1], toks[i][1], toks[i + 2][1], toks[i][1]))
+
+
+def names_in_file(s):
+    """The names the file gives to objects and data blocks, lower case: newObject("Name", ...), loadObject("Name", ...), cloneObject and
+    renameObject(object, "Name"), Class Name { ... };"""
+    def look():
+        out = {d['name'].lower() for d in s.facts['datablocks']}
+        for n, at in (('newobject', 0), ('loadobject', 0), ('renameobject', 1), ('cloneobject', 1)):
+            out.update(a[at][0][1].lower() for _, a in calls_in(s.toks, n) if len(a) > at and len(a[at]) == 1 and a[at][0][0] in ('id', 'str'))
+        return out
+    return s.memo('names_in_file', look)
+
+
 @rule('redefined', 'W', "a function defined twice in one file: the later one replaces the earlier", parse=True)
 def redefined(s):
     """Only definitions at the top of the file: one inside a function or an if/while/for takes effect only when that
@@ -689,6 +749,35 @@ def arg_count(s):
             yield c['line'], "'%s' is called with %d argument(s); it takes %s (%s%s)" % (
                 c['name'], c['argc'], want, src,
                 ': ' + usage if usage and basis in ('usage', 'improved') else '; the call: ' + form if form else '')
+
+
+TRANSPORT = re.compile(r'\bfunction\s+randomTransport\s*\(([^)]*)\)', re.I)
+
+
+@rule('random-transport', 'W', "randomTransport() with a number of arguments other than five: the vehicle can land in another place")
+def random_transport(s):
+    """The function of multiplayerStdLib.cs: five in 1.000 to 1.004, seven in the betas (a height after each corner) [S]. A definition in the script,
+    in a file it execs from its folder or in one that loads it answers instead: its number of parameters counts."""
+    if not re.search(r'(?i)\brandomTransport\s*\(', s.raw): return
+    m = next((m for text in (s.masked, _blank_comments(s.execd), _blank_comments(s.loaded_with)) for m in [TRANSPORT.search(text)] if m), None)
+    if m and len([p for p in m.group(1).split(',') if p.strip()]) != 5: return
+    form = "randomTransport(%vehicleId, %x1, %y1, %x2, %y2)"
+    calls = [(c['line'], c['argc'], c.get('argtoks')) for c in calls_to(s.calls, 'randomTransport') if 'argc' in c and not c.get('method')]
+    for line, n, toks in calls + [(line, len(a), None) for line, a in built_calls(s, 'randomtransport')]:
+        if n == 5: continue
+        if n >= 7:
+            right = "randomTransport(%s)" % ', '.join(text_of(toks[k]) for k in (0, 1, 2, 4, 5)) if n == 7 and toks and all(toks) else form
+            yield line, ("randomTransport() is called with %d arguments and takes five in 1.000 to 1.004: %s; it finds the height itself [S]. The betas' took seven, with a "
+                         "height behind each corner [S]. Given those seven, the first height is taken for x2 and the second x for y2, so the vehicle lands in another place [S; "
+                         "read, not run]. Leave the two heights out: %s" % (n, form, right))
+        elif n == 6:
+            yield line, "randomTransport() is called with 6 arguments and takes five: %s [S]; the sixth is left out. Is one of them a height? It finds the height itself" % form
+        else:
+            if n == 4 and toks and all(toks):                              # x, y and a third that is x again (CraterBase.cs) or below x: randomInt() gives x, and y when y is not below 0 [R, 1.004]
+                x, y, z = (re.fullmatch(r'-?\s*\d+(\.\d*)?', text_of(k)) for k in toks[1:])
+                if y and y.group()[0] != '-' and (text_of(toks[1]) == text_of(toks[3]) or x and z and float(z.group().replace(' ', '')) <= float(x.group().replace(' ', ''))): continue
+            yield line, ("randomTransport() is called with %d argument(s) and takes five: %s [S]. What is missing is empty, and the third value is x2, not a height, so the vehicle can land in another place [S; read, not run]. "
+                         "For one fixed place give it twice: randomTransport(%%vehicleId, %%x, %%y, %%x, %%y), as stock DM_State_of_Confusion.cs does [S]" % (n, form))
 
 
 @rule('not-in-1000', 'W', "with --exe 1000: a command that retail 1.000 does not have")
@@ -2262,6 +2351,76 @@ def position_same_tick(s):
                 break
 
 
+TWICE = {'say', 'healobject', 'damageobject', 'newobject', 'loadobject', 'clonevehicle', 'schedule', 'filewrite', 'chat'}      # calls that a second pass makes twice
+
+
+@rule('delete-walk', 'W', "a walk that deletes some of a group's objects and asks for the next with the deleted one: those it keeps are counted again", parse=True)
+def delete_walk(s):
+    """getNextObject(group, object) gives the FIRST object of the group when the one named is not in it [E, 1.000 and 1.004], and deleteObject() takes the
+    object out at once [E, 1.000; the cleaning loop that asks with 0 after each delete: R, 1.004 and 1.000]. So the walk begins again. A walk that deletes everything it meets ends as it should (DM_MonteCarlo.cs, the
+    Nightfall maps) [C], and so does one that does nothing with those it keeps: neither is reported. Reported: what is kept is counted, or something is done
+    to it that shows (TWICE), at every new beginning. A walk that is left right after the delete (break, return) asks nothing more."""
+    if not re.search(r'(?i)\bdeleteObject\s*\(', s.masked) or not re.search(r'(?i)\bgetNextObject\s*\(', s.masked): return
+    for f, toks in function_tokens(s):
+        dels = [(i, a[0][0][1].lower()) for i, a in calls_in(toks, 'deleteobject') if len(a) == 1 and len(a[0]) == 1 and a[0][0][0] == 'var']
+        asks = {i: a[1][0][1].lower() for i, a in calls_in(toks, 'getnextobject') if len(a) == 2 and len(a[1]) == 1 and a[1][0][0] == 'var'}
+        if not dels or not asks: continue
+        at, loops = branches(toks), []
+        for i in range(len(toks)):
+            if toks[i][:2] not in (('kw', 'while'), ('kw', 'for')): continue
+            head = close_of(toks, i + 1)
+            if head is None or head + 1 >= len(toks): continue
+            if toks[head + 1][:2] == ('op', '{'): end = close_of(toks, head + 1) or len(toks) - 1
+            else:                                                          # one statement with no braces
+                depth, end = 0, head + 1
+                while end < len(toks) - 1 and not (depth == 0 and toks[end][:2] == ('op', ';')):
+                    depth += (toks[end][:2] in (('op', '('), ('op', '{'))) - (toks[end][:2] in (('op', ')'), ('op', '}'))); end += 1
+            loops.append((i, head, end))
+        def assigned(k): return k + 1 < len(toks) and toks[k + 1][:2] == ('op', '=')
+        limits = [(i, close_of(toks, i + 1) or i) for i in range(len(toks) - 1) if toks[i][:2] in (('kw', 'while'), ('kw', 'for'), ('kw', 'if'))]
+        limits = [(a, b) for a, b in limits if toks[a][1] != 'if' or any(t[:2] in (('kw', 'return'), ('kw', 'break')) for t in toks[b + 1:b + 3])]
+        def read(k):                                                       # the count at k is used for more than a limit (while (... && %i < 200), if (%i > 200) return;)
+            own = next((j for j in range(k, len(toks)) if toks[j][:2] == ('op', ';')), len(toks))
+            return any(t[0] == 'var' and t[1].lower() == toks[k][1].lower() and not k <= j < own and not assigned(j) and not any(a < j < b for a, b in limits)
+                       for j, t in enumerate(toks))
+        for d, var in dels:
+            inside = [l for l in loops if l[1] < d <= l[2]]
+            if not inside: continue
+            start, head, end = max(inside)                                 # the innermost
+            gone = {at[x] for x, v in dels if v == var and head < x <= end}  # every place in the loop that deletes it
+            def all_gone(p, left=8): return p in gone or left > 0 and any(len(g) > len(p) and g[:len(p)] == p and all_gone(p + (g[len(p)],), left - 1)
+                                                                          and all_gone(p + (~g[len(p)],), left - 1) for g in gone)
+            if all_gone(at[head]): continue                                # everything met is deleted, in the if as in the else
+            def with_delete(k): return any(all_gone(at[k][:n]) for n in range(len(at[head]), len(at[k]) + 1))
+            def can_follow(k): return not any(~p in at[k] for p in at[d])
+            again = None                                                   # the first thing done to the variable after the delete
+            order = [k for k in range(d + 4, end) if can_follow(k)]
+            if toks[start][1] == 'for':
+                semi = [k for k in range(start, head) if toks[k][:2] == ('op', ';')]
+                order += list(range(semi[-1], head)) + list(range(semi[0], semi[-1])) if len(semi) == 2 else []
+            else: order += list(range(start, head))
+            for k in order + list(range(head, d)):
+                if k in asks and asks[k] == var: again = k; break
+                if toks[k][0] == 'kw' and toks[k][1] in ('return', 'break') and k > d and at[k] == at[d][:len(at[k])]: break
+                if toks[k][0] == 'var' and toks[k][1].lower() == var and assigned(k) and not any(j in asks and asks[j] == var for j in range(k, min(k + 4, len(toks)))): break
+            if again is None: continue
+            done = None                                                    # what is done with those that are kept
+            for k in range(head + 1, end):
+                if with_delete(k): continue
+                if toks[k][0] == 'id' and toks[k][1].lower() in TWICE and toks[k + 1][:2] == ('op', '('): done = toks[k][1] + '() runs again'; break
+                if toks[k][0] == 'var' and toks[k][1].lower() != var:
+                    j, name = k + 1, toks[k][1]
+                    if toks[j][:2] == ('op', '['): j = (close_of(toks, j) or j) + 1; name += '[...]'
+                    if toks[j][:2] == ('op', '.') and toks[j + 1][0] == 'id': name += '.' + toks[j + 1][1]; j += 2
+                    if toks[j][0] == 'op' and toks[j][1] in ('++', '--') + ASSIGN_OPS or toks[j][:2] == ('op', '=') and any(
+                            x[0] == 'var' and x[1].lower() == toks[k][1].lower() for x in split_at(toks[j + 1:end], ';')[0]) and '[' not in name and '.' not in name:
+                        if name[0] == '$' or '.' in name or read(k): done = name + ' is counted again'; break
+            if done is None: continue
+            yield toks[d][2], ("deleteObject(%s) and then getNextObject(..., %s) at line %d: the deleted object is out of the group at once, and getNextObject() then gives the group's "
+                               "first object again [E, 1.000 and 1.004; not run]. So the walk begins anew after every delete, and the objects it keeps are met once more: %s "
+                               "for each. Put what is to be deleted into an array first and delete it after the walk" % (toks[d + 2][1], toks[d + 2][1], toks[again][2], done))
+
+
 @rule('exec-written-file', 'W', "exec of a file the script itself writes, with no appendSearchPath()")
 def exec_written_file(s):
     """exec of a file the same script writes with fileWrite, with no appendSearchPath(): the new file is not found."""
@@ -2370,7 +2529,7 @@ def mission(s):
 @rule('mission-path', 'W', "a \"MissionGroup/...\" path that is not in the mission file")
 def mission_path(s):
     """Complete "MissionGroup/..." path strings against the mission's object tree; a string that ends in / or that is
-    the start of a known path (completed by @ or strcat) is not judged."""
+    the start of a known path (completed by @ or strcat) is not judged, nor one that the script makes itself (made_paths)."""
     mf, known, error = mission(s)
     if not known: return
     seen = set()
@@ -2378,8 +2537,151 @@ def mission_path(s):
         q = norm_path(unescape(v))
         if q.startswith('missiongroup') and q not in known and q not in seen and not v.rstrip().endswith(('/', '\\')):
             seen.add(q)
-            if any(k.startswith(q) for k in known): continue
-            yield line, 'path "%s" is not in %s' % (unescape(v), os.path.basename(mf))
+            if any(k.startswith(q) for k in known) or made_by_script(s, q): continue
+            yield line, 'path "%s" is not in %s%s' % (unescape(v), os.path.basename(mf),
+                                                      ', and the script makes no object of that path (newObject() and addToSet())' if made_paths(s) else '')
+
+
+ANY = '\0'                                               # in the paths of made_paths(): a part that the text does not show
+
+
+def made_paths(s):
+    """The paths below MissionGroup that the script makes itself, lower case, ANY for each part the text does not show: an object made with
+    newObject(name, ...) or loadObject(name, ...) and put into MissionGroup, a group in it or a group made the same way with
+    addToSet(). The files the script execs from its own folder count too, and those that load it. Names and groups are followed through @, strcat(), a function's
+    %locals and parameters, $globals, and a function of the script that returns what it made."""
+    def look():
+        rest = [x for x in (s.execd, s.loaded_with) if x.strip()]
+        if not any(re.search(r'(?i)\baddToSet\s*\(', x) for x in [s.raw] + rest): return set()
+        return _made_in([t for toks in [s.toks] + [lex(x) for x in rest] for t in toks if t[0] != 'eof'])      # as one text: a map hands its names to a library's function
+    return s.memo('made_paths', look)
+
+
+def made_by_script(s, q):
+    """The path q (lower case, /) is one of made_paths(), lies below one, or is the beginning of one."""
+    for p in made_paths(s):
+        if re.fullmatch('.*'.join(re.escape(x) for x in p.split(ANY)) + '(/.*)?', q, re.S) or p.split(ANY)[0].startswith(q): return True
+    return False
+
+
+def _made_in(toks):
+    """made_paths() of one token list."""
+    n, funcs = len(toks), []                               # (name, [parameters], from, to) of every function; what stands in none is the top
+    for i in range(n - 2):
+        if toks[i][:2] == ('kw', 'function') and toks[i + 2][:2] == ('op', '('):
+            a = close_of(toks, i + 2); b = close_of(toks, a + 1) if a and a + 1 < n else None
+            if b: funcs.append((toks[i + 1][1].lower(), [t[1].lower() for t in toks[i + 3:a] if t[0] == 'var'], a + 1, b))
+    by_name = {f[0]: f for f in funcs}
+    def scope(i): return next((f for f in reversed(funcs) if f[2] <= i <= f[3]), None)
+    values, spoken = {}, ' '.join(t[1].lower() for t in toks if t[0] == 'str')
+    def given(f):                                          # values_given() of a function, or of the whole text (None)
+        key = f and f[2]
+        if key not in values: values[key] = values_given(toks[f[2]:f[3]] if f else toks)
+        return values[key]
+    def in_array(name, f):                                 # what $name[...] = gives, whatever stands in the brackets; f: the function, for a %name
+        key = (name, f and f[2])
+        if key not in values:
+            part = toks[f[2]:f[3]] if f else toks; values[key] = []
+            for k in range(len(part) - 1):
+                end = close_of(part, k + 1) if part[k][0] == 'var' and part[k][1].lower() == name and part[k + 1][:2] == ('op', '[') else None
+                if end and part[end + 1:end + 2] and part[end + 1][:2] == ('op', '='): values[key].append((split_at(part[end + 2:end + 200], ';') or [None])[0])
+        return values[key]
+    calls_of, kept = {}, {}
+    for i, a in calls_in(toks, *(set(by_name) | {'newobject', 'loadobject', 'addtoset', 'renameobject'})): calls_of.setdefault(toks[i][1].lower(), []).append((i, a))
+    def once(what, busy):
+        """Each expression of a scope is looked at once; busy: the answer while it is being looked at (a value made from itself)."""
+        def look(e, f, depth=0):
+            key = (what.__name__, f and f[2], tuple(x[:2] for x in e))
+            if key not in kept: kept[key] = busy; kept[key] = what(e, f, depth)
+            return kept[key]
+        return look
+    def follow(e, f, depth):
+        """What a variable, a parameter or a call of an own function may stand for: [(tokens, scope)]; None in it: something not shown."""
+        if depth > 8: return [None]
+        if len(e) == 1 and e[0][0] == 'var' or len(e) == 3 and e[0][0] == 'var' and e[1][:2] == ('op', '.'):
+            low = ''.join(t[1].lower() for t in e)
+            local = low[0] == '%' and len(e) == 1
+            out = [v if v is None else (v, f) for v in given(f if local else None).get(low, [])]
+            if local and f and low in f[1]:
+                k = f[1].index(low)
+                calls = [(i, a) for i, a in calls_of.get(f[0], ()) if toks[i - 1][:2] != ('kw', 'function')]
+                out += [(a[k], scope(i)) if len(a) > k else None for i, a in calls]
+                if not calls or re.search(r'(?<![\w:])' + re.escape(f[0]) + r'\s*\(', spoken): out.append(None)
+            return out or [None]
+        if len(e) > 3 and e[0][0] == 'var' and e[1][:2] == ('op', '[') and close_of(e, 1) == len(e) - 1:
+            return [v if v is None else (v, f) for v in in_array(e[0][1].lower(), f if e[0][1][0] == '%' else None)] or [None]
+        if len(e) > 2 and e[0][0] == 'id' and e[0][1].lower() in by_name and close_of(e, 1) == len(e) - 1:
+            g = by_name[e[0][1].lower()]
+            back = [split_at(toks[i + 1:g[3]], ';')[0] for i in range(g[2], g[3]) if toks[i][:2] == ('kw', 'return')]
+            return [(v, g) if v else None for v in back] or [None]
+        return []
+    def text(e, f, depth=0):
+        """The texts an expression can be, lower case with / and ANY."""
+        if len(e) > 2 and e[0][0] == 'id' and e[0][1].lower() == 'strcat' and close_of(e, 1) == len(e) - 1: parts = split_at(e[2:-1], ',')
+        else: parts = split_at(e, '@', '$+')
+        if len(parts) > 1:
+            out = {''}
+            for p in parts:
+                more = text(p, f, depth + 1)
+                out = {a + b for a in out for b in more} if len(out) * len(more) <= 60 else {a + ANY for a in out}
+            return out
+        if len(e) == 1 and e[0][0] in ('str', 'id', 'int'): return {re.sub(r'[\\/]+', '/', unescape(e[0][1])).lower()}
+        out = set()
+        for got in follow(e, f, depth): out |= {ANY} if got is None else text(got[0], got[1], depth + 1)
+        return out or {ANY}
+    text = once(text, {ANY})
+    def called(e, *names): return len(e) > 2 and e[0][0] == 'id' and e[0][1].lower() in names and close_of(e, 1) == len(e) - 1
+    def names(e, f, depth=0):
+        """The names of the object an expression stands for, as far as the script made it itself; a vehicle or a building of a name not shown is left out."""
+        if called(e, 'newobject', 'loadobject'):
+            a = split_at(e[2:-1], ',')
+            group = len(a) > 1 and len(a[1]) == 1 and a[1][0][1].lower() in ('simgroup', 'simset')
+            return {x for x in text(a[0], f)} - (set() if group else {ANY}) if a and a[0] else set()
+        if called(e, 'getobjectid'): return names(split_at(e[2:-1], ',')[0], f, depth + 1) if len(e) > 3 else set()
+        if len(e) == 1 and e[0][0] in ('str', 'id'):       # an object by its name, or by its path
+            x = next(iter(text(e, f))); return {x.rsplit('/', 1)[-1]} if x.rsplit('/', 1)[-1] in makers else set()
+        out = set()
+        for got in follow(e, f, depth):
+            if got: out |= names(got[0], got[1], depth + 1)
+        if not out and len(split_at(e, '@', '$+')) > 1: out = {x for x in text(e, f, depth) if x != ANY}
+        return out
+    names = once(names, set())
+    def places(e, f, depth=0):
+        """The paths of a group: its own text, or where the script put it."""
+        if called(e, 'getobjectid', 'getgroupid') and len(e) > 3: return places(split_at(e[2:-1], ',')[0], f, depth + 1)
+        plain = len(e) == 1 and e[0][0] in ('str', 'id') or len(split_at(e, '@', '$+')) > 1 or called(e, 'strcat')
+        if plain:
+            out = set()
+            for x in text(e, f):
+                x = x.strip('/')
+                if x.startswith('missiongroup'): out.add(x)
+                elif x.startswith(ANY): out.add('missiongroup/' + ANY)
+                else: out |= {p + ('/' + x.split('/', 1)[1] if '/' in x else '') for p in where(x.split('/', 1)[0])}
+            return out
+        made = names(e, f, depth) if called(e, 'newobject', 'loadobject') else None
+        if made is not None: return {p for x in made for p in where(x)}
+        out = set()
+        for got in follow(e, f, depth): out |= {'missiongroup/' + ANY} if got is None else places(got[0], got[1], depth + 1)
+        return out if follow(e, f, depth) else {'missiongroup/' + ANY}             # what another command gives: any group
+    places, found = once(places, set()), {}
+    def where(name): return found.get(name, set())         # the paths of an object the script made, by its name, as far as found
+    makers = {x.rsplit('/', 1)[-1] for w in ('newobject', 'loadobject') for i, a in calls_of.get(w, ()) if a and a[0] for x in text(a[0], scope(i))}
+    puts = [(i, a, set().union(*[names(x, scope(i)) for x in a[1:] if x])) for i, a in calls_of.get('addtoset', ()) if len(a) > 1 and a[0]]
+    for i, a in calls_of.get('renameobject', ()):          # the new name counts beside the old one: the order of the lines is not looked at
+        if len(a) > 1 and a[0] and a[1]:
+            old = names(a[0], scope(i))
+            for _, _, got in puts:
+                if old & got: got |= text(a[1], scope(i))
+    for _ in range(8):                                     # a group in a group in a group: each round finds one level more
+        for key in [k for k in kept if k[0] == 'places']: del kept[key]
+        now = {}
+        for i, a, got in puts:
+            where_to = places(a[0], scope(i))
+            for x in got: now.setdefault(x, set()).update(p + '/' + x for p in where_to if p.split('/').count(x) < 2)       # nexus/nexus is a map's; a group in itself ends here
+        now = {x: ps if len(ps) <= 60 else {'missiongroup/' + ANY} for x, ps in now.items()}
+        if now == found: break
+        found.update(now)
+    return {p for ps in found.values() for p in ps}
 
 
 @rule('mis-unreadable', 'W', "the mission file could not be read")

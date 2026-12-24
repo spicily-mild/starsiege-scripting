@@ -283,7 +283,8 @@ These are the maps of `candd_velax.zip`. Their shop lists and prices differ from
 - **Neutral defenders** that a player can take over by buying an item.
 - **A ball that gives credits to every player** when someone scans it.
 - **Forward bases** bought as one item.
-- **Named allies** that each player can buy once.
+- **Named allies** that each player can buy once. In Microgravity each of the nine has skills of its own: when an
+  enemy hits it, it may heal itself, hurt the attacker, call its buyer's whole group to attack, or jump away.
 
 <details>
 <summary>Evidence and details</summary>
@@ -299,6 +300,18 @@ These are the maps of `candd_velax.zip`. Their shop lists and prices differ from
 - Forward bases: Antipode, Deepest Darkness, Starsparkle.
 - Named allies: a player can buy each once, until they pay 100 for "Resurrect the Ghosts" (Into The Light) or
   "Resurrect AI." (Microgravity).
+- The skills of the allies in `C&D Microgravity.cs`: each ally has a script class, `titan1` to `titan9`, with a
+  `vehicle::onattacked()` that calls up to four functions. A hit by the ally's own team does nothing.
+
+  | Function | What it does | Allies |
+  |---|---|---|
+  | `feedback()` | damages the attacker by 10 to 100, heals the ally by 10 to 200 | 1 to 4 |
+  | `luck()` | heals the ally by 10 to 200 | 1, 3, 5, 6, 9 |
+  | `criticalTargeting()` | sends the buyer's whole group at the attacker, at most once in 10, 20, 30 or 60 s | 1, 2, 5, 8 |
+  | `ghosting()` | takes the ally off the radar, moves it up to 1000 m each way and sends it at the attacker | 1, 6, 7 |
+
+  Allies 6 and 7 jump at most once in 4 or 5 s; ally 1 has no limit. Nothing in the script makes an ally visible to
+  radar again.
 - Into The Light and Microgravity start with 40 credits and set team play only. In Into The Light the credits are called
   "scarps" and the setting is `$initScarps`.
 
@@ -312,8 +325,8 @@ These are the maps of `candd_velax.zip`. Their shop lists and prices differ from
 2. To host from the game, choose the map on the Create Game screen. For a dedicated server, see below.
 
 The maps use only libraries and terrain that come with the game. **Two maps, Sahara and KnightFall, use campaign
-terrain.** The readme of map pack 6 has an answer for such maps: put the pack's `Repath.cs` in the `multiplayer` folder
-too, "along with all the maps". Then nobody has to copy the terrain files.
+terrain.** The readme of map pack 6 has an answer for such maps: the pack's `Repath.cs`. Put it into the Starsiege
+folder, beside `Starsiege.exe`. Then nobody has to copy the terrain files.
 
 <details>
 <summary>Evidence and details</summary>
@@ -322,6 +335,10 @@ too, "along with all the maps". Then nobody has to copy the terrain files.
 - Of the eleven v2.0 maps two name campaign terrain: `C&D_Sahara.mis` (`\CE3.ted.vol`) and `C&D_KnightFall.mis`
   (`\CD4.ted.vol`).
 - Many maps of map pack 6 use campaign terrain.
+- **Where `Repath.cs` goes:** the readme says "in the multiplayer folder along with all the maps". But stock
+  `console.cs` runs `repath` before `multiplayer` is on the search path, and the game looks for it first in the game
+  folder and `scripts\` [S, E; read, not run]. Slade's campaign packs put the same kind of file into the Starsiege
+  folder [C].
 
 </details>
 
@@ -445,7 +462,7 @@ The map script generator, `tools/cs_gen.py`, cannot make a map script of this mo
 | `// FILENAME:` and `$missionName` | top of the file | the map's own name |
 | `$server::HudMapViewOffsetX`, `...Y` | top level | the middle of the map view |
 | the team switches | `setDefaultMissionOptions()` | which teams and modes the map allows |
-| the ambient sound call | first line of `onMissionStart()` | `iceSounds();`, `titanSounds();`, `desertSounds();` ... |
+| the ambient sound call | first line of `onMissionStart()` | `iceSounds();`, `titanSounds();` (stock's plays nothing), `desertSounds();` ... |
 | the map's name in the `setGameInfo()` text | `onMissionLoad()` | the info tab |
 
 **On a dedicated server, the team switches come from the server file,** not from the map.
@@ -787,6 +804,10 @@ function where it was meant to.
   some player IDs.
 - **Bought vehicles may be missed.** The script compares names in a way that may leave out vehicles from the shop. Whether
   it does is not known. If so, the EMP misses them, and they stay on the old team when their buyer changes team.
+- **A teleporter that does nothing.** In Antipode, Deepest Darkness and Starsparkle, the buyer of a forward base can scan
+  its teleporter. With a nav marker set it works. With none set, the script moves an empty name and not the scanner.
+- **The neutral defenders pay nothing.** Whoever destroys one gets no credits. No death message or log line is written
+  either.
 - **Pad clean-up left out.** When a player leaves the server, stock code frees the pad they stood on. The C&D version does
   not have that code.
 
@@ -800,6 +821,11 @@ function where it was meant to.
   2099.
 - Shop vehicles are named `"Veh"` and clones `"veh"`, but `vehicle::onAdd()` and the EMP compare with `"veh"`, and text is
   compared by case. Whether shop vehicles pass that test is not known.
+- The teleporter is `Kinetron::structure::onscan(%this,%scanner)`. Its line for no marker calls `setposition(%object, ...)`,
+  and `%object` is a name from the trigger handler above it, never set here. It should be `%scanner`.
+- The defenders have the class `glitchdogpile` (Antipode, Deepest Darkness, Starsparkle, The Rift). Its own
+  `vehicle::ondestroyed(%v)` runs in place of the general one and only loads the next defender. In Starsparkle the
+  general work is a function of its own, `dovehicleondestroyed(%v, %w)`: called from the class handler, it would pay.
 - Stock `player::onRemove()` frees the pad, and `multiplayerStdLib.cs` says "any script that overrides this function should
   specifically include this code" [S]. The C&D version does not, and its `trigger::onLeave()` does not call the stock
   `Zen::onLeave()`.

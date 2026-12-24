@@ -3,7 +3,7 @@
 // A leash for guards: a computer-controlled vehicle that has chased somebody too far from its post goes home again.
 // By itself it does not: in test runs guards followed an enemy at any distance, until an order called them back.
 // Not yet played in the game; read, checked and tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; 2026-12-24: two warnings
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing). It needs no other library.
 //   1. Put this file beside the map and write  exec("leashLib.cs");  after the exec of the stock libraries.
@@ -21,6 +21,10 @@
 //     shorter than that.
 //   * With respawnLib.cs only for groups that come back where they stood: a vehicle that arrives by ship or at another
 //     place would have its home there, and be held away from its post.
+//   * Never for a group that respawnLib.cs leads as a squad, rwn_squad(): the leash would order each vehicle back to a
+//     home of its own, out of the formation.
+//   * For Hercs and tanks only. A flyer does not obey the order to break off (read in the game's program, not seen in
+//     play), and would be sent down to the ground.
 //   * Not for a patrol along markers: its home would be one place, and it would be called back from every round.
 //   * An enemy who stays close is fought on the way home too: after three looks without
 //     coming nearer it is ordered home again.

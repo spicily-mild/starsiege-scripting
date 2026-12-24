@@ -1,0 +1,19 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "SWARM_Mine",
+   "own_mis": true,
+   "script": {
+    "hud_map_offset_x": 0,
+    "hud_map_offset_y": 0,
+    "kind": "swarm_map",
+    "mission_name": "SWARM_Mine",
+    "orders": [],
+    "triggers": []
+   }
+  }
+ ],
+ "type": "map"
+}

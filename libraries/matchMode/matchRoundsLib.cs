@@ -4,7 +4,7 @@
 // match. When the time of a round is up, sudden death: the next hit destroys. Who is out drives on at a place far away
 // from the round, against the others who are out, and is back in the next round.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; an empty server, texts: 2026-12-24
 //
 // HOW TO USE IT (deathmatch, team deathmatch or capture the flag; on the server; players need to download nothing)
 //   1. Put this file beside the map and write  exec("matchRoundsLib.cs");  after the exec of the stock libraries.
@@ -28,7 +28,7 @@
 //   * The first round begins when two sides have a vehicle on the field. Who drops in during the first 15 seconds of a
 //     round is in it too.
 //   * Who stays away does not hold the others up: after 30 seconds the one who is there gets the round. When
-//     everybody else has left the server for 30 seconds, the match is over.
+//     no opponent is on the server for 30 seconds, the match is over.
 //   * A round lasts 4 minutes at most. If then more than one is left: the team with more vehicles wins it. As many on
 //     both sides, or a deathmatch: nobody does. So hiding wins no round.
 //   * A deathmatch map becomes a team match by the server file alone: $server::TeamPlay = true;
@@ -121,6 +121,7 @@ function mtm_roundsStart(%now)
       if ($maxFlagCount != 999)
          $mtm_flagCount = $maxFlagCount;             // mtm_roundsStop() puts it back
       $maxFlagCount = 999;                           // CTFstdLib.cs would end the map
+      $scoringFreeze = true;                         // no points before the first round: mtm_roundFlags() ends it
    }
    for (%bit = 1; %bit < 9; %bit = %bit * 2)
       $mtm_teamWon[%bit] = 0;
@@ -435,10 +436,18 @@ function mtm_roundLook(%serial)
    %count = playerManager::getPlayerCount();
    if (%count == 0)
    {
-      if ($mtm_roundNo > 0)
+      if ($mtm_roundNo > 0 || $mtm_roundGo == true)
       {
          $mtm_roundSerial++;                         // all have gone: the next ones find a new match
-         mtm_roundsStart(false);
+         if ($mtm_roundGo == true && $mtm_readyFor == $server::Mission && $mtm_readyThen != "")
+         {
+            mtm_roundsStop();                        // matchReadyLib.cs had started the rounds: practice and "ready" again
+            for (%bit = 1; %bit < 9; %bit = %bit * 2)
+               $mtm_teamWon[%bit] = 0;               // the scoreboard goes on showing them
+            mtm_readyStart($mtm_readyThen);          // cs_lint: ok, only when that file is there
+         }
+         else
+            mtm_roundsStart(false);
       }
       return;
    }
@@ -456,7 +465,7 @@ function mtm_roundLook(%serial)
          $mtm_roundAlone = %now + $mtm_roundWait;    // whose connection broke may come back
       else if (%now >= $mtm_roundAlone)
       {
-         say(0, 0, "<F2>Everybody else has left.");
+         say(0, 0, "<F2>No opponent is left.");
          mtm_roundsOver($mtm_sideTop);
          return;
       }
@@ -698,7 +707,8 @@ function mtm_roundThird()
       %names = %names @ getName(%pick);
    }
    $mtm_closed = true;
-   say(0, 0, "<F2>Out after round " @ $mtm_roundNo @ ": " @ %names @ ". Still in: " @ (%n - %out) @ ".");
+   if (%out > 0)                                     // two are left already when somebody has gone in this round
+      say(0, 0, "<F2>Out after round " @ $mtm_roundNo @ ": " @ %names @ ". Still in: " @ (%n - %out) @ ".");
    mtm_roundToPause();
 }
 

@@ -54,27 +54,39 @@ All these files go into the folder `multiplayer` in your Starsiege folder.
 
 For capture the flag do the same with `CTF_MatchMode.cs` and a copy of `CTF_Winter_Wasteland.mis`.
 
-**On a dedicated server** (one started on its own, with a server file) write these lines into the server file:
+**On a dedicated server** (one started on its own, with a server file): the server files lie in the game's main folder,
+where `Starsiege.exe` is.
 
-```
-$server::TimeLimit = 40;             // longer than practice and match together
-$server::FragLimit = 0;
-$MissionCycling::Stage0 = "DM_MatchMode";
-```
+1. Make a copy of the stock file that fits, and name it `Server_Match.cs`:
 
-For a team match on `DM_MatchMode` add:
+   | You want | Copy |
+   |---|---|
+   | `DM_MatchMode`, everybody against everybody | `Server_DM_ALL.cs` |
+   | `DM_MatchMode` as a team match, red against blue | `Server_TDM_ALL.cs` |
+   | `CTF_MatchMode`, blue against purple | `Server_CTF.cs` |
 
-```
-$server::TeamPlay = true;
-$server::AllowTeamRed = true;
-$server::AllowTeamBlue = true;
-$server::AllowTeamYellow = false;
-$server::AllowTeamPurple = false;
-```
+2. Open the copy in Notepad. Change these lines where they stand. Do not write them a second time, because a later line
+   wins:
 
-`CTF_MatchMode` is blue against purple: there set Blue and Purple to true, Red and Yellow to false.
+   ```
+   $server::FragLimit = 0;
+   $server::TimeLimit = 40;             // longer than practice and match together
+   $MissionCycling::Stage0 = "DM_MatchMode";
+   ```
 
-If the list of maps has only this one, the server plays match after match.
+   For capture the flag write `"CTF_MatchMode"` there. The teams in `Server_CTF.cs` are right already.
+3. For the red and blue team match change these lines too:
+
+   ```
+   $server::AllowTeamRed = true;
+   $server::AllowTeamYellow = false;
+   $server::AllowTeamBlue = true;
+   $server::AllowTeamPurple = false;
+   ```
+
+4. Delete the other lines that begin with `$MissionCycling::Stage`. With this one map in the list the server plays match
+   after match.
+5. Start the server with `Starsiege.exe -s Server_Match.cs`.
 
 ## Settings
 
@@ -116,6 +128,7 @@ Your map needs these lines. The example maps show them in place.
    exec("matchRoundsLib.cs");
    ```
 
+   In a capture the flag map write `$mtm_ctf = true;` below them. Without it the flags of the practice count in the match.
 2. As the last line of `onMissionStart()`, **one** of these three:
 
    | You want | Line |
@@ -129,7 +142,7 @@ Your map needs these lines. The example maps show them in place.
 3. As the last lines of `onMissionEnd()`: `mtm_readyStop();` and `mtm_roundsStop();`
    Your map has no `onMissionEnd()`? Copy it out of the example map, with its line `logStandardMissionEnd();`: without that
    line the final scores are no longer written to the mission log.
-4. Copy the whole function `vehicle::onAttacked()` out of an example map into yours. Its last two lines are
+4. Copy the whole function `vehicle::onAttacked()` out of `DM_MatchMode.cs` into yours. Its last two lines are
    `mtm_readyHit(%this);` and `mtm_roundHit(%this, %attacker);`. If your map has a `vehicle::onAttacked()` already, write
    only these two lines at its end.
 
@@ -151,8 +164,8 @@ In this collection:
 
 ## Undo it
 
-Delete `DM_MatchMode.cs`, `DM_MatchMode.mis`, `CTF_MatchMode.cs`, `CTF_MatchMode.mis` and the two library files, and take
-the map out of your server file. No file of the game is changed.
+Delete `DM_MatchMode.cs`, `DM_MatchMode.mis`, `CTF_MatchMode.cs`, `CTF_MatchMode.mis`, the two library files and
+`Server_Match.cs`. No file of the game is changed.
 
 ## Good to know
 
@@ -161,8 +174,14 @@ the map out of your server file. No file of the game is changed.
   comes after the first round watches and fights there until the match is over; before that, and with `"flag"` until
   sudden death, he plays at once.
 - Who is out first is alone at that place until a second one is out, at most for the 4 minutes of a round.
-- Who stays away gets no advantage: after 30 seconds the one who is there wins the round. When everybody else has left the
-  server for 30 seconds (without rounds: for a minute), the match is over.
+- Who stays away gets no advantage: after 30 seconds the one who is there wins the round. When no opponent is on the server
+  for 30 seconds (without rounds: for a minute), the match is over.
+- When all players leave in the middle of the rounds, the next ones begin with practice and "ready" again.
+- In a deathmatch with three or more players the rounds often end in a draw, because two have won as many: in about one
+  match of three, if every player is equally good. More rounds hardly change that. With four or more take `"third"`: it
+  always ends in a final.
+- To end a map by hand on a dedicated server, type `missionEndConditionMet();` in its console, not `loadMission(...)`: only
+  the first writes the final scores to the mission log.
 - The scoreboard's column "Rounds" decides. Its Kills column also counts what is shot at the place for those who are out.
 - The final scores go into the mission log, if your server file names one in `$missionLogFile`.
 

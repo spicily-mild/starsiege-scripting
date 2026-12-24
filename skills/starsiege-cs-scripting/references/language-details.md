@@ -1,8 +1,8 @@
 # The language: the fine print
 
 **Home of:** every case behind the language rules of `SKILL.md` section 1: bare words, names of your own, tags,
-comparisons, number text, and the forms that lose the rest of a file. **Not here:** the rules themselves (`SKILL.md`,
-section 1); dot-operator variables (`dot-operator-variables.md`).
+comparisons, number text, `return;` outside a function, and the forms that lose the rest of a file. **Not here:** the
+rules themselves (`SKILL.md`, section 1); dot-operator variables (`dot-operator-variables.md`).
 
 ## Bare words can change case
 
@@ -67,12 +67,19 @@ tag.` (the id without its leading zeros: `09900001` printed `9900001`), and no c
 **A computed number is kept as text of 6 significant digits:** `12288.123456 + 0` is `12288.1`, `1234567 + 0` is
 `1.23456e+06` [R, 1.004, 1.003r and 1.000].
 
-- 1.004 and 1.003r cut the sixth digit off (`0.1 + 0.2` is `0.299999`); retail 1.000 rounds it (`0.3`) [R, all three].
+- 1.004 and 1.003r cut the number off after the sixth digit (`0.1 + 0.2` is `0.299999`); retail 1.000 rounds it (`0.3`) [R, all three].
 - A bare number is cut so when assigned (`%x = 12288.123456;` holds `12288.1`); quoted text keeps every digit until
   arithmetic touches it [R, all three].
 - Positions keep more: `12288.5` is read back exactly [R, all three].
 - A whole result reads with no point (`"1e3" + 0` is `1000`) [R, all three]; 999,999 is written in full [R, 1.003r].
   Rounding and fixed places: `patterns.md` 7.
+
+## `return;` outside a function
+
+**At the top level of a file `return;` skips the rest of that file:** nothing below it runs, and no function below it is
+defined [C, not run]. Two authors use it, inside an `if`: Starsiege Nova's `Nova_OpenGL.cs` on a dedicated server, `if
+($cargv1 == "-s") { return; }`, and dangerfreak's remotelib, `if (strLen($rc_version)>1) { return; }`, so that a file
+`exec`ed again does not set its values anew.
 
 ## Forms that lose the rest of a file
 
@@ -89,6 +96,8 @@ either" [C].
 - `exec` returns `True` for every one of them: `True` does not say the file ran [R, the same three].
 - Not run: a curly quote inside a `"..."` string. Not known: whether a word processor changes a doubled backslash
   (`\\`). No script of the corpus has any of these forms; `cs_lint.py` reports all three.
+- **Leave out the letter ÿ (byte 255, Alt-0255), in comments too:** dun_Starscaper found that it "causes a syntax error,
+  even commented out" (`PPcampaignStdLib.cs`) [C; not run]. `cs_lint.py` does not report it.
 
 **A file that ends in stray bytes after its last line end** prints `<file> Line: N - SYNTAX ERROR.`, with N the line of
 those bytes, and everything above it runs (`exec` returns `True`) [R, retail 1.000]. A file pulled out of a `.vol` by the

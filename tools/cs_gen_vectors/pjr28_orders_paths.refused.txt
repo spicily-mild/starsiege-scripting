@@ -1,0 +1,4 @@
+missions[0].script.orders[1].who: must be the path in your .mis, such as MissionGroup/NavPoints/NavAlpha: with own_mis the project has no objects
+missions[0].script.orders[2].to: your .mis has no object of this path: MissionGroup/gone
+missions[0].script.orders[0]: must be an object with the keys who and to
+missions[0].script.orders[1].who: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)

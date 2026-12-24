@@ -1,0 +1,7 @@
+ai_respawns.groups item 1.place: "redrop" is not for a ship: it needs a landing place of its own. Give the path of a marker with open ground for 100 m round it
+ai_respawns.groups item 1.squad: "delta" must be written "Delta", as the game's datFormation.cs has it
+ai_respawns.groups item 2.place: "reDrop" must be written "redrop" (the case matters)
+ai_respawns.groups item 2.squad: must be true, or the name of a formation: letters, digits and _ only, such as SingleFile
+ai_respawns.groups item 3.orders: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+ai_respawns.groups item 3.squad: must be true, or the name of a formation: letters, digits and _ only, such as SingleFile
+ai_respawns.groups item 4.squad: must be true, or the name of a formation: letters, digits and _ only, such as SingleFile

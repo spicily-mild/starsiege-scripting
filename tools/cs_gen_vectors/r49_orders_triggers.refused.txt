@@ -1,0 +1,21 @@
+hud_map_offset_x: must be a whole number from -999999 to 999999 (whole metres: round a fraction)
+hud_map_offset_y: is required with hud_map_offset_x (the maps set both)
+orders item 1: must be an object with the keys who and to
+orders item 2.who: is required: the path of a computer vehicle, or of a group of them, in the .mis
+orders item 2.to: is required: the path of what they guard, or of a group of markers they patrol, in the .mis
+orders item 3.x: is not a key of this kind (see the manual for the keys)
+orders item 3.who: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+orders item 3.to: must start with MissionGroup and a / or \, as every path of the stock missions (MissionGroup/NavPoints/NavAlpha)
+orders item 5.who: "missiongroup\A" has an order already: only the later one would count
+triggers item 1: must be an object with the keys class and say
+triggers item 2.class: is required: the Script Class of the trigger in the .mis
+triggers item 2.say: is required: what everybody reads when a vehicle enters
+triggers item 3.class: "BlueFlagTrigger" is the Script Class of a pad or a flag of the game, and this function would take the place of the one the game has for it. Give your trigger a class of its own
+triggers item 3.say: must be plain text on one line, not empty and without " and \
+triggers item 4.class: "zenheal" is the Script Class of a pad or a flag of the game, and this function would take the place of the one the game has for it. Give your trigger a class of its own
+triggers item 4.say: must be plain text on one line, not empty and without " and \
+triggers item 5.class: "1st" begins the name of a function in the script, and the game cannot read such a name: it must not start with a digit or with ID, and it must not be a word of the script language
+triggers item 5.say: must be plain text on one line, not empty and without " and \. Character 4, after "caf", is an accented letter: write the plain one (U+00E9)
+triggers item 7.who: is not a key of this kind (see the manual for the keys)
+triggers item 7.class: "GATE" is the class of an earlier item: only the later function would count
+triggers item 7.say: must be plain text on one line, not empty and without " and \

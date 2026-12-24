@@ -1,0 +1,49 @@
+{
+ "author": "cs_gen vectors",
+ "game_type": "ctf",
+ "hud_map_offset_x": 1.5,
+ "kind": "map_script",
+ "mission_name": "CTF_A",
+ "orders": [
+  "MissionGroup/a",
+  {},
+  {
+   "to": "@b",
+   "who": "a",
+   "x": 1
+  },
+  {
+   "to": "MissionGroup/b",
+   "who": "MissionGroup/a"
+  },
+  {
+   "to": "MissionGroup/c",
+   "who": "missiongroup\\A"
+  }
+ ],
+ "triggers": [
+  5,
+  {},
+  {
+   "class": "BlueFlagTrigger",
+   "say": "a \"b\""
+  },
+  {
+   "class": "zenheal",
+   "say": ""
+  },
+  {
+   "class": "1st",
+   "say": "caf\u00e9"
+  },
+  {
+   "class": "gate",
+   "say": "a"
+  },
+  {
+   "class": "GATE",
+   "say": 5,
+   "who": "a"
+  }
+ ]
+}

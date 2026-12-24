@@ -10,20 +10,23 @@
 `<scriptClass>::<kind>::<event>` and the plain `<kind>::<event>`, for a vehicle, structure, turret or trigger [E; the
 class form, `pinball::structure::onScan`, also in the M.I.B. tutorial, C]. The script class is the "Script Class:"
 field set on the object in the mission editor. A specific handler replaces the general one for that object: call the
-general function yourself if both should run.
+general function yourself if both should run (how: `patterns.md`, section 5).
 
 - **For an event that names two vehicles, the name and class are those of the first argument**, the object the event
   is for: stock `HA1.cs`'s `Convoy::vehicle::onAttacked(%this, %who)` runs for an attacked convoy vehicle and tests
-  `getTeam(%this) != getTeam(%who)` [S]. Not run: `Name::vehicle::onTargeted(%this, %targeter)`, which is meant to
-  run when the vehicle named Name is targeted.
+  `getTeam(%this) != getTeam(%who)` [S], and `HD1.cs`'s `a::vehicle::onTargeted(%targeted, %targeter)` is written for its
+  Cybrid squad A being targeted [S; not run].
 - **The name form works for a script-made vehicle**, by the name given in `newObject("ScCtl", Herc, 33)`:
   `ScCtl::vehicle::onDestroyed` runs for it, and several vehicles made with one name all get that name's handlers
   [R, 1.004, 1.000 and 1.003r]. On a vehicle that has both, the name's handler wins over the class's [R, 1.004 and
   1.000].
 - **It works for a trigger placed in the `.mis` too, and wins over the class there** [R, 1.004 and 1.000]. So a pad's
   name counts before its script class: stock `DM_Avalanche`'s pad named `PurpleZen` has the class `PurpleAmmo` [S].
-  Not run: the name form on a structure of the `.mis`; stock hears its `.mis` generators by their class
-  (`redGen1::structure::onDestroyed`, below) [S].
+- **And for a structure of the `.mis`:** stock `training4.cs` hears the scan of the object named `Bunker`, which has no
+  class, with `bunker::structure::onScan` [S]; Com. Sentinal's `DM_Mini_Base.cs` and mike the goad's `Move it.cs` do the
+  same, and other maps hear hits and destruction so [C]. On an object that has a class too, each event is looked up by
+  itself: `TDM_City_on_Edge.cs`'s `nGen`, class `RedZen`, is scanned through `nGen::structure::onScan` and destroyed
+  through `RedZen::structure::onDestroyed` [C].
 - **The handlers are fixed when the vehicle is made**, from the name it has then and its class [R, 1.004, 1.000 and
   1.003r]. A handler of its name defined after it was made is not used (the plain one runs); after `renameObject()`
   the old name's handler still runs, on 1.000 also in the next mission. So define a name's handlers at the top of a
@@ -35,11 +38,17 @@ general function yourself if both should run.
   1.003r]. No command of the index is named for reading a class [E, the names only]. A script knows the class by the
   handler that ran (`cybrid::vehicle::onDestroyed()` runs only for that class) and tells vehicles apart by their group
   (`if (getGroup(%this) == $delta)`, stock `HE1.cs`) [S].
+- **A class handler meant for the map's AI tests that the vehicle is no player's,**
+  `playerManager::vehicleIdToPlayerNum(%v) == 0`: a saved vehicle file keeps its class for `loadObject()` (next line),
+  and whether a joining player's vehicle can bring one along is not known. Velax's `S&S Check Your Seals.cs` destroys a
+  player's vehicle that arrives in such a `vehicle::onAdd()` [C].
 - **A copy keeps the class and its handlers, not a new name.** `<class>::vehicle::onAdd` and `onDestroyed` run for
   Hercs given a class in the `.mis`, for their `storeObject()`/`loadObject()` copies, for their `cloneVehicle()` clones
   and for a clone of a wreck [R, 1.004, 1.000 and 1.003r]. A clone has no name (`getObjectName` reads `False`). A
   `loadObject(NewName, ...)` copy and a clone renamed by `renameObject()` get the class's handler, not the new name's
-  [R, 1.004 and 1.000].
+  [R, 1.004 and 1.000]. So a clone of a player's vehicle has no class, and `AIherc::vehicle::onArrived` never runs for
+  it: use the plain handler and leave players out with `if(playerManager::vehicleIdToPlayerNum(%this) != 0) return;`, as
+  `WAR_City_on_the_Edge.cs` does [C; not run].
 - `damageObject()` calls no `onAttacked` handler of any form [R, 1.004, 1.000 and 1.003r].
 - The 13 vehicle events looked up this way: `onAdd`, `onAttacked`, `onEnabled`, `onDisabled`, `onDestroyed`,
   `onArrived`, `onScan`, `onSpot`, `onNewLeader`, `onNewTarget`, `onTargeted`, `onMessage`, `onAction` [E].
@@ -60,6 +69,10 @@ warns on a `<name>::trigger::` handler whose name is made by `newObject(name, Si
   `MissionGroup/StoredObjects` of its `.mis`, handled by class [C].
 - A `.mis` trigger moved by `setPosition` catches at its new place [R, 1.004 and 1.000]. Not run: `renameObject()` on
   a trigger.
+- **Many `.mis` triggers, one handler:** give them one script class and names that end in a number, and ask
+  `getObjectName(%trigger)` which one it was. Gen. Raven [M.I.B.]'s `CTF_Mirage.cs` has 30 flag triggers at each base,
+  `purpleTrigger1` to `purpleTrigger30`, class `purpleFlagTrigger`; only the one named `"purpleTrigger" @
+  $purpleActiveFlag`, drawn anew with `randomInt()`, is the real flag [C].
 - **No command switches a trigger off,** made by script or in the `.mis`: test a variable of your own first in its
   handler (`commands.md` 2, "`activateObject` and `deactivateObject`").
 
@@ -100,7 +113,8 @@ completes an objective at 0 [S].
 ## Who `%destroyer` is in `vehicle::onDestroyed(%destroyed, %destroyer)`
 
 **`%destroyer` is the vehicle's last attacker, and it is not always a vehicle.** Dynamix says so in `DMstdLib.cs`:
-"this is weird but %destroyer isn't necessarily a vehicle" [S].
+"this is weird but %destroyer isn't necessarily a vehicle" [S]. To say why a vehicle died by script, mark it before the
+kill: `patterns.md`, section 5, "Saying why a vehicle died".
 
 - **When nothing hit the vehicle, it is its own `%destroyer`.** A Herc destroyed by `damageObject(%v, 100000)` or
   `healObject(%v, -50000)` with nothing fired at it gives `isObject(%destroyer)` True,
@@ -134,6 +148,32 @@ completes an objective at 0 [S].
   case; `vehicleIdToPlayerNum(%destroyer)` is 0 for it [R, 1.004 and 1.000]. When the blast destroys only the pilot or
   the reactor, the vehicle dies 2.5 to 3 s later as its own `%destroyer`, unless somebody hits it in between [E, 1.004;
   not run].
+  - **When several players can cause a blast, write the shooter on the victim just before it** and take the note away
+    soon after (after Com. Sentinal's `ES2_Plasma_Cannons.cs`) [C; not run]:
+
+    ```
+    function my_blast(%shooter, %target)              // two vehicle IDs
+    {
+       %player = playerManager::vehicleIdToPlayerNum(%target);
+       if (%player != 0)
+       {
+          %player.killer = playerManager::vehicleIdToPlayerNum(%shooter);
+          schedule("my_noKiller(" @ %player @ ");", 2);
+       }
+       damageArea(%target, 0, 0, 0, 50, 1200);
+    }
+    function my_noKiller(%player) { %player.killer = 0; }
+    ```
+
+    In `vehicle::onDestroyed()` take the player of `%destroyed` as `%player` and pay `%player.killer` when
+    `(%destroyer == -1) && (%player.killer != 0)`. Two faults of his script are put right here: it does not test for
+    -1, so a later kill by an AI pays the shooter; and its `noKiller(%player)` clears `%player2.killer`, a name it was
+    never given, so the note stays until the next drop-in.
+  - **When several weapons blast,** a second `$global`, set beside the shooter's, says which it was, for the death
+    message (`C&D Starsparkle.cs`, Gen. Raven and :e: [TA] Ghost Velax @) [C].
+  - **To pay whoever hit him last before the blast,** keep him yourself: `%this.attacker = %object;` in
+    `vehicle::onAttacked(%this, %object)` when the two differ, 0 in `vehicle::onAdd()`, read in
+    `vehicle::onDestroyed()` ({HM} Sabre's `DM_Burst_Arena.cs`) [C].
 - **To credit a player, do what stock does:** `%player = playerManager::vehicleIdToPlayerNum(%destroyer); if (%player
   != 0)` (`CTFstdLib.cs`, `WAR_Martian_Standoff.cs`) [S]. It is 0 for anything but a player's vehicle, an AI Herc and a
   turret included [R, 1.004 and 1.000], and a player's wreck still gives the player's number [R, 1.004]
@@ -202,9 +242,16 @@ completes an objective at 0 [S].
 
 ## When `vehicle::onTargeted(%targeted, %targeter)` runs
 
-- **A vehicle is targeted:** it shows an AI pilot's awareness of another vehicle, even when the AI does not attack;
-  seen when an AI targeted a player's vehicle [R, 1.003r]. An `Attack` order does not always call it; when it does and
-  when it does not: `starsiege-ai-pilots`, section 4 [R, retail 1.000 server].
+- **A vehicle has been taken as a target,** by an AI pilot, even one that does not attack [R, 1.003r], or by a player who
+  selects it [R, retail 1.000 server, 1.003r client]. `playerManager::vehicleIdToPlayerNum(%targeter)` tells which, 0
+  for an AI. Test it before a `say()` to him: `say(0, ...)` goes to everybody.
+- **Uses:** stock `HD1.cs` cloaks its Cybrid squad A when the player targets one of it (`if( %targeter == $thePlayer )`)
+  [S]; ShatteredStar's `gl4.cs` completes the objective "get a target lock" with it; dun_Starscaper's `aa2.cs` keeps the
+  player's present target; Nightfall[oAo]'s arenas tell a player whom he has targeted [C].
+- **An `Attack` order does not always call it** [R, retail 1.000 server]: a first `Attack` to an AI without another
+  order called nothing in 57 s, though its target could be read in the same tick; `Attack` on a guard, and
+  `order(%v, Attack, 0)` that sent an AI back to an earlier target, called it inside the `order()` call. To learn what
+  an order did, read `getTargetId(%ai)`; do not wait for this callback.
 - **It runs again when an AI takes the same target again** after `order(%v, Attack, 0)` [R, retail 1.000 server].
 - **An order given inside it is in stock:** `training4.cs`'s `BadAssHerc1::vehicle::onTargeted(%this, %who)` calls
   `attackPlayer()`, which gives `order(..., Attack, $playerId)` once, under a `$playedDeltaMessage` guard [S]. An
@@ -258,6 +305,9 @@ the vehicle has a working cloaking device. A dedicated server never calls it [E,
 - **It comes once, about 6 s after the spotting starts,** and only if the target is within 1500 m and in the spotter's
   view; it comes a second time, with the empty `%target`, when the target is destroyed, goes beyond 1500 m or leaves the
   view (mike the goad's report, tJY forum, 2000) [C; the 1500 m, times the health of the part: E; not run].
+- **To undo something done to the target, keep its ID when it is spotted:** the second call no longer names it. Stock
+  `HA4.cs` keeps it in `$artilleryTarget`, and at `(%target == "") && ($artilleryTarget != "")` stops its guns and
+  empties the `$global` [S].
 - **Multiplayer maps use it for more than artillery:** in Gen. Raven's C&D maps it orders the player's turrets,
   `order(%player.turgroup, attack, %target);`, and with an empty `%target` clears them and says "Target lost. You must
   maintain target lock." [C].
@@ -345,6 +395,11 @@ The engine calls it on the vehicle a message is for; `%message` is a word. Stock
   vehicle (`%veh`), not `%where`; for a flyer that shows no arrival either: order it to a nav marker, where it is
   called once. The reason in the code: the order carries the object number 0, which is the server's own list of
   objects, and the flyer goes through that list as if it were a group of markers [E, 1.004].
+- **To act when a vehicle has come to a turret or a building,** send it to a nav marker placed beside the thing and test
+  for the marker, as stock `HC3.cs` does with its repair truck: `order($repair.id, Guard,
+  getTurretMarkerId($repair.currentOrder));`, then `%where == getTurretMarkerId($repair.currentOrder)` in
+  `repair::vehicle::onArrived(%this, %where)` (`getTurretMarkerId()` is that file's own) [S]. Not known: what `%where`
+  holds after a `Guard` order on the turret itself.
 - A path is patrolled in a loop, with no end event: scripts test `%where` against the last marker's id and give a new
   order there [S, C] (`patterns.md` 14).
 - What the AI does under the order (the flyer's height, the circling): `starsiege-ai-pilots`, section 4.
@@ -363,10 +418,12 @@ function cargoShip::vehicle::onDisabled()
 }
 ```
 
-(shortened). `CA1.cs` and `CE2.cs` destroy the disabled ship in it [S]. It is not called for a Herc or a tank, however
-damaged, nor by a `ShutDown` order [E, 1.004; not run]. One community mission, dun_Starscaper's `ab6.cs`
-(Post-Prometheus), defines it for an artillery tank, with the debug line `"DEBUG: Artillery disabled. No function
-parameters, though."` [C]: that reads as if its author saw it run for a tank, so do not count on it either way.
+(shortened). `CA1.cs` and `CE2.cs` destroy the disabled ship in it [S]. Dolf Kooz's multiplayer `exchange.cs` makes it
+an objective: shoot the engines off two flyers on their landing pads, and lose if one is destroyed [C]. It is not called
+for a Herc or a tank, however damaged, nor by a `ShutDown` order [E, 1.004; not run]. One community mission,
+dun_Starscaper's `ab6.cs` (Post-Prometheus), defines it for an artillery tank, with the debug line `"DEBUG: Artillery
+disabled. No function parameters, though."` [C]: that reads as if its author saw it run for a tank, so do not count on
+it either way.
 
 **No event tells a script that a flyer in the air has lost its engines.** `vehicle::onDisabled` comes once, later, when
 the flyer lies at rest on the ground [E, 1.004; not run]. What a script can use is `vehicle::onAttacked`, and the
@@ -380,9 +437,14 @@ where it hits.
 ## Structure callbacks
 
 `structure::onAttacked(%this, %attacker)`, `onDestroyed(%this, %destroyer)`, `onScan(%scanned, %scanner, %string)`,
-`onAdd`, `onDisabled`, `onEnabled`, for static shapes. Which form runs follows the lookup order above: a handler named
-for the structure's class (its "Script Class:" in the `.mis`) runs in place of the plain `structure::` one, so a map
-whose generators have a class handler of their own does not reach the plain one for them [E].
+`onAdd`, `onDisabled`, `onEnabled`, for static shapes. **A building made of a `.dis` file (a StaticInterior) has them
+too, except `onScan`;** its `onDestroyed(%this)` is given no destroyer [E, retail 1.000; `onAttacked` also 1.004; not
+run]. `up::structure::onAttacked` in Maj. Stormtrooper [M.I.B.]'s `DM_Dullsville.cs` lifts whoever shoots a building of
+that class; Com. Sentinal's `Interactive_Mission_Editor.cs` deletes, moves or turns the building the player shoots, the
+delete 0.5 s later by `schedule()` and a flag on the player so that a burst counts once [C]. Which form runs follows the
+lookup order above: a handler named for the structure's class (its "Script Class:" in the `.mis`) runs in place of the
+plain `structure::` one, so a map whose generators have a class handler of their own does not reach the plain one for
+them [E].
 
 - `onAdd` runs while the `.mis` loads, before `onMissionLoad` [R, 1.003r].
 - **`onScan` runs again when the structure is scanned again:** Gen. Raven's C&D maps sell by it, one purchase a scan
@@ -392,9 +454,9 @@ whose generators have a class handler of their own does not reach the plain one 
 - **Stock hears a generator destroyed in play by its class handler,** `WAR_Martian_Standoff.cs`'s
   `redGen1::structure::onDestroyed` [S]; `OVStdLib.cs` uses `target::structure::onDestroyed` (above) [C].
 - **Which form to write for one structure of the `.mis`:** the handler of its script class when it has one
-  (`scripts/mis_tree.py map.mis` prints `script class NAME` beside the object). When it has none, the plain handler
-  with the id compared, as stock `DM_City_on_the_Edge.cs` does for its three water towers (here the first,
-  shortened) [S]:
+  (`scripts/mis_tree.py map.mis` prints `script class NAME` beside the object). When it has none, the handler of its
+  name (`bunker::structure::onScan`, the lookup order above), or the plain handler with the id compared, as stock
+  `DM_City_on_the_Edge.cs` does for its three water towers (here the first, shortened) [S]:
 
   ```
   function structure::onDestroyed(%this, %attackerId)
@@ -422,6 +484,6 @@ whose generators have a class handler of their own does not reach the plain one 
   `CommTower::structure::onDestroyed()` completes its objective on `if(isGroupDestroyed("MissionGroup/CommTowers"))`,
   the towers' own group [S; not run].
 - `isGroupDestroyed()` reads a structure destroyed by `damageObject()` True [R, retail 1.000]. Not run: a
-  dot-operator variable on a destroyed structure; the name form of a handler on a `.mis` structure (above).
+  dot-operator variable on a destroyed structure.
   Stock WAR keeps its own count instead: each building's class handler raises a `$global` per team
   (`$yellowBuildingsDestroyed`; `patterns.md` 9) [S].

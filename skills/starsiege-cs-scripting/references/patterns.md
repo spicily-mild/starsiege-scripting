@@ -6,12 +6,15 @@ servers. **Not here:** the rule a pattern rests on: each pattern names the file 
 Evidence tags as in SKILL.md. Where a stock or community script does the thing, it is quoted with its file (and its
 author's handle); a form that no script of the corpus has is marked as a proposal.
 
-Contents: 1 Respawning AI · 2 Trigger with a per-player message · 3 Per-player state and a cancellable timer · 4
-Keeping the server topped up with AI · 5 Adding to a callback a library already defines · 6 Saving data between server
-restarts · 7 Building what the language lacks (rounding, text, lists, a place behind the player) · 8 Engine limits and
-crash causes · 9 The scoreboard by game type · 10 Shapes a map makes · 11 An AI wingman for each player · 12 A new
-target for every AI whose target was destroyed · 13 A vehicle that does not die · 14 Acting when an AI reaches the end
-of a path · 15 A squad of AI · 16 A door that opens when it is shot.
+Contents: 1 Respawning AI · 2 Triggers and distance checks (a message, acting once, holding a place, what else a
+trigger does) · 3 Per-player state and a cancellable timer · 4 Keeping the server topped up with AI (which AI, how many,
+how hard) · 5 Adding to a callback a library already defines (and saying why a vehicle died) · 6 Saving data between
+server restarts (a best list) · 7 Building what the language lacks (rounding, text, lists, a random draw, flat ground, a
+place behind the player) · 8 Engine limits and crash causes · 9 The scoreboard by game type · 10 Shapes a map makes · 11
+An AI wingman for each player, and AI ordered by a scan · 12 A new target for every AI whose target was destroyed · 13 A
+vehicle that does not die, and other uses of a heal · 14 Acting when an AI reaches the end of a path · 15 A squad of AI ·
+16 Doors, lifts and things that move · 17 A control panel inside the map · 18 A flag that lies in the field · 19 Acting on
+the players' vehicles.
 
 ## 1. Respawning AI
 
@@ -97,7 +100,7 @@ function vehicle::onDestroyed(%destroyed, %destroyer)
 - **A script-made vehicle that is neither in MissionGroup nor deleted survives every mission change** [R, 1.003r and
   1.000].
 
-## 2. Trigger with a per-player message
+## 2. Triggers and distance checks
 
 An example written for this guide (no script of the corpus has these lines); the trigger's script class in the editor
 is `gateWarn`, and the channel 0 is the one stock's death message uses (`commands.md`, the `say` row).
@@ -117,17 +120,75 @@ function gateWarn::trigger::onEnter(%trigger, %vehicle)
 
 `onEnter` runs at each entry, so the message comes each time the vehicle drives in.
 
-- **A `.mis` trigger is for a small area:** a doorway, a gate, a heal or repair pad. Large triggers are not used. For a
-  base or any wide area, scripts measure with `getDistance()` (which takes two objects) from an object the base already has: its HQ
-  building, a nav marker
-  to each vehicle, in a `schedule()` loop over the players when a script must notice an arrival ({HM} Sabre's Desolation:
-  `checkstartbounds()` runs every 15 s), or at the moment of another event: the proof-of-concept `dropship.cs` (no author named; its doorways are triggers) talks only to the players near a base with
-  `getDistance(%vehicle, getObjectId("MissionGroup\\Alpha base\\navMarker"))<1000` in a loop over the players [C];
-  Desolation (a work in progress) checks `getdistance(%this, $humanbase.center) > 150`, `$HumanBase.center` holding the base's HQ building (`getobjectid("Missiongroup\\yellowbase\\HQ")`) [C]; stock `HD1.cs` measures a
-  vehicle's distance to a zone object (`getDistance( getObjectId($har), getObjectId($cZone) )`) [S].
-  What happens on arrival depends on the game mode: to act once per visit, a flag in a dot-operator variable on the
-  player or the vehicle records that it has entered (cleared when it leaves); to act on it for as long as it is
-  inside, act at every check that finds it there.
+### A trigger or a distance check
+
+- **A `.mis` trigger is for a small area:** a doorway, a gate, a heal or repair pad. Large triggers are not used.
+- **A base or any wide area is measured** with `getDistance()` (which takes two objects), from an object the base
+  already has, its HQ building or a nav marker, to each vehicle: in a `schedule()` loop over the players when the script
+  must notice an arrival ({HM} Sabre's Desolation, a work in progress: `checkstartbounds()` every 15 s,
+  `getdistance(%this, $humanbase.center) > 150`, `$HumanBase.center` holding the HQ's id), or at the moment of another
+  event [C]. Stock `HD1.cs` measures to a zone object (`getDistance( getObjectId($har), getObjectId($cZone) )`) [S].
+- **To speak only to the players near a place,** loop over the players and give each one within the distance
+  `say(%player, 0, %text);`. The proof-of-concept `dropship.cs` (dun_Starscaper) has the loop, with
+  `getDistance(%vehicle, getObjectId("MissionGroup\\Alpha base\\navMarker"))<1000`, but its `say(0,%player,%string);`
+  speaks to everybody: the first 0 is all players, the player ID there only the channel [C].
+- **What happens on arrival depends on the game mode:** to act once per visit, a flag in a dot-operator variable on the
+  player or the vehicle records the entry and is cleared when it leaves; to act for as long as it is inside, act at
+  every check that finds it there.
+
+### To act once, when the first player comes near or leaves
+
+Copy Dolf Kooz's `MPcheckBoundary()`, a script function, not a command (132 files: the MP Campaigns maps of Dolf Kooz,
+Slade, Filthy Clyde, ACrisp) [C; not run]. Every `%time` seconds it measures each player's vehicle against one object;
+the first that fits runs the callback, and the checks stop. His code (`Cybrid Assault.cs`), closed up:
+
+```
+// MPcheckBoundary(enter, getObjectId("MissionGroup/navBravo"), 300, onArriveBravo, 5);
+function MPcheckBoundary( %dir, %obj2, %distance, %callback, %time )
+{
+   %jobRun = false;
+   %playerCount = playerManager::getPlayerCount();
+   for(%i=0; %i < %playerCount ; %i++)
+   {
+      %player = playerManager::getPlayerNum( %i );
+      %obj1 = playerManager::playerNumToVehicleId( %player);
+      %var = getDistance( %obj1, %obj2 );
+      if (%var != "0")                                   // 0: the player has no vehicle
+      {
+         if( %dir == "enter" || %dir == "Enter" )
+         {
+            if( %var <= %distance && %jobRun == false )
+            {
+               schedule( %callback @ "(" @ %obj1 @ ");", 0 );       // the callback gets the vehicle ID
+               %jobRun = true;
+            }
+         }
+         else if( %dir == "leave" || %dir == "Leave" )
+         {
+            if( %var >= %distance && %jobRun == false )
+            {
+               schedule( %callback @ "();", 0 );                    // the callback gets nothing
+               %jobRun = true;
+            }
+         }
+      }
+   }
+   if (%jobRun != true )
+      schedule( "MPcheckBoundary( " @ %dir @ ", " @ %obj2 @ ", " @ %distance @ ", "
+                @ %callback @ ", " @ %time @ ");", %time );
+}
+```
+
+- **Give the object's id, not a path:** the values go unquoted into its `schedule()` text.
+- **`leave` comes with the first player outside,** not the last.
+- With nobody ever in range it asks on for ever: give it a stop of your own (`schedule-and-eval.md`).
+- **Copy the form that tests `%jobRun == false`,** as above (117 files). The other 15 (`moonpatrol.cs`, `rescue.cs`)
+  call back for every player in range at that check, so a callback that schedules itself then runs twice.
+- For two given objects, dun_Starscaper's own `checkBoundary()` (`PPcampaignStdLib.cs`) stops after its callback too;
+  a callback that wants another round starts it again [C]. The stock one: `script-kinds.md`, section 5.
+
+### How a `.mis` trigger works
+
 - **A `.mis` trigger's size is set in its properties in the mission editor (F2);** "a normal heal pad trigger" is
   `40 40 40`. Untick "Is Sphere" there for every new trigger: "it may cause problems with your trigger, especially if
   you want to make it bigger than a normal heal pad" (Com. Sentinal, M.I.B. Scripting Tutorial, chapter 1) [C].
@@ -142,21 +203,71 @@ function gateWarn::trigger::onEnter(%trigger, %vehicle)
 - **The collision boxes of a trigger's editor page decide what it reacts to:** players, vehicles, projectiles. With all
   of them unticked no `onEnter`, `onContact` or `onLeave` ever runs, only `onAdd` and `onEnabled`, once, when the map
   loads [E, 1.004; not run]. Dynamix unticks projectiles for its pads (`script-kinds.md`, the pads) [S].
-- **Capturing a base by standing shut down on its pad** (stock `CTF_Circular_Logic.cs`, copied by about 15 community
-  maps): the pad's `onContact` tests `isShutDown(%object)`, counts the contacts by the same vehicle, and from 4 on
-  gives the turrets to its team (`setTeam()` on each, then `order(<group>, Shutdown, false);`) [S, C]. Two things to
-  change in a copy [S, read; not run]. The count and the last vehicle are one `$global` each per pad, so two vehicles
-  shut down on it set each other back to 1 and nobody captures. And the capture runs again at every contact after the
-  fourth, so a message or a score added there needs a test that the turrets change hands.
 - **A thin trigger catches a fast vehicle:** the vehicle's own size is tested against the box, not its centre point
   (a reading), so a gate 1 m deep caught a Predator at about 32 m/s on every pass [R, retail 1.000 server and client].
   Not run: a flyer, a smaller vehicle, a gate under 1 m, a thin gate with "Is Sphere" ticked. By the reading above
   such a gate would work only near its middle.
-- **A trigger a vehicle drives through is the community's lap counter:** the NASHERC race maps (Com. Sentinal's
-  `NASHERCstdLib.cs`, 171 maps) place `.mis` triggers with script classes `finishline`, `checkpoint1`, `checkpoint2`,
-  `pitroad`, `exitpitroad` across the track and count laps in `finishline::trigger::onEnter(%trigger, %vehicleId)`;
-  their instructions give where each goes ("at the start/finish line", "1/3 of the way around the track"), not its
-  size [C].
+
+### Holding and capturing a place
+
+- **Capturing a base by standing shut down on its pad** (stock `CTF_Circular_Logic.cs`, copied by about 15 community
+  maps): the pad's `onContact` tests `isShutDown(%object)`, counts the contacts by the same vehicle, and from 4 on
+  gives the turrets to its team (`setTeam()` on each, then `order(<group>, Shutdown, false);`) [S, C]. Two faults to
+  mend in a copy [S, read; not run]:
+  - The capture runs again at every contact after the fourth. To make it happen once, test the count with `==` and the
+    present owner's team, as Gen. Raven's `TDM_Capture_The_AI.cs` does: `if(($secondsToGain == 5) &&
+    (getTeam(%vehicleId) != getTeam($Benedict)))` around the capture, its message and the new Hercs it hands over [C].
+  - The count and the last vehicle are one `$global` each per pad, so two vehicles shut down on it set each other back
+    and nobody captures. The next bullet has the way out.
+- **Hold a place until it is done** (an upload, a hack): `onContact` counts, `onLeave` sets back, and with a contact
+  rate of 1 s the count is in seconds. For several players let one do the counting [C, Com. Sentinal's
+  `DED_Arctic_Infiltration.cs`; not run]: the first inside becomes `$uploader` and only his contacts raise
+  `$uploadTime`; everyone inside carries `%player.datalink = true;`; when the uploader leaves, `pickNewUploader()` gives
+  the job to another and the time runs on; with nobody left it goes back to 0. A lock (`$uploadLock`) lets the end run
+  once; `setHudTimer(180, -1, "Uploading Virus:", 1);` shows the time. Without this two vehicles fill the count twice as
+  fast, and either one leaving cancels it (ACrisp's `Pirate_Hunt.cs`).
+- **A slow contact rate can be the game's clock:** Temujin's `OCC_` maps pay the holder 2 points at each `onContact`, one
+  every 30 s, with no `schedule()` loop [C].
+
+### What else the maps do with a trigger
+
+All [C], read, not run.
+
+- **Laps:** the NASHERC race maps (Com. Sentinal's `NASHERCstdLib.cs`, 116 maps) place triggers with script classes
+  `finishline`, `checkpoint1`, `checkpoint2`, `pitroad`, `exitpitroad` across the track and count laps in
+  `finishline::trigger::onEnter(%trigger, %vehicleId)`; their instructions say where each goes ("at the start/finish
+  line", "1/3 of the way around the track"), not its size.
+- **A drive through a gate, not a touch:** one trigger on each side of the gate, each with its own class. Each
+  `onEnter` sets its own mark on the vehicle (`%object.hoop1A = true;`), counts only when the other side's mark is
+  already set, and schedules both marks cleared 2 s later (Com. Sentinal's `SS_X-Games.cs`). It works from both sides;
+  the mark that was there first tells the direction. In a copy clear both marks when it counts, or a turn back within
+  the 2 s counts again.
+- **A pickup that is used up and comes back** (Temujin's `DM_Psychotic_Night.cs`): the shape goes 100 m down and comes
+  up 45 s later; the trigger stays, so a `$global`, set to 0 at the top of the file, stops a second use:
+
+  ```
+  function Heal1::trigger::OnEnter(%this, %object)
+  {
+     if ($HP1_RST) return;                                              // used up
+     $HP1_RST = 1;
+     SinkHeal("MissionGroup\\center\\specials\\HP1", %object);          // his: healObject(), then the shape 100 m down
+     schedule("RaiseHeal1();", $DELAY);                                 // his: the shape up again, $HP1_RST = 0;
+  }
+  ```
+- **Quicksand or lava:** each `onContact` sets the vehicle 0.1 to 0.35 m lower, `setPosition(%v, %x, %y, getPosition(%v,
+  z) - 0.2);`, and does a small damage; `onLeave` puts a vehicle that got out back on the ground, or kills it when it is
+  still below the rim (SoMeOnE's `TA2.cs`, class `sinkhole`; Gen. Powio's `DM_Volcano.cs`, `$sinkSpeed`). It sinks AI
+  too: test `%v` if only players should sink.
+- **A barrier that kills only while its power is on** (Gen. Raven's `CTF_Energy_Barrier.cs`): the field's shapes are
+  shown and hidden with `setShapeVisibility()`; the trigger across them is never switched off, its `onEnter` kills a
+  vehicle of another team only while `$blueDown` is false. A destroyed generator comes back as a copy of a spare one
+  (`storeObject()`, `loadObject()`), then `addToSet()`, `setTeam()`, `setPosition()`. The death message: section 5.
+- **A neutral gun that fires at whoever trips a sensor** (Velax's `S&S Quicksilver.cs`): `onEnter` gives the turret a
+  team the intruder is not on (Blue, or Red when he is Blue), then `order(<turret>, attack, %v);`. Only the last to
+  enter counts: a Blue intruder turns the gun Red while a Red one is still inside.
+- **A repair zone that travels with a vehicle:** a `.mis` trigger can be moved with `setPosition()` [R, 1.004 and
+  1.000]; SoMeOnE's `TA3.cs` sets its `heal` trigger to a repair truck's place once a second. In a copy end that
+  function when the truck is destroyed.
 
 ## 3. Per-player state and a cancellable timer
 
@@ -200,7 +311,21 @@ function onMissionEnd()
 }
 ```
 
+**A scheduled call that can be cancelled, or run early:** Super Powio's `EventStdLib.cs` (2004) [C; not run].
+`%e = Event::Add("my_boom();", 30);` keeps the text in a `$global` and schedules only the call that looks it up;
+`Event::Enable(%e, false);` cancels that one call (his head comment calls it `Event::Enabled`, the function is
+`Event::Enable`); `Event::Play(%e);` runs it now and not again. `Event::Reset()` stops every other `schedule()` too,
+since it calls `flushConsoleScheduler()`. Forget `%e` once its time has passed: a later `Event::Add()` may use the
+number again.
+
 ## 4. Keeping the server topped up with AI [C]
+
+**With no timer, from the events themselves** (`Goadfest.cs`, no author named) [C; not run]. At the first drop-in:
+`while((playerManager::getPlayerCount() + $roamers) < $server::MaxPlayers) spawnRoamer();`, where his `spawnRoamer()`
+makes one AI and does `$roamers++;` (without that the loop never ends and the server hangs). When one of these AI is
+destroyed, `vehicle::onDestroyed()` lowers `$roamers` and makes a new one only if the sum is still below the limit;
+`player::onRemove()` makes one for the player who left. A mark (`%herc.roamer = 1;`) tells these AI from others, and all
+are in one group that `onMissionEnd()` deletes. When a player joins, the sum is one too high until the next AI dies.
 
 The Overrun library (`OVStdLib.cs` v3.51, by Orogogus, [OF] Pincushion and SDS Dolf Kooz) drops AI in waves [C]:
 `OVNextWave()` schedules itself again, and `OVSpawnAttacker()` stops at a cap, `$OVmaxAttackers`, never below 6 (3
@@ -212,11 +337,36 @@ vehicle, `$OVattackers[$OVnAttackers] = %vid; %vid.OVaix = $OVnAttackers;`; `veh
 moving the last into its place, and every 10 s `OVReviewAI()` destroys an attacker that has not moved for three checks
 (`healObject(%vid, -50000);`) [C].
 
+**AI matched to the players who are alive** (the MP Campaigns maps: Dolf Kooz, Slade, ACrisp, Filthy Clyde) [C; not
+run]: `countLivePlayers()` loops over the players, counts the vehicles for which `isGroupDestroyed(%playerVeh) == false`,
+and decides how many squads there are, each in a group of its own. After each AI's death `checkRedropSquad()` drops a
+squad again when `isGroupDestroyed()` is true of its group; `$Baddies = false;` stops the supply. Their win test,
+"everybody alive is at the exit" (`if ( %howManyAreClose == %howMany )`), is also true when nobody is alive: test
+`%howMany > 0` as well (a proposal; 91 files lack it).
+
+**A difficulty that follows the players** [C; not run]: write a row of `Pilot` blocks of rising `skill` and `accuracy`
+and give each new AI the next one up or down.
+- One level for all: Dangerfreak's `DF_TargetPractice-r.cs` (after an M.I.B. map) has blocks 30 to 40;
+  `$currentPilot` goes up when an AI is destroyed, down when a player is.
+- One for each player: Temujin's `adv_ai.cs` (after BDU Kcam's `ai.cs`) keeps `%player.level` from 1 to 30 and gives
+  `setPilotId(%herc, %player.level + 30);`, the two tied by `%herc.owner = %player;` and `%player.AI = %herc;`.
+- Lower the level only when `%destroyer` is an AI, not at a fall or a team kill.
+
+**A random enemy from a pool of saved vehicles** [C; not run]: ShatteredStar's `GSE::preLoadVeh(%mission, %situation,
+%pilot, %team, %at, %dist)` (`QSS_libVehicles.cs`) picks a file name from a table with `randomInt()`, then `loadObject()`,
+pilot, team, and a random place on the ground within `%dist` of the object `%at`; it returns the vehicle ID, and the
+caller does `addToSet()` and `order()`. He writes the table of some 300 `%locals` anew at every call; filled once, in
+`$globals`, it is quicker.
+
 - **Key a roster from a bounded set** (slots, player numbers): array names are never freed, about 90 bytes for each new
   name [R, 1.003r] (section 7).
 - A pilot id is not an object, so a dot-operator variable on it fails [R, 1.003r].
 - AI act only after the first player's drop-in [R, 1.003r]. How many AI a server holds: `starsiege-ai-pilots`,
   section 6.
+- **An AI that wanders off can hold up a mission that waits for its squad's end.** Slade's `h_Long Patrol.cs` destroys
+  every member 2,500 m or more from the objective, checked every 3 s from 10 minutes after the squad's part begins [C].
+  In a copy walk the group's living members rather than `$globals` with their IDs: the ID of a deleted wreck may be
+  another vehicle's by then (section 1).
 
 ## 5. Adding to a callback a library already defines
 
@@ -271,6 +421,21 @@ function vehicle::onDestroyed(%destroyed, %destroyer)
 }
 ```
 
+**A class handler that must also do the general scoring calls it by name,** because the engine runs only the first
+handler it finds (SKILL.md 4). Put the general body into a function of your own and let the callback be one line, as in
+Gen. Raven's `C&D Starsparkle.cs` (this version by :e: [TA] Ghost Velax @) [C]:
+
+```
+function vehicle::onDestroyed(%v, %w) { my_vehicleDestroyed(%v, %w); }      // the log, the message, the credits
+function truckbomb::vehicle::onDestroyed(%v, %w)
+{
+   // ... what only this class does (his: the blast)
+   my_vehicleDestroyed(%v, %w);                                             // his is dovehicleondestroyed()
+}
+```
+
+Without that last call the class gets no log line, death message or credit.
+
 A library that maps and other mods build on leaves them a hook: its own callback ends with a call to an empty
 function under the library's prefix, which a later file defines again [C]. `Harvest_StdLib.cs`'s
 `vehicle::onDestroyed()` ends with `HarvVehicleOnDestroyed(%destroyed, %destroyer);`, defined `{ }` in the library
@@ -299,6 +464,29 @@ as stock `DMstdLib.cs` sets `$killPoints = 3;` and calls `setRules();` there [S]
 (section 9, "Credits, resets and team columns"), so set it back at the top level too, outside any function: the "Loop
 over players" of SKILL.md section 3 with `%player.my_streak = 0;` in it. Orogogus's `SSVote.cs`, `exec`ed by the last
 line of its `DMStdLib.cs`, does so [C, read from the code; not run].
+
+### Saying why a vehicle died
+
+**Mark the vehicle before the script kills it** [C]: the trap, lava or bomb writes the cause, and `vehicle::onDestroyed()`
+tests the mark first ({HM} Sabre's `CTF_Red_Star.cs`; Gen. Powio's `SS_Mega_Arena.cs` with `%v.Hurt = Bomb;`):
+
+```
+%object.deathMethod = "Impale";                    // in the trap's trigger handler
+healObject(%object, -7500);                        // his repeats at each contact; -50000 kills at once
+
+if (%destroyed.deathMethod == "Impale")            // in vehicle::onDestroyed(), after vehicle::onDestroyedLog()
+   say(0, 0, getHUDName(%destroyed) @ " was run through.");
+else
+{
+   // ... the usual getFancyDeathMessage() lines
+}
+```
+
+- Before a blast mark every vehicle within its radius.
+- Clear the mark in the trigger's `onLeave` or in `vehicle::onAttacked()` (which `damageObject()` does not call), so
+  that a survivor who is shot later gets the usual message. Gen. Raven's `CTF_Energy_Barrier.cs` marks the player
+  (`%player.fieldDeath = true;`) and clears it in `vehicle::onAdd()`.
+- Leave `vehicle::onDestroyedLog()` outside the test, as Sabre's `TDM_Bombardment.cs` does.
 
 ### How server mods edited the stock libraries [C]
 
@@ -352,12 +540,24 @@ then reads them back with `exec()` before each check [C]:
 **Did the last run end properly?** Starsiege Nova (`Nova_start.cs`, `Nova_Lib.cs`) reads its saved file when the game
 (not a dedicated server) starts and tests a flag in it. If the flag is not `true`, it sets it,
 `$modloader::crashFail = true;`, and `export`s the file again; its `quit()` sets the flag `false` and `export`s once
-more. A flag still `true` at the next start means that the game crashed or was killed [C].
+more. A flag still `true` at the next start means that the game crashed or was killed [C]. To ask the player what to do
+then, with a question box: `client-server.md`, section 5, "Windows' own boxes and a bar of buttons".
 
 For free-form records, the M.I.B. IP Logger/Banner (Gen. Raven [M.I.B.] and Com. Sentinal [M.I.B.], `motd.cs`) appends
 a line for each player who joins [C]:
 `fileWrite("IP_LOGGER.txt", append, getDate(), " ", getTime(), " - ", getName(%player)," - ", getSquad(%player), " - ", getConnection(%player));`.
-Both write a fixed file name in the game folder [C].
+Both write a fixed file name in the game folder [C]. A log can be a web page: `GSE_libPreLoad.cs` (ShatteredStar,
+Mercurial) writes the page's head once, when `isFile()` says the file is missing, then appends one small HTML table for
+each event with `fileWrite(%file, append, ...)`, `getDate(1)` its time stamp [C].
+
+**A best list that survives a restart** (Orogogus's `StarsiegeAssault.cs`) [C]: three arrays, `$bestKills[%i]`,
+`$bestKillsVehicle[%i]`, `$bestPlayer[%i]`. When a player's run ends, not at every kill, a loop from the last place up
+finds the rank the run beats, a second loop moves the lower ones down, and the entry is written. Then
+`export("$best*", "multiplayer\\SSAssaultScores.cs", False);` writes the file anew, and `exec()` of that file in
+`onMissionStart()` reads it back; ship the file with the map. Three faults of the copies [C, read; not run]:
+- the list is emptied **below** the `exec()`, which wipes it (Nightfall[oAo]'s `TDM_Earth_Arena.cs`): empty it above;
+- `export` with `True` adds the whole list to the file again at each save;
+- no `exec()` at all (`Gladiator_a][u_Mars.cs`): the list is back at 0 at every load.
 
 ## 7. Building what the language lacks
 
@@ -375,6 +575,9 @@ Both write a fixed file name in the game folder [C].
 | Text comparison that must not go numeric | SKILL.md 1.4 |
 | Sine/cosine | a table of globals filled once: Com. Sentinal's `sin(%angle)` and `cos(%angle)` (`TrigonometryStdLib.cs`, `SS_Golf.cs`, M.I.B.; 11 files) return `$sin[%angle]` and `$cos[%angle]` after `%angle = round(adjustAngle(%angle));`, the globals `$sin0`…`$sin360` (the same variables) set once in the file. Its `getAngle(%x1, %y1, %x2, %y2)` counts degrees from east, growing to the left, so a heading is that less 90 (`DM_The_Crowd.cs`); for a point due north it returns nothing [C, read from the code]: test for that first |
 | A place behind or ahead of the player | no sine needed: pick the axis by the quarter the heading lies in, as stock `calcAndDrop()` does (below) [S] |
+| A random draw that never gives the same number twice running | keep the last one: `while (%num == $lastNum) %num = randomInt(%low, %high);` then `$lastNum = %num;`, with at least two numbers to draw from (Com. Sentinal's `Find_The_Cheese.cs`, `randomHide()`) [C] |
+| Several on/off switches in one number, a digit each | take the leftmost off with `floor(%n / 1000)`, keep the rest with `%n %= 1000;`, then 100, then 10: `1010` is the first and the third on (Rock's `RocksServerFlipper.cs`: team colours, vehicle switches) [C]. Six digits at most (SKILL.md 1.4) |
+| Test a move before making it | a second dot-operator variable beside the real one (`%piece.newSquare` beside `%piece.square`): change the copies, run the check on them, then set them back from the real values in a loop (Com. Sentinal's `SS_Chess.cs`, `willKingBeInCheck()`) [C] |
 | Lists | a global array and its count, looped with a counter: `OVStdLib.cs` (Orogogus, [OF] Pincushion), `$OVattackers[$OVnAttackers] = %vid; %vid.OVaix = $OVnAttackers; $OVnAttackers++;` [C] |
 | Remove from a list | move the last element into the hole and decrement the count: `OVStdLib.cs`'s `vehicle::onDestroyed()`, `$OVattackers[%i] = $OVattackers[$OVnAttackers-1]; $OVattackers[%i].OVaix = %i;` then `$OVnAttackers--;` [C] |
 
@@ -406,7 +609,7 @@ function round(%number)
 ```
 
 - **Two places:** Gen. Raven's `roundTo2dec(%num)` (Raven's Quickchats, 2003), for numbers of zero or more. It adds
-  0.000001 and cuts the text after the second place because 1.004 cuts the sixth digit (`29 / 100` reads `0.289999`;
+  0.000001 and cuts the text after the second place because 1.004 cuts off after the sixth digit (`29 / 100` reads `0.289999`;
   `language-details.md`, "Number text") [C; R, 1.004 and 1.003r]:
 
   ```
@@ -454,6 +657,9 @@ function round(%number)
   scoreboard column; `setHudLabel()` is for a script on the player's own machine): `commands.md` 1, `setHudLabel`.
 - `newRound(%int, %roundTo)` (`roundUp.cs`) needs Memstar [C]. Dynamix's own "can't do rounding in console so hack
   it" counts whole minutes in a loop (`timeDifference()`, `multiplayerStdLib.cs`) [S].
+- **The nearest point of an even grid needs no objects:** `%sx = round(%x / 2000) * 2000;`, the same for y, then the
+  distance to it with `sqrt()`. ShatteredStar and Mercurial's `gh2.cs` has hidden sensors every 2000 m over the whole map
+  so, a contact under 500 m, checked every 5 s [C]. The `round()` must take negative numbers (above).
 
 ### Text
 
@@ -632,6 +838,18 @@ setPosition(%obj, %x, %y, getTerrainHeight(%x, %y), 90 + %a);     // 90 + %a: it
 To turn a whole base by `%r` degrees, his `xobj()` turns each object's offset from the middle, `%dx * cos(%r) - %dy *
 sin(%r)` and `%dx * sin(%r) + %dy * cos(%r)`, and adds `%r` to its heading [C].
 
+**Put a vehicle back out on the side it came from,** with the middle at `%cx`, `%cy` (`rejectvehicle()`, Temujin's `OCC_`
+maps) [C; not run]: x is `%cx - 2 * (%cx - getPosition(%v, x))`, and the same for y. It stands in the same direction from
+the middle, twice as far out; 3 in place of 2 is three times as far. They keep its own height plus 5 m; on uneven
+ground use `getTerrainHeight()` of the new place.
+
+### Flat ground
+
+**Compare `getTerrainHeight(%x, %y)` with the heights the same distance to the north, south, east and west:** the spot is
+flat when all four differ by less than a limit (0.1 m at 20 m, then at 40, 80 and 160 m for a larger place). Walk a
+large grid one point for each `schedule()` call, so that the game does not stand still (`ROSupplementFunctions.cs`,
+Starsiege Tools 4, no author named) [C; not run].
+
 ### A place behind or ahead of the player
 
 Stock `calcAndDrop()` puts an object 1000 m behind the player and up to 1000 m to either side, by the quarter the
@@ -703,6 +921,9 @@ ids that keep rising. One job on a roster of 5,000 entries, done 1,000 times, to
 | `eval` per entry | 7 / 7 |
 
 At 500 entries every way took 0-1 s.
+
+**The game stands still until a long loop ends.** Super Powio's `TerrainExporter.cs` reads 256 x 256 heights in one call:
+"about 3 minutes" [C; not run]. Do such work alone, not on a server with players.
 
 ## 8. Engine limits and crash causes
 
@@ -813,13 +1034,15 @@ not run.
   the wait room. Its team box has no entry for a neutral player, and by the code his own game ends there; the others
   play on [E, 1.004; not run]. Community deathmatch maps do make players' vehicles neutral (Com. Sentinal's
   `DM_PIPE.cs`) [C].
-- **A player's vehicle in a `dropPod()`: one warning, two maps against it.** Com. Sentinal's Scripting Tutorial
+- **A player's vehicle in a `dropPod()`: one warning, three maps against it.** Com. Sentinal's Scripting Tutorial
   (chapter 6): "I highly recommend that you only use AI's with this command. Using a player's vehicle has a tendency to
   crash the game." He names no map, version or case [C]. Velax's `S&S Dark Night of the Soul.cs` (Terran
   vehicles) and `S&S Check Your Seals.cs` (Cybrid ones) do it from `vehicle::onAdd()` at every drop-in, behind a
   `fadeEvent(%player, in, 20, 3, 3, 3 );`, and a player, Timeless, tells of two such drops in a row on a public server,
-  with no crash of the game [C]. The server side moves the vehicle with a transform event on landing and showed no
-  fault [E, 1.004]. Not run: a player's vehicle.
+  with no crash of the game [C]. `Aphid.cs` (no author named) does it in play: a player who shuts down on a trigger is
+  carried about 3.5 km by `dropPod(-2533,2072,180,-430,-690,400,%veh);`, with a `fadeEvent()` out and one in 8.5 s
+  later, while a `$global` keeps `onContact` from calling it again for 9 s [C]. The server side moves the vehicle with
+  a transform event on landing and showed no fault [E, 1.004]. Not run: a player's vehicle.
 - A `getNextObject` walk over a group that never ended and hung a server: `commands.md`, the `getNextObject` row.
 - **A server that is not to be listed sets `$Server::HostPublicGame` and `$ServerHeartBeat` false.** A stock 1.004
   server whose file leaves both unset (both true by default) stops for about 31 s every 2 minutes (seen at 2:00 and
@@ -938,6 +1161,11 @@ box falls [C]. The place of the reset decides about a kill credited to a player 
 `vehicle::onAdd()` it is wiped at the player's next drop; with the reset at the player's death, in `vehicle::onDestroyed()`, it
 counts toward the next run (read from the order of the calls, not run).
 
+**When a player changes team, what he earned moves with him:** in `vehicle::onAdd()` compare the team kept in
+`%player.color` with the new one, take his points out of the old team's total and add them to the new one's (Temujin's
+`OCC_` maps) [C]. Use one spelling for each `$global`: those maps write `$red_occKills` in that one branch and
+`$redoccKills` everywhere else, so there those kills do not follow him, and no message says so [C, read].
+
 A column name with `::` (`ownBoard::getCredits`) is in no map of the corpus and not run yet: a plain name is the safe one.
 
 A team column's function gets the team's bit (Yellow 1, Blue 2, Red 4, Purple 8): stock turns it into the team's name
@@ -957,7 +1185,7 @@ text for one team [S]; Harvest compares the bits as text,
 | "MIB Multiplayer Campaign" (Com. Sentinal; prefixes `DED_`, `H_`, `C_`: `New_Technology.cs`; `getPlayerStatus` in 72 files) [C] | Squad, Status, Kills, Vehicle | Score, Active players, Kills | `%player.status`, `%player.vehicle`; the team's Active players is one `$global` in every row |
 | "NASHERC Racing", `RACE_` (176 files: 116 on `NASHERCstdLib.cs`, 60 with the code in the map) [C] | Squad, Score, Laps led, Fastest lap, Standings, Kills, Deaths, Vehicle | stock four | `%player.lapsled`, `%player.fastestlap`, `%player.vehtype`; Standings sums `getKills()` and five dot-operator variables |
 | "Command & Destroy", `C&D_` (Gen. Raven; 28 files, each with its own `initScoreBoard()`; in `C&D Into The Light.cs` a syntax error above it loses the board's functions) [C] | 18 later files: Squad, Credits, Score, Kills, Deaths, AI count; 10 earlier files: Squad, Credits, Kills, Deaths (below the table) | Score, Players, Kills, Deaths | `%player.credits`, `%Player.aicount`; Kills `getKills(%player) + %player.extraKills` (what `getKills()` gives plus the script's own count of kills by the player's turrets, mines and AI) |
-| "Occupation", `OCC_` (Chupie Doll & Youth in Asia; each map has its own `initScoreBoard()`) [C] | with team play Team, Squad, Score, Kills, Deaths, Occ. Kills, Occ. Points; else Squad, Score, Kills, Deaths | Score, Players, Kills, Deaths, Turret Kills, Occ. Kills | `%a.occKills`, `%a.occPoints` (raised in `vehicle::onDestroyed()` and `Fortify::trigger::OnContact()`); Score `getPlayerScore()` weighs `getAdjKills()` (`getKills(%a) - %a.occKills`), deaths, occ. kills and points; team Kills `getAdjTeamKills()`: `getTeamKills(%team) - $redoccKills` (Red and Blue, else 0) |
+| "Occupation", `OCC_` (Temujin; the head comment's names, Chupie Doll & Youth in Asia, are left from the stock maps they were made from; each map has its own `initScoreBoard()`) [C] | with team play Team, Squad, Score, Kills, Deaths, Occ. Kills, Occ. Points; else Squad, Score, Kills, Deaths | Score, Players, Kills, Deaths, Turret Kills, Occ. Kills | `%a.occKills`, `%a.occPoints` (raised in `vehicle::onDestroyed()` and `Fortify::trigger::OnContact()`); Score `getPlayerScore()` weighs `getAdjKills()` (`getKills(%a) - %a.occKills`), deaths, occ. kills and points; team Kills `getAdjTeamKills()`: `getTeamKills(%team) - $redoccKills` (Red and Blue, else 0) |
 | "King of the Hill", `KOTH_` (`KOTHstdLib.cs`, RedPhoenix) [C] | Squad, Score, King kills, Executions, Crowns, Is King, Kills, Deaths | Score, Players, Executions, King Kills, Kills, Deaths, Crowns | every player value is a `dataStore()` key, its kills and deaths too: `dataRetrieve(%playerNum, "crowned")`, `"kills"`, `"deaths"`; each team value a `$global` per colour (`$redKills`, `$redCrowns`, raised in the library's `vehicle::onDestroyed()` and the map's `KingMe::trigger::onEnter()`); Score weighs each count with its own `$global` |
 | Harvest, `Harv_` (`Harvest_StdLib.cs`, ][)ull; a library that loads no stock library) [C] | Team, Squad, Ore, Kills, Deaths | Ore, Players, Kills, Deaths, Nuke status | `%vehicle.oreCarried` of the player's vehicle (0 without one); per team an array on the team's name, `$Unallocated[*IDSTR_TEAM_BLUE]`, `$Kills[%team]++` in its `vehicle::onDestroyed()`; `"---"` for Yellow and Purple, `"No silo"` |
 | "Multi-team Campaign", `MTC_` (`multiCampaignStdlib.cs`) [C] | Squad, Team, Status, Kills, Vehicle (two more, Combat value and a gun count, are commented out) | Objective 1-4 | Status `checkIfPlayerDead()`: `"ALIVE"`, `"NOT ON"`, `"DEAD"` from `playerManager::playerNumToVehicleId()` and `isGroupDestroyed()`; Vehicle `getVehicleName()` or `"NONE"`; each objective's `"COMPLETED"`, `"ACTIVE"`, `"FAILED"` from a dot-operator variable on a named object, `YellowObjective1.status` |
@@ -1006,6 +1234,29 @@ Europa rocks "appear on every map for the life of the server" until he put them 
   is at the base (two buildings on City read the same in a run of an improved build, not stock: `commands.md`, the
   `setPosition` row). Not known: whether every shape's is.
 
+- **A building that leaves a ruin** (`TDM_City_on_Edge.cs`, no author named) [C; not run]. The building's handler puts a
+  ruin in its place (stock has `hbigmars2mruin.dis`, `hbigmars3mruin.dis`, `hRuinsM3.dis`, `hRuinsM4.dis`,
+  `hRuinsM6.dis`), covers the change with a landing pod and deletes the old building a second later:
+
+  ```
+  function A::structure::onDestroyed(%this)
+  {
+     if (%this == $prv) return;                    // it can be called more than once [E, retail 1.000]
+     $prv = %this;
+     %A = newObject(rA, StaticInterior, "hbigmars2mruin.dis");
+     addToSet("MissionGroup\\NEW", %A);            // NEW: an empty group in the .mis
+     setPosition(%A, -353, 734, 57, 90, 0);
+     dropPod(-353, 734, 150, -353, 734, 100);
+     schedule("deleteObject(\"MissionGroup\\\\City\\\\A\");", 1);          // his: a function that deletes it
+  }
+  ```
+
+  The pod can bring the ruin itself: `dropPod(-477, 512, 150, -477, 512, 57, %B);`.
+- **A gravestone where a vehicle died** (`GhostStdLib.cs`, Gen. Powio after Gen. Raven) [C; not run]:
+  `vehicle::onDestroyed()` loads a stored shape, sets it 20 m under the wreck and raises it 1 m every 0.1 s;
+  `setStaticShapeShortName()` puts the name on it, `structure::onScan()` says the epitaph kept in `%g.message`, and
+  `schedule()` deletes it after 300 s. The server must have the shape's file: `getPathOf()` tells.
+
 ## 11. An AI wingman for each player, ordered from key binds [C]
 
 Orogogus's multiplayer script in the tJY forum thread "Notes on AI profiles" (2000), read whole; in no `.cs` file of
@@ -1045,6 +1296,43 @@ the corpus. Its parts:
 Copy with care: both scripts replace `vehicle::onAdd()` and `vehicle::onDestroyed()` whole (the second keeps the death
 message, not `multiplayerStdLib.cs`'s team-kill check): copy the chain's definition first (section 5). Pilot ids: SKILL.md 8 (a
 default pilot, 0 or 16-24, or a block of your own, 28 or more).
+
+**By a scan, with no key bind and no client file** [C]: the player scans the AI and it follows him (about 45 files: Dolf
+Kooz, Gen. Raven's C&D maps, ACrisp, Nightfall[oAo]). The tests are Dolf Kooz's (`War_SDS_Style.cs`)
+and William's (`Test3_DM_on_the_Edge.cs`):
+
+```
+function vehicle::onScan(%scanned, %scanner, %string)
+{
+   say(%scanner, 0, %string);                                          // left over from missionStdLib.cs
+
+   if (playerManager::vehicleIdToPlayerNum(%scanned) != 0) return;     // a player's vehicle takes no orders
+   if (($server::TeamPlay == true) && (getTeam(%scanned) != getTeam(%scanner))) return;
+   order(%scanned, Guard, %scanner);
+}
+```
+
+- To let a player order only his own AI, Gen. Raven keeps the player ID on it, `%scanned.owner == %player`; there a
+  second scan sends the AI to the player's nav marker.
+- A structure can be the switch for a whole group: `blueHQ::structure::onScan()` sends three Hercs to attack (Dolf Kooz).
+- **A repair unit that serves by scan** [C; not run]. William's `Test3_DM_on_the_Edge.cs`: the scanned Herc is marked
+  `.busy`, keeps the caller in `.patient` and gets `Guard` on him a second later; its `onArrived` gives five heals 1 s
+  apart, then sends it to its `.home`; a second caller is told to wait. Velax's `S&S Check Your Seals.cs`,
+  `redHeal::vehicle::onScan()`, refuses the other team, a second customer and one who is not shut down, shuts the truck
+  down and heals every 7 s until either vehicle has power again. In a copy put the handler on the repair unit's script
+  class (William's plain `vehicle::onScan()` takes any scanned vehicle for one, a player's too), and start the heal a
+  second or two after the `shutdown` order.
+
+**Guards that match what is being played** (`WAR_SearStrip.cs`, no author named) [C; not run]: the first player's
+`vehicle::onAdd()` schedules `makeAIguards()` 45 s later, once; each guard is `cloneVehicle(pickPlayer())` (section 12),
+then pilot, team, group and place, and all get their orders 5 s later. When `pickPlayer()` gives 0, nobody being in the
+field, it tries again after 40 s.
+
+**A wingman who fires only when the player does** (campaign; ShatteredStar, `QSS_libSequence_Haunts.cs`) [C, read; not
+run]: `vehicle::onAttacked(%v, %a)` sets `$Sim::veh.lastFire = 15;` when the player hits an enemy, and a function that
+schedules itself counts it down. Above 0 the mate gets `orderSquadmate(%mate, HoldFire, false)` and `HoldPosition` false;
+at 0 `Formation`, `HoldPosition` true and `HoldFire` true. His test `lastFire <= 0` lets no hit renew the 15 s while they
+run; test for a low count to keep him firing.
 
 **Several AI for each player: give him a group** [C, Gen. Raven's C&D maps; `DOV` by ^TFW^ Wilzuun and [eC] Drake]. In
 `player::onAdd(%player)`, and again for every player at each map start, because MissionGroup is emptied:
@@ -1207,6 +1495,37 @@ The community does the same with a mark on the vehicle or the player:
 - The `RACE_` maps (55 files): `if($racing==false) { healObject(%attacked, 10000); ... }`, with a `say()` to the
   attacker, until `startRace()` sets `$racing`.
 - Slade & Filthy Clyde's maps heal their drop ship (`$hercD`) two or three times per hit.
+- **The heal can depend on something:** dun_Starscaper's `aa6.cs` heals the `Mobile Nexus` only while more than two of
+  its nine escorts live, `if ($ProtectorsLeft>2) {healObject($Nexus, 10000);}`, and `prot::vehicle::onDestroyed()` counts
+  them down, so the escort has to be destroyed first.
+
+**A small heal makes an AI tougher, not immortal:** `function fakePlayer::vehicle::onAttacked(%attackee, %attacker) {
+healObject(%attackee, 750); }`, "To make them live approx. as long as players" (dun_Starscaper's `ab6.cs`) [C; not run].
+
+**A negative heal gives one side stronger weapons, with no data file:** in `vehicle::onAttacked(%attacked, %attacker)`,
+`if (getTeam(%attacked) == *IDSTR_TEAM_RED) healObject(%attacked, -500);` takes 500 more at each hit on Red (Dolf Kooz and
+Slade's `Will_The_Real_Prommie.cs`) [C; not run]. It counts for whoever fired, and for a collision too; test `%attacker`
+to give it to players only.
+
+**Repair by scanning, the "MedPak"** (the MP Campaigns maps of Dolf Kooz, Slade, Filthy Clyde, ACrisp; about 80 files,
+1500 to 5000 a scan) [C; not run], here with two mends: stock's own line, which a map's handler replaces [S,
+`missionStdLib.cs`], and a test before the `say()` to the scanned one, since an AI's player number is 0 and 0 is
+everybody:
+
+```
+function vehicle::onScan(%scanned, %scanner, %string)
+{
+   say(%scanner, 0, %string);                                          // left over from missionStdLib.cs
+
+   if ((%scanned != %scanner) && (getTeam(%scanned) == getTeam(%scanner)))
+   {
+      healObject(%scanned, 2500);
+      reloadObject(%scanned, 2500);
+      %player = playerManager::vehicleIdToPlayerNum(%scanned);
+      if (%player != 0) say(%player, 1, "MedPak engaged...");
+   }
+}
+```
 
 The other way round, D.I Juice's fair-play duel script (`DUELS_2.cs` and its copies, also in *~Milliardo~*'s
 `DM_Dueling_Haven.cs`): two players pair by scanning each other (`vehicle::onScan()` sets `%scanner.ziel` and
@@ -1273,6 +1592,29 @@ myGetObjectId("MissionGroup/end")) && (%who == $playerId) ) {atEnd();}`, and als
 check (`getDistance(getObjectId("MissionGroup/NAV/NavBravo"), $playerId)` under 100) [S]: a `vehicle::` callback runs for
 every vehicle, a player's too, so a handler meant for one AI names it (`%who == ...`), as all the forms above do.
 
+**Built on it** [C; none of these was run]:
+- **A patrol that takes a random way** (dun_Starscaper's `ab2.cs`): one marker group per leg between crossing points,
+  named after its ends (`Paths/1to3`, `Paths/3to5`), the last marker of each called `end`. At an `end` the handler orders
+  one of the legs that start there: `%temp=randomInt(1,3); if (%temp==1) order(%who, guard, "MissionGroup/Paths/1to3");`
+  and so on. Several AI roam so with no timer.
+- **A patrol that bends towards the players:** at each contact, or each AI killed, move the next marker of the squads'
+  path to the spot, `warp("MissionGroup\\cybpath\\" @ $whichnav, %w);` (`C&D Microgravity.cs`, Gen. Raven's map in a
+  version by the Tarazedi Alliance Mapper's Craft), and give the squads their order again: they come to look, without an
+  attack order. Give it 3 s later, as ShatteredStar's `gl3.cs` does: a marker just moved still reads its old place in that
+  tick [R, 1.003r].
+- **One trigger as the whole route** (`formations.cs`, no author named): the leader guards a `.mis` trigger by its id;
+  when `t1::trigger::onEnter` runs for him, the script moves the same trigger to the next place and gives the order
+  again a second later. Each leg can change speed or formation.
+- **An air strike on a moving target** (Com. Sentinal's `TDM_Nuclear_GroundZero.cs`): move the first of two nav markers to
+  350 m above the target and order the flyer `Guard` on their group; its own `<name>::vehicle::onArrived` drops the bomb
+  at the first marker and deletes the flyer 3 s after the second. A flyer does not follow a moved marker by itself: a
+  function that schedules itself moves the marker again and repeats the order.
+- **Boarding a drop ship** (dun_Starscaper's `ab6.cs`): when the ship reaches the marker `touchdown`, each passenger gets
+  `Guard` on the ship and a range check of 75 m (section 2); on arrival it is noted on the ship,
+  `%dropship.passenger[%i] = %passenger;`, and moved far off the map; the ship's `vehicle::onDestroyed()` destroys all
+  noted there. In a copy write its search for a free place with `(%i<15)`: his `(%i>15)` never runs, so every passenger
+  takes place 0.
+
 ## 15. A squad of AI: one group, one leader, one formation [S, C]
 
 What the AI then does in a formation is `starsiege-ai-pilots`, section 4; here, how the scripts set a squad up and
@@ -1287,9 +1629,10 @@ lead it. Dynamix's campaign missions, in stock `campaign\Human\HC2.cs` (`initCyb
 - **`MakeLeader` moves the vehicle to the front of its group:** `getNextObject()` then gives the leader first and the
   others in their old order [R, 1.003r and 1.000]. So do not give it to one member after another in a loop that walks
   the same group: each call sends the walk back to the start (worked out from that order, not run).
-- **`MakeLeader` comes before `Formation`.** Every other order given to a group goes to each member; `Formation` goes to
-  the group's first vehicle alone, and only when that one is the leader does it hand a place to each of the others
-  [E, 1.004; not run].
+- **Write `MakeLeader` first, then `Formation`.** Every other order given to a group goes to each member; `Formation`
+  goes to the group's first vehicle alone, and by the code that one hands out places only when it is the leader
+  [E, 1.004]. Stock mostly does so, but has the reverse too (`HA3.cs`: `order( $impPatrol1, Formation, Line );`, then
+  `MakeLeader` for `imp1`) [S]; what a formation given before any `MakeLeader` does: not run.
 - **The fight:** the leader alone is ordered. `cybrid::vehicle::onAttacked()` answers a hit on any member with
   `order($patrol1.lead, Attack, pick(playerSquad) );`. The members do not take the leader's target,
   each chooses its own [E, 1.004; not run]: to send them all, order the group.
@@ -1310,6 +1653,17 @@ lead it. Dynamix's campaign missions, in stock `campaign\Human\HC2.cs` (`initCyb
   leader if the original one is destroyed", `order( $missionObject.convoyLeader, makeLeader, True );`. `HA0.cs`, `HB4.CS`
   and `HC2.cs` give no `MakeLeader` in their `onDestroyed()` and learn the leader from `onNewLeader`. Whether the engine
   names a new leader by itself when the leader is destroyed, and which member: not run.
+- **One that comes back joins its squad again.** Put the copy into the squad's group, and a second later deal the
+  places to the whole group again:
+  ```
+  order(%group,  Formation, Delta);      // the whole group: given to one follower it does nothing
+  order(%leader, Guard,     %goal);
+  ```
+  With nobody alive the newcomer leads: `order(%new, MakeLeader, true);` first. The leader gives a place to every other
+  living vehicle; a wreck gets none [E, 1.004; not run]. Each deal empties the followers' targets, and the new `Guard`
+  starts a patrol again at its nearest marker [E, 1.004]: deal once for several who come together, and give one goal
+  rather than a long path. A battle library run on a changed build of the game, not on stock 1.004, does it so: 40,780
+  respawns in 5.5 hours with 192 AI.
 - **Formation names:** stock `datFormation.cs` defines `Delta`, `SingleFile`, `Pickup` and `Att0` ... `Att8` for every
   map (script-kinds.md, the stock helpers); a campaign mission defines its own in an `initFormations()`
   (`newFormation(Wedge, 0, 0, 0, ...)` in `HC2.cs`).
@@ -1324,6 +1678,10 @@ The community's multiplayer maps write the same form [C]:
   `Guard` path chosen by the group's id. A group path passed to `setPilotId()` is in three more maps
   (`S&S Check Your Seals.cs`, `setpilotid("MissionGroup/redbase",30);`; `Mirror_Dance.cs` and
   `VehicleResearchCenter.cs`, in the starsparkle2 map pack, which names no author) and in no stock script; whether it reaches every member: not run.
+- **A second `Pilot` block changes how a group fights in mid-battle:** dun_Starscaper's `aa4.cs` gives a whole group one
+  with `skill`, `accuracy` and `aggressiveness` 0 (`setPilotID($Prometheans, 58);`), so that it stands dazed when its
+  leader dies; the old pilot given back ends it [not run]. Once per event, not on a timer: each call costs memory
+  (section 8).
 - Orogogus's Mercenaries, Inc. (`MI_SandD_StdLib.cs`, 2001) makes its squads by script:
   `newObject("BattleGroup" @ $MIBattleGroup, SimGroup);` put into `MissionCleanup`, each new Herc `addToSet()` into it,
   `if(%i==0) order(%herc, makeLeader, true);`, then `order(getObjectID("MissionCleanup\\BattleGroup" @ ...), formation,
@@ -1336,27 +1694,63 @@ The community's multiplayer maps write the same form [C]:
 
 **Ordering an AI from `onTargeted`** [S, C]: who targets whom is an event, and the scripts re-order there. Stock
 `training4.cs`, `BadAssHerc1::vehicle::onTargeted(%this, %who) { attackPlayer(); }`; `HD1.cs`,
-`a::vehicle::onTargeted()` cloaks the vehicle when the player targets it; Rock's `RocksTurkeys.cs`,
+`a::vehicle::onTargeted()` cloaks the whole squad A (`order( $a, cloak, true );`) when the player targets one of it; Rock's `RocksTurkeys.cs`,
 `RocksTurkeyOnTargeted(%targeted, %targeter)` (called from his `vehicle::onTargeted` through `EXTVehicleOnTargeted`):
 the Farmer stops (`RocksFarmerCeaseFire()`: `clear`, `holdfire, true`, a `guard`) when it has targeted a vehicle that is
 not a player's, and a turkey runs (`RocksTurkeyRun()`: `clear`, `guard` a random nav point) when it targets a player or a
 player targets it. His turkeys are kept in slots, `$RocksTurkey[%turkeyN] = %turkey; %turkey.number = %turkeyN;`. When
 `vehicle::onTargeted` runs, and when it does not: SKILL.md 4.
 
-## 16. A door that opens when it is shot [C]
+## 16. Doors, lifts and things that move
 
-Give the switch, or the door itself, a script class in the mission editor (here `sesame`) and move the door in that
-class's handler. Maj. Stormtrooper [M.I.B.], `DM_SS_Castle.cs`: the door goes 1000 m down for 5 s, then back.
+`moving-things.md`: doors, lifts, shapes and vehicles moved in steps, shots that follow, a ball, things a player carries.
+
+## 17. A control panel inside the map [C]
+
+**Give one shape per setting a script class, and let its `structure::onScan()` step the setting on and say it.** Gen.
+Raven's `AI_Generator.cs` sets the number, type and skill of its AI so; on the type panels a scan made while shut down
+steps back. The form, with names of this guide's:
 
 ```
-function sesame::structure::onAttacked(%attacked, %attacker)
+function my_panel1::structure::onScan(%scanned, %scanner)
 {
-   setPosition($cprmdoor, $okx, $oky, $okz, -90, 90);
-   schedule("setPosition($cprmdoor, $okx, $oky, $okooz, -90, 90);", 5);
+   if (isShutDown(%scanner) == true) $my_setting--;
+   else $my_setting++;
+   // keep it between the first and the last choice, then:
+   say(0, 2, "AI skill: " @ $my_setting);
 }
 ```
 
-His set-up reads the door's id and place once: `$cprmdoor` from `getObjectId()`, `$okx`, `$oky` and `$okooz` from
-`getPosition()`, and `$okz` is `$okooz` less 1000. The last two values are its heading and tilt (`commands.md`,
-`setPosition`). Each further shot orders one more closing. Dynamix's December 1998 `DM_Galilean_Legacy.cs` has an
-earlier form of it [S, beta].
+- He hides the panels during the fight with `setShapeVisibility()`. Gen. Powio's `SS_Mega_Arena.cs` keeps the choice on
+  each player (`%p.arena++`).
+- `setStaticShapeShortName($blueUp, "Scroll Forward");` renames a panel when its job changes, so the name the player
+  reads is the prompt. A key can share the code: a `remote` function that calls the same handler with
+  `getTargetId(%vehicleId)` (Com. Sentinal's `SS_Chess.cs`).
+
+## 18. A flag that lies in the field [C]
+
+**Move the shape and its `.mis` trigger always as a pair.** Orogogus's Find and Retrieve library (`FnRStdLib.cs`) links
+them once in `onMissionLoad()`, `$flag[%i].trigger = $flagTrigger[%i]; $flagTrigger[%i].flag = $flag[%i];`. Then:
+- a pick-up sends both to a parked object, `warp(%flag, %magnet); warp(%flag.trigger, %magnet);`, and keeps the flag on
+  the vehicle, `%vehicleId.flag = %flag;`; a claim warps both to the team's stand;
+- `vehicle::onDestroyed()` sets both down where the carrier died, two `setPosition()` lines at `getTerrainHeight()`.
+
+Two things to mend in a copy [C, read; not run]: `subFlags()`, called when a flag is stolen from a stand, is defined in
+no file, so a stolen flag stays counted; and `Lumberjack.cs`, which uses the library, does not set `%flag.owner` back to 0
+for its next round, so by the code flags thrown out again cannot be picked up.
+
+## 19. Acting on the players' vehicles [C]
+
+- **Take a joined player's weapons away for a while:** Nightfall[oAo]'s arena maps (`TDM_Earth_Arena.cs`) delete the
+  children of the object `%vehicleId + 1`, which they take for the vehicle's weapon group, and later give them back with
+  `healObject(%vehicleId, 999999);` ten times [C; not run]. That the group's id is always the vehicle's plus 1 is the
+  author's assumption; no document says it. In a copy read `getNextObject(%group, 0)` again after each delete, and bound the loop
+  with a count.
+- **A component that carries an effect of the script's:** `vehicle::onAdd()` walks the vehicle's components and sets a
+  dot-operator variable for each special id (`if(%id == 954){ %v.Cecm = 100; setVehicleRadarVisible(%v, false); }`), and
+  other handlers read it; the data file gives only the part, its name and its depot text (`GSE_libMultiplayer.cs`,
+  Mercurial, ShatteredStar and others) [C; not run].
+- **Move a whole team in play:** put its drop points somewhere else, then `redrop()` each of its players. Dungat's
+  `MTC_New_Turkhazakstan.cs` moves the points of `DropPointGroup3` one by one with `setPosition()` onto a second set of
+  markers and redrops the Red players there [C]. He does both in one function; a moved marker reads its old place until
+  a tick later [R, 1.003r and retail 1.000], so a `redrop()` given 1 s later is the safer copy (a proposal).

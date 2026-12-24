@@ -1798,5 +1798,143 @@ class Version18(unittest.TestCase):
         self.assertIn('no longer happens on this map: it writes to the chat, it repairs or damages a vehicle, it counts .laps. To keep it', got)
 
 
+
+class Version19(unittest.TestCase):
+    """The rules of 1.9: a % left out in an index or before a dot, a walk that deletes, randomTransport(), and the paths a script makes itself."""
+    rule, folder = Version17.rule, Version17.folder
+
+    def test_bare_index(self):                                 # ^TFW^ Wilzuun's min()
+        text = 'function f(%n0, %n1)\n{\n   for (%count = 0; %count < 2; %count = %count + 1)\n      if (%n[count] != "")\n         $x = 1;\n}\n'
+        got = self.rule('bare-index', text)[0]
+        self.assertTrue(got.startswith('W %n[count]') and 'Write %n[%count]' in got, got)
+        self.rule('bare-index', text.replace('[count]', '[%count]'), 0)
+        self.rule('bare-index', text.replace('%count = %count + 1', '%count++'))
+        self.rule('bare-index', 'function f(%id) { $x = $list[%id]; $y = $list[id]; }')                  # the same array with %id
+        self.rule('bare-index', 'function f(%p, %i) { %x = %p.item[%i]; %y = %p.item[i]; }')
+
+    def test_bare_index_that_is_a_key(self):
+        for ok in ('function f(%w, %s) { %palette = $worldTypes[%w, palette, %s]; }',                       # stock newMission.cs
+                   'function f(%v) { for (%i = 0; %i < $list[count]; %i++) echo($list[%i]); }',
+                   'function f() { $list[count] = 0; for (%count = 0; %count < 5; %count++) $list[%count] = 1; echo($list[count]); }',     # an entry of its own
+                   'function f() { for (%count = 0; %count < 5; %count++) $list[%count] = $size[red]; }',
+                   'function f(%red) { $x = $cost[red]; }',                                                  # nothing shows that %red was meant
+                   'function f() { say(0, 0, "%n[count]"); %count++; }  // %n[count]'): self.rule('bare-index', ok, 0)
+
+    def test_bare_dot(self):
+        got = self.rule('bare-dot', 'function f(%player) { return floor($base + (player.aiCount / $mod)); }')[0]
+        self.assertIn('Write %player.aiCount', got)
+        self.rule('bare-dot', 'function f() { %v = newObject("a", Herc, 1); v.team = 1; v.x = 2; }')        # told once
+        self.rule('bare-dot', 'function f() { %v = $x; Player.x = %v; }', 0)                                # no %player here
+
+    def test_bare_dot_that_is_an_object(self):
+        for ok in ('function f(%player) { return %player.kills; }', 'function f(%player, %v) { return %v.player.kills; }',
+                   'function f(%base) { newObject("base", SimGroup); base.x = %base; }', 'Pilot Farmer { id = 28; };\nfunction f(%farmer) { Farmer.name = %farmer; }',
+                   'function f(%o, %ship) { renameObject(%o, "ship"); ship.x = 1; }', 'function f(%player) { say(0, 0, "player.kills"); }  // player.kills'):
+            self.rule('bare-dot', ok, 0)
+
+    WALK = 'function f(%g)\n{\n   %v = getNextObject(%g, 0);\n   while (%v != 0)\n   {\n      BODY\n      %v = getNextObject(%g, %v);\n   }\n   return %n;\n}\n'
+
+    def test_delete_walk(self):
+        got = self.rule('delete-walk', self.WALK.replace('BODY', 'if (isGroupDestroyed(%v)) deleteObject(%v); else %n++;'))[0]
+        self.assertIn('first object again', got); self.assertIn('%n is counted again', got)
+        for body in ('%n++; if (isGroupDestroyed(%v)) { deleteObject(%v); }', 'if (isGroupDestroyed(%v)) deleteObject(%v); else healObject(%v, 100);',
+                     'if (isGroupDestroyed(%v)) deleteObject(%v); else %n = %n + 1;', 'if (isGroupDestroyed(%v)) deleteObject(%v); else $alive[getTeam(%v)]++;'):
+            self.rule('delete-walk', self.WALK.replace('BODY', body))
+        self.rule('delete-walk', 'function f(%g) { for (%v = getNextObject(%g, 0); %v != 0; %v = getNextObject(%g, %v)) { if (%v.old) deleteObject(%v); else %n++; } return %n; }')
+        self.rule('delete-walk', 'function f(%g) { while (%v = getNextObject(%g, %v)) { if (%v.old) deleteObject(%v); else %n++; } return %n; }')
+
+    def test_delete_walk_that_works(self):
+        for body in ('deleteObject(%v);', '%n++; deleteObject(%v);',                                      # DM_MonteCarlo.cs, the Nightfall maps: everything goes
+                     'if (%v.old) deleteObject(%v);', '%count++; if (%v.old) deleteObject(%v);',        # nothing that shows is done with the others
+                     'if (%v.old) { deleteObject(%v); return %n; } %n++;', 'if (%v.old) { deleteObject(%v); break; } else %n++;',
+                     'if (%v.old) { deleteObject(%v); %v = 0; } else %n++;', 'if (%v.old) { %old[%k] = %v; %k++; } else %n++;', 'if (%v.old) deleteObject(%v.pad); else %n++;'):
+            self.rule('delete-walk', self.WALK.replace('BODY', body), 0)
+        for body in ('if (%v.old) { deleteObject(%v); } else { %n++; deleteObject(%v); }', '%n++; if (%v.old) deleteObject(%v); else deleteObject(%v);',     # each branch deletes
+                     '%n++; if (%v.a) deleteObject(%v); else if (%v.b) deleteObject(%v); else deleteObject(%v);'):
+            self.rule('delete-walk', self.WALK.replace('BODY', body), 0)
+        for body in ('%i++; if (%i > 200) return; if (%v.old) deleteObject(%v);', '%n = %n + 1; if (%v.old) deleteObject(%v);'):       # a count that is only a limit, or is never read
+            self.rule('delete-walk', self.WALK.replace('BODY', body).replace('   return %n;', '').replace('while (%v != 0)', 'while (%v != 0 && %i < 300)').replace('{\n', '{\n   %i = 0; %n = 0;\n', 1), 0)
+        self.rule('delete-walk', self.WALK.replace('BODY', '%n++; if (%n > 200) return; if (%v.old) deleteObject(%v);'))                 # a limit, and handed back
+        self.rule('delete-walk', self.WALK.replace('BODY', 'if (%v.a) deleteObject(%v); else if (%v.b) deleteObject(%v); else %n++;'))
+        self.rule('delete-walk', 'function onMissionEnd() { for (%i = getNextObject("MissionCleanup", 0); %i != 0; %i = getNextObject("MissionCleanup", 0)) deleteObject(%i); }', 0)
+        self.rule('delete-walk', 'function f(%g) { while (%v != 0) { %next = getNextObject(%g, %v); if (%v.old) deleteObject(%v); else %n++; %v = %next; } return %n; }', 0)
+
+    def test_random_transport(self):
+        call = 'exec("multiplayerStdLib.cs");\nfunction f(%%v, %%x) { randomTransport(%s); }\n'
+        got = self.rule('random-transport', call % '%v, -104, 48, 273, -84, 68, 273')[0]                     # a beta's CTF_Balance_of_Power.cs
+        self.assertTrue(got.endswith('Leave the two heights out: randomTransport(%v, -104, 48, -84, 68) [random-transport]'), got)
+        self.assertIn('[S; read, not run]', got)
+        self.assertIn('the third value is x2', self.rule('random-transport', call % '%v, -650, -950, 500')[0])     # TDM_Colosseum.cs
+        self.rule('random-transport', call % '%v, 582'); self.rule('random-transport', call % '%v, 1, 2, 3, 4, 5')
+        for ok in ('%v, 1, 2, 3, 4', '%v, %x, -591, %x, -591', '%v, 2800, 1055, 2800'): self.rule('random-transport', call % ok, 0)     # the last ends at 2800, 1055: CraterBase.cs
+        self.rule('random-transport', call % '%v, 965, 842, 750', 0)                                      # randomInt() with the end below the beginning gives the beginning: TDM_Colosseum.cs
+        self.rule('random-transport', call % '%v, 965, -842, 750'); self.rule('random-transport', call % '%v, 965, 842, 990'); self.rule('random-transport', call % '%v, %x, -591, %x')
+        self.rule('random-transport', 'function f(%v) { schedule("randomTransport(" @ %v @ ", 1, 2, 3, 4, 5, 6);", 2); schedule("randomTransport(" @ %v @ ", 1, 2, 3, 4);", 2); }')
+
+    def test_random_transport_of_the_scripts_own(self):
+        seven = 'function randomTransport(%o, %x1, %y1, %z1, %x2, %y2, %z2) { setPosition(%o, %x1, %y1, %z1); }\n'
+        use = 'function f(%v) { randomTransport(%v, 1, 2, 3, 4, 5, 6); }\n'
+        self.rule('random-transport', seven + use, 0)
+        self.assertNotIn('[random-transport]', self.folder({'a.cs': 'exec("multiplayerStdLib.cs");\n' + use, 'multiplayerStdLib.cs': seven}, 'a.cs'))     # a beta's folder
+        self.assertIn('[random-transport]', self.folder({'a.cs': 'exec("multiplayerStdLib.cs");\n' + use, 'other.cs': seven}, 'a.cs'))
+
+    MIS = os.path.join(ROOT, 'game_missions', 'retail', 'multiplayer', 'DM_City_on_the_Edge.mis')
+
+    @unittest.skipUnless(os.path.isfile(MIS), 'stock missions not present')
+    def test_paths_the_script_makes(self):
+        def paths(text, n): return self.rule('mission-path', text, n, '--mis', self.MIS)
+        use = 'function go() { order("MissionGroup/squad1", HoldFire, true); }\n'
+        self.assertIn('is not in DM_City_on_the_Edge.mis', paths(use, 1)[0])
+        for make in ('%g = newObject("squad1", SimGroup); addToSet("MissionGroup", %g);', 'addToSet("MissionGroup", newObject(squad1, SimGroup));',
+                     'newObject("squad1", SimGroup); addToSet(MissionGroup, squad1);', '$g = newObject("Squad1", SimGroup); addToSet("MissionGroup", $g);',
+                     '%g = newObject("squad" @ %i, SimGroup); addToSet("MissionGroup", %g);', '%n = "squad" @ 1; %g = newObject(%n, SimGroup); addToSet("MissionGroup", %g);',
+                     '%g = newObject(strcat("squad", %i), "SimGroup"); addToSet(getObjectId("MissionGroup"), %g);', '%g.a = newObject("squad1", SimGroup); addToSet("MissionGroup", %g.a);'):
+            paths('function make(%i) { ' + make + ' }\n' + use, 0)
+        paths('function make() { %g = newObject("squad1", SimGroup); addToSet("MissionCleanup", %g); }\n' + use, 1)          # not in MissionGroup
+        paths('function make() { %g = newObject("squad1", SimGroup); }\n' + use, 1)                                         # put nowhere
+        self.assertIn('the script makes no object of that path', paths('function make() { %g = newObject("squad2", SimGroup); addToSet("MissionGroup", %g); }\n' + use, 1)[0])
+        paths('function make(%v) { addToSet("MissionGroup", %v); }\n' + use, 1)                                             # something, of which nothing shows that it is this group
+
+    @unittest.skipUnless(os.path.isfile(MIS), 'stock missions not present')
+    def test_paths_in_groups_and_through_functions(self):
+        def paths(text, n): return self.rule('mission-path', text, n, '--mis', self.MIS)
+        use = 'function go() { order("MissionGroup/base/squad1/lead", HoldFire, true); order("MissionGroup/base", HoldFire, true); }\n'
+        inner = 'function make() { %b = newObject("base", SimGroup); addToSet("MissionGroup", %b); %g = newObject("squad1", SimGroup); addToSet(PLACE, %g); %v = newObject("lead", Herc, 1); addToSet(%g, %v); }\n'
+        for place in ('%b', '"MissionGroup/base"', '"MissionGroup\\\\base"', '"base"', '"MissionGroup/" @ "base"'): paths(inner.replace('PLACE', place) + use, 0)
+        paths(inner.replace('PLACE', '"MissionGroup/camp"') + use, 0)                       # in another group, but what lies below a group the script makes is not judged
+        paths(inner.replace('%b = newObject("base", SimGroup); addToSet("MissionGroup", %b);', '').replace('PLACE', '"MissionGroup/camp"') + use, 2)
+        help = 'function mk(%name, %in) { %g = newObject(%name, SimGroup); addToSet(%in, %g); return %g; }\n'
+        paths(help + 'function make() { %b = mk("base", "MissionGroup"); mk("squad1", %b); }\n' + use, 0)
+        paths(help + 'function make() { mk("bases", "MissionGroup"); }\nfunction go() { order("MissionGroup/base1", HoldFire, true); }\n', 1)
+        paths('function mk(%n) { return newObject(%n, SimGroup); }\nfunction make() { %g = mk("base"); addToSet("MissionGroup", %g); }\nfunction go() { order("MissionGroup/base", Clear); order("MissionGroup/camp", Clear); }\n', 1)
+        paths('function make() { %x = "a" @ %x; %g = newObject(%x, SimGroup); addToSet(%g, %g); addToSet("MissionGroup", %g); }\nfunction go() { order("MissionGroup/aa", Clear); order("MissionGroup/zed", Clear); }\n', 1)     # made from itself: it ends; every name begins with a
+        paths('function make() { %v = newObject("Hotel", Tank, 71); addToSet("MissionGroup/City/Hotel", %v); }\nfunction go() { order("MissionGroup/City/Hotel/Hotel", Clear); }\n', 0)     # MTC_Into_Thick_Air.cs names them so
+
+    @unittest.skipUnless(os.path.isfile(MIS), 'stock missions not present')
+    def test_paths_a_library_makes(self):
+        files = {'a.cs': 'exec("myLib.cs");\nfunction go() { order("MissionGroup/my_ships", HoldFire, true); }\n',
+                 'myLib.cs': 'function my_make() { $my_g = newObject("my_ships", SimGroup); addToSet("MissionGroup", $my_g); }\n'}
+        self.assertNotIn('[mission-path]', self.folder(files, 'a.cs', '--mis', self.MIS))
+        self.assertIn('[mission-path]', self.folder(dict(files, **{'myLib.cs': '$x = 1;\n'}), 'a.cs', '--mis', self.MIS))
+        go = 'function go() { order("MissionGroup/NAME", HoldFire, true); }\n'                      # the map and its library are read as one text
+        mk = 'function my_mk(%n) { %g = newObject(%n, SimGroup); addToSet("MissionGroup", %g); }\nfunction my_own() { my_mk("other"); }\n'
+        for name, found in (('my_ships', False), ('my_shisp', True)):
+            got = self.folder({'a.cs': 'exec("myLib.cs");\nfunction make() { my_mk("my_ships"); }\n' + go.replace('NAME', name), 'myLib.cs': mk}, 'a.cs', '--mis', self.MIS)
+            self.assertEqual('[mission-path]' in got, found, got)
+        for lib, put in (('function my_g() { return newObject("my_ships", SimGroup); }\n', 'my_g()'), ('function my_g() { $my_g = newObject("my_ships", SimGroup); }\n', '$my_g')):
+            self.assertNotIn('[mission-path]', self.folder({'a.cs': 'exec("myLib.cs");\nfunction make() { addToSet("MissionGroup", %s); }\n' % put + go.replace('NAME', 'my_ships'),
+                                                            'myLib.cs': lib}, 'a.cs', '--mis', self.MIS))
+
+    @unittest.skipUnless(os.path.isfile(MIS), 'stock missions not present')
+    def test_paths_of_groups_kept_in_an_array(self):
+        def paths(make, n): return self.rule('mission-path', 'function make(%i) { ' + make + ' }\nfunction go() { order("MissionGroup/squad1", HoldFire, true); }\n', n, '--mis', self.MIS)
+        for a in ('$g[%k]', '%g[%k]', '$g[%k, a]'):
+            paths('for (%%k = 0; %%k < 3; %%k++) { %s = newObject("squad" @ %%k, SimGroup); addToSet("MissionGroup", %s); }' % (a, a), 0)
+            paths('for (%%k = 0; %%k < 3; %%k++) { %s = newObject("camp" @ %%k, SimGroup); addToSet("MissionGroup", %s); }' % (a, a), 1)
+        paths('addToSet("MissionGroup", $g[1]);', 1)
+        paths('%g = newObject("x", SimGroup); renameObject(%g, "squad" @ %i); addToSet("MissionGroup", %g);', 0)
+        paths('%g = newObject("x", SimGroup); renameObject(%i, "squad1"); addToSet("MissionGroup", %g);', 1)        # another object got the name
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

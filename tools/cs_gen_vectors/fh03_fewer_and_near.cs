@@ -1,5 +1,5 @@
 // Author: cs_gen vectors
-// Made with cs_gen.py 1.6 (Starsiege scripting tools)
+// Made with cs_gen.py 1.7 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 //
@@ -7,7 +7,7 @@
 //
 // Needs horsemenNavs.cs beside it (given with this tool; not yet run in the game).
 // The copy this script was made for has the sha256
-// 8d2b576a4b3342b12f1be513f54d70d472e16aab3563efb39764f01cc296f973
+// 00da8da1e113c1ec5e7f7e03b687a2e39130dd9f7c28a65ce2d4cd06f3db4d12
 // Needs RocksHorsemen.cs 1.1,
 // not included with this file. The copy this script was made for has the sha256
 // 3af5bf434388ad01a2e6142dea13abbff0600aaddaafe03d358848a3e936d497

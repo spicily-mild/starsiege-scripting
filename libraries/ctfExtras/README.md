@@ -70,16 +70,22 @@ All go into the game's folder `multiplayer`.
 1. In `multiplayer`, copy `CTF_Balance_of_Power.mis` and call the copy `CTF_HomeGuard.mis`. Do not change it, and copy nothing else of
    that map.
 2. Put `CTF_HomeGuard.cs`, `ctfTeamworkLib.cs` and `ctfDefenceLib.cs` into `multiplayer`.
-3. Start the game and pick `CTF_HomeGuard` in Create Game, with team play, Blue and Purple.
-4. On a dedicated server the server file must say `$server::TeamPlay = true;` and allow Blue and Purple, as the game's own
-   `Server_CTF.cs` does. Put the map into that file's list of maps, for example as the first one:
-   `$MissionCycling::Stage0 = "CTF_HomeGuard";`
+3. Start the game and pick `CTF_HomeGuard` in Create Game, with team play, Blue and Purple. Leave the frag limit empty.
+4. **For a dedicated server** (one started on its own, for others to join): the server files lie in the game's main folder, where
+   `Starsiege.exe` is. Make a copy of `Server_CTF.cs` there, name it for example `Server_HomeGuard.cs`, and open the copy in
+   Notepad. Change this line where it stands. Do not write it a second time, because a later line wins:
+
+   ```
+   $MissionCycling::Stage0 = "CTF_HomeGuard";
+   ```
+
+   Delete the other lines that begin with `$MissionCycling::Stage`. Leave the rest: team play, Blue and Purple are set there already.
+   Start the server with `Starsiege.exe -s Server_HomeGuard.cs`.
 5. Look at the Game Info page: the new rules are among the old ones.
 
 For the other example: `CTF_Teamwork.mis`, `CTF_Teamwork.cs` and `ctfTeamworkLib.cs`.
 
-**To undo it:** put the old line back into the server file's list, if you changed it, and delete the files you added. Nothing of the game
-was changed.
+**To undo it:** delete the files you added, your copy of the server file too. Nothing of the game was changed.
 
 ## Put it into your own map
 
@@ -111,7 +117,8 @@ Your map must be a capture-the-flag map that loads `CTFstdLib.cs`.
 
 **Has your map a function of its own that is also in the file?** Then the map's counts and that part is lost. For
 `ctfTeamworkLib.cs` these are `vehicle::onDestroyed()`, `playerDropsFlag()`, `checkFlagRetrieved()`, `checkFlagStolen()` and
-`getPlayerScore()`: copy the lines under `added by ctfTeamworkLib.cs` into yours. For both files: `adjTeamCount()` and `setRules()`.
+`getPlayerScore()`: copy the lines under `added by ctfTeamworkLib.cs` into yours. For both files these are `adjTeamCount()` and `setRules()`:
+copy what is marked `added by ctfExtras`. And `getTeamPlayerCount()`: delete yours, because ours counts the players anew each time.
 A map's own `vehicle::onAdd()` is no trouble if it calls `adjTeamCount()`, as `CTF_Stab_n_Grab.cs` does.
 
 **Beside another library:** load ours directly behind `CTFstdLib.cs`. A library that has its own whole

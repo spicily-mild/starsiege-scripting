@@ -3,7 +3,7 @@
 // Named computer pilots ("aces") who fight on your map, whose kills are kept from map to map and over a restart of the
 // server, and a kill board that ranks them together with the players. Unnamed computer pilots fill the rest.
 // Not yet played in the game; read, checked and tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; 2026-12-24: a comment
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing). README.md has it step by step.
 //   1. Put this file beside the map and write  exec("acesLib.cs");  after the exec of the stock libraries.
@@ -48,7 +48,7 @@ $ace_total = 8;                 // computer vehicles on the field with nobody th
 $ace_perPlayer = -1;            // ... and how many more (less: -1) for each player: 6 with two players, 2 with six
 $ace_wait = 20;                 // seconds until a destroyed one is replaced
 $ace_perMap = 4;                // so many aces come during one map ...
-$ace_every = 240;               // ... one at the start, then one every so many seconds
+$ace_every = 240;               // ... one at the start, then at least so many seconds apart, each in the place of a destroyed one
 $ace_away = 2;                  // a destroyed ace stays away for so many of the next maps that are played
 $ace_stepKills = 5;             // so many kills raise an ace one step of skill, a loss takes one step (1 to 5)
 $ace_side = *IDSTR_TEAM_PURPLE; // their side in team play

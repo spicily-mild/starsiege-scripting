@@ -57,27 +57,32 @@ All of them go into the folder `multiplayer` in your Starsiege folder.
 2. Put `lessonLib.cs` and the lesson's `.cs` file beside it.
 3. Go to the game's main menu, choose Multiplayer (again, if the game was running), create a game, pick the map and join
    as Blue.
-4. For a dedicated server (one started on its own, with a server file) copy a stock server file such as `Server_TDM.cs`
-   under a new name, for example `Server_Lessons.cs`. Delete the lines that begin with `$MissionCycling::Stage`. Change
-   the other lines named here where they stand, or add them at the end:
+4. **A dedicated server** (one started on its own, with nobody playing at it). The server files lie in the game's main
+   folder, where `Starsiege.exe` is. Make a copy of `Server_TDM.cs` there and name it `Server_Lessons.cs`. Open the copy in
+   Notepad and change these lines where they stand. Do not write them a second time: a later line wins.
 
    ```
-   $MissionCycling::Stage0 = "CTF_Lesson_Flag";
-   $MissionCycling::Stage1 = "TDM_Lesson_Bases";
+   $server::FragLimit = 0;
    $server::TimeLimit = 45;
    $server::TeamPlay = true;
-   $server::AllowTeamBlue = true;
-   $server::AllowTeamYellow = false;
    $server::AllowTeamRed = false;
+   $server::AllowTeamYellow = false;
+   $server::AllowTeamBlue = true;
    $server::AllowTeamPurple = false;
+   $MissionCycling::Stage0 = "CTF_Lesson_Flag";
+   $MissionCycling::Stage1 = "TDM_Lesson_Bases";
+   $server::Mission = $MissionCycling::Stage0;
    ```
+
+   Delete the other lines that begin with `$MissionCycling::Stage`. The line with `$server::Mission` is there already; it must
+   stay below the `Stage` lines. Then start the server in the game's main folder with `Starsiege.exe -s Server_Lessons.cs`.
 
    The game reads the team lines once, for all maps of that server. So do not mix the lessons with maps that need two
    teams. If a player reads "You are Blue" and is not, these lines are missing.
 
-Set a time limit of 45 minutes on the Create Game screen too. A lesson with every step left out takes about half an
-hour. While nobody is in a vehicle the lesson stands still, so without a time limit somebody who stays in the wait room
-would hold it for ever.
+On the Create Game screen set team play, a time limit of 45 minutes too, and no frag limit (0, or the field left empty): a
+frag limit ends the map after a number of kills. A lesson with every step left out takes about half an hour. While nobody
+is in a vehicle the lesson stands still, so without a time limit somebody who stays in the wait room would hold it for ever.
 
 The messages name the keys of the game's own key map: `T` nearest enemy, `I` scan, `N` next nav point, Enter on the
 number pad for the reactor. Some of the other key maps in the game use other keys (`P` or `S` for the reactor).
@@ -95,7 +100,8 @@ Write them into the map's `.cs`, below the line `exec("lessonLib.cs");`.
 
 ## Your own lesson
 
-A lesson is a list. This one has three steps, for a map with a marker and a repair pad:
+A lesson is a list. This one has three steps. Its places are those of `DM_City_on_the_Edge.mis`: make a copy of that file
+in `multiplayer`, name it `DM_My_Lesson.mis`, and save these lines as `DM_My_Lesson.cs` beside it:
 
 ```
 exec("multiplayerStdLib.cs");
@@ -170,8 +176,8 @@ shut in the same way.
 
 ## Taking it out
 
-Delete the files you put into `multiplayer`, the two new `.mis` copies among them, and the maps' names from the server
-file. No file of the game was changed.
+Delete the files you put into `multiplayer`, the two new `.mis` copies among them. Delete `Server_Lessons.cs`
+too, if you made it, or take the maps' names out of the server file you put them in. No file of the game was changed.
 
 ## What is not known
 

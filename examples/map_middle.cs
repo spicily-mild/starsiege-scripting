@@ -12,8 +12,9 @@
 //   it the map's centre: "Moves the map center" (SS function.doc), "They change the center point of the SAT Map"
 //   (Super Powio's Terrain Exporter, M.I.B.); DM_BootHill.cs sets it from an object named Origin [C].
 // - The Terrain Exporter: the HUD map shows 8192 m by 8192 m around that centre; the terrain's main area is
-//   -4096 to 4096 on both axes, and it repeats outside [C]. North is +y [C]. getTerrainHeight() is negative where
-//   there is no terrain [C].
+//   -4096 to 4096 on both axes; round it lies one other area of the same size, repeated eight times, out to -12288
+//   and 12288 [C]. North is +y [C]. getTerrainHeight() is negative where there is no terrain, -999 far outside
+//   [R, 1.003r and 1.000].
 //
 // Use: exec("map_middle.cs"); from the map script, then call these in onMissionLoad() or later (the map's objects,
 // and a vehicle to place, exist only from then on). Server side.

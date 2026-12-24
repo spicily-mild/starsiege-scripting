@@ -3,7 +3,7 @@
 // Search and rescue, all players together against computer vehicles. Damaged friendly Hercs lie shut down somewhere on
 // the map. Find them, then keep the attackers off until help comes. For one to eight people.
 // Untested: not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; scan, new vehicle: 2026-12-24
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing)
 //   1. Put this file beside the map and write  exec("rescueLib.cs");  after the exec of the stock libraries.
@@ -16,6 +16,7 @@
 //   4. In onMissionEnd() call  rsc_stop();
 //   5. If you like: the Score column shows the points of this game when your map has
 //         function getPlayerScore(%player) { return rsc_points(%player); }
+//      The team board has a Score of its own: copy getTeamScore() from TDM_Rescue.cs too.
 //   The server must run team play, with one team for the players (see $rsc_team). A whole map: TDM_Rescue.cs.
 //
 // WHAT HAPPENS
@@ -173,7 +174,8 @@ function rsc_man::vehicle::onScan(%scanned, %scanner, %string)
    %player = playerManager::vehicleIdToPlayerNum(%scanner);
    if (%player != 0)
    {
-      if (rsc_car(%player) == %scanner)
+      // one that was saved before still walks home, with the same slot
+      if (rsc_car(%player) == %scanner && $rsc_body[%scanned.rsc_slot] == %scanned)
          rsc_found(%scanned.rsc_slot, %player);
    }
 }
@@ -648,10 +650,10 @@ function rsc_nearestTo(%o, %far)
 // The first time in this call, or in another vehicle than before.
 function rsc_isNew(%player, %car)
 {
-   if (%player.rsc_told == $rsc_callNo && %player.rsc_toldIn == %car)
+   if (%player.rsc_told == $rsc_callNo && %car.rsc_toldTo == %player)
       return false;
    %player.rsc_told = $rsc_callNo;
-   %player.rsc_toldIn = %car;
+   %car.rsc_toldTo = %player;                        // on the vehicle: its number may be given out again
    return true;
 }
 

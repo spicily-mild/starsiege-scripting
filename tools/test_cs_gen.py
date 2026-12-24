@@ -855,6 +855,69 @@ class Respawns(unittest.TestCase):
         self.assertEqual(keys(spec_with(respawn_spec(groups=[SHIP], wait=5, pod_height=500), allow_deathmatch=True)),
                          ['ai_respawns.groups', 'allow_deathmatch'])
 
+    def test_redrop(self):
+        t = cs_gen.build(respawn_spec(groups=[dict(RED, place='redrop')]), FACTS)
+        self.assertIn('   rwn_add("MissionGroup/AI/red", "normal", "redrop", "");', t)
+        self.assertIn('\n// DROP POINTS: ', t)
+        self.assertIn('MissionGroup/DropPointGroup1 is for Yellow, 2 for Blue, 3 for Red and 4 for Purple', t)
+        self.assertNotIn('DROP POINTS', cs_gen.build(respawn_spec(), FACTS))
+        dm = respawn_spec('dm', [dict(RED, place='redrop')])
+        self.assertIn('In a deathmatch it is MissionGroup/DropPointGroup,', cs_gen.build(dm, FACTS))
+        self.assertNotIn('is for Yellow', cs_gen.build(spec_with(dm, allow_team_play=False), FACTS))
+        self.assertRefused(respawn_spec(groups=[dict(SHIP, place='redrop')]), 'ai_respawns.groups item 1.place', 'not for a ship')
+        self.assertRefused(respawn_spec(groups=[dict(RED, place='Redrop')]), 'ai_respawns.groups item 1.place', 'must be written "redrop"')
+
+    def test_squad(self):
+        def made(squad):
+            return cs_gen.build(respawn_spec(groups=[dict(RED, squad=squad)]), FACTS)
+        self.assertIn('", "");\n   rwn_squad("MissionGroup/AI/red", "");\n', made(True))
+        self.assertIn('\n   rwn_squad("MissionGroup/AI/red", "SingleFile");\n', made('SingleFile'))
+        self.assertIn('They are a squad, 7 vehicles at most', made('Pickup'))
+        self.assertEqual(made(False), cs_gen.build(respawn_spec(), FACTS))
+        at = 'ai_respawns.groups item 1.squad'
+        for bad in ('', 'my wedge', '1st', 5, None, ['Delta']):
+            self.assertRefused(respawn_spec(groups=[dict(RED, squad=bad)]), at, 'must be true, or the name of a formation')
+        self.assertRefused(respawn_spec(groups=[dict(RED, squad='DELTA')]), at, 'must be written "Delta"')
+        for squad, words in ((True, None), ('Delta', None), ('SingleFile', None), ('Pickup', 'has 7 places'), ('mine', 'newFormation()')):
+            got = [w for w in warnings(respawn_spec(groups=[dict(RED, squad=squad)])) if w.startswith(at)]
+            self.assertEqual([words in w for w in got], [True] if words else [], squad)
+        self.assertIn('enemy', '\n'.join(warnings(respawn_spec('dm', [dict(RED, squad=True)]))))
+        both = spec_with(respawn_spec(groups=[dict(RED, squad=True)]), allow_deathmatch=True)
+        self.assertIn('shoot at each other', '\n'.join(warnings(both)))
+
+    def test_first_orders(self):
+        order = {'who': 'MissionGroup/AI/red', 'to': 'MissionGroup/AI/path'}
+        text = cs_gen.build(spec_with(respawn_spec(), orders=[order]), FACTS)
+        self.assertIn('   order(getObjectId("MissionGroup/AI/red"), Guard, "MissionGroup/AI/path");\n}\n', text)
+        self.assertNotIn('order at the start', text)                 # the head's line for groups that have none
+        for who in ('missiongroup\\ai\\RED', 'MissionGroup/AI/red/leader'):
+            self.assertRefused(spec_with(respawn_spec(groups=[dict(RED, squad=True)]), orders=[dict(order, who=who)]), 'orders item 1.who', 'a squad')
+        self.assertEqual(errors(spec_with(respawn_spec(groups=[dict(RED, squad=True)]), orders=[dict(order, who='MissionGroup/AI/redder')])), [])
+        # an order for a group goes to the groups inside it too: not for one round a squad; and the head does not say "no order at the start"
+        self.assertRefused(spec_with(respawn_spec(groups=[dict(RED, squad=True)]), orders=[dict(order, who='MissionGroup\\ai')]), 'orders item 1.who', 'holds a squad')
+        for who in ('MissionGroup/AI', 'MissionGroup/AI/red/leader'):
+            self.assertNotIn('order at the start', cs_gen.build(spec_with(respawn_spec(), orders=[dict(order, who=who)]), FACTS), who)
+        self.assertIn('no order at the start', cs_gen.build(spec_with(respawn_spec(), orders=[dict(order, who='MissionGroup/AI/redder')]), FACTS))
+
+    @unittest.skipUnless(TABLES, 'the libraries and the stock scripts are not here')
+    def test_the_new_forms_are_there(self):
+        lib = FACTS['own_libraries']['respawnLib.cs']
+        folder = os.path.join(ROOT, *lib['folder'].split('/'))
+        text = cs_gen.read_text(os.path.join(folder, 'respawnLib.cs'))
+        example = cs_gen.read_text(os.path.join(folder, 'TDM_Squads.cs'))
+        self.assertIn('%place == "' + cs_gen.RESPAWN_REDROP + '"', text)
+        self.assertIn('rwn_squad(group, formation);', text)
+        self.assertIn('"normal", "redrop", ', example)
+        self.assertIn('rwn_squad(%patrol, "");', example)
+        self.assertIn('%formation = "Delta";', text)
+        for name in cs_gen.SQUAD_FORMS:
+            self.assertIn(name, FACTS['formations'])
+        stock = os.path.join(ROOT, 'game_scripts', 'retail', 'multiplayer')
+        for name, form in (('DM_Moonstrike.cs', '$server::HudMapViewOffsetX = -1400;'), ('DM_Twin_Siege.cs', '// move the map\n$server::HudMapViewOffsetX'),
+                           ('WAR_Martian_Standoff.cs', 'order( $yellowHerc1, guard, $yellowHerc1Path );'),
+                           ('DM_Lunacy.cs', 'function EasterEgg::trigger::onEnter(%this, %object)'), ('DM_Impact.cs', 'Say(0, 0, "')):
+            self.assertIn(form, cs_gen.read_text(os.path.join(stock, name)), name)
+
     @unittest.skipUnless(LINT, 'cs_lint.py is not beside cs_gen.py')
     def test_lint_clean_with_the_library(self):
         with tempfile.TemporaryDirectory() as d:
@@ -872,7 +935,7 @@ class Respawns(unittest.TestCase):
 
     def test_facts_hold_no_library_text(self):
         for name, lib in FACTS['own_libraries'].items():
-            self.assertTrue(set(lib) <= {'sha256', 'folder', 'functions', 'settings', 'ships', 'ship_load_max', 'places', 'nearest'}, name)
+            self.assertTrue(set(lib) <= {'sha256', 'folder', 'functions', 'settings', 'ships', 'ship_load_max', 'squad_most', 'places', 'nearest'}, name)
 
     @unittest.skipUnless(TABLES, 'the libraries and the stock scripts are not here')
     def test_the_forms_are_the_library_s(self):
@@ -3680,6 +3743,8 @@ class ModeOnStockMap(unittest.TestCase):
         w = '\n'.join(warnings(mo_spec(self.KING, 'CTF_Circular_Logic')))
         self.assertIn('functions for: ZenAll, RedZen, BlueZen', w)
         self.assertNotIn('turrets of a team', w)                    # its turrets have none
+        self.assertIn('functions for: every vehicle. ', '\n'.join(warnings(mo_spec(self.KING, 'CTF_Stab_n_Grab'))))
+        self.assertNotIn('functions for: ', '\n'.join(warnings(mo_spec(self.KING, 'DM_The_Guardian'))))   # it changes nothing there
         for stock in ('CTF_Winter_Wasteland', 'WAR_Martian_Standoff'):
             self.assertIn('turrets of a team', '\n'.join(warnings(mo_spec(self.KING, stock))))
         for stock in FACTS['stock_maps']:
@@ -3814,8 +3879,7 @@ class ModeOnStockMap(unittest.TestCase):
                 r = subprocess.run([sys.executable, '-I', LINT, '--json', '--mis', mis, p], capture_output=True)
                 rep = next(iter(json.loads(r.stdout.decode('utf-8')).values()))
                 rules = [m['rule'] for m in rep['messages']]
-                # the King's flag is made by the script: it is not in the .mis
-                self.assertEqual(rules, ['mission-path'] if mode == self.KING else [], mode)
+                self.assertEqual(rules, [], mode)     # the King's flag is not in the .mis: the checker sees that the script makes it
 # ==== kind mode_on_stock_map: end ====
 
 
@@ -4074,7 +4138,7 @@ class Keys(unittest.TestCase):
                   'max_is_last_of', 'not_between', 'as_text', 'warn_above', 'warn_below', 'chars', 'min_length', 'max_length', 'warn_length', 'count_with',
                   'count_twice', 'not_blank', 'may_be_empty', 'list', 'any_case', 'other_values', 'item', 'item_labels', 'keys', 'min_items',
                   'max_items', 'no_doubles', 'unique', 'optional_in_last_row', 'endings', 'no_ending', 'folders', 'starts_with',
-                  'starts_with_only_warned', 'class', 'script_class', 'separators', 'together', 'shown_when', 'row_shown_when', 'changes', 'decimals'}
+                  'starts_with_only_warned', 'class', 'script_class', 'separators', 'together', 'shown_when', 'row_shown_when', 'changes', 'decimals', 'words'}
     TYPES = {'text', 'long_text', 'colour_text', 'number', 'yes_no', 'choice', 'list', 'rows', 'row', 'path', 'date', 'file_name'}
     TEXTS = {'text', 'long_text', 'colour_text', 'path', 'file_name'}
     # what else a spec needs so that a key can stand at its limit: (kind, key, 'min' or 'max') and the other keys
@@ -4767,7 +4831,7 @@ class Keys(unittest.TestCase):
         with open(MANUAL, encoding='utf-8') as f:
             lines = f.read().split('\n')
         # the tables of each kind's section, in order: the rows of the spec each one describes
-        tables = {'common': [''], 'server_config': [''], 'map_script': ['', 'ai_respawns.groups', 'ai_respawns'], 'overrun_map': [''],
+        tables = {'common': [''], 'server_config': [''], 'map_script': ['', 'orders', 'triggers', 'ai_respawns.groups', 'ai_respawns'], 'overrun_map': [''],
                   'swarm_map': [''], 'overrun_convoy_map': [''], 'mercs_sandd_map': [''], 'paintball_map': [''], 'cnh_map': ['', 'bases'],
                   'nasherc_map': [''], 'hunter_map': [''], 'campaign_definition': [''], 'campaign_news': ['', 'news'],
                   'campaign_timeline': ['', 'events'], 'campaign_mission': ['', '', 'objectives', 'objectives.destroy', 'patrols', 'border', 'rewards'],
@@ -4834,7 +4898,7 @@ class Keys(unittest.TestCase):
             got = re.search(r'(\d+) characters', value)
             if got:
                 self.assertEqual(int(got.group(1)), f['max_length'], where)
-        if f['type'] == 'choice' and len(KEYS['lists'][f['list']]) <= 5 and not re.match('as |a planet', value) and 'ship' not in f['name']:
+        if f['type'] == 'choice' and len(KEYS['lists'][f['list']]) <= 5 and not f.get('other_values') and not re.match('as |a planet', value) and 'ship' not in f['name']:
             for r in KEYS['lists'][f['list']]:
                 self.assertIn(str(r['value']), value, where)
         if 'default' in f and 'changes' not in f and usual is not None:
@@ -4927,6 +4991,32 @@ class Projects(unittest.TestCase):
         self.assertIn('nextMission          = "fl2";', dict(files)[self.BASE + 'fl1.cs'])
         ctf = [v[1] for v in cs_gen.PROJECT_VECTORS if v[0] == 'pj03_ctf_own_ground'][0]
         self.assertEqual(cs_gen.project_spec(ctf, FACTS)['teams'], ['blue', 'purple'])
+
+    @unittest.skipUnless(os.path.isfile(DRAFT), 'the description of the format is not here')
+    def test_the_hand_over_shown_in_the_format(self):
+        """The mission fl1 as the description of the format shows it is the one project_spec() gives; "..." stands for the rest."""
+        with open(DRAFT, encoding='utf-8') as f:
+            block = re.search(r'(?ms)^```\n(\{"name": "fl1".*?)^```$', f.read()).group(1)
+        shown = json.loads(block.replace(' ...,', ''))
+        made = cs_gen.project_spec(self.LIGHT, FACTS)['missions'][0]
+        self.assertEqual({k: made[k] for k in shown}, shown)
+        self.assertEqual({k for k in made if k not in shown}, set(self.LIGHT['missions'][0]['script']) - set(shown))
+
+    def test_orders_and_triggers(self):
+        """The keys of map_script that the page wrote itself until 1.6: with the author's .mis the script is built whole."""
+        p = copy.deepcopy([v[1] for v in cs_gen.PROJECT_VECTORS if v[0] == 'pj12_edited_map'][0])
+        (path, text), = cs_gen.project_files(p, FACTS)
+        self.assertEqual(path, 'multiplayer/TDM_Edited.cs')
+        for line in ('$server::HudMapViewOffsetX = 120;', '   order(getObjectId("MissionGroup/AI/red"), Guard, "MissionGroup/AI/path");',
+                     'function myGate::trigger::onEnter(%this, %object)', '   say(0, 0, "Somebody is here.");',
+                     '   rwn_add("MissionGroup/AI/blue", "pod", "redrop", "");'):
+            self.assertIn('\n' + line + '\n', text)
+        p['missions'][0]['script']['ai_respawns']['groups'][0]['place'] = 'reDrop'          # one refusal, not "no object of this path" too
+        self.assertEqual(len(self.found(p)), 1)
+        swarm = copy.deepcopy([v[1] for v in cs_gen.PROJECT_VECTORS if v[0] == 'pjr29_orders_in_another_kind'][0])
+        for k in ('orders', 'triggers'):
+            del swarm['missions'][0]['script'][k]
+        self.assertEqual(self.found(swarm), [])
 
     def test_what_the_parts_cannot_see(self):
         self.one(lambda p, m, s: s['objectives'][0].update(destroy='@bandits'), 'missions[0].script.objectives[0].destroy', 'nothing in this mission has this id')

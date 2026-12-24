@@ -4,7 +4,7 @@
 // written to a file, so they are still there after a restart of the server. In a race every racer reads at each
 // checkpoint how far he is ahead of the record or behind it, and everybody is told when somebody is about to beat it.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; capitals in a key: 2026-12-24
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing)
 //   1. Put this file and rcd_records.cs (the file the records are kept in) beside the map, in multiplayer\, and write
@@ -99,6 +99,8 @@ function rcd_board(%key, %title, %kind, %least, %splits)
    if (%least < 1)
       %least = 1;
    $rcd_on[%key] = $rcd_serial;
+   $rcd_count++;
+   $rcd_no[%key] = $rcd_count;                       // "Lap" and "lap" share it: a name does not mind capitals, == does
    $rcd_title[%key] = %title;
    $rcd_kind[%key] = %kind;
    $rcd_least[%key] = %least;
@@ -265,7 +267,7 @@ function rcd_here(%player)
 
 function rcd_running(%key, %player)
 {
-   return (rcd_here(%player) && %player.rcd_run == $rcd_serial && %player.rcd_key == %key);
+   return (rcd_here(%player) && %player.rcd_run == $rcd_serial && $rcd_no[%player.rcd_key] == $rcd_no[%key]);
 }
 
 // What is kept and compared: whole tenths of a second, or a whole number. So nothing hangs on the last digit.

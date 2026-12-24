@@ -3,14 +3,14 @@
 // An example map for bringHomeLib.cs. GAME TYPE: deathmatch (or two teams), players against players.
 // Kills count only when you bring them home: they become points on a repair, reload or Zen pad.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; the vehicle list: 2026-12-24
 //
 // TO INSTALL (the server only; players need to download nothing)
 //   1. Copy multiplayer\DM_City_on_the_Edge.mis, unchanged, to multiplayer\DM_BringHome.mis.
 //   2. Put this file and bringHomeLib.cs in multiplayer\.
 // From two players on. The six pads: three at each end of the city.
 //
-// Everything outside the lines marked "added" is the stock DM_City_on_the_Edge.cs (Chupie Doll & Youth in Asia).
+// Everything outside the lines marked "added" is the stock DM_City_on_the_Edge.cs of 1.004 (Chupie Doll & Youth in Asia).
 
 $missionName = "DM_BringHome";
 
@@ -104,11 +104,4 @@ function structure::onDestroyed(%this, %attackerId)
       setShapeVisibility(getObjectId("MissionGroup\\BlueBase\\Splash3"), true);
       playAnimSequence(getObjectId("MissionGroup\\BlueBase\\Splash3"), 0, true);
    }
-}
-
-function setDefaultMissionItems()
-{
-   allowVehicle("all", true);
-   allowComponent("all", true);
-   allowWeapon("all", true);
 }

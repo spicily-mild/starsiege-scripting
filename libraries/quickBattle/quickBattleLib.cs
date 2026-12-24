@@ -3,7 +3,7 @@
 // Quick battle: waves of computer vehicles attack the players of one team, on a stock map as it is. One player alone or
 // eight together. Each wave comes from other places than the one before. The difficulty is shown in percent.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; an emptied server, waves ended by time: 2026-12-24
 //
 // HOW TO USE IT (in a map's .cs, on the server; players need to download nothing). README.md has it step by step.
 //   1. Put this file beside the map and write  exec("quickBattleLib.cs");  after the exec of the stock libraries.
@@ -26,7 +26,8 @@
 //   * The first vehicle that drops in starts the pause before the first wave. A wave ends when its last vehicle is
 //     destroyed, at the latest after $qbt_longest seconds: then those that are left destroy themselves, for no points.
 //     So nobody can hold up the battle. While nobody has a vehicle, no new wave begins. When all have left the
-//     server, the next to come starts a new battle at wave 1.
+//     server, the next to come starts a new battle at wave 1: a dedicated server begins the map anew, or the next one of
+//     its list, because the time limit of a map runs on while the server is empty.
 //   * A wave has $qbt_enemies vehicles for each player who has a vehicle at that moment.
 //   * An enemy destroyed gives the player who did it as many points as the difficulty has percent. Each enemy counts
 //     once, and the number of waves is fixed.
@@ -528,7 +529,10 @@ function qbt_look(%serial)
    schedule("qbt_look(" @ $qbt_serial @ ");", $qbt_every);
    if (playerManager::getPlayerCount() < 1)
    {
-      qbt_allGone();
+      if ($CmdLineServer)
+         missionEndConditionMet();                   // a new map, and so the whole time limit for the next who comes
+      else
+         qbt_allGone();
       return;
    }
    qbt_findPlayers();
@@ -553,6 +557,7 @@ function qbt_look(%serial)
          {
             %left++;
             %v.qbt_late = 1;                         // no points for it
+            resetLastHitBy(%v);                      // nobody's kill, as in stock antiTeamKill()
             healObject(%v, -50000);                  // as Overrun ends a vehicle that is stuck
          }
       }
@@ -577,7 +582,7 @@ function qbt_look(%serial)
    }
 }
 
-// All have left the server. A wave that is on is taken away; qbt_begin() waits for the next one who comes.
+// All have left a hosted game. A wave that is on is taken away; qbt_begin() waits for the next one who comes.
 function qbt_allGone()
 {
    $qbt_empty = 1;

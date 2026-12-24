@@ -94,6 +94,7 @@ The game seldom tells you about a mistake. Find what you see here first:
 | `Unknown command` or `Unknown class` in the console | [A name is wrong](#a-name-is-wrong) |
 | a function never runs, and no message | [A name is wrong](#a-name-is-wrong) |
 | a value is empty, or an `if` goes the wrong way | [A value is wrong or empty](#a-value-is-wrong-or-empty) |
+| a line has no effect, and no message | [Lines that load and do not do their job](#lines-that-load-and-do-not-do-their-job) |
 | death messages, scoring or pads stopped | [Your function replaced another one](#your-function-replaced-another-one) |
 | the wrong player is named or gets the kill | [Players, vehicles and AI](#players-vehicles-and-ai) |
 | the game hangs, or AI get slower and slower | [Other faults](#other-faults) |
@@ -104,17 +105,29 @@ Each of these is a syntax error. **The game drops that statement and everything 
 
 | Mistake | Wrong | Right |
 |---|---|---|
+| a missing `;` | `%vehicle = $lastDrop` | `%vehicle = $lastDrop;` |
 | a missing bracket or parenthesis | `return(newObject(%objname,Tank,138);` | `return(newObject(%objname,Tank,138));` |
 | a comma before the last `)` | `say(0, 1, "hello", );` | `say(0, 1, "hello");` |
 | two semicolons | `echo("hello");;` | `echo("hello");` |
 | a `;` straight after an `if` | `if (%x);` | `if (%x)` |
 | a `{ }` block outside any function | a body whose `function` line is commented out | comment out the body too |
+| a `"` inside a text | `say(0, 1, "Welcome to "The_Islands"!");` | `say(0, 1, "Welcome to \"The_Islands\"!");` |
+| a `\"` outside a text | `say(0, 0, \"Estri is dead.\");` | `say(0, 0, "Estri is dead.");` |
+| a note without `//`, or its second line | `within 150 meters of here` | `// within 150 meters of here` |
+| a space in a function's name | `function my pad::trigger::onEnter(%t, %v)` | letters, digits, `_` and `:` only |
+
+A `\"` often stays behind when a line is taken out of `schedule()` text.
 
 <details>
 <summary>Evidence and details</summary>
 
 - The missing bracket is line 3 of `Bike.cs` of InstantAI ([OF] Pincushion): `return(newObject(%objname,Tank,138);` [C].
 - A comma before a call's `)`, a `;;`, `if (...);` and a `{ }` block left at file scope: [R, 1.003r and 1.000].
+- The missing `;` is line 448 of `HaS_BridgesSS.cs` (ShatteredStar): every `allowVehicle()` and `allowWeapon()` line of
+  the map stands below it and is lost [C; the checker reports this and the next four; not run].
+- The quote inside a text: `The_Islands.cs` line 36 ({VTTK}Zoltar~/-|-|~), which loses `onMissionStart()`. The `\"`
+  outside one: `GhostTown.cs` line 254. The note: `Complexity.cs` line 104 (Maj. DarkRaven [M.I.B.]). The space:
+  `DM_Ship(2).cs` line 149, `function nothing here::trigger::onContact(...)` [C].
 - A real comma case: community `FlyerPack` (M.I.B. downloads), `datFlyer_kn_bans.cs` line 95,
   `defaultMountables( 100 , 200, 802, 926, 412, 0, );` [C].
 - A real block case: stock `cin_CE.cs` line 106, a body whose `function` line is commented out [S].
@@ -131,6 +144,11 @@ Each of these is a syntax error. **The game drops that statement and everything 
 
 - **A callback needs two colons in each place.** `patrolA::vehicle:onAttacked` never runs, because its second pair has
   only one. The right name is `patrolA::vehicle::onAttacked`.
+- **A callback with a script class or a name in front still needs the game's word for the kind of thing:** `vehicle`,
+  `structure`, `turret` or `trigger`. A building is a `structure`: `reactor::building::onDestroyed` never runs,
+  `reactor::structure::onDestroyed` does.
+- **After you rename a function, search for the old name inside `schedule()` texts too.** The game reports it only when
+  the text runs, and the checker does not see a name in a text joined with `@`.
 - **Capitals do not matter.** `PLAYer::OnADd` is the same as `player::onAdd`.
 - **Every command needs its brackets.** Write `echo("hello");`, not `echo hello;`.
 
@@ -139,6 +157,10 @@ Each of these is a syntax error. **The game drops that statement and everything 
 
 - A misspelt command: stock `HA2.cs` line 461 calls `iSafe(` for `isSafe(` [S].
 - The one-colon callback, `patrolA::vehicle:onAttacked`, is in stock `HA1.cs`, line 605 [S].
+- A wrong kind: `freact::building::ondestroyed` (`DM_NightStalker.cs`, Maj. DarkRaven [M.I.B.]), so the reactor's blast
+  never comes; `Scrap::struture::onDestroyed` (`Harvest_StdLib_26.cs`, ][)ull WR) [C, read; not run].
+- An old name in a text: `GSE_libMultiplayer.cs` (Mercurial, ShatteredStar) schedules `"QSMP::tagFollow("@%v@");"`
+  from `QSMP::scanTagFollow()`; no file defines that name, so its marker moves once [C, read; not run].
 - `echo hello;` declares an object of the class `echo`, which does not exist: `Unknown class echo` [R, 1.003r and
   1.000]. The checker warns about it.
 
@@ -159,8 +181,31 @@ function vehicle::onAttacked(%attacked, %attacker)
 (It is an example of names. In a real map it may replace a library's function: see
 [below](#your-function-replaced-another-one).)
 
+**A wrong symbol or a misspelt key makes another variable, too.** `$howMany` is not `%howMany`,
+`$allow["Metagan"]` is not `$allow["Metagen"]`, and `objective2` without its `$` is only a word. Look for this first when
+a function that schedules itself never stops: its test may read a variable that nothing sets.
+
 **`=` sets a value, `==` compares.** `if (%x = 5)` puts 5 into `%x`, and the condition is then that 5. Write
 `if (%x == 5)`.
+
+**Put `{ }` round everything an `if` is for.** Without them an `if` covers one statement only, however the lines are
+laid out:
+
+```
+if (%player != 0) %player.points++; say(%player, 0, "A point!");         // wrong: the say() always runs
+if (%player != 0) { %player.points++; say(%player, 0, "A point!"); }     // right
+```
+
+**An `else` belongs to the last `if` alone.** After two tests in a row it also runs when the first one was true. Write
+`else if` for the second test:
+
+```
+if (%r == 1) one(); if (%r == 2) two(); else three();         // wrong: for 1, one() and three() run
+if (%r == 1) one(); else if (%r == 2) two(); else three();    // right
+```
+
+**Set an "already done" mark inside the branch that did it.** Set before the test, it lets a loop judge only the first
+thing: a check for forbidden weapons then looks at one weapon and at no other.
 
 **Text for `schedule()`, `eval()` and `remoteEval()` is script too.** Two rules:
 
@@ -175,18 +220,52 @@ schedule("say(0, 1, \"" @ %msg @ "\");", 1);        // text goes inside \" and \
 
 A `$global` may be named inside the quotes. It is read when the text runs.
 
+#### Lines that load and do not do their job
+
+The game prints nothing about these when it loads the file.
+
+| Mistake | Wrong | Right |
+|---|---|---|
+| the quotes and `@` of `schedule()` text in a direct call | `deleteObject(" @ %ai @ ");` | `deleteObject(%ai);` |
+| `return` without its `;`: the next line becomes the value to return (straight before a `}` it is a syntax error) | `if (%done) return` | `if (%done) return;` |
+| a loop's test turned round: it says when to go **on** | `for (%i = 0; %i >= 32; %i++)` | `for (%i = 0; %i < 32; %i++)` |
+| a bracket closed too late | `getTeam(%v == *IDSTR_TEAM_RED)` | `getTeam(%v) == *IDSTR_TEAM_RED` |
+| a `%` before the axis | `getPosition(%v, %x)` | `getPosition(%v, x)` |
+| the object before the group | `addToSet(%v, "MissionGroup/ai");` | `addToSet("MissionGroup/ai", %v);` |
+| a joined text taken for the thing of that name: this reads no status, it is only the words `RedObjective1Status` | `"Red" @ Objective1Status` | `%n = "Red" @ "Objective1";`, then `%n.status` |
+| a parameter set to hand a value back | `%out = %clone;` | `return %clone;`, and the caller writes `$herc1 = my_clone($herc1);` |
+
 <details>
 <summary>Evidence and details</summary>
 
 **Names and conditions**
 
-- Misspelt variables: OVStdLib 3.51 says `$GameMessageCannel` twice, and `%OVnVeh` for `$OVnVeh` [C].
+- Misspelt variables: OVStdLib 3.51 says `$GameMessageCannel` twice, and `%OVnVeh` for `$OVnVeh` [C]. Dynamix's
+  `titan.terrain.cs` writes `$TTS3_...` on all 47 texture lines, where `stdlib.cs` sets `$TS3_...` [S, read].
+- Wrong symbols and keys [C, read; not run]: `if (%howMany > 4) $howMany = 4;`, a cap that never works (ACrisp's
+  `Invasion.cs`); `if ( objective2 == true ) return;`, which never holds (Dolf Kooz's `rescue.cs`);
+  `$allow["Metagan"]` set and `$allow["Metagen"]` asked (^TFW^ Wilzuun's `getNPC.cs`).
+- An `if` without `{ }` [C, read; not run]: GM Mad Dog^WP^'s `Canyon_Crusade_SE.cs` has `if(%player != 0)` above three
+  lines, and its two `say()` lines run for an AI too. Dungat's `resetTeam()` (`multiCampaignStdlib.cs`) has
+  `if(...) setTeam(...); return;` three times in a row and never gets past the first.
+- The `else` after two tests: Orogogus's `MI_datHerc_cy_shep.cs`. The mark set too early: `if( %this.kissed != true ){
+  %this.kissed = true; ...` in ShatteredStar's `cinnamon.cs` [C, read; not run].
 - Another name for a parameter: the M.I.B. tutorial's ch. 7 example declares `(%destroyed, %destroyer)` and then uses
   `%attacker` [C].
 - `=` for `==`: stock campaign scripts do it four times, twice each in `CA1.cs` and `CA2.cs`
   (`if( missionObjective3.status = *IDSTR_OBJ_ACTIVE )`) [S]. The value there is the text `Active`, and an `if` reads
   such text as false: the body never runs, and the status is overwritten (this line read, not run; the rule for text:
   [R, 1.000, 1.003r and 1.004]).
+
+**Lines that load and do not do their job** [C, S; read, not run]
+
+- The quotes in a direct call: `deleteObject(" @ %player.AI[%i] @ ");` and `order(" @ %herc @ ", attack, ...)` in six
+  map scripts, among them Nightfall[oAo]'s arenas.
+- `return` without `;`: `MTC_New_Turkhazakstan.cs` (Dungat). The loop: Starsiege Nova's `Nova_NetLib.cs`. The bracket:
+  stock `cc3.cs`, and `getGroup(%destroyer==$Artil2)` in dun_Starscaper's `ab6.cs`.
+- The axis: `gh2.cs` (ShatteredStar, Mercurial). The group and the object turned round: `AA2.cs` (ShatteredStar).
+- The joined text: Dungat's `countObjectives()` (`multiCampaignStdlib.cs`), which so counts 0 every
+  time. The parameter: `WAR_Titanic_Hotzone.cs` (Maj. DarkRaven [M.I.B.]).
 
 **Scheduled text**
 
@@ -286,6 +365,30 @@ kill in a dot-operator variable, `%player.numKills`:
    }
 ```
 
+**Keep what must outlive the vehicle on the player ID.** A dot-operator variable on a vehicle ID goes with that vehicle,
+and `%destroyer.points` and `%player.points` are two different variables. If the kills are raised on one and the shop
+reads the other, the kills buy nothing. Turn the vehicle ID into the player ID first, as in the lines above.
+
+**A vehicle is never equal to its group.** To ask whether a vehicle belongs to a group, compare the group's ID, which
+`getObjectId()` gives:
+
+```
+   if (getGroup(%this) == getObjectId("MissionGroup/vehicles/guards"))
+```
+
+In the campaign, "the player or a squad mate did it" is `if( getGroup(%attr) == getObjectId(playerSquad) )`.
+
+**Empty a `$global` that holds a vehicle ID when that vehicle dies.** The game gives the ID to a new vehicle once the
+wreck is deleted, and a test on the old `$global` then answers for the newcomer:
+
+```
+   if (%destroyed == $truck)
+   {
+      $truck = "";
+      // what the truck's end means for the mission
+   }
+```
+
 <details>
 <summary>Evidence and details</summary>
 
@@ -298,6 +401,17 @@ kill in a dot-operator variable, `%player.numKills`:
   `playerManager::vehicleIdToPlayerNum(%destroyer) != 0` [S; R, 1.000].
 - `%player.numKills++;` is how stock `WAR_Martian_Standoff.cs` counts a player's kill [S]. The scoreboard shows it only
   through a function that returns it.
+- A count on the wrong ID [C, read; not run]: `%destroyer.points++` in :e: Drake's `Stage_Of_Epicness.cs`, whose shop
+  reads `%player.points`; the 100 points everybody starts with hide it. In Dolf Kooz's `moonpatrol.cs` (the lines are in
+  120 files) `%this.state = "tked";` marks the wreck, but `vehicle::onAdd()` tests `%player.state`, so a player killed by
+  his team is still refused. Overrun's `OVStdLib.cs` does it right: `%player.OVstate = "tked";`.
+- The group's ID: stock `HE1.cs`, `if (getGroup(%this) == $delta)`; the squad: stock `HD1.cs` [S]. The other way is
+  `if ( isMember( $cybridA, %this ) == true )`, with a group's ID in `$cybridA` (Dolf Kooz's `DefendSaThauri.cs`) [C].
+  Never true: `%this == $CargoProtect`, which holds a group's path (`FiRe_Origins.cs`), and `getGroup(%destroyer)==$Player`
+  (dun_Starscaper's `aa4.cs`) [C, read; not run].
+- IDs used again: [R, 1.004, 1.003r and 1.000]. mike the goad's `Move it.cs` empties its `$global`:
+  `if(%destroyed == $tm) { $tm = ""; ... }` [C]. Slade's `Long Patrol.cs` does not, and he noted that AI "are blowing
+  up with the same explosion as the fuel trucks". A used ID would explain it; not run.
 
 </details>
 

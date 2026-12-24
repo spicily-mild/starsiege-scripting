@@ -180,7 +180,7 @@ Every command ends with `;`. Every `{` needs its `}`.
 - `missionStdLib.cs` has an `onMissionLoad()` too, which writes the mission's start to the mission log. Stock
   `DM_Avalanche.cs` replaces it without copying that line, and so does this script [S].
 - `iceSounds()` is a function of stock `missionStdLib.cs`, which the game loads before every map [S]. The same file
-  has `moonSounds()`, `marsSounds()`, `venusSounds()` and others.
+  has `marsSounds()`, `venusSounds()` and others. `moonSounds()` is there too, but it plays nothing [S].
 - The checker finds nothing to report in this script. The script itself was not run in the game.
 
 </details>
@@ -573,6 +573,11 @@ These two lines leave a function when `%player` is 0. `return` means: stop here.
 | add AI opponents | `AI_PILOTS.md` |
 | know what a command does | `commands.md` |
 | have a script written from a few settings | `CS_GEN.md` |
+| learn from a finished game mode | the community mods: `docs/mods/README.md` in the release |
+| put a ready game on my server without writing | the libraries: `libraries/README.md` in the release |
+| do it in the browser, with nothing to install | the browser tools: `pages/README.md` in the release |
+| make a cinematic | `CINEMATICS.md` |
+| change a vehicle or a weapon | the data skill: `skills/starsiege-data-scripts/SKILL.md` in the release |
 | look up everything else | `STARSIEGE_SCRIPTING.md` |
 
 Two habits help most: change one thing at a time, and look at the stock script that already does what you want.
@@ -586,9 +591,9 @@ with the MIB map packs.
 |---|---|
 | none | experienced scripters |
 | [S] | the scripts and documents that came with the game |
-| [C] | community scripts and tutorials, credited by name |
+| [C] | community scripts and documents, credited by handle |
 | [R, 1.004] | a run of that version of the game |
-| [E] | reading the game's program: the weakest, doubt it first |
+| [E] | reading the game's program. This is the weakest: doubt it first |
 
 `1.003r` is the community's version of 2021.
 

@@ -162,7 +162,8 @@ before writing about its subject: search the tutorial for `CHAPTER #n`.
 - **Any function will do**, an engine command or the script's own (`"randomInt"` would): `getKills` is only the name
   the stock libraries write into a column. A map names a function of its own:
   `$ScoreBoard::PlayerColumnFunction5 = "getCredits";` with `function getCredits(%player) { return %player.credits; }`
-  (Gen. Raven's C&D maps) [C]. What each game type puts in its columns: `patterns.md`, section 9. Not run: what a
+  (Gen. Raven's C&D maps) [C]. A map that tidies up in `onMissionEnd()` does not delete the functions its columns name
+  (`commands.md`, section 5). What each game type puts in its columns: `patterns.md`, section 9. Not run: what a
   cell shows when no function has its column's name.
 - **When the board asks:** at a player's join, then about once a second while a player has the board open; not
   otherwise, and not at `serverInitScoreBoard()` or `serverResetScores()` [R, 1.004 and 1.000]. A value changed on the

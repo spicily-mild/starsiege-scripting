@@ -3,8 +3,8 @@
 // Rock's Four Horsemen 1.1 on any map. His game drives from base to base, and it finds a base by a nav marker in the
 // map's group YellowBase, RedBase, BlueBase or PurpleBase. On a map that has none its search for the next one never
 // ends (read in the script). This file makes the missing groups and markers just before his game looks for them.
-// Untested: read and checked, not yet run in the game.
-// starsiege-scripting, 2026-12-22
+// Not yet played in the game; tried in a simulation of the script.
+// starsiege-scripting, 2026-12-22; 2026-12-24: drop points without a name
 //
 // Four Horsemen is Rock's (rockshq.com, version 1.1, 17 February 2002). None of his files is here, none is changed.
 // You need his RocksFourHorsemen.zip, set up as his RocksGameScripts.doc says. Then put this file beside his, in the
@@ -123,8 +123,8 @@ function hmn_dropsIn(%group, %depth)
    }
 }
 
-// Drop points that lie in no group: dropPoint1, DropPoint2 ... or a group of such a name. A copy without a name is
-// not found.
+// Drop points that lie in no group: dropPoint1, DropPoint2 ... or a group of such a name, and the copies without a name
+// right behind one. The console prints a line "GetTeam: Object ... is not a vehicle or staticshape" for each copy.
 function hmn_looseDrops()
 {
    %object = getNextObject("MissionGroup", 0);
@@ -132,7 +132,14 @@ function hmn_looseDrops()
    {
       %name = getObjectName(%object);
       %start = strAlign(9, left, %name);
-      if ((%start == "dropPoint" || %start == "DropPoint") && strlen(%name) < 14)
+      // The editor's copies of a drop point have no name and come right behind it. A building without a name cannot be
+      // told from them; other shapes can: they have a team, or none (False), where a drop point should read Neutral
+      // (worked out, not seen in the game; if it does not, the copies are not found, no more)
+      if (%copy && %name == false)
+         %copy = (getTeam(%object) == "Neutral");
+      else
+         %copy = ((%start == "dropPoint" || %start == "DropPoint") && strlen(%name) < 14);
+      if (%copy)
          hmn_take(%object, 2);          // 14 letters and more: DropPointGroup, DropPointGroup1
       %object = getNextObject("MissionGroup", %object);
    }

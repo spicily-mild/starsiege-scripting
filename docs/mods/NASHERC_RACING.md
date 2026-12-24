@@ -646,6 +646,8 @@ The first two are stated by the authors. The others are visible in the code.
 - **FartWay's sensor ban is lost in the later packs.** A syntax error drops it. The rest of the map script stands.
 - **The same file names stand for two generations of maps.** A server that mixes Map Pack 5 with later packs runs
   whichever file was copied last.
+- **Copy the start of a race from a later map,** not from Map Pack 5. The older scripts give the countdown timer a
+  vehicle ID where the command takes a player ID.
 - **The version number differs.** One readme says 2.1, but the library file is the same 2.0.
 
 ### For map scripts
@@ -673,6 +675,10 @@ The first two are stated by the authors. The others are visible in the code.
   that statement and all that follows it in the file [R]. It is the last block, so the rest of the map script stands.
   The five files in `mib_mappack6.zip` have the word.
 - **Two generations.** Map Pack 5 has 60 self-contained scripts with the same names as later maps on the library.
+  For a player who comes during the countdown, the older `RACE_BSH_RR_Spawne32.cs` calls
+  `setHudTimer($timeLeft, -1, "Race begins in:", 1, %vehicleId);`. In the last 30 seconds it sends "Get ready to race!"
+  to `playerManager::vehicleIdToPlayerNum(%object)`, and `%object` is not set in that function. `RACE_TK_Phoenix.cs`
+  has `%player` in both places. What a player saw is not known.
 - **Version number.** The readme of Map Pack 6.1 lists `NASHERCstdLib.cs` as "version 2.1", that of Map Pack 6 as
   "version 2.0". The file is the same in both, and its head says 2.0.
 

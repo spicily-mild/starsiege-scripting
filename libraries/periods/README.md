@@ -58,7 +58,7 @@ So this is a rule among friends, not a lock: a banned weapon on an old vehicle s
 |---|---|---|
 | `periodsLib.cs` | the periods and the script; always needed | `multiplayer` |
 | `Server_Periods.cs` | example for a dedicated server (a server on its own): four stock maps, one for each period | the game folder |
-| `DM_Periods.cs` | example map for a game of your own (Create Game) | `multiplayer` |
+| `DM_Periods.cs` | example map for a game of your own (Create Game), or for one map among others on a dedicated server | `multiplayer` |
 
 ## On a dedicated server
 
@@ -67,14 +67,22 @@ So this is a rule among friends, not a lock: a banned weapon on an old vehicle s
 3. Start it as you start every server file: `Starsiege.exe -s Server_Periods.cs`
 4. Join. Within half a minute you read "Period 1 of 4". The window of the server says it too, at each map.
 
-**With a server file of your own:** make a copy of it. Set `$server::TechLevelLimit`, `$server::MassLimit` and
-`$server::CombatValueLimit` to 0. Then write as the **last line** of the copy:
+**With other maps:** the server files lie in the game's main folder, where `Starsiege.exe` is. Make a copy of the one that
+fits, for example `Server_DM_ALL.cs`, under a new name, and open the copy in Notepad. See that `$server::TechLevelLimit`,
+`$server::MassLimit` and `$server::CombatValueLimit` are 0: change them where they stand. Then write as the **last line**
+of the copy:
 
 ```
 exec("periodsLib.cs");
 ```
 
 If the number of your maps is a multiple of four, each map always has the same period.
+
+**The periods on one map only:** make the map first (steps 1 and 2 of the next section). Make the copy of the server file
+in the same way, but leave that last line out. Write `DM_Periods` into the list of maps in place of another one, for
+example `$MissionCycling::Stage3 = "DM_Periods";`. Each time its turn comes, the war is one period further. All other maps
+allow what the game's own `Server_DM_ALL.cs` allows. So do not do this with a server file that forbids something itself,
+such as `Server_TDM.cs`: after `DM_Periods` its list is lost until the server is started again. It needs version 1.004.
 
 **To undo it,** start the server with your old server file. No map and no stock file was changed.
 
@@ -91,10 +99,13 @@ shall be.
 When the time is up the map is loaded again, one period further. What you chose for vehicles and weapons on the screen
 does not count: the period decides.
 
-**Another map or a campaign afterwards:** the periods are for `DM_Periods` only. When you next load another map, the script
-allows everything again that the game's own `Server_DM_ALL.cs` allows. It does so once, and in that one game what you
-switched off for vehicles and weapons on the Create Game screen does not count. Retail 1.000 has no such step: there start
-the game anew first.
+**If you leave the game and create it again,** the war goes on where it was. To begin with period 1, close Starsiege and
+start it anew.
+
+**Another map or a campaign afterwards:** in such a game the periods are for `DM_Periods` only. When you next load
+another map, the script allows everything again that the game's own `Server_DM_ALL.cs` allows. It does so once, and in
+that one game what you switched off for vehicles and weapons on the Create Game screen does not count. Retail 1.000 has
+no such step: there start the game anew first.
 
 **To undo it,** delete the three files and start the game anew.
 
@@ -106,7 +117,7 @@ Write them **below** the line `exec("periodsLib.cs");`.
 |---|---|---|
 | `$prd_maps` | 1 | maps in each period |
 | `$prd_again` | true | after the last period: `true`, the first one again; `false`, the last one stays |
-| `$prd_map` | the map that loads the file | Create Game only: the map the periods are for. A dedicated server has them on every map |
+| `$prd_map` | the map that loads the file | the map the periods are for. When the server file has the `exec` line, every map has them and this counts for nothing |
 
 To jump: `$prd_loads` counts the maps so far. In the window of the server, `$prd_loads = 2;` makes the next map the third
 one (period 3, when `$prd_maps` is 1).
@@ -139,11 +150,13 @@ prd_parts(108, 304, 928, 400, 820);
 
 ## In a map of your own, and beside other scripts
 
-- On a dedicated server your map needs nothing, and it is better without the `exec` line: a second one brings back the
-  four periods and the settings of the file. For Create Game it needs the `exec` line, below those of the stock
-  libraries, and under it `if ($prd_map == "") $prd_map = "DM_MyMap";` with your map's file name, spelled exactly. Without
-  that second line another map can get the periods, if you pick yours first and then change your mind.
-  `$prd_info` holds the period and what is new, for your `setGameInfo()`: see `DM_Periods.cs`.
+- When the server file has the `exec` line, your map needs nothing, and it is better without an `exec` line of its own:
+  a second one brings back the four periods and the settings of the file. For Create Game it needs the `exec` line,
+  below those of the stock libraries, and under it `if ($prd_map == "") $prd_map = "DM_MyMap";` with your map's file
+  name, spelled exactly. Without that second line another map can get the periods, if you pick yours first and then
+  change your mind. To stand in the list of a dedicated server whose file does not have the line, it also needs the two
+  lines with `setAllowedItems();` from `DM_Periods.cs`, and `prd_onMissionStart();` as the last line of its
+  `onMissionStart()`. `$prd_info` holds the period and what is new, for your `setGameInfo()`: see `DM_Periods.cs`.
 - It adds nothing to `player::onAdd()`, `vehicle::onAdd()` or `vehicle::onDestroyed()`, so it stands beside any game
   library here. With `addonsServer.cs` write both lines at the end of the server file.
 - An `allowVehicle()`, `allowWeapon()` or `allowComponent()` line in a map runs later and wins, on that map only.
@@ -151,13 +164,14 @@ prd_parts(108, 304, 928, 400, 820);
 - A map with a function `setAllowedItems()` of its own ends the periods until the server is started again.
 
 **Retail 1.000** has no call of `setAllowedItems()` before a map, so on stock maps nothing changes and nobody reads
-anything. A map of your own can call it, as `DM_Periods.cs` does. One thing differs there: the hidden "cheat" vehicles stay
+anything. A map of your own can call it, as `DM_Periods.cs` does; what it has forbidden then stays forbidden on the
+maps after it, so let it be the only map of its server. One thing differs there: the hidden "cheat" vehicles stay
 allowed.
 
 ## What is not known
 
 - Whether a player who stays sees the line when his computer is slow to load the map. It comes 20 to 30 seconds after the
-  change.
+  change. With the periods on one map only, it comes about ten seconds after the first player has dropped in.
 - Whether the box and the old list are as we read them. If players find new vehicles without joining again, the better.
 - Whether the first period is fun for long. If not, make the maps shorter
   (`$server::TimeLimit`).

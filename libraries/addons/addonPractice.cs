@@ -4,13 +4,13 @@
 // the game's standard keys) and power it up again, and you are back at your mark, repaired and reloaded, and a stopwatch
 // starts anew.
 // New and not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; 2026-12-24: marks by team
 //
 // WHAT PLAYERS DO (nothing to download, no keys to set)
 //   Your first mark is where you stand a few seconds after you drop in.
-//   Shut down and power up at once       you jump back to your mark. You read how long you were away
+//   Shut down, power up after 2 seconds  you jump back to your mark. You read how long you were away
 //   Stay shut down for 10 seconds        your mark is now here, and you are repaired and reloaded too
-//   A mark stays yours after a death, until the map changes.
+//   A mark stays yours after a death, until the map changes or you change sides.
 //
 // THE SWITCH, in the server's console:   ado_practice(true);   ado_practice(false);   At the next map it is as
 // $ado_practiceOn below says. (On a hosted game first focusServer(); and afterwards focusClient();)
@@ -78,6 +78,9 @@ function ado_practiceOver()
 function ado_practiceSpawned(%vehicle, %player)
 {
    %player.ado_down = 0;
+   if (%player.ado_markTeam != getTeam(%vehicle))   // he has changed sides: his old mark is in the enemy's base
+      %player.ado_marked = false;
+   %player.ado_markTeam = getTeam(%vehicle);
    %vehicle.ado_map = $ado_serial;      // a vehicle left over from the last map does not have this number
    %vehicle.ado_since = getSimTime();
    if (!$ado_practiceOn)

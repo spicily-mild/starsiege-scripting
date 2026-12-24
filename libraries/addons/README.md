@@ -11,15 +11,16 @@ Two ready add-ons come with it.
 
 **Practice** (`addonPractice.cs`), on any map:
 
-- Shut the vehicle down and power it up again: you are back at your mark, repaired and reloaded. The key is the one
-  that switches the reactor off and on, Numpad Enter in the game's standard keys.
+- Shut the vehicle down, wait two seconds and power it up again: you are back at your mark, repaired and
+  reloaded. The key is the one that switches the reactor off and on, Numpad Enter in the game's standard keys.
 - A stopwatch on the screen starts anew, and a line tells how long you were away.
 - Stay shut down for 10 seconds, and the mark is where you stand.
-- The first mark is where you stand a few seconds after you drop in. It stays yours after a death, until the map changes.
+- The first mark is where you stand a few seconds after you drop in. It stays yours after a death, until the map changes
+  or you change sides.
 
 **In a row** (`addonStreaks.cs`): "Ann: 3 in a row." comes at 3, 5 and 10 enemies destroyed without a loss of your own.
-Who ends such a row is named, and at the end of the mission the longest one (with `addonsServer.cs`: as the next map
-begins to load). It gives no points.
+If another player ends such a row, he is named; after a computer vehicle or an accident nothing is said. At the end of the
+mission the longest row is told (with `addonsServer.cs`: as the next map begins to load). It gives no points.
 
 ## Who can play
 
@@ -44,19 +45,24 @@ All go into the folder `multiplayer` of the game.
 
 1. Copy the first four files into `multiplayer`.
 2. Open `addonsServer.cs` in Notepad. Put `//` before the line of an add-on you do not want.
-3. Copy your server file under a new name, for example `Server_TDM.cs` as `Server_TDM_Addons.cs`.
-4. Write as the last line of the copy: `exec("addonsServer.cs");`
-5. Start the server with the copy.
+3. The server files lie in the game's main folder, where `Starsiege.exe` is. Make a copy of yours under a new name, for
+   example of `Server_TDM.cs` as `Server_TDM_Addons.cs`.
+4. Open the copy in Notepad and write as its last line: `exec("addonsServer.cs");`
+5. Start the server with `Starsiege.exe -s Server_TDM_Addons.cs`.
 
 **To undo it:** start the server with your old server file.
 
-## As one map, also for Create Game
+## As one map, for Create Game or a dedicated server
 
 1. Copy all five `.cs` files into `multiplayer`.
 2. Copy `multiplayer\DM_Avalanche.mis` as `multiplayer\DM_Addons.mis`. Do not change it.
-3. Go to the main menu, choose Multiplayer again and pick `DM_Addons`.
+3. **For Create Game:** go to the main menu, choose Multiplayer again and pick `DM_Addons`.
+4. **For a dedicated server:** make a copy of `Server_DM_ALL.cs` in the game's main folder, for example as
+   `Server_Mine.cs`, and open it in Notepad. Change the line `$MissionCycling::Stage0` where it stands, so that it reads
+   `$MissionCycling::Stage0 = "DM_Addons";`. Do not write it a second time: a later line wins. Delete the other lines that
+   begin with `$MissionCycling::Stage`. Start the server with `Starsiege.exe -s Server_Mine.cs`.
 
-**To undo it:** delete the six files.
+**To undo it:** delete the six files, and `Server_Mine.cs` if you made it.
 
 ## Settings
 
@@ -72,7 +78,7 @@ Each stands near the top of its file. For the server way, write a changed value 
 | `$ado_every` | `2` | seconds between two looks at the players, where the map itself tells nothing; 1 or more |
 
 **The switch while you play**, in the server's console: `ado_practice(false);` and `ado_practice(true);`. At the next map
-it is as `$ado_practiceOn` says.
+it is as `$ado_practiceOn` says. In a game you host yourself, type `focusServer();` first and `focusClient();` afterwards.
 
 ## On which maps it works
 

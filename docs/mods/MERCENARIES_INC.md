@@ -469,6 +469,8 @@ mission is replaced.
 
 - After the lines shown, the entry goes on with the ranges for `[0, 1]` and `[0, 2]`, then `%MImisTemplateBasePay`,
   `%MImisTemplateBaseTransportPercent` and `%MImisTemplateBaseBountyPercent`.
+- The template file is loaded with `exec()` inside the function `Mercs::makeMission()`. Its `%MImisTemplate[...]` lines
+  are therefore variables of that function, and they are gone when it returns [C, read].
 
 </details>
 

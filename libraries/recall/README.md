@@ -46,13 +46,20 @@ Only the server needs them.
 3. See that there is a folder named `Temp` in your Starsiege folder. If not, make one.
 4. **To host from the game's menu:** go back to the main menu, choose Multiplayer, Create Game, the map `WAR_Recall` and
    team play.
-5. **For a dedicated server** (one started on its own, for others to join): make a copy of `Server_WAR.cs`, name it for
-   example `Server_Recall.cs`, and write the map into it. Take out the other `$MissionCycling::Stage...` lines:
+5. **For a dedicated server** (one started on its own, for others to join): the server files lie in the game's main
+   folder, where `Starsiege.exe` is. Make a copy of `Server_WAR.cs` there, name it for example `Server_Recall.cs`, and
+   open the copy in Notepad. Change this line where it stands. Do not write it a second time, because a later line wins:
 
    ```
    $MissionCycling::Stage0 = "WAR_Recall";
-   $server::Mission = $MissionCycling::Stage0;
    ```
+
+   If there are other lines that begin with `$MissionCycling::Stage`, delete them. Leave the rest: team play with Yellow
+   and Red is set there already. Start the server with `Starsiege.exe -s Server_Recall.cs`.
+
+**Give this map a server of its own.** After it, the kills on the scoreboard are wrong on the maps that follow, until the
+server, or your own game if you host from the menu, is started again. The game's own `WAR_Martian_Standoff` does the same:
+it counts kills in its own way, and the game keeps that way for the maps that follow.
 
 The game is Dynamix's: destroy the six buildings of the enemy's base (five generators and the headquarters).
 
@@ -76,7 +83,7 @@ Write them into the map file, below the line `exec("recallLib.cs");`.
 ## Putting it into a map of your own
 
 You need two teams, a marker in the middle of each base, and for each team **two squads or more**: a single squad is
-never called back. A squad is a group of vehicles in the map.
+never called back. A squad is a group of vehicles, made in the mission editor or by your script (see the end of this section).
 
 1. Write `exec("recallLib.cs");` below the lines that load the stock libraries.
 2. In your `onMissionStart()` name the two sides, then the squads:
@@ -92,17 +99,31 @@ never called back. A squad is a group of vehicles in the map.
    `""` is the middle of the enemy's base. The team is that of the vehicles. Up to 16 squads, both sides together, and up
    to nine vehicles in a squad: the formation has no more places.
 3. Give these squads no orders yourself.
-4. In your `onMissionEnd()` write `rcl_stop();`.
+4. In your `onMissionEnd()` write `rcl_stop();`. Has your map no such function? Then write it whole, because it replaces
+   the game's own:
+
+   ```
+   function onMissionEnd()
+   {
+      logStandardMissionEnd();      // what the game's own function does
+      rcl_stop();
+   }
+   ```
+
 5. Copy these functions from `WAR_Recall.cs` into your map: `structure::onAttacked`, `turret::onAttacked`,
    `vehicle::onAttacked`, `vehicle::onDestroyed` and `vehicle::onAdd`. **Has your map such a function already?** Then keep
-   yours and add only the line that begins with `rcl_`.
+   yours and add only the line that begins with `rcl_`. Write into its brackets the names from the first line of your own
+   function. In `DMstdLib.cs`, `CTFstdLib.cs` and `multiplayerStdLib.cs` the destroyed vehicle is `%destroyed`, so there
+   the line is `rcl_onDestroyed(%destroyed);`. With a wrong name a squad never gets a new leader. The same goes for the
+   line `rwn_onDestroyed`.
 
 Four things to watch in step 5:
 
 - In `vehicle::onAdd` our line must stand first, above any `return`.
-- Leave out the lines that begin with `rwn_` if you do not use `respawnLib.cs`.
-- In a map that is no WAR map, `vehicle::onDestroyed` and `vehicle::onAdd` must come from the library your map uses
-  (`DMstdLib.cs`, `CTFstdLib.cs`), not from `WAR_Recall.cs`.
+- Leave out the lines that begin with `rwn_` if you do not use `respawnLib.cs`, also in `rclmap_squad()`.
+- Take `vehicle::onDestroyed` and `vehicle::onAdd` from `WAR_Recall.cs` only if your map loads `WAR_Martian_Standoff.cs`.
+  Otherwise they must come from the library your map uses (`DMstdLib.cs`, `CTFstdLib.cs`). A map that loads only
+  `multiplayerStdLib.cs` takes `vehicle::onDestroyed` from there, and its `vehicle::onAdd` holds our line alone.
 - **In capture the flag one line more,** as the first line of your copy of `vehicle::onDestroyed`. Without it a team's
   flag vanishes when its computer vehicles are destroyed, because `CTFstdLib.cs` takes them off a count of players in
   which they never were:
@@ -116,12 +137,23 @@ turret. A building made of a `.dis` file never counts as part of the
 base, and each hit on it writes `is not a vehicle or staticshape` on the server's console. That does no harm. A map in which a building's script class has an `onAttacked` function of
 its own needs the line `rcl_baseHit(%this, %attacker);` there too.
 
+**Squads made by your script:** copy the function `rclmap_squad()` from the end of `WAR_Recall.cs` into your map, and its
+line `$rclmap_each = 3;` (vehicles in a squad, 1 to 4). Then write in `onMissionStart()`, below the two `rcl_side` lines,
+one such line for each squad. It takes the place of the squad's `rcl_squad` line:
+
+```
+rclmap_squad("redOne", *IDSTR_TEAM_RED, 5, -1900, -200, "");
+```
+
+That is a name, the team, the type of Herc (5 is a Basilisk), the place where the squad starts (x, y), and where it
+attacks. Choose level, open ground on your map.
+
 ## Beside another library
 
 Each library writes its own line into the same function, one below the other.
 
 - `respawnLib.cs`: give it the same groups, with `""` as their orders, as the example does. Who comes back guards the own
-  base until the squad gets a new order there or forms anew.
+  base until the squad gets a new order there or forms anew. Do not use its `rwn_squad()` for them: the squads are led here.
 - `acesLib.cs`: the aces are a third side. Their shots at a base count as an attack. Do not give their group to
   `rcl_squad()`.
 - `leashLib.cs`: never on a group that is a squad here. It would hold the squad at home.
@@ -131,8 +163,8 @@ It uses names that begin with `rcl_` only, no clock on the screen, and no pilot 
 ## Taking it out again
 
 Delete the files you copied into `multiplayer`, and `WAR_Recall.mis`. Keep `respawnLib.cs` if another map of yours uses it.
-Delete `Server_Recall.cs` if you made it, or take the map's name out of your server file. No file of the
-game was changed. In a map of your own, delete the lines that begin with `rcl_` and the `exec` line.
+Delete `Server_Recall.cs` if you made it. No file of the game was changed. In a map of your own, delete the lines that
+begin with `rcl_` and the `exec` line.
 
 ## What is not known yet
 

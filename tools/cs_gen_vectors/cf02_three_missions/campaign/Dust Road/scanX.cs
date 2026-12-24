@@ -1,5 +1,5 @@
 // Author: me
-// Made with cs_gen.py 1.6 (Starsiege scripting tools)
+// Made with cs_gen.py 1.7 (Starsiege scripting tools)
 // Untested until loaded in the game.
 // Free to use and share; not to be sold.
 //

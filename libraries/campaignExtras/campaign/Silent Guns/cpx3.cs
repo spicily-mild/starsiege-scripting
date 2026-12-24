@@ -2,7 +2,7 @@
 //
 // "Silent Guns", mission 3 of 3: The Base. An example for campaignExtrasLib.cs, on a copy of the stock HA4.mis.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; the hall, a direction: 2026-12-24
 //
 // WHAT HAPPENS: four hangars must fall, and the meeting hall with the townspeople must not be shot at.
 // WHAT IT REMEMBERS:
@@ -29,7 +29,7 @@ else
 if ($cpx3_codes == 1)
    $cpx3_brief = $cpx3_brief @ "\n\nWith the codes you copied we have sent their eastern patrol home. It will not come.";
 else
-   $cpx3_brief = $cpx3_brief @ "\n\nA patrol of three stands east of the base. It will come when the first hangar falls.";
+   $cpx3_brief = $cpx3_brief @ "\n\nA patrol of three stands north-east of the base. It will come when the first hangar falls.";
 $cpx3_brief = $cpx3_brief @ "\n\nDestroy the four hangars. The people of the town are in the meeting hall between the northern ones. Do not hit it.";
 
 MissionBriefInfo missionData
@@ -144,6 +144,9 @@ function onSPClientInit()
 function structure::onDestroyed(%this, %who)
 {
    cpx_buildingDestroyed(%this, %who);
+   // in the seconds between the last hangar and the debriefing: the note of cpx3_hangar() is no longer true
+   if ($cpx_over && !$cpx_strikes && %this == getObjectId("MissionGroup/base/hMeethall1"))
+      $cpx_noteText[$cpx_notes] = "The meeting hall was hit in the last moment.";
    if (getGroup(%this) == getObjectId("MissionGroup/base/hangers"))
       cpx3_hangar();
 }

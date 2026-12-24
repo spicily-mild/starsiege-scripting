@@ -6371,6 +6371,14 @@
     "W",
     "= where == was meant, as an if condition"
    ],
+   "bare-dot": [
+    "W",
+    "player.x where %player.x was meant: a bare word before a dot, beside a %local or parameter of that name"
+   ],
+   "bare-index": [
+    "W",
+    "$a[count] where $a[%count] was meant: a bare word as the index, beside a %local of that name"
+   ],
    "bare-local": [
     "W",
     "a bare word in a comparison or sum where the function has a %local of that name (the % left out)"
@@ -6414,6 +6422,10 @@
    "death-messages": [
     "W",
     "getFancyDeathMessage() with no death messages loaded: it ends the server"
+   ],
+   "delete-walk": [
+    "W",
+    "a walk that deletes some of a group's objects and asks for the next with the deleted one: those it keeps are counted again"
    ],
    "dot-call": [
     "W",
@@ -6582,6 +6594,10 @@
    "posted-value": [
     "W",
     "a plain 0 or fraction posted with postAction(): it arrives as another number; write \"-0\", \"+0.5\""
+   ],
+   "random-transport": [
+    "W",
+    "randomTransport() with a number of arguments other than five: the vehicle can land in another place"
    ],
    "redefined": [
     "W",
@@ -6817,7 +6833,7 @@
     150
    ]
   },
-  "version": "1.8"
+  "version": "1.9"
  },
  "data": {
   "component": [
@@ -7087,6 +7103,20 @@
   131,
   132
  ],
+ "formations": {
+  "Att0": 1,
+  "Att1": 2,
+  "Att2": 3,
+  "Att3": 4,
+  "Att4": 5,
+  "Att5": 6,
+  "Att6": 7,
+  "Att7": 8,
+  "Att8": 9,
+  "Delta": 9,
+  "Pickup": 7,
+  "SingleFile": 10
+ },
  "grounds": {
   "CA4": {
    "folder": "Cybrid (Advanced)",
@@ -9181,6 +9211,29 @@
    "version": null
   }
  },
+ "library_triggers": [
+  "blueammo",
+  "blueflagtrigger",
+  "blueheal",
+  "bluezen",
+  "heal",
+  "purpleammo",
+  "purpleflagtrigger",
+  "purpleheal",
+  "purplezen",
+  "redammo",
+  "redflagtrigger",
+  "redheal",
+  "redzen",
+  "reload",
+  "yellowammo",
+  "yellowflagtrigger",
+  "yellowheal",
+  "yellowzen",
+  "zenall",
+  "zenammo",
+  "zenheal"
+ ],
  "names": {
   "component": {
    "100": "Human Light Vehicle Engine",
@@ -9512,7 +9565,7 @@
     "$hmn_maxWalk": 1000,
     "$hmn_small": 0.1
    },
-   "sha256": "8d2b576a4b3342b12f1be513f54d70d472e16aab3563efb39764f01cc296f973"
+   "sha256": "00da8da1e113c1ec5e7f7e03b687a2e39130dd9f7c28a65ce2d4cd06f3db4d12"
   },
   "respawnLib.cs": {
    "folder": "libraries/respawns",
@@ -9550,12 +9603,24 @@
      2
     ],
     [
+     "rwn_dropPoint",
+     2
+    ],
+    [
      "rwn_fallLook",
      3
     ],
     [
      "rwn_fly",
      3
+    ],
+    [
+     "rwn_form",
+     2
+    ],
+    [
+     "rwn_formIn",
+     2
     ],
     [
      "rwn_getOut",
@@ -9614,6 +9679,10 @@
      1
     ],
     [
+     "rwn_newLeader",
+     1
+    ],
+    [
      "rwn_onDestroyed",
      1
     ],
@@ -9639,6 +9708,10 @@
     ],
     [
      "rwn_ready",
+     2
+    ],
+    [
+     "rwn_send",
      2
     ],
     [
@@ -9676,6 +9749,10 @@
     [
      "rwn_shipMax",
      0
+    ],
+    [
+     "rwn_squad",
+     2
     ],
     [
      "rwn_stop",
@@ -9719,16 +9796,18 @@
     "$rwn_shipLongest": 180,
     "$rwn_shipLost": "for_good",
     "$rwn_shipText": "<F2>A dropship has been shot down.",
+    "$rwn_squadGuard": true,
     "$rwn_wait": 60
    },
-   "sha256": "43ca8a2da7a9da5abffb0a960a653679a5f183b99133ba91d5a9c261ed5a5abc",
+   "sha256": "d4b51ef6bfeafb81978e6cf990f6e8a10ed917d6ebfaa8fcefcee5251eff150a",
    "ship_load_max": 8,
    "ships": [
     92,
     111,
     130,
     132
-   ]
+   ],
+   "squad_most": 9
   }
  },
  "planet_sounds": {
@@ -9869,6 +9948,7 @@
   "1.004/cdaudiotracks.cs": "ae8fb0443f67f8816e188d30ab5f4d827b734eb0ed33b5029727e38e7fd0d42d",
   "1.004/ctfstdlib.cs": "352576560c5b714816b48d3e5e884f35016e01b8dd94d33050607dc057bd403a",
   "1.004/cy_planet_init.cs": "7be06eb8c3d0931fdaee3a44e12594fa0d08c180a10f75f4b5da77982c6854c2",
+  "1.004/datformation.cs": "09c66590f8f87efcbc57ea7c86e29e8ee123bde23034ff904beffd8189a178b2",
   "1.004/datpilot_cy.cs": "5652c5f58352e4ed1d66dea1d1b6acfa9ae147efc51194cd21521f00234a845a",
   "1.004/datpilot_hu.cs": "fd55c791ebb6bcc938d5bb5b4bca5081f3d778006b02e2a33cf9f83be369cd33",
   "1.004/dmstdlib.cs": "b0232c379e1f30fab26ed8ffb6019e7f23e94d5351d9281b650c542f9116acec",
@@ -9889,10 +9969,10 @@
   "corpus/movingSwarmStdLib.cs": "becee525776e68b8bd23287c8f8a95e455bad42db20c6e2a19d44662d60747a0",
   "corpus/ovcStdlib.cs 1.0.1": "31b694bf5bdd22e476332bf32af6d16c40dcb6973c086cddd4a4ab4a68b00c1b",
   "corpus/swarmStdLib.cs": "7a3b2990e1661eeae65ee428a66188858f62e8ba64035f27e97c7494a456bc8b",
-  "libraries/horsemen/horsemenNavs.cs": "8d2b576a4b3342b12f1be513f54d70d472e16aab3563efb39764f01cc296f973",
-  "libraries/respawns/respawnLib.cs": "43ca8a2da7a9da5abffb0a960a653679a5f183b99133ba91d5a9c261ed5a5abc",
+  "libraries/horsemen/horsemenNavs.cs": "00da8da1e113c1ec5e7f7e03b687a2e39130dd9f7c28a65ce2d4cd06f3db4d12",
+  "libraries/respawns/respawnLib.cs": "d4b51ef6bfeafb81978e6cf990f6e8a10ed917d6ebfaa8fcefcee5251eff150a",
   "tools/cs_command_reference.csv": "fd6c7bf8c0a3cef87ef07a329bb695be05c4fc2d2bcca298e28daba1654ac30a",
-  "tools/cs_lint.py (its tables)": "643c066feec6398f23077ececa09b147d1952c0add8710a229f346373eed5be5",
+  "tools/cs_lint.py (its tables)": "acec837691327ddd51e3bd11631f9df6da5b49b73ef2d2510451b1075c931591",
   "tools/dat_lint.py --dump-facts (the data files of the 1.004 scripts.vol)": "d903453e52d25306e9bbb948cb357f9457e14639ce075593dad0b36a1b9b3cba"
  },
  "squad_pilots": {
@@ -10124,6 +10204,7 @@
    ],
    "overrun": null,
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "PurpleZen",
@@ -10186,6 +10267,7 @@
     "RedZen",
     "BlueZen"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "ZenAll",
@@ -10300,6 +10382,7 @@
    "own_handlers": [
     "every structure"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "BlueAmmo",
@@ -10395,7 +10478,10 @@
     "SS3"
    ],
    "overrun": null,
-   "own_handlers": [],
+   "own_handlers": [
+    "every vehicle"
+   ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "BlueHeal",
@@ -10470,11 +10556,13 @@
    ],
    "overrun": null,
    "own_handlers": [
+    "every vehicle",
     "vanishTrigger1",
     "vanishTrigger2",
     "vanishTrigger3",
     "teleportTrigger"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "PurpleAmmo",
@@ -10549,6 +10637,7 @@
    ],
    "overrun": null,
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "PurpleHeal",
@@ -10639,6 +10728,7 @@
     ]
    },
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "YellowZen",
@@ -10746,6 +10836,7 @@
    ],
    "overrun": null,
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "ZenAmmo",
@@ -10860,6 +10951,7 @@
    "own_handlers": [
     "every structure"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "RedAmmo",
@@ -10964,6 +11056,7 @@
     "tur2",
     "Frosty"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "RedHeal",
@@ -11092,6 +11185,7 @@
     ]
    },
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "BlueHeal",
@@ -11208,6 +11302,7 @@
     ]
    },
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "RedZen",
@@ -11299,6 +11394,7 @@
     "door1",
     "door2"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "YellowZen",
@@ -11376,6 +11472,7 @@
     "BlastDamageLarge",
     "EasterEgg"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "PurpleHeal",
@@ -11496,6 +11593,7 @@
    ],
    "overrun": null,
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "YellowHeal",
@@ -11618,6 +11716,7 @@
     "targets": []
    },
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "YellowHeal",
@@ -11708,6 +11807,7 @@
    ],
    "overrun": null,
    "own_handlers": [
+    "every turret",
     "YellowTransporter",
     "BlueTransporter",
     "RedTransporter",
@@ -11717,6 +11817,9 @@
     "ball2",
     "ball3",
     "ball4"
+   ],
+   "own_without_effect": [
+    "every turret"
    ],
    "pads": [
     {
@@ -11845,6 +11948,7 @@
    ],
    "overrun": null,
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "RedAmmo",
@@ -11936,6 +12040,7 @@
    "own_handlers": [
     "AirChina"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "RedHeal",
@@ -12046,6 +12151,7 @@
     "Buddha",
     "Door1"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "RedHeal",
@@ -12170,7 +12276,12 @@
      "PurpleHeal"
     ]
    },
-   "own_handlers": [],
+   "own_handlers": [
+    "every turret"
+   ],
+   "own_without_effect": [
+    "every turret"
+   ],
    "pads": [
     {
      "class": "YellowAmmo",
@@ -12303,6 +12414,7 @@
     ]
    },
    "own_handlers": [],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "RedAmmo",
@@ -12406,11 +12518,14 @@
    ],
    "overrun": null,
    "own_handlers": [
+    "every player",
+    "every vehicle",
     "OutOfBounds",
     "RedGoal",
     "BlueGoal",
     "EasterEgg"
    ],
+   "own_without_effect": [],
    "pads": [],
    "planet_sound": null,
    "spoils": [
@@ -12444,6 +12559,8 @@
    ],
    "overrun": null,
    "own_handlers": [
+    "every player",
+    "every vehicle",
     "redGen1",
     "redGen2",
     "redGen3",
@@ -12457,6 +12574,7 @@
     "redHQ",
     "yellowHQ"
    ],
+   "own_without_effect": [],
    "pads": [
     {
      "class": "YellowAmmo",

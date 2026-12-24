@@ -65,6 +65,14 @@ of it again). Nothing of the game was changed. Saved games of this campaign do n
 
 ## In a mission of your own
 
+A campaign of your own needs a folder of its own, beside `Silent Guns`:
+
+1. Make a new folder in `campaign`. Copy `campaign.cs` and `campaignExtrasLib.cs` into it.
+2. Open the new `campaign.cs` in Notepad. In the line `name` write your campaign's name in place of `Silent Guns`. In the
+   line `curMission` write the file name of your first mission, without `.cs`, in place of `cpx1`. Keep the quotes.
+3. Put your missions into the same folder. Each is a `.cs` and a `.mis` of the same name. If a `.mis` is a copy of a mission of
+   the stock Human campaign, you need `repath.cs` too (step 4 above). It opens the folder of that campaign only.
+
 The first lines of `campaignExtrasLib.cs` list every call. The short form, for a mission with one goal and one bonus:
 
 ```

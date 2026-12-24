@@ -1,0 +1,2 @@
+missions[0].script.orders: is a key of map_script only: in this kind of script the functions it needs belong to the library of the mode. Take the key out, and write the lines into the finished script yourself
+missions[0].script.triggers: is a key of map_script only: in this kind of script the functions it needs belong to the library of the mode. Take the key out, and write the lines into the finished script yourself

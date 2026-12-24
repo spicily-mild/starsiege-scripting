@@ -1,0 +1,25 @@
+{
+ "author": "cs_gen vectors",
+ "format": "ss-project 1",
+ "missions": [
+  {
+   "name": "DM_Paths",
+   "own_mis": true,
+   "script": {
+    "game_type": "dm",
+    "orders": [
+     5,
+     {
+      "to": "MissionGroup/b",
+      "who": "@red"
+     },
+     {
+      "to": "MissionGroup/gone",
+      "who": "MissionGroup/a"
+     }
+    ]
+   }
+  }
+ ],
+ "type": "map"
+}

@@ -928,13 +928,17 @@
          "may_be_empty": true,
          "name": "place",
          "required": false,
+         "rule": "In the place of a path you can write the word redrop: they come back at the drop points of their team, as players do. Not for a ship.",
          "sample": "MissionGroup/AI/landing",
          "separators": [
           "/",
           "\\"
          ],
          "starts_with": "MissionGroup",
-         "type": "path"
+         "type": "path",
+         "words": [
+          "redrop"
+         ]
         },
         {
          "chars": "path",
@@ -953,6 +957,21 @@
          ],
          "starts_with": "MissionGroup",
          "type": "path"
+        },
+        {
+         "chars": "name",
+         "default": false,
+         "help": "Whether the group is one squad: one leads, the others follow in formation.",
+         "label": "A squad",
+         "level": "more",
+         "list": "squad_forms",
+         "max_length": 31,
+         "name": "squad",
+         "other_values": true,
+         "required": false,
+         "rule": "At most 9 vehicles. In a deathmatch the members are enemies. Give a squad no line in the list of first orders. A formation of your own needs a line newFormation() in the script.",
+         "sample": true,
+         "type": "choice"
         }
        ],
        "label": "Groups",
@@ -1096,6 +1115,123 @@
      "required": false,
      "rule": "The script then needs respawnLib.cs beside it, which comes with this tool. It has not been run in the game yet.",
      "type": "row"
+    },
+    {
+     "default_text": "they stand where the map has them",
+     "help": "Where computer vehicles go when the game begins.",
+     "keys": [
+      {
+       "chars": "path",
+       "class": [
+        "Herc",
+        "Tank",
+        "Flyer",
+        "SimGroup"
+       ],
+       "help": "A computer vehicle, or a group of them.",
+       "label": "Who",
+       "level": "basic",
+       "name": "who",
+       "required": true,
+       "sample": "MissionGroup/AI/guards",
+       "separators": [
+        "/",
+        "\\"
+       ],
+       "starts_with": "MissionGroup",
+       "type": "path",
+       "unique": true
+      },
+      {
+       "chars": "path",
+       "class": [],
+       "help": "An object they guard, or a group of markers between which they patrol.",
+       "label": "Where to",
+       "level": "basic",
+       "name": "to",
+       "required": true,
+       "sample": "MissionGroup/AI/path",
+       "separators": [
+        "/",
+        "\\"
+       ],
+       "starts_with": "MissionGroup",
+       "type": "path"
+      }
+     ],
+     "label": "First orders",
+     "level": "more",
+     "min_items": 1,
+     "name": "orders",
+     "required": false,
+     "type": "rows"
+    },
+    {
+     "default_text": "nothing is said",
+     "help": "What everybody reads when a vehicle enters a trigger of the map.",
+     "keys": [
+      {
+       "chars": "name",
+       "help": "The Script Class that the trigger has in the .mis.",
+       "label": "Script Class",
+       "level": "basic",
+       "max_length": 31,
+       "min_length": 1,
+       "name": "class",
+       "required": true,
+       "rule": "It does not start with a digit or with ID, and is none of the classes of the pads and flags of the game.",
+       "sample": "myGate",
+       "type": "text",
+       "unique": true
+      },
+      {
+       "chars": "no_quotes",
+       "help": "The text.",
+       "label": "Text",
+       "level": "basic",
+       "name": "say",
+       "not_blank": true,
+       "required": true,
+       "sample": "Somebody is at the gate.",
+       "type": "colour_text"
+      }
+     ],
+     "label": "Texts at triggers",
+     "level": "more",
+     "min_items": 1,
+     "name": "triggers",
+     "required": false,
+     "type": "rows"
+    },
+    {
+     "default_text": "the middle of the ground",
+     "help": "The X of the middle of the map view.",
+     "label": "Middle of the overhead map, east",
+     "level": "more",
+     "max": 999999,
+     "min": -999999,
+     "name": "hud_map_offset_x",
+     "required": false,
+     "rule": "Give both numbers, or none.",
+     "sample": 0,
+     "together": "hud_map_offset_y",
+     "type": "number",
+     "unit": "metres"
+    },
+    {
+     "default_text": "the middle of the ground",
+     "help": "The Y of the middle of the map view.",
+     "label": "Middle of the overhead map, north",
+     "level": "more",
+     "max": 999999,
+     "min": -999999,
+     "name": "hud_map_offset_y",
+     "required": false,
+     "rule": "Give both numbers, or none.",
+     "sample": 0,
+     "together": "hud_map_offset_x",
+     "type": "number",
+     "unit": "metres"
     },
     {
      "default_text": "nothing is shown",
@@ -10348,6 +10484,28 @@
     },
     "label": "YellowBase, t5",
     "value": "MissionGroup/YellowBase/t5"
+   }
+  ],
+  "squad_forms": [
+   {
+    "label": "A wedge, as the library has it",
+    "value": true
+   },
+   {
+    "label": "No squad: each for himself",
+    "value": false
+   },
+   {
+    "label": "Delta (9 places)",
+    "value": "Delta"
+   },
+   {
+    "label": "SingleFile (10 places)",
+    "value": "SingleFile"
+   },
+   {
+    "label": "Pickup (7 places)",
+    "value": "Pickup"
    }
   ],
   "start_pads": [

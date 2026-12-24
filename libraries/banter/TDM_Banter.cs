@@ -3,7 +3,7 @@
 // An example map for banterLib.cs and deathSoundsLib.cs. GAME TYPE: all players and three computer wingmen (Yellow)
 // against three Cybrids (Purple). One player is enough.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; a map change typed by hand: 2026-12-24
 //
 // TO INSTALL (the server only; players need to download nothing). In full: README.md
 //   1. Copy multiplayer\DM_Cold_Titan_Night.mis, unchanged, to multiplayer\TDM_Banter.mis.
@@ -17,6 +17,11 @@ exec("multiplayerStdLib.cs");
 exec("DMstdLib.cs");
 exec("banterLib.cs");
 exec("deathSoundsLib.cs");
+
+// a host can change the map with loadMission() in the console: no onMissionEnd() then, and a hosted game keeps what is
+// scheduled. A new number at every load, and the map's name, stop it there
+$bnrmap_load++;
+$bnrmap_file = $server::MissionFileName;
 
 // settings that you want different go here, for example:  $bnr_perMinute = 1;
 
@@ -193,7 +198,7 @@ function bnrmap_make(%place, %load)
 
 function bnrmap_go(%v, %load)
 {
-   if (%load != $bnrmap_load || !isObject(%v))
+   if (%load != $bnrmap_load || $server::MissionFileName != $bnrmap_file || !isObject(%v))
       return;
    if (isGroupDestroyed(%v))           // destroyed within that second
       return;
@@ -204,7 +209,7 @@ function bnrmap_go(%v, %load)
 
 function bnrmap_again(%wreck, %place, %load)
 {
-   if (%load != $bnrmap_load)
+   if (%load != $bnrmap_load || $server::MissionFileName != $bnrmap_file)
       return;
    if (isObject(%wreck))
       deleteObject(%wreck);

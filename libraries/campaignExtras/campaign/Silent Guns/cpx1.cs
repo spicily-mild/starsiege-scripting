@@ -2,7 +2,7 @@
 //
 // "Silent Guns", mission 1 of 3: A Quiet Look. An example for campaignExtrasLib.cs, on a copy of the stock HA2.mis.
 // Not yet played in the game; tried in a simulation of the script.
-// starsiege-scripting, 2026-12-23
+// starsiege-scripting, 2026-12-23; a direction: 2026-12-24
 //
 // WHAT HAPPENS: the player looks at an Imperial landing pad and comes away again.
 //   Nobody noticed him   the next mission is cpx2, the convoy
@@ -86,7 +86,7 @@ MissionBriefObjective missionObjective3
    isPrimary = false;
    status = *IDSTR_OBJ_IGNORE;         // hidden: it comes up near the comm tower
    shortTxt = "Get the codes from the comm tower";
-   longTxt = "Go within 120 metres of the comm tower, west of the landing pad.";
+   longTxt = "Go within 120 metres of the comm tower, north-west of the landing pad.";
    bmpName = "";
 };
 
